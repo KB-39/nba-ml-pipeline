@@ -51,12 +51,14 @@ def generate_signals_report():
         f.write("| Matchup | Sidelined Players & Point Impact |\n")
         f.write("| :--- | :--- |\n")
         for _, row in todays_df.iterrows():
-            notes = row.get('INJURY_NOTES', 'None')
+            notes = str(row.get('INJURY_NOTES', 'Full Strength'))
+            if notes in ['nan', 'None', '']:
+                notes = 'Full Strength'
             f.write(f"| **{row['MATCHUP']}** | {notes} |\n")
             
         f.write("\n---\n")
         
-        # Model Lifetime Performance Summary
+        # Model Performance Tracker
         if hist_path.exists():
             hist_df = pd.read_csv(hist_path)
             graded = hist_df.dropna(subset=['ACTUAL_TOTAL'])
