@@ -23,15 +23,15 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **WAS @ IND** | nan |
-| **CLE @ NYK** | nan |
-| **BOS @ TOR** | nan |
-| **SAS @ CHI** | nan |
-| **DEN @ MEM** | nan |
-| **LAL @ MIL** | nan |
-| **BKN @ NOP** | nan |
-| **ORL @ UTA** | nan |
-| **GSW @ HOU** | nan |
-| **OKC @ POR** | nan |
+| **WAS @ IND** | Full Strength |
+| **CLE @ NYK** | Full Strength |
+| **BOS @ TOR** | Full Strength |
+| **SAS @ CHI** | Full Strength |
+| **DEN @ MEM** | Full Strength |
+| **LAL @ MIL** | Full Strength |
+| **BKN @ NOP** | Full Strength |
+| **ORL @ UTA** | Full Strength |
+| **GSW @ HOU** | Full Strength |
+| **OKC @ POR** | Full Strength |
 
 ---
