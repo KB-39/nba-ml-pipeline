@@ -9,10 +9,29 @@ import config
 NBA_SPREAD_SD = 12.5
 NBA_TOTAL_SD = 14.0
 
+# Universal team abbreviation dictionary to standardize ESPN & NBA feeds
+TEAM_ABBR_MAP = {
+    'GS': 'GSW', 'GSW': 'GSW',
+    'NY': 'NYK', 'NYK': 'NYK',
+    'NO': 'NOP', 'NOP': 'NOP',
+    'SA': 'SAS', 'SAS': 'SAS',
+    'WSH': 'WAS', 'WAS': 'WAS',
+    'UTAH': 'UTA', 'UTA': 'UTA',
+    'PHO': 'PHX', 'PHX': 'PHX',
+    'BK': 'BKN', 'BKN': 'BKN',
+    'CHO': 'CHA', 'CHA': 'CHA'
+}
+
+def normalize_team(abb: str) -> str:
+    """Standardizes team abbreviations across all data sources."""
+    if not abb:
+        return ''
+    clean = str(abb).upper().strip()
+    return TEAM_ABBR_MAP.get(clean, clean)
+
 def get_todays_games():
     """
-    Fetches today's games using the unblocked NBA Live CDN (cdn.nba.com)
-    with automatic ESPN fallback. Never times out on GitHub Actions.
+    Fetches today's games using unblocked live feeds with abbreviation normalization.
     """
     today_str = datetime.now().strftime('%Y-%m-%d')
     games = []
@@ -21,21 +40,24 @@ def get_todays_games():
     try:
         from nba_api.live.nba.endpoints import scoreboard
         sb = scoreboard.ScoreBoard()
-        data = sb.games.get_dict()
+        data = sb.get_dict().get('scoreboard', {}).get('games', [])
         for g in data:
-            games.append({
-                'GAME_DATE': today_str,
-                'GAME_ID': str(g.get('gameId')),
-                'HOME_TEAM': g.get('homeTeam', {}).get('teamTricode'),
-                'AWAY_TEAM': g.get('awayTeam', {}).get('teamTricode')
-            })
+            home = normalize_team(g.get('homeTeam', {}).get('teamTricode'))
+            away = normalize_team(g.get('awayTeam', {}).get('teamTricode'))
+            if home and away:
+                games.append({
+                    'GAME_DATE': today_str,
+                    'GAME_ID': str(g.get('gameId')),
+                    'HOME_TEAM': home,
+                    'AWAY_TEAM': away
+                })
         if games:
             print(f"Fetched {len(games)} games from NBA Live CDN.")
             return pd.DataFrame(games)
     except Exception as e:
-        print(f"NBA CDN notice: {e}. Checking ESPN fallback...")
+        print(f"NBA CDN notice: {e}. Checking ESPN feed...")
         
-    # 2. Open ESPN Scoreboard Fallback
+    # 2. ESPN Open Scoreboard Feed
     try:
         url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
         r = requests.get(url, timeout=5)
@@ -43,19 +65,24 @@ def get_todays_games():
             events = r.json().get('events', [])
             for ev in events:
                 comp = ev['competitions'][0]
-                home = next(c for c in comp['competitors'] if c['homeAway'] == 'home')
-                away = next(c for c in comp['competitors'] if c['homeAway'] == 'away')
-                games.append({
-                    'GAME_DATE': today_str,
-                    'GAME_ID': str(ev.get('id')),
-                    'HOME_TEAM': home['team'].get('abbreviation'),
-                    'AWAY_TEAM': away['team'].get('abbreviation')
-                })
+                home_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'home')['team'].get('abbreviation')
+                away_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'away')['team'].get('abbreviation')
+                
+                home = normalize_team(home_raw)
+                away = normalize_team(away_raw)
+                
+                if home and away:
+                    games.append({
+                        'GAME_DATE': today_str,
+                        'GAME_ID': str(ev.get('id')),
+                        'HOME_TEAM': home,
+                        'AWAY_TEAM': away
+                    })
             if games:
                 print(f"Fetched {len(games)} games from ESPN Feed.")
                 return pd.DataFrame(games)
     except Exception as e:
-        print(f"ESPN fallback notice: {e}")
+        print(f"ESPN feed notice: {e}")
         
     return pd.DataFrame(games)
 
@@ -63,14 +90,16 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     """Calculates the trailing 10-game features for a team entering today."""
     today = pd.to_datetime(today_date)
     
-    # Lookup by team abbreviation
+    # Filter by standardized abbreviation
     team_games = df[df['TEAM_ABBREVIATION'] == team_abb].copy()
     if team_games.empty:
+        print(f"Warning: No historical games found for {team_abb}")
         return {}
         
     team_games['GAME_DATE'] = pd.to_datetime(team_games['GAME_DATE'])
     past_games = team_games[team_games['GAME_DATE'] < today].sort_values('GAME_DATE', ascending=False)
     
+    # If starting fresh season, use most recent games
     if past_games.empty:
         past_games = team_games.sort_values('GAME_DATE', ascending=False)
         
@@ -90,7 +119,7 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     }
 
 def generate_projections():
-    print("Starting Daily Projections...")
+    print("Starting Daily Projections Engine...")
     todays_games = get_todays_games()
     
     if todays_games.empty:
@@ -114,6 +143,7 @@ def generate_projections():
         away_feats = get_current_team_features(game['AWAY_TEAM'], history_df, game['GAME_DATE'])
         
         if not home_feats or not away_feats:
+            print(f"Skipping {game['AWAY_TEAM']} @ {game['HOME_TEAM']} due to missing features.")
             continue
             
         m = {
@@ -150,7 +180,7 @@ def generate_projections():
     output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB']]
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Projections successfully generated for {len(output)} games.")
+    print(f"Projections generated successfully for all {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
