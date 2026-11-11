@@ -7,31 +7,31 @@
 
 | Matchup | Fair Total | Proj. Final Score | Model Spread | Home Win % |
 | :--- | :---: | :---: | :---: | :---: |
-| **WAS @ IND** | 224.6 | 110.8 - 113.8 | Home +3.0 | 59.5% |
-| **CLE @ NYK** | 221.2 | 109.9 - 111.3 | Home +1.4 | 54.5% |
-| **BOS @ TOR** | 235.1 | 116.0 - 119.1 | Home +3.1 | 59.8% |
-| **SAS @ CHI** | 231.1 | 114.0 - 117.1 | Home +3.1 | 59.8% |
-| **DEN @ MEM** | 228.5 | 113.9 - 114.6 | Home +0.7 | 52.2% |
-| **LAL @ MIL** | 224.6 | 110.5 - 114.1 | Home +3.6 | 61.3% |
-| **BKN @ NOP** | 225.0 | 112.3 - 112.7 | Home +0.4 | 51.3% |
-| **ORL @ UTA** | 230.7 | 115.3 - 115.4 | Home +0.1 | 50.3% |
-| **GSW @ HOU** | 225.7 | 110.5 - 115.2 | Home +4.7 | 64.7% |
-| **OKC @ POR** | 223.4 | 110.8 - 112.6 | Home +1.8 | 55.7% |
+| **WAS @ IND** | 213.4 | 106.0 - 107.4 | Home +1.4 | 54.5% |
+| **CLE @ NYK** | 217.6 | 107.5 - 110.1 | Home +2.6 | 58.2% |
+| **BOS @ TOR** | 223.0 | 114.8 - 108.2 | Away +6.6 | 29.9% |
+| **SAS @ CHI** | 227.5 | 111.6 - 115.9 | Home +4.3 | 63.5% |
+| **DEN @ MEM** | 223.7 | 112.7 - 111.0 | Away +1.7 | 44.6% |
+| **LAL @ MIL** | 222.2 | 109.3 - 112.9 | Home +3.6 | 61.3% |
+| **BKN @ NOP** | 217.8 | 109.9 - 107.9 | Away +2.0 | 43.6% |
+| **ORL @ UTA** | 213.7 | 106.5 - 107.2 | Home +0.7 | 52.2% |
+| **GSW @ HOU** | 215.5 | 102.7 - 112.8 | Home +10.1 | 79.0% |
+| **OKC @ POR** | 204.5 | 99.5 - 105.0 | Home +5.5 | 67.0% |
 
 ---
 ## 🚨 Active Injury Adjustments
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **WAS @ IND** | Full Strength |
-| **CLE @ NYK** | Full Strength |
-| **BOS @ TOR** | Full Strength |
-| **SAS @ CHI** | Full Strength |
-| **DEN @ MEM** | Full Strength |
-| **LAL @ MIL** | Full Strength |
-| **BKN @ NOP** | Full Strength |
-| **ORL @ UTA** | Full Strength |
-| **GSW @ HOU** | Full Strength |
-| **OKC @ POR** | Full Strength |
+| **WAS @ IND** | WAS: Vukcevic (-1.2), Beekman (-1.2), Champagnie (-1.2), Watkins (-1.2) | IND: Haliburton (-4.0), Furphy (-1.2), Sheppard (-1.2) |
+| **CLE @ NYK** | CLE: Merrill (-1.2), Tyson (-1.2) | NYK: Hart (-1.2) |
+| **BOS @ TOR** | BOS: George (-1.2) | TOR: Jackson-Davis (-1.2), Barnes (-4.0), Leonard (-4.5), Bittle (-1.2) |
+| **SAS @ CHI** | SAS: Harris (-1.2), Quaintance (-1.2) | CHI: Awaka (-1.2) |
+| **DEN @ MEM** | DEN: Strawther (-1.2) | MEM: Jr. (-1.2), Post (-1.2), Saunders (-1.2) |
+| **LAL @ MIL** | LAL: Grimes (-1.2) | MIL: Turner (-1.2) |
+| **BKN @ NOP** | BKN: Traore (-1.2), Jr. (-1.2) | NOP: Mathurin (-1.2), III (-1.2), Watford (-1.2), Missi (-1.2) |
+| **ORL @ UTA** | ORL: Suggs (-1.2), Isaac (-1.2), Banchero (-4.0), Penda (-1.2), Nelson (-1.2) | UTA: Markkanen (-3.5), Nurkic (-1.2), Jr. (-3.5) |
+| **GSW @ HOU** | GSW: II (-1.2), Williams (-1.2), Porzingis (-3.0), Moody (-1.2), III (-1.2) | HOU: Capela (-1.2), Adams (-1.2) |
+| **OKC @ POR** | OKC: Williams (-1.2), Mitchell (-1.2), Sorber (-1.2), Wallace (-1.2), Holmgren (-3.5), Williams (-3.0) | POR: Youngblood (-1.2), Krejci (-1.2), Morant (-4.0), Sharpe (-1.2) |
 
 ---

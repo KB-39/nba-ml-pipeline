@@ -1,5 +1,81 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
-ATL,Asa Newell,OUT,1.2,Newell (toe) has been ruled out for Monday's game against the Lakers.
-ATL,Keshon Gilbert,OUT,1.2,Gilbert (knee) has been ruled out for Monday's game against the Lakers.
-ATL,Mouhamed Gueye,OUT,1.2,"Gueye underwent surgery Tuesday to repair a fractured left foot that he suffered during a workout last week, Brad Rowland of the Locked On Podcast Network reports."
-ATL,Henri Veesaar,OUT,1.2,"Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday."
+ATL,Asa Newell,OUT,1.2,newell (toe) has been ruled out for monday's game against the lakers.
+ATL,Keshon Gilbert,OUT,1.2,gilbert (knee) has been ruled out for monday's game against the lakers.
+ATL,Mouhamed Gueye,OUT,1.2,gueye underwent surgery tuesday to repair a fractured left foot that he suffered
+ATL,Henri Veesaar,OUT,1.2,veesaar was diagnosed with a torn right acl and is expected to miss the 2026-27 
+BOS,Paul George,OUT,1.2,"george (illness) has been ruled out for wednesday's game against toronto, taylor"
+BKN,Nolan Traore,OUT,1.2,traore (calf) is listed as questionable for wednesday's game against new orleans
+BKN,Mikel Brown Jr.,OUT,1.2,brown has been ruled out for wednesday's game against the pelicans due to an ill
+CHA,Grant Williams,OUT,1.2,williams (hamstring) is out for monday's game against the cavaliers.
+CHA,Kon Knueppel,OUT,1.2,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
+CHA,Dennis Schroder,OUT,1.2,schroder has been diagnosed with a left hamstring strain and will be reevaluated
+CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for wednesday's game against the spurs.
+CLE,Sam Merrill,OUT,1.2,merrill (elbow) is listed as out for wednesday's game against the knicks.
+CLE,Jaylon Tyson,OUT,1.2,tyson (ankle) is questionable to face the knicks on wednesday.
+DAL,Morez Johnson Jr.,OUT,1.2,johnson (leg) has been ruled out for monday's game against the pacers.
+DAL,Sergio de Larrea,OUT,1.2,de larrea (knee) is out for friday's game against utah.
+DAL,Tarik Biberovic,OUT,1.2,biberovic (heel) is listed as out for monday's game against sacramento.
+DAL,Dereck Lively II,OUT,1.2,lively (foot) is listed as out for monday's game against the kings.
+DEN,Julian Strawther,OUT,1.2,strawther (knee) was diagnosed with a left knee sprain friday and will be re-eva
+DET,Isaiah Joe,OUT,1.2,joe (hip) is out for monday against the wizards.
+DET,Jalen Duren,OUT,1.2,duren (hamstring) has begun on-court activity and will be re-evaluated in two we
+GSW,Gary Payton II,OUT,1.2,payton (knee) is out for wednesday's game against houston.
+GSW,Brandon Williams,OUT,1.2,"williams (hamstring) will miss at least one week, per anthony slater of espn.com"
+GSW,Kristaps Porzingis,OUT,3.0,porzingis announced on his social media that he's stepping away from basketball.
+GSW,Moses Moody,OUT,1.2,moody (knee) is progressing toward a potential return between december and janua
+GSW,Jimmy Butler III,OUT,1.2,butler (knee) could return sometime between january and february as he continues
+HOU,Clint Capela,OUT,1.2,head coach ime udoka stated monday that capela (ankle) could be cleared to retur
+HOU,Steven Adams,OUT,1.2,head coach ime udoka said monday that adams could return as soon as sunday's gam
+IND,Tyrese Haliburton,OUT,4.0,haliburton (hamstring) is progressing well but does not have a timetable to retu
+IND,Johnny Furphy,OUT,1.2,"furphy (knee) is practicing with the g league's noblesville boom, per alex golde"
+IND,Ben Sheppard,OUT,1.2,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
+LAC,Yanic Konan Niederhauser,OUT,1.2,"niederhauser (foot) is out for tuesday's game against phoenix, ohm youngmisuk of"
+LAC,Brandon Ingram,OUT,3.0,"ingram (achilles) has been ruled out for tuesday's game at phoenix, ohm youngmis"
+LAC,Bradley Beal,OUT,1.2,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
+LAC,Jordan Miller,OUT,1.2,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
+LAL,Quentin Grimes,OUT,1.2,grimes (finger) has been ruled out for wednesday's game against the bucks.
+MEM,Scotty Pippen Jr.,OUT,1.2,"pippen (back) remains out for wednesday's game against denver, michael wallace o"
+MEM,Quinten Post,OUT,1.2,post (concussion) has been ruled out for wednesday's game against the nuggets.
+MEM,Richie Saunders,OUT,1.2,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
+MIL,Myles Turner,OUT,1.2,turner has been ruled out for wednesday's game against the lakers due to rest.
+MIN,Anthony Edwards,OUT,4.5,edwards underwent a successful arthroscopic procedure on his right knee thursday
+MIN,Donte DiVincenzo,OUT,1.2,divincenzo (achilles) remains confident that he'll return during the 2026-27 sea
+NOP,Bennedict Mathurin,OUT,1.2,mathurin has been ruled out for wednesday's game against the nets due to a right
+NOP,Trey Murphy III,OUT,1.2,murphy (knee) is doubtful for wednesday's game against the nets.
+NOP,Trendon Watford,OUT,1.2,watford (ankle) is out for wednesday's game against the nets.
+NOP,Yves Missi,OUT,1.2,missi (knee) is out for friday's game against minnesota.
+NYK,Josh Hart,OUT,1.2,hart (illness) is probable for wednesday's game against the cavaliers.
+OKC,Jaylin Williams,OUT,1.2,williams (back) has been ruled out for wednesday's game against portland and rem
+OKC,Ajay Mitchell,OUT,1.2,mitchell has been ruled out for wednesday's game against the trail blazers due t
+OKC,Thomas Sorber,OUT,1.2,sorber (knee) is out for wednesday's game against the cavaliers.
+OKC,Cason Wallace,OUT,1.2,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
+OKC,Chet Holmgren,OUT,3.5,holmgren underwent a biological treatment friday to address a small patellar ten
+OKC,Jalen Williams,OUT,3.0,"williams (leg) underwent successful surgery wednesday to ""address a fractured le"
+ORL,Jalen Suggs,OUT,1.2,suggs (knee) has been ruled out for tuesday's game against the kings.
+ORL,Jonathan Isaac,OUT,1.2,isaac (knee) is out for tuesday's game against sacramento.
+ORL,Paolo Banchero,OUT,4.0,banchero is expected to be sidelined for the next four-to-six weeks due to a rig
+ORL,Noah Penda,OUT,1.2,"penda was diagnosed with a partially torn right hamstring saturday, jason beede "
+ORL,Izaiyah Nelson,OUT,1.2,team president jeff weltman said monday that nelson (ankle) remains about a mont
+PHI,Adem Bona,OUT,1.2,bona (back) is out for tuesday's game against the celtics.
+PHI,Dominick Barlow,OUT,1.2,head coach nick nurse said wednesday that barlow (back) likely needs another 10-
+PHI,Ariel Hukporti,OUT,1.2,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
+PHX,Mark Williams,OUT,1.2,williams underwent surgery thursday to repair a torn labrum in his left shoulder
+POR,Chris Youngblood,OUT,1.2,youngblood has been ruled out for wednesday's game against the thunder.
+POR,Vit Krejci,OUT,1.2,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
+POR,Ja Morant,OUT,4.0,"head coach micah nori said morant met with a doctor in los angeles, who gave him"
+POR,Shaedon Sharpe,OUT,1.2,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
+SAS,Tobias Harris,OUT,1.2,"harris (calf) is out for wednesday's game against chicago, jared weiss of the at"
+SAS,Jayden Quaintance,OUT,1.2,quaintance has been around the team but has not yet been cleared for basketball 
+SAC,Maxime Raynaud,OUT,1.2,raynaud (knee) has been ruled out for tuesday's game against orlando.
+SAC,Ben Simmons,OUT,1.2,simmons underwent successful surgery tuesday to repair a torn right achilles ten
+TOR,Trayce Jackson-Davis,OUT,1.2,jackson-davis (illness) has been ruled out for wednesday's game against the celt
+TOR,Scottie Barnes,OUT,4.0,barnes (groin) is out for wednesday's game against boston.
+TOR,Kawhi Leonard,OUT,4.5,"leonard (knee) is continuing the reconditioning process, and another update will"
+TOR,Nate Bittle,OUT,1.2,bittle (foot) is listed as out for monday's game against memphis.
+UTA,Lauri Markkanen,OUT,3.5,markkanen has been diagnosed with a non-displaced fracture in his right hand and
+UTA,Jusuf Nurkic,OUT,1.2,nurkic (toe) has begun participating in on-court activities as he continues reco
+UTA,Jaren Jackson Jr.,OUT,3.5,jackson has been diagnosed with a torn mcl in his right knee and will be sidelin
+WAS,Tristan Vukcevic,OUT,1.2,vukcevic (hip) has been ruled out for monday's game against detroit.
+WAS,Reece Beekman,OUT,1.2,the wizards announced monday that beekman sustained a right acromioclavicular jo
+WAS,Justin Champagnie,OUT,1.2,"champagnie (foot) is expected to miss several months, per josh robbins of the at"
+WAS,Jamir Watkins,OUT,1.2,the wizards announced thursday that watkins has undergone surgery for a torn acl
