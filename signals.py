@@ -12,23 +12,19 @@ def generate_signals_report():
     today_str = datetime.now().strftime('%A, %B %d, %Y')
     
     with open(report_path, "w") as f:
-        f.write(f"# NBA Mathematical Projections\n")
+        f.write(f"# NBA Mathematical Projections (Injury-Adjusted)\n")
         f.write(f"**Date:** {today_str}\n\n")
-        f.write("*Note: This is a pure mathematical model based on 10-game trailing efficiencies, pace, and rest advantages. No betting odds are used in these calculations.*\n\n")
+        f.write("*Note: This model uses 10-game trailing efficiencies and dynamically deducts points based on live player injury & rest reports. No betting odds are used in these calculations.*\n\n")
         
-        # 1. Load Today's Games
         if not todays_path.exists():
-            f.write("### No games scheduled for today, or data is unavailable.\n")
-            print("Report generated (No games).")
+            f.write("### No games scheduled for today.\n")
             return
             
         todays_df = pd.read_csv(todays_path)
         if todays_df.empty:
             f.write("### No games scheduled for today.\n")
-            print("Report generated (No games).")
             return
             
-        # 2. Write the Projections Table
         f.write("## 🏀 Tonight's Matchups\n\n")
         f.write("| Matchup | Fair Total | Proj. Final Score | Model Spread | Home Win % |\n")
         f.write("| :--- | :---: | :---: | :---: | :---: |\n")
@@ -38,7 +34,6 @@ def generate_signals_report():
             total = f"{row['PROJ_TOTAL']:.1f}"
             score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
             
-            # Format Spread (Home Margin)
             if row['PROJ_SPREAD'] > 0:
                 spread = f"Home +{row['PROJ_SPREAD']:.1f}"
             elif row['PROJ_SPREAD'] < 0:
@@ -47,20 +42,27 @@ def generate_signals_report():
                 spread = "PK (0.0)"
                 
             win_prob = f"{row['HOME_WIN_PROB']:.1f}%"
-            
             f.write(f"| **{matchup}** | {total} | {score} | {spread} | {win_prob} |\n")
             
         f.write("\n---\n")
         
-        # 3. Add Model Lifetime Performance Summary (If available)
+        # Section for Sidelined Key Players
+        f.write("## 🚨 Active Injury Adjustments\n\n")
+        f.write("| Matchup | Sidelined Players & Point Impact |\n")
+        f.write("| :--- | :--- |\n")
+        for _, row in todays_df.iterrows():
+            notes = row.get('INJURY_NOTES', 'None')
+            f.write(f"| **{row['MATCHUP']}** | {notes} |\n")
+            
+        f.write("\n---\n")
+        
+        # Model Lifetime Performance Summary
         if hist_path.exists():
             hist_df = pd.read_csv(hist_path)
             graded = hist_df.dropna(subset=['ACTUAL_TOTAL'])
-            
             if not graded.empty:
                 avg_total_err = graded['TOTAL_MAE'].mean()
                 avg_spread_err = graded['SPREAD_MAE'].mean()
-                
                 f.write("## 📈 Model Performance Tracker\n")
                 f.write(f"- **Games Forward-Tested:** {len(graded)}\n")
                 f.write(f"- **Total Points Average Error (MAE):** {avg_total_err:.2f} pts\n")
