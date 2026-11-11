@@ -20,7 +20,7 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
-# Empirical point-spread value over replacement for key players
+# Empirical point-spread value over replacement
 HIGH_IMPACT_PLAYERS = {
     # Superstars (5.0 - 6.5 points)
     'Nikola Jokic': 6.5, 'Giannis Antetokounmpo': 6.5, 'Luka Doncic': 6.0,
@@ -47,68 +47,71 @@ HIGH_IMPACT_PLAYERS = {
     'Kyle Kuzma': 2.5, 'Jordan Poole': 2.0, 'Cam Thomas': 2.5
 }
 
-def parse_single_injury(item: dict, team_abb: str) -> dict:
-    athlete = item.get('athlete', {})
-    name = athlete.get('displayName', 'Unknown')
-    status = item.get('status', 'Unknown')
-    desc = item.get('shortComment', '') or item.get('longComment', '')
+def parse_and_append(item: dict, team_abb: str, records: list):
+    athlete = item.get('athlete', {}) if isinstance(item.get('athlete'), dict) else {}
+    name = (
+        athlete.get('displayName') or 
+        athlete.get('fullName') or 
+        item.get('name') or 
+        item.get('athlete_name') or 
+        ''
+    )
+    if not name or name == 'Unknown':
+        return
+        
+    status_raw = str(item.get('status', '') or item.get('injuryStatus', '') or athlete.get('status', '')).lower()
+    desc = str(item.get('shortComment', '') or item.get('longComment', '') or item.get('details', '')).lower()
     
-    # Check if ruled OUT or DOUBTFUL
-    if status.lower() in ['out', 'doubtful', 'injured reserve']:
+    # Substring match catches 'Out', 'Out - Hamstring', 'Doubtful', 'Injured Reserve'
+    is_sidelined = any(w in status_raw for w in ['out', 'doubtful', 'injured reserve', 'ir', 'susp']) or \
+                   any(w in desc for w in ['ruled out', 'is out', 'will not play', 'doubtful', 'surgery'])
+                   
+    if is_sidelined:
         point_impact = HIGH_IMPACT_PLAYERS.get(name, 1.2)
-        return {
+        records.append({
             'TEAM_ABBREVIATION': team_abb,
             'PLAYER_NAME': name,
-            'STATUS': status.upper(),
+            'STATUS': 'DOUBTFUL' if 'doubtful' in status_raw else 'OUT',
             'POINT_IMPACT': point_impact,
-            'DESCRIPTION': desc
-        }
-    return None
+            'DESCRIPTION': desc[:80]
+        })
 
 def fetch_live_injuries():
     print("Fetching active NBA injury reports...")
-    # Explicitly query all team feeds so ESPN never returns an empty payload
     teams = ['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GS',
              'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NO', 'NY',
              'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SA', 'SAC', 'TOR', 'UTAH', 'WSH']
+             
+    session = requests.Session()
+    session.headers.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    })
     
-    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
-    params = [('team', t) for t in teams]
-    
-    try:
-        r = requests.get(url, params=params, timeout=10)
-        data = r.json()
-    except Exception as e:
-        print(f"Error fetching injuries: {e}")
-        return pd.DataFrame()
-
     records = []
     
-    # Handle both nested and flat responses
-    injuries_root = data.get('injuries', [])
-    for entry in injuries_root:
-        # If grouped by team:
-        if 'injuries' in entry:
-            raw_team = entry.get('team', {}).get('abbreviation', '')
-            team_abb = normalize_team(raw_team)
-            for item in entry.get('injuries', []):
-                parsed = parse_single_injury(item, team_abb)
-                if parsed:
-                    records.append(parsed)
-        # If flat list of injuries:
-        else:
-            raw_team = entry.get('team', {}).get('abbreviation', '') or entry.get('athlete', {}).get('team', {}).get('abbreviation', '')
-            team_abb = normalize_team(raw_team)
-            parsed = parse_single_injury(entry, team_abb)
-            if parsed:
-                records.append(parsed)
-
+    # 1. Query individual team feeds via fast session keep-alive
+    for t in teams:
+        norm_t = normalize_team(t)
+        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries?team={t}"
+        try:
+            r = session.get(url, timeout=3)
+            if r.status_code == 200:
+                data = r.json()
+                injuries = data.get('injuries', [])
+                if isinstance(injuries, list):
+                    for item in injuries:
+                        parse_and_append(item, norm_t, records)
+        except Exception:
+            continue
+            
     df = pd.DataFrame(records)
     if df.empty:
         print("Notice: No matching Out/Doubtful injuries found.")
         return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'DESCRIPTION'])
         
-    print(f"Successfully tracked {len(df)} sidelined players.")
+    # Drop any duplicates
+    df = df.drop_duplicates(subset=['TEAM_ABBREVIATION', 'PLAYER_NAME']).reset_index(drop=True)
+    print(f"Successfully tracked {len(df)} sidelined players across the NBA.")
     return df
 
 def main():
