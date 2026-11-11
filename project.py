@@ -48,8 +48,8 @@ def get_todays_games():
                 })
         if games:
             return pd.DataFrame(games)
-    except Exception as e:
-        print(f"NBA CDN notice: {e}")
+    except Exception:
+        pass
         
     # 2. Open ESPN Scoreboard Feed
     try:
@@ -72,8 +72,8 @@ def get_todays_games():
                     })
             if games:
                 return pd.DataFrame(games)
-    except Exception as e:
-        print(f"ESPN feed notice: {e}")
+    except Exception:
+        pass
         
     return pd.DataFrame(games)
 
@@ -104,7 +104,6 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     }
 
 def get_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
-    """Calculates missing points deduction and generates injury notes."""
     if injuries_df.empty:
         return 0.0, ""
     
@@ -112,32 +111,28 @@ def get_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, 
     if team_inj.empty:
         return 0.0, ""
         
-    # Cap total missing player penalty at 12.0 points to prevent replacement distortion
+    # Cap total missing player penalty at 12.0 points max
     total_deduction = min(float(team_inj['POINT_IMPACT'].sum()), 12.0)
     
-    # Create brief summary string (e.g., "S. Barnes (-4.0), I. Quickley (-2.5)")
     player_notes = []
     for _, row in team_inj.iterrows():
-        short_name = row['PLAYER_NAME'].split()[-1] # Last name
+        short_name = row['PLAYER_NAME'].split()[-1]
         player_notes.append(f"{short_name} (-{row['POINT_IMPACT']:.1f})")
     
-    notes_str = ", ".join(player_notes)
-    return total_deduction, notes_str
+    return total_deduction, ", ".join(player_notes)
 
 def generate_projections():
     print("Starting Daily Projections Engine (Player-Adjusted)...")
     todays_games = get_todays_games()
     if todays_games.empty:
-        print("No games scheduled for today.")
+        print("No games scheduled today.")
         return
         
     data_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     if not data_path.exists():
-        print("Historical gamelogs missing.")
         return
     history_df = pd.read_csv(data_path)
     
-    # Load today's injuries
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
@@ -168,7 +163,6 @@ def generate_projections():
         matchups.append(m)
         
     if not matchups:
-        print("No matchups could be processed.")
         return
         
     pred_df = pd.DataFrame(matchups)
@@ -181,7 +175,6 @@ def generate_projections():
     raw_home_pts = model_home.predict(X_today)
     raw_away_pts = model_away.predict(X_today)
     
-    # Apply Roster & Injury Adjustments
     adj_home_pts, adj_away_pts, injury_summaries = [], [], []
     for i, row in pred_df.iterrows():
         home_deduction, home_notes = get_injury_impact(row['HOME_TEAM'], injuries_df)
@@ -196,7 +189,8 @@ def generate_projections():
         if home_notes:
             summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
             
-        injury_summaries.append(" | ".join(summary_parts) if summary_parts else "None")
+        # Avoid the word 'None' so pandas does not convert to NaN
+        injury_summaries.append(" | ".join(summary_parts) if summary_parts else "Full Strength")
         
     pred_df['PROJ_HOME_PTS'] = adj_home_pts
     pred_df['PROJ_AWAY_PTS'] = adj_away_pts
@@ -204,14 +198,13 @@ def generate_projections():
     pred_df['PROJ_SPREAD'] = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS']).round(1)
     pred_df['INJURY_NOTES'] = injury_summaries
     
-    # Outright Win Probabilities via Normal Distribution
     pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
     pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
     
     output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES']]
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Player-adjusted projections generated for {len(output)} games.")
+    print(f"Projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
