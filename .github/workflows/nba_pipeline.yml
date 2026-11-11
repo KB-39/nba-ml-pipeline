@@ -1,20 +1,20 @@
 name: NBA ML Daily Pipeline
 
 on:
-  # Triggers automatically whenever any code is saved or updated
   push:
     branches: [ main, master ]
-  # Automatically runs every single day at 8:00 AM Central (14:00 UTC)
   schedule:
+    # Runs at 14:00 UTC (8:00 AM Central) - Morning Projections
     - cron: '0 14 * * *'
-  # Retains manual button option
+    # Runs at 23:00 UTC (5:00 PM Central) - Late Pre-Game Injury Run
+    - cron: '0 23 * * *'
   workflow_dispatch: 
 
 jobs:
   daily-nba-run:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # Grants permissions to write reports back to the repo
+      contents: write
 
     steps:
       - name: Checkout Repository
@@ -35,6 +35,7 @@ jobs:
           python dataset.py
           python features.py
           python model.py
+          python injuries.py
           python project.py
           python forward_log.py
           python signals.py
