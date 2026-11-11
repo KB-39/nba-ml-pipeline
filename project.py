@@ -9,7 +9,6 @@ import config
 NBA_SPREAD_SD = 12.5
 NBA_TOTAL_SD = 14.0
 
-# Universal team abbreviation dictionary to standardize ESPN & NBA feeds
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
     'NY': 'NYK', 'NYK': 'NYK',
@@ -23,16 +22,12 @@ TEAM_ABBR_MAP = {
 }
 
 def normalize_team(abb: str) -> str:
-    """Standardizes team abbreviations across all data sources."""
     if not abb:
         return ''
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
 def get_todays_games():
-    """
-    Fetches today's games using unblocked live feeds with abbreviation normalization.
-    """
     today_str = datetime.now().strftime('%Y-%m-%d')
     games = []
     
@@ -52,12 +47,11 @@ def get_todays_games():
                     'AWAY_TEAM': away
                 })
         if games:
-            print(f"Fetched {len(games)} games from NBA Live CDN.")
             return pd.DataFrame(games)
     except Exception as e:
-        print(f"NBA CDN notice: {e}. Checking ESPN feed...")
+        print(f"NBA CDN notice: {e}")
         
-    # 2. ESPN Open Scoreboard Feed
+    # 2. Open ESPN Scoreboard Feed
     try:
         url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
         r = requests.get(url, timeout=5)
@@ -67,10 +61,8 @@ def get_todays_games():
                 comp = ev['competitions'][0]
                 home_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'home')['team'].get('abbreviation')
                 away_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'away')['team'].get('abbreviation')
-                
                 home = normalize_team(home_raw)
                 away = normalize_team(away_raw)
-                
                 if home and away:
                     games.append({
                         'GAME_DATE': today_str,
@@ -79,7 +71,6 @@ def get_todays_games():
                         'AWAY_TEAM': away
                     })
             if games:
-                print(f"Fetched {len(games)} games from ESPN Feed.")
                 return pd.DataFrame(games)
     except Exception as e:
         print(f"ESPN feed notice: {e}")
@@ -87,19 +78,13 @@ def get_todays_games():
     return pd.DataFrame(games)
 
 def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) -> dict:
-    """Calculates the trailing 10-game features for a team entering today."""
     today = pd.to_datetime(today_date)
-    
-    # Filter by standardized abbreviation
     team_games = df[df['TEAM_ABBREVIATION'] == team_abb].copy()
     if team_games.empty:
-        print(f"Warning: No historical games found for {team_abb}")
         return {}
         
     team_games['GAME_DATE'] = pd.to_datetime(team_games['GAME_DATE'])
     past_games = team_games[team_games['GAME_DATE'] < today].sort_values('GAME_DATE', ascending=False)
-    
-    # If starting fresh season, use most recent games
     if past_games.empty:
         past_games = team_games.sort_values('GAME_DATE', ascending=False)
         
@@ -118,10 +103,30 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
         'DAYS_REST': days_rest
     }
 
-def generate_projections():
-    print("Starting Daily Projections Engine...")
-    todays_games = get_todays_games()
+def get_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """Calculates missing points deduction and generates injury notes."""
+    if injuries_df.empty:
+        return 0.0, ""
     
+    team_inj = injuries_df[injuries_df['TEAM_ABBREVIATION'] == team_abb]
+    if team_inj.empty:
+        return 0.0, ""
+        
+    # Cap total missing player penalty at 12.0 points to prevent replacement distortion
+    total_deduction = min(float(team_inj['POINT_IMPACT'].sum()), 12.0)
+    
+    # Create brief summary string (e.g., "S. Barnes (-4.0), I. Quickley (-2.5)")
+    player_notes = []
+    for _, row in team_inj.iterrows():
+        short_name = row['PLAYER_NAME'].split()[-1] # Last name
+        player_notes.append(f"{short_name} (-{row['POINT_IMPACT']:.1f})")
+    
+    notes_str = ", ".join(player_notes)
+    return total_deduction, notes_str
+
+def generate_projections():
+    print("Starting Daily Projections Engine (Player-Adjusted)...")
+    todays_games = get_todays_games()
     if todays_games.empty:
         print("No games scheduled for today.")
         return
@@ -131,6 +136,10 @@ def generate_projections():
         print("Historical gamelogs missing.")
         return
     history_df = pd.read_csv(data_path)
+    
+    # Load today's injuries
+    inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
+    injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
     with open(config.MODELS_DIR / 'model_home.pkl', 'rb') as f:
         model_home = pickle.load(f)
@@ -143,13 +152,14 @@ def generate_projections():
         away_feats = get_current_team_features(game['AWAY_TEAM'], history_df, game['GAME_DATE'])
         
         if not home_feats or not away_feats:
-            print(f"Skipping {game['AWAY_TEAM']} @ {game['HOME_TEAM']} due to missing features.")
             continue
             
         m = {
             'GAME_DATE': game['GAME_DATE'],
             'GAME_ID': game['GAME_ID'],
-            'MATCHUP': f"{game['AWAY_TEAM']} @ {game['HOME_TEAM']}"
+            'MATCHUP': f"{game['AWAY_TEAM']} @ {game['HOME_TEAM']}",
+            'HOME_TEAM': game['HOME_TEAM'],
+            'AWAY_TEAM': game['AWAY_TEAM']
         }
         for k, v in home_feats.items():
             m[f"HOME_{k}"] = v
@@ -168,19 +178,40 @@ def generate_projections():
     ]
     
     X_today = pred_df[feature_cols]
-    pred_df['PROJ_HOME_PTS'] = model_home.predict(X_today).round(1)
-    pred_df['PROJ_AWAY_PTS'] = model_away.predict(X_today).round(1)
+    raw_home_pts = model_home.predict(X_today)
+    raw_away_pts = model_away.predict(X_today)
+    
+    # Apply Roster & Injury Adjustments
+    adj_home_pts, adj_away_pts, injury_summaries = [], [], []
+    for i, row in pred_df.iterrows():
+        home_deduction, home_notes = get_injury_impact(row['HOME_TEAM'], injuries_df)
+        away_deduction, away_notes = get_injury_impact(row['AWAY_TEAM'], injuries_df)
+        
+        adj_home_pts.append(round(raw_home_pts[i] - home_deduction, 1))
+        adj_away_pts.append(round(raw_away_pts[i] - away_deduction, 1))
+        
+        summary_parts = []
+        if away_notes:
+            summary_parts.append(f"{row['AWAY_TEAM']}: {away_notes}")
+        if home_notes:
+            summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
+            
+        injury_summaries.append(" | ".join(summary_parts) if summary_parts else "None")
+        
+    pred_df['PROJ_HOME_PTS'] = adj_home_pts
+    pred_df['PROJ_AWAY_PTS'] = adj_away_pts
     pred_df['PROJ_TOTAL'] = (pred_df['PROJ_HOME_PTS'] + pred_df['PROJ_AWAY_PTS']).round(1)
     pred_df['PROJ_SPREAD'] = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS']).round(1)
+    pred_df['INJURY_NOTES'] = injury_summaries
     
     # Outright Win Probabilities via Normal Distribution
     pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
     pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
     
-    output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB']]
+    output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES']]
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Projections generated successfully for all {len(output)} games.")
+    print(f"Player-adjusted projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
