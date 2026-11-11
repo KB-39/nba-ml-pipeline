@@ -1,0 +1,46 @@
+name: NBA ML Daily Pipeline
+
+on:
+  schedule:
+    # Runs at 14:00 UTC (8:00 AM Central Time) every single day
+    - cron: '0 14 * * *'
+  workflow_dispatch: 
+    # Allows you to press a button and run it manually anytime
+
+jobs:
+  daily-nba-run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Lets GitHub save the reports back to your repo
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Machine Learning Pipeline
+        run: |
+          python dataset.py
+          python features.py
+          python model.py
+          python project.py
+          python forward_log.py
+          python signals.py
+
+      - name: Commit and Push Daily Updates
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ reports/ models/
+          git commit -m "Automated Run: Daily NBA Projections & Logs" || echo "No changes to commit"
+          git push
