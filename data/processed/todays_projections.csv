@@ -1,11 +1,11 @@
 GAME_DATE,GAME_ID,MATCHUP,PROJ_AWAY_PTS,PROJ_HOME_PTS,PROJ_TOTAL,PROJ_SPREAD,AWAY_WIN_PROB,HOME_WIN_PROB,INJURY_NOTES
-2026-11-11,401909966,WAS @ IND,106.0,107.4,213.4,1.4,45.5,54.5,"WAS: Vukcevic (-1.2), Beekman (-1.2), Champagnie (-1.2), Watkins (-1.2) | IND: Haliburton (-4.0), Furphy (-1.2), Sheppard (-1.2)"
-2026-11-11,401909967,CLE @ NYK,107.5,110.1,217.6,2.6,41.8,58.2,"CLE: Merrill (-1.2), Tyson (-1.2) | NYK: Hart (-1.2)"
-2026-11-11,401909968,BOS @ TOR,114.8,108.2,223.0,-6.6,70.1,29.9,"BOS: George (-1.2) | TOR: Jackson-Davis (-1.2), Barnes (-4.0), Leonard (-4.5), Bittle (-1.2)"
-2026-11-11,401909969,SAS @ CHI,111.6,115.9,227.5,4.3,36.5,63.5,"SAS: Harris (-1.2), Quaintance (-1.2) | CHI: Awaka (-1.2)"
-2026-11-11,401909970,DEN @ MEM,112.7,111.0,223.7,-1.7,55.4,44.6,"DEN: Strawther (-1.2) | MEM: Jr. (-1.2), Post (-1.2), Saunders (-1.2)"
-2026-11-11,401909971,LAL @ MIL,109.3,112.9,222.2,3.6,38.7,61.3,LAL: Grimes (-1.2) | MIL: Turner (-1.2)
-2026-11-11,401909972,BKN @ NOP,109.9,107.9,217.8,-2.0,56.4,43.6,"BKN: Traore (-1.2), Jr. (-1.2) | NOP: Mathurin (-1.2), III (-1.2), Watford (-1.2), Missi (-1.2)"
-2026-11-11,401909973,ORL @ UTA,106.5,107.2,213.7,0.7,47.8,52.2,"ORL: Suggs (-1.2), Isaac (-1.2), Banchero (-4.0), Penda (-1.2), Nelson (-1.2) | UTA: Markkanen (-3.5), Nurkic (-1.2), Jr. (-3.5)"
-2026-11-11,401909974,GSW @ HOU,102.7,112.8,215.5,10.1,21.0,79.0,"GSW: II (-1.2), Williams (-1.2), Porzingis (-3.0), Moody (-1.2), III (-1.2) | HOU: Capela (-1.2), Adams (-1.2)"
-2026-11-11,401909975,OKC @ POR,99.5,105.0,204.5,5.5,33.0,67.0,"OKC: Williams (-1.2), Mitchell (-1.2), Sorber (-1.2), Wallace (-1.2), Holmgren (-3.5), Williams (-3.0) | POR: Youngblood (-1.2), Krejci (-1.2), Morant (-4.0), Sharpe (-1.2)"
+2026-11-11,401909966,WAS @ IND,106.0,107.4,213.4,1.4,45.5,54.5,"WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2)"
+2026-11-11,401909967,CLE @ NYK,107.5,110.1,217.6,2.6,41.8,58.2,"CLE: S. Merrill (-1.2), J. Tyson (-1.2) ; NYK: J. Hart (-1.2)"
+2026-11-11,401909968,BOS @ TOR,114.8,108.2,223.0,-6.6,70.1,29.9,"BOS: P. George (-1.2) ; TOR: T. Jackson-Davis (-1.2), S. Barnes (-4.0), K. Leonard (-4.5), N. Bittle (-1.2)"
+2026-11-11,401909969,SAS @ CHI,111.6,115.9,227.5,4.3,36.5,63.5,"SAS: T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: T. Awaka (-1.2)"
+2026-11-11,401909970,DEN @ MEM,112.7,111.0,223.7,-1.7,55.4,44.6,"DEN: J. Strawther (-1.2) ; MEM: S. Jr. (-1.2), Q. Post (-1.2), R. Saunders (-1.2)"
+2026-11-11,401909971,LAL @ MIL,109.3,112.9,222.2,3.6,38.7,61.3,LAL: Q. Grimes (-1.2) ; MIL: M. Turner (-1.2)
+2026-11-11,401909972,BKN @ NOP,109.9,107.9,217.8,-2.0,56.4,43.6,"BKN: N. Traore (-1.2), M. Jr. (-1.2) ; NOP: B. Mathurin (-1.2), T. III (-1.2), T. Watford (-1.2), Y. Missi (-1.2)"
+2026-11-11,401909973,ORL @ UTA,106.5,107.2,213.7,0.7,47.8,52.2,"ORL: J. Suggs (-1.2), J. Isaac (-1.2), P. Banchero (-4.0), N. Penda (-1.2), I. Nelson (-1.2) ; UTA: L. Markkanen (-3.5), J. Nurkic (-1.2), J. Jr. (-3.5)"
+2026-11-11,401909974,GSW @ HOU,102.7,112.8,215.5,10.1,21.0,79.0,"GSW: G. II (-1.2), B. Williams (-1.2), K. Porzingis (-3.0), M. Moody (-1.2), J. III (-1.2) ; HOU: C. Capela (-1.2), S. Adams (-1.2)"
+2026-11-11,401909975,OKC @ POR,99.5,105.0,204.5,5.5,33.0,67.0,"OKC: J. Williams (-1.2), A. Mitchell (-1.2), T. Sorber (-1.2), C. Wallace (-1.2), C. Holmgren (-3.5), J. Williams (-3.0) ; POR: C. Youngblood (-1.2), V. Krejci (-1.2), J. Morant (-4.0), S. Sharpe (-1.2)"

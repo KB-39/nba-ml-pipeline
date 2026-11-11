@@ -23,15 +23,15 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **WAS @ IND** | WAS: Vukcevic (-1.2), Beekman (-1.2), Champagnie (-1.2), Watkins (-1.2) | IND: Haliburton (-4.0), Furphy (-1.2), Sheppard (-1.2) |
-| **CLE @ NYK** | CLE: Merrill (-1.2), Tyson (-1.2) | NYK: Hart (-1.2) |
-| **BOS @ TOR** | BOS: George (-1.2) | TOR: Jackson-Davis (-1.2), Barnes (-4.0), Leonard (-4.5), Bittle (-1.2) |
-| **SAS @ CHI** | SAS: Harris (-1.2), Quaintance (-1.2) | CHI: Awaka (-1.2) |
-| **DEN @ MEM** | DEN: Strawther (-1.2) | MEM: Jr. (-1.2), Post (-1.2), Saunders (-1.2) |
-| **LAL @ MIL** | LAL: Grimes (-1.2) | MIL: Turner (-1.2) |
-| **BKN @ NOP** | BKN: Traore (-1.2), Jr. (-1.2) | NOP: Mathurin (-1.2), III (-1.2), Watford (-1.2), Missi (-1.2) |
-| **ORL @ UTA** | ORL: Suggs (-1.2), Isaac (-1.2), Banchero (-4.0), Penda (-1.2), Nelson (-1.2) | UTA: Markkanen (-3.5), Nurkic (-1.2), Jr. (-3.5) |
-| **GSW @ HOU** | GSW: II (-1.2), Williams (-1.2), Porzingis (-3.0), Moody (-1.2), III (-1.2) | HOU: Capela (-1.2), Adams (-1.2) |
-| **OKC @ POR** | OKC: Williams (-1.2), Mitchell (-1.2), Sorber (-1.2), Wallace (-1.2), Holmgren (-3.5), Williams (-3.0) | POR: Youngblood (-1.2), Krejci (-1.2), Morant (-4.0), Sharpe (-1.2) |
+| **WAS @ IND** | WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2) |
+| **CLE @ NYK** | CLE: S. Merrill (-1.2), J. Tyson (-1.2) ; NYK: J. Hart (-1.2) |
+| **BOS @ TOR** | BOS: P. George (-1.2) ; TOR: T. Jackson-Davis (-1.2), S. Barnes (-4.0), K. Leonard (-4.5), N. Bittle (-1.2) |
+| **SAS @ CHI** | SAS: T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: T. Awaka (-1.2) |
+| **DEN @ MEM** | DEN: J. Strawther (-1.2) ; MEM: S. Jr. (-1.2), Q. Post (-1.2), R. Saunders (-1.2) |
+| **LAL @ MIL** | LAL: Q. Grimes (-1.2) ; MIL: M. Turner (-1.2) |
+| **BKN @ NOP** | BKN: N. Traore (-1.2), M. Jr. (-1.2) ; NOP: B. Mathurin (-1.2), T. III (-1.2), T. Watford (-1.2), Y. Missi (-1.2) |
+| **ORL @ UTA** | ORL: J. Suggs (-1.2), J. Isaac (-1.2), P. Banchero (-4.0), N. Penda (-1.2), I. Nelson (-1.2) ; UTA: L. Markkanen (-3.5), J. Nurkic (-1.2), J. Jr. (-3.5) |
+| **GSW @ HOU** | GSW: G. II (-1.2), B. Williams (-1.2), K. Porzingis (-3.0), M. Moody (-1.2), J. III (-1.2) ; HOU: C. Capela (-1.2), S. Adams (-1.2) |
+| **OKC @ POR** | OKC: J. Williams (-1.2), A. Mitchell (-1.2), T. Sorber (-1.2), C. Wallace (-1.2), C. Holmgren (-3.5), J. Williams (-3.0) ; POR: C. Youngblood (-1.2), V. Krejci (-1.2), J. Morant (-4.0), S. Sharpe (-1.2) |
 
 ---
