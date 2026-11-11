@@ -1,8 +1,8 @@
 GAME_DATE,GAME_ID,MATCHUP,PROJ_AWAY_PTS,PROJ_HOME_PTS,PROJ_TOTAL,PROJ_SPREAD,AWAY_WIN_PROB,HOME_WIN_PROB,INJURY_NOTES
 2026-11-11,401909966,WAS @ IND,106.0,107.4,213.4,1.4,45.5,54.5,"WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2)"
-2026-11-11,401909967,CLE @ NYK,107.5,110.1,217.6,2.6,41.8,58.2,"CLE: S. Merrill (-1.2), J. Tyson (-1.2) ; NYK: J. Hart (-1.2)"
-2026-11-11,401909968,BOS @ TOR,114.8,108.2,223.0,-6.6,70.1,29.9,"BOS: P. George (-1.2) ; TOR: T. Jackson-Davis (-1.2), S. Barnes (-4.0), K. Leonard (-4.5), N. Bittle (-1.2)"
-2026-11-11,401909969,SAS @ CHI,111.6,115.9,227.5,4.3,36.5,63.5,"SAS: T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: T. Awaka (-1.2)"
+2026-11-11,401909967,CLE @ NYK,107.5,111.3,218.8,3.8,38.1,61.9,"CLE: S. Merrill (-1.2), J. Tyson (-1.2)"
+2026-11-11,401909968,BOS @ TOR,114.8,108.2,223.0,-6.6,70.1,29.9,"BOS: P. George (-1.2) ; TOR: K. Leonard (-4.5), T. Jackson-Davis (-1.2), S. Barnes (-4.0), N. Bittle (-1.2)"
+2026-11-11,401909969,SAS @ CHI,110.4,114.7,225.1,4.3,36.5,63.5,"SAS: D. Vassell (-1.2), T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: N. Powell (-1.2), T. Awaka (-1.2)"
 2026-11-11,401909970,DEN @ MEM,112.7,111.0,223.7,-1.7,55.4,44.6,"DEN: J. Strawther (-1.2) ; MEM: S. Jr. (-1.2), Q. Post (-1.2), R. Saunders (-1.2)"
 2026-11-11,401909971,LAL @ MIL,109.3,112.9,222.2,3.6,38.7,61.3,LAL: Q. Grimes (-1.2) ; MIL: M. Turner (-1.2)
 2026-11-11,401909972,BKN @ NOP,109.9,107.9,217.8,-2.0,56.4,43.6,"BKN: N. Traore (-1.2), M. Jr. (-1.2) ; NOP: B. Mathurin (-1.2), T. III (-1.2), T. Watford (-1.2), Y. Missi (-1.2)"

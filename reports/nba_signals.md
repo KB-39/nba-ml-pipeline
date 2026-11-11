@@ -8,9 +8,9 @@
 | Matchup | Fair Total | Proj. Final Score | Model Spread | Home Win % |
 | :--- | :---: | :---: | :---: | :---: |
 | **WAS @ IND** | 213.4 | 106.0 - 107.4 | Home +1.4 | 54.5% |
-| **CLE @ NYK** | 217.6 | 107.5 - 110.1 | Home +2.6 | 58.2% |
+| **CLE @ NYK** | 218.8 | 107.5 - 111.3 | Home +3.8 | 61.9% |
 | **BOS @ TOR** | 223.0 | 114.8 - 108.2 | Away +6.6 | 29.9% |
-| **SAS @ CHI** | 227.5 | 111.6 - 115.9 | Home +4.3 | 63.5% |
+| **SAS @ CHI** | 225.1 | 110.4 - 114.7 | Home +4.3 | 63.5% |
 | **DEN @ MEM** | 223.7 | 112.7 - 111.0 | Away +1.7 | 44.6% |
 | **LAL @ MIL** | 222.2 | 109.3 - 112.9 | Home +3.6 | 61.3% |
 | **BKN @ NOP** | 217.8 | 109.9 - 107.9 | Away +2.0 | 43.6% |
@@ -24,9 +24,9 @@
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
 | **WAS @ IND** | WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2) |
-| **CLE @ NYK** | CLE: S. Merrill (-1.2), J. Tyson (-1.2) ; NYK: J. Hart (-1.2) |
-| **BOS @ TOR** | BOS: P. George (-1.2) ; TOR: T. Jackson-Davis (-1.2), S. Barnes (-4.0), K. Leonard (-4.5), N. Bittle (-1.2) |
-| **SAS @ CHI** | SAS: T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: T. Awaka (-1.2) |
+| **CLE @ NYK** | CLE: S. Merrill (-1.2), J. Tyson (-1.2) |
+| **BOS @ TOR** | BOS: P. George (-1.2) ; TOR: K. Leonard (-4.5), T. Jackson-Davis (-1.2), S. Barnes (-4.0), N. Bittle (-1.2) |
+| **SAS @ CHI** | SAS: D. Vassell (-1.2), T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: N. Powell (-1.2), T. Awaka (-1.2) |
 | **DEN @ MEM** | DEN: J. Strawther (-1.2) ; MEM: S. Jr. (-1.2), Q. Post (-1.2), R. Saunders (-1.2) |
 | **LAL @ MIL** | LAL: Q. Grimes (-1.2) ; MIL: M. Turner (-1.2) |
 | **BKN @ NOP** | BKN: N. Traore (-1.2), M. Jr. (-1.2) ; NOP: B. Mathurin (-1.2), T. III (-1.2), T. Watford (-1.2), Y. Missi (-1.2) |
