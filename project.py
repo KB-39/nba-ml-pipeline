@@ -116,8 +116,12 @@ def get_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, 
     
     player_notes = []
     for _, row in team_inj.iterrows():
-        short_name = row['PLAYER_NAME'].split()[-1]
-        player_notes.append(f"{short_name} (-{row['POINT_IMPACT']:.1f})")
+        parts = row['PLAYER_NAME'].split()
+        if len(parts) > 1:
+            display_name = f"{parts[0][0]}. {parts[-1]}" # e.g., "S. Barnes"
+        else:
+            display_name = row['PLAYER_NAME']
+        player_notes.append(f"{display_name} (-{row['POINT_IMPACT']:.1f})")
     
     return total_deduction, ", ".join(player_notes)
 
@@ -189,8 +193,8 @@ def generate_projections():
         if home_notes:
             summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
             
-        # Avoid the word 'None' so pandas does not convert to NaN
-        injury_summaries.append(" | ".join(summary_parts) if summary_parts else "Full Strength")
+        # We use a semicolon to prevent breaking the Markdown table columns!
+        injury_summaries.append(" ; ".join(summary_parts) if summary_parts else "Full Strength")
         
     pred_df['PROJ_HOME_PTS'] = adj_home_pts
     pred_df['PROJ_AWAY_PTS'] = adj_away_pts
