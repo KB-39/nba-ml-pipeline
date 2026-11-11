@@ -1,7 +1,7 @@
-# NBA Mathematical Projections
+# NBA Mathematical Projections (Injury-Adjusted)
 **Date:** Wednesday, November 11, 2026
 
-*Note: This is a pure mathematical model based on 10-game trailing efficiencies, pace, and rest advantages. No betting odds are used in these calculations.*
+*Note: This model uses 10-game trailing efficiencies and dynamically deducts points based on live player injury & rest reports. No betting odds are used in these calculations.*
 
 ## 🏀 Tonight's Matchups
 
@@ -17,5 +17,21 @@
 | **ORL @ UTA** | 230.7 | 115.3 - 115.4 | Home +0.1 | 50.3% |
 | **GSW @ HOU** | 225.7 | 110.5 - 115.2 | Home +4.7 | 64.7% |
 | **OKC @ POR** | 223.4 | 110.8 - 112.6 | Home +1.8 | 55.7% |
+
+---
+## 🚨 Active Injury Adjustments
+
+| Matchup | Sidelined Players & Point Impact |
+| :--- | :--- |
+| **WAS @ IND** | nan |
+| **CLE @ NYK** | nan |
+| **BOS @ TOR** | nan |
+| **SAS @ CHI** | nan |
+| **DEN @ MEM** | nan |
+| **LAL @ MIL** | nan |
+| **BKN @ NOP** | nan |
+| **ORL @ UTA** | nan |
+| **GSW @ HOU** | nan |
+| **OKC @ POR** | nan |
 
 ---
