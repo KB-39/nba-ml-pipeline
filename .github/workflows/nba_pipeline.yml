@@ -1,17 +1,20 @@
 name: NBA ML Daily Pipeline
 
 on:
+  # Triggers automatically whenever any code is saved or updated
+  push:
+    branches: [ main, master ]
+  # Automatically runs every single day at 8:00 AM Central (14:00 UTC)
   schedule:
-    # Runs at 14:00 UTC (8:00 AM Central Time) every single day
     - cron: '0 14 * * *'
+  # Retains manual button option
   workflow_dispatch: 
-    # Allows you to press a button and run it manually anytime
 
 jobs:
   daily-nba-run:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # Lets GitHub save the reports back to your repo
+      contents: write # Grants permissions to write reports back to the repo
 
     steps:
       - name: Checkout Repository
@@ -21,7 +24,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-          cache: 'pip'
 
       - name: Install Dependencies
         run: |
