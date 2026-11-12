@@ -1,11 +1,5 @@
 GAME_DATE,GAME_ID,MATCHUP,PROJ_AWAY_PTS,PROJ_HOME_PTS,PROJ_TOTAL,PROJ_SPREAD,AWAY_WIN_PROB,HOME_WIN_PROB,INJURY_NOTES
-2026-11-12,401909966,WAS @ IND,105.9,108.0,213.9,2.1,43.3,56.7,"WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2)"
-2026-11-12,401909967,CLE @ NYK,108.5,111.2,219.7,2.7,41.4,58.6,CLE: S. Merrill (-1.2)
-2026-11-12,401909968,BOS @ TOR,114.6,108.2,222.8,-6.4,69.6,30.4,"BOS: P. George (-1.2) ; TOR: T. Jackson-Davis (-1.2), K. Leonard (-4.5), S. Barnes (-4.0), N. Bittle (-1.2)"
-2026-11-12,401909969,SAS @ CHI,110.5,113.9,224.4,3.4,39.3,60.7,"SAS: D. Vassell (-1.2), T. Harris (-1.2), J. Quaintance (-1.2) ; CHI: D. Swain (-1.2), N. Powell (-1.2), T. Awaka (-1.2)"
-2026-11-12,401909970,DEN @ MEM,112.9,111.8,224.7,-1.1,53.5,46.5,"DEN: J. Strawther (-1.2) ; MEM: S. Jr. (-1.2), Q. Post (-1.2), R. Saunders (-1.2)"
-2026-11-12,401909971,LAL @ MIL,108.2,113.1,221.3,4.9,34.8,65.2,"LAL: A. Reaves (-1.2), Q. Grimes (-1.2) ; MIL: M. Turner (-1.2)"
-2026-11-12,401909972,BKN @ NOP,109.7,108.9,218.6,-0.8,52.6,47.4,"BKN: N. Traore (-1.2), M. Jr. (-1.2) ; NOP: T. III (-1.2), B. Mathurin (-1.2), T. Watford (-1.2), Y. Missi (-1.2)"
-2026-11-12,401909973,ORL @ UTA,104.3,107.5,211.8,3.2,39.9,60.1,"ORL: T. Silva (-1.2), J. Cain (-1.2), J. Suggs (-1.2), J. Isaac (-1.2), P. Banchero (-4.0), N. Penda (-1.2), I. Nelson (-1.2) ; UTA: L. Markkanen (-3.5), J. Nurkic (-1.2), J. Jr. (-3.5)"
-2026-11-12,401909974,GSW @ HOU,102.4,113.1,215.5,10.7,19.6,80.4,"GSW: G. II (-1.2), B. Williams (-1.2), K. Porzingis (-3.0), M. Moody (-1.2), J. III (-1.2) ; HOU: C. Capela (-1.2), S. Adams (-1.2)"
-2026-11-12,401909975,OKC @ POR,100.4,105.7,206.1,5.3,33.6,66.4,"OKC: J. Williams (-1.2), A. Mitchell (-1.2), T. Sorber (-1.2), C. Wallace (-1.2), C. Holmgren (-3.5), J. Williams (-3.0) ; POR: C. Youngblood (-1.2), V. Krejci (-1.2), J. Morant (-4.0), S. Sharpe (-1.2)"
+2026-11-12,401909976,TOR @ PHI,107.6,115.8,223.4,8.2,25.6,74.4,"TOR: K. Leonard (-4.5), S. Barnes (-4.0), T. Jackson-Davis (-1.2), N. Bittle (-1.2) ; PHI: A. Bona (-1.2), D. Barlow (-1.2), A. Hukporti (-1.2)"
+2026-11-12,401909977,DET @ WAS,112.3,110.1,222.4,-2.2,57.0,43.0,"DET: I. Joe (-1.2), J. Duren (-1.2) ; WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2)"
+2026-11-12,401909978,DAL @ MIN,111.9,108.5,220.4,-3.4,60.7,39.3,"DAL: D. II (-1.2), T. Biberovic (-1.2), S. Larrea (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-1.2)"
+2026-11-12,401909979,CHA @ PHX,110.5,117.6,228.1,7.1,28.5,71.5,"CHA: G. Williams (-1.2), B. Miller (-1.2), K. Knueppel (-1.2), D. Schroder (-1.2) ; PHX: M. Williams (-1.2)"
