@@ -6,12 +6,10 @@ ATL,Henri Veesaar,OUT,1.2,veesaar was diagnosed with a torn right acl and is exp
 BOS,Paul George,OUT,1.2,"george (illness) has been ruled out for wednesday's game against toronto, taylor"
 BKN,Nolan Traore,OUT,1.2,"traore (calf) has been ruled out for wednesday's game against the pelicans, ian "
 BKN,Mikel Brown Jr.,OUT,1.2,brown has been ruled out for wednesday's game against the pelicans due to an ill
-CHA,Grant Williams,OUT,1.2,williams (hamstring) is listed as probable for thursday's game against the suns.
 CHA,Brandon Miller,OUT,1.2,miller (groin) is listed as out for thursday's game against phoenix.
 CHA,Kon Knueppel,OUT,1.2,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
 CHA,Dennis Schroder,OUT,1.2,schroder has been diagnosed with a left hamstring strain and will be reevaluated
 CHI,Dailyn Swain,OUT,1.2,swain (back) is out for wednesday's game against the spurs.
-CHI,Norman Powell,OUT,1.2,"powell (shoulder) won't play in wednesday's game against the spurs,joel lorenzi "
 CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for wednesday's game against the spurs.
 CLE,Sam Merrill,OUT,1.2,merrill (elbow) is listed as out for wednesday's game against the knicks.
 DAL,Dereck Lively II,OUT,1.2,lively (foot) is listed as out for thursday's game in minnesota.
@@ -20,6 +18,7 @@ DAL,Sergio de Larrea,OUT,1.2,de larrea (knee) has been ruled out for thursday's 
 DEN,Julian Strawther,OUT,1.2,strawther (knee) was diagnosed with a left knee sprain friday and will be re-eva
 DET,Isaiah Joe,OUT,1.2,joe (hip) is out for monday against the wizards.
 DET,Jalen Duren,OUT,1.2,duren (hamstring) has begun on-court activity and will be re-evaluated in two we
+GSW,Stephen Curry,OUT,5.0,curry has been diagnosed with an oblique abdominal tear and will be re-evaluated
 GSW,Gary Payton II,OUT,1.2,payton (knee) is out for wednesday's game against houston.
 GSW,Brandon Williams,OUT,1.2,"williams (hamstring) will miss at least one week, per anthony slater of espn.com"
 GSW,Kristaps Porzingis,OUT,3.0,porzingis announced on his social media that he's stepping away from basketball.
@@ -35,31 +34,32 @@ LAC,Brandon Ingram,OUT,3.0,"ingram (achilles) has been ruled out for tuesday's g
 LAC,Bradley Beal,OUT,1.2,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,OUT,1.2,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
 LAL,Quentin Grimes,OUT,1.2,grimes (finger) has been ruled out for wednesday's game against the bucks.
-MEM,Scotty Pippen Jr.,OUT,1.2,"pippen (back) remains out for wednesday's game against denver, michael wallace o"
 MEM,Quinten Post,OUT,1.2,post (concussion) has been ruled out for wednesday's game against the nuggets.
+MEM,Scotty Pippen Jr.,OUT,1.2,"pippen (back) remains out for wednesday's game against denver, michael wallace o"
 MEM,Richie Saunders,OUT,1.2,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
 MIL,Myles Turner,OUT,1.2,turner has been ruled out for wednesday's game against the lakers due to rest.
 MIN,Anthony Edwards,OUT,4.5,edwards underwent a successful arthroscopic procedure on his right knee thursday
 MIN,Donte DiVincenzo,OUT,1.2,divincenzo (achilles) remains confident that he'll return during the 2026-27 sea
-NOP,Trey Murphy III,OUT,1.2,murphy (knee) is listed as out for wednesday's game against the nets.
-NOP,Bennedict Mathurin,OUT,1.2,mathurin has been ruled out for wednesday's game against the nets due to a right
-NOP,Trendon Watford,OUT,1.2,watford (ankle) is out for wednesday's game against the nets.
-NOP,Yves Missi,OUT,1.2,missi (knee) is out for friday's game against minnesota.
-OKC,Jaylin Williams,OUT,1.2,williams (back) has been ruled out for wednesday's game against portland and rem
+NOP,Bryce McGowens,OUT,1.2,mcgowens (elbow) is listed as doubtful for friday's game against the grizzlies.
+NOP,Trendon Watford,OUT,1.2,watford (ankle) is listed as out for friday's game against the grizzlies.
+NOP,Bennedict Mathurin,OUT,1.2,mathurin (thumb) is listed as doubtful for friday's game against memphis.
+NOP,Yves Missi,OUT,1.2,missi (knee) is listed as doubtful for friday's game against the grizzlies.
+NOP,Trey Murphy III,OUT,1.2,murphy (knee) is listed as doubtful for friday's game against the grizzlies.
 OKC,Ajay Mitchell,OUT,1.2,mitchell has been ruled out for wednesday's game against the trail blazers due t
+OKC,Jaylin Williams,OUT,1.2,williams (back) has been ruled out for wednesday's game against portland and rem
 OKC,Thomas Sorber,OUT,1.2,sorber (knee) is out for wednesday's game against the cavaliers.
 OKC,Cason Wallace,OUT,1.2,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
 OKC,Chet Holmgren,OUT,3.5,holmgren underwent a biological treatment friday to address a small patellar ten
 OKC,Jalen Williams,OUT,3.0,"williams (leg) underwent successful surgery wednesday to ""address a fractured le"
-ORL,Tristan da Silva,OUT,1.2,da silva (calf) is listed as out for wednesday's game versus the jazz.
 ORL,Jamal Cain,OUT,1.2,cain (shoulder) is out for wednesday's game in utah.
 ORL,Jalen Suggs,OUT,1.2,suggs (knee) has been ruled out for tuesday's game against the kings.
 ORL,Jonathan Isaac,OUT,1.2,isaac (knee) is out for tuesday's game against sacramento.
 ORL,Paolo Banchero,OUT,4.0,banchero is expected to be sidelined for the next four-to-six weeks due to a rig
 ORL,Noah Penda,OUT,1.2,"penda was diagnosed with a partially torn right hamstring saturday, jason beede "
 ORL,Izaiyah Nelson,OUT,1.2,team president jeff weltman said monday that nelson (ankle) remains about a mont
-PHI,Adem Bona,OUT,1.2,"bona (back) is out for thursday's game against the raptors, kyle neubeck of allp"
-PHI,Dominick Barlow,OUT,1.2,head coach nick nurse said wednesday that barlow (back) likely needs another 10-
+PHI,LeBron James,OUT,4.5,james (back) is out for thursday's game against toronto.
+PHI,Dominick Barlow,OUT,1.2,barlow (back) participated in thursday's shootaround but doesn't have a timeline
+PHI,Adem Bona,OUT,1.2,bona (back) will be re-evaluated in approximately one week after seeing a specia
 PHI,Ariel Hukporti,OUT,1.2,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,OUT,1.2,williams underwent surgery thursday to repair a torn labrum in his left shoulder
 POR,Chris Youngblood,OUT,1.2,youngblood has been ruled out for wednesday's game against the thunder.
@@ -70,10 +70,11 @@ SAS,Tobias Harris,OUT,1.2,"harris (calf) is out for wednesday's game against chi
 SAS,Jayden Quaintance,OUT,1.2,quaintance has been around the team but has not yet been cleared for basketball 
 SAC,Maxime Raynaud,OUT,1.2,raynaud (knee) has been ruled out for tuesday's game against orlando.
 SAC,Ben Simmons,OUT,1.2,simmons underwent successful surgery tuesday to repair a torn right achilles ten
-TOR,Trayce Jackson-Davis,OUT,1.2,jackson-davis (illness) has been ruled out for wednesday's game against the celt
+TOR,Trayce Jackson-Davis,OUT,1.2,jackson-davis is out for thursday's game against the 76ers due to an illness.
+TOR,Scottie Barnes,OUT,4.0,barnes (groin) is out for thursday's game against philadelphia.
 TOR,Kawhi Leonard,OUT,4.5,head coach darko rajakovic said wednesday that leonard (knee) is doing individua
-TOR,Scottie Barnes,OUT,4.0,barnes (groin) is out for wednesday's game against boston.
 TOR,Nate Bittle,OUT,1.2,bittle (foot) is listed as out for monday's game against memphis.
+UTA,Trey Alexander,OUT,1.2,alexander won't play wednesday against the grizzlies due to a left knee bone bru
 UTA,Lauri Markkanen,OUT,3.5,markkanen has been diagnosed with a non-displaced fracture in his right hand and
 UTA,Jusuf Nurkic,OUT,1.2,nurkic (toe) has begun participating in on-court activities as he continues reco
 UTA,Jaren Jackson Jr.,OUT,3.5,jackson has been diagnosed with a torn mcl in his right knee and will be sidelin
