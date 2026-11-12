@@ -103,30 +103,44 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
         'DAYS_REST': days_rest
     }
 
-def get_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """
+    Calculates missing player deductions using Diminishing Marginal Returns:
+    - 1st player: 100% impact
+    - 2nd player: 75% impact
+    - 3rd player: 50% impact
+    - 4th+ players: 15% impact
+    This prevents deep-bench reserves from artificially cratering team totals.
+    """
     if injuries_df.empty:
         return 0.0, ""
     
-    team_inj = injuries_df[injuries_df['TEAM_ABBREVIATION'] == team_abb]
+    team_inj = injuries_df[injuries_df['TEAM_ABBREVIATION'] == team_abb].copy()
     if team_inj.empty:
         return 0.0, ""
         
-    # Cap total missing player penalty at 12.0 points max
-    total_deduction = min(float(team_inj['POINT_IMPACT'].sum()), 12.0)
+    # Sort by highest impact first
+    team_inj = team_inj.sort_values(by='POINT_IMPACT', ascending=False).reset_index(drop=True)
     
+    weights = [1.00, 0.75, 0.50]
+    total_deduction = 0.0
     player_notes = []
-    for _, row in team_inj.iterrows():
+    
+    for idx, row in team_inj.iterrows():
+        weight = weights[idx] if idx < len(weights) else 0.15
+        weighted_impact = row['POINT_IMPACT'] * weight
+        total_deduction += weighted_impact
+        
         parts = row['PLAYER_NAME'].split()
-        if len(parts) > 1:
-            display_name = f"{parts[0][0]}. {parts[-1]}" # e.g., "S. Barnes"
-        else:
-            display_name = row['PLAYER_NAME']
+        display_name = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else row['PLAYER_NAME']
         player_notes.append(f"{display_name} (-{row['POINT_IMPACT']:.1f})")
     
-    return total_deduction, ", ".join(player_notes)
+    # Cap total team offensive penalty at 9.5 points max
+    final_deduction = min(round(total_deduction, 1), 9.5)
+    return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (Player-Adjusted)...")
+    print("Starting Daily Projections Engine (Two-Way Injury Tuned)...")
     todays_games = get_todays_games()
     if todays_games.empty:
         print("No games scheduled today.")
@@ -181,11 +195,17 @@ def generate_projections():
     
     adj_home_pts, adj_away_pts, injury_summaries = [], [], []
     for i, row in pred_df.iterrows():
-        home_deduction, home_notes = get_injury_impact(row['HOME_TEAM'], injuries_df)
-        away_deduction, away_notes = get_injury_impact(row['AWAY_TEAM'], injuries_df)
+        home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
+        away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        adj_home_pts.append(round(raw_home_pts[i] - home_deduction, 1))
-        adj_away_pts.append(round(raw_away_pts[i] - away_deduction, 1))
+        # TWO-WAY DEFENSIVE LEAKAGE ADJUSTMENT:
+        # 1. Injured team loses points
+        # 2. Opponent gains 35% of that penalty because the injured team's defense is weaker
+        net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.35)
+        net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.35)
+        
+        adj_home_pts.append(round(net_home, 1))
+        adj_away_pts.append(round(net_away, 1))
         
         summary_parts = []
         if away_notes:
@@ -193,7 +213,6 @@ def generate_projections():
         if home_notes:
             summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
             
-        # We use a semicolon to prevent breaking the Markdown table columns!
         injury_summaries.append(" ; ".join(summary_parts) if summary_parts else "Full Strength")
         
     pred_df['PROJ_HOME_PTS'] = adj_home_pts
@@ -208,7 +227,7 @@ def generate_projections():
     output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES']]
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Projections generated for {len(output)} games.")
+    print(f"Two-Way Tuned Projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
