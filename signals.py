@@ -1,15 +1,19 @@
 import pandas as pd
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import config
 
+TIMEZONE_ET = ZoneInfo("America/New_York")
+
 def generate_signals_report():
-    print("Generating Daily Signals Markdown Report (With Benchmark Comparisons)...")
+    print("Generating Daily Signals Markdown Report...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
-    today_str = datetime.now().strftime('%A, %B %d, %Y')
+    # Strictly format date in US Eastern Time
+    today_str = datetime.now(TIMEZONE_ET).strftime('%A, %B %d, %Y')
     
     with open(report_path, "w") as f:
         f.write(f"# NBA Mathematical Projections vs. Market Benchmarks\n")
@@ -34,10 +38,10 @@ def generate_signals_report():
             score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
             model_total = f"{row['PROJ_TOTAL']:.1f}"
             
-            # Book Total & Edge formatting
-            if pd.notna(row['BOOK_TOTAL']):
+            # Format Book Total & Edge
+            if pd.notna(row.get('BOOK_TOTAL')):
                 book_tot = f"{row['BOOK_TOTAL']:.1f}"
-                edge_val = row['TOTAL_EDGE']
+                edge_val = row.get('TOTAL_EDGE', 0.0)
                 if edge_val > 0:
                     tot_edge = f"Over +{edge_val:.1f}"
                 elif edge_val < 0:
@@ -45,10 +49,10 @@ def generate_signals_report():
                 else:
                     tot_edge = "0.0"
             else:
-                book_tot = "N/A"
+                book_tot = "N/A (Pre-Tip)"
                 tot_edge = "N/A"
                 
-            # Model Spread formatting (Home margin)
+            # Model Spread formatting
             if row['PROJ_SPREAD'] > 0:
                 mod_spread = f"Home +{row['PROJ_SPREAD']:.1f}"
             elif row['PROJ_SPREAD'] < 0:
@@ -57,10 +61,11 @@ def generate_signals_report():
                 mod_spread = "PK"
                 
             # Book Spread formatting
-            book_spread = str(row['BOOK_SPREAD_STR'])
+            raw_b_spread = str(row.get('BOOK_SPREAD_STR', 'N/A'))
+            book_spread = "N/A" if raw_b_spread in ['nan', 'None'] else raw_b_spread
             
             # Spread Edge formatting
-            if pd.notna(row['SPREAD_EDGE']):
+            if pd.notna(row.get('SPREAD_EDGE')):
                 sp_edge = f"{row['SPREAD_EDGE']:+.1f}"
             else:
                 sp_edge = "N/A"
@@ -71,7 +76,6 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # Section for Sidelined Key Players
         f.write("## 🚨 Active Injury Adjustments\n\n")
         f.write("| Matchup | Sidelined Players & Point Impact |\n")
         f.write("| :--- | :--- |\n")
