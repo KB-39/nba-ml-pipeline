@@ -3,11 +3,15 @@ import numpy as np
 import pickle
 import requests
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from scipy.stats import norm
 import config
 
 NBA_SPREAD_SD = 12.5
 NBA_TOTAL_SD = 14.0
+
+# Lock pipeline to US Eastern Time so UTC never rolls the date over prematurely
+TIMEZONE_ET = ZoneInfo("America/New_York")
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
@@ -28,11 +32,7 @@ def normalize_team(abb: str) -> str:
     return TEAM_ABBR_MAP.get(clean, clean)
 
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
-    """
-    Parses ESPN consensus spread string (e.g. 'MIN -3.5' or 'EVEN')
-    into Home Spread Margin (positive means Home is favored).
-    """
-    if not details or details in ['EVEN', 'PK', 'N/A']:
+    if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
         return 0.0, "PK"
         
     parts = str(details).strip().split()
@@ -48,14 +48,8 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
             pass
     return 0.0, str(details)
 
-def get_todays_games():
-    """
-    Fetches today's games along with consensus benchmark lines (Over/Under & Spread)
-    from ESPN's free scoreboard feed.
-    """
-    today_str = datetime.now().strftime('%Y-%m-%d')
+def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
-    
     url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
     try:
         r = requests.get(url, timeout=10)
@@ -68,7 +62,6 @@ def get_todays_games():
                 home = normalize_team(home_raw)
                 away = normalize_team(away_raw)
                 
-                # Extract consensus book benchmark lines (Zero odds/moneyline)
                 odds_list = comp.get('odds', [])
                 book_total = np.nan
                 book_spread_str = "N/A"
@@ -155,10 +148,14 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (With Book Line Benchmarks)...")
-    todays_games = get_todays_games()
+    print("Starting Daily Projections Engine (Timezone & Lines Locked)...")
+    
+    # 1. Strictly use US Eastern Time
+    today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
+    todays_games = get_todays_games(today_str)
+    
     if todays_games.empty:
-        print("No games scheduled today.")
+        print(f"No games found for {today_str}.")
         return
         
     data_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
@@ -169,6 +166,22 @@ def generate_projections():
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
+    # 2. Sticky Odds Logic: If pre-game lines were already captured today, don't overwrite with N/A after tip-off
+    out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
+    existing_lines = {}
+    if out_path.exists():
+        try:
+            old_df = pd.read_csv(out_path)
+            for _, r in old_df.iterrows():
+                if pd.notna(r.get('BOOK_TOTAL')):
+                    existing_lines[r['MATCHUP']] = {
+                        'BOOK_TOTAL': r['BOOK_TOTAL'],
+                        'BOOK_SPREAD_STR': r.get('BOOK_SPREAD_STR', 'N/A'),
+                        'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0)
+                    }
+        except Exception:
+            pass
+
     with open(config.MODELS_DIR / 'model_home.pkl', 'rb') as f:
         model_home = pickle.load(f)
     with open(config.MODELS_DIR / 'model_away.pkl', 'rb') as f:
@@ -176,21 +189,32 @@ def generate_projections():
         
     matchups = []
     for _, game in todays_games.iterrows():
-        home_feats = get_current_team_features(game['HOME_TEAM'], history_df, game['GAME_DATE'])
-        away_feats = get_current_team_features(game['AWAY_TEAM'], history_df, game['GAME_DATE'])
+        matchup_str = f"{game['AWAY_TEAM']} @ {game['HOME_TEAM']}"
+        home_feats = get_current_team_features(game['HOME_TEAM'], history_df, today_str)
+        away_feats = get_current_team_features(game['AWAY_TEAM'], history_df, today_str)
         
         if not home_feats or not away_feats:
             continue
             
+        # Use fresh lines if available; otherwise fall back to sticky saved lines
+        b_tot = game['BOOK_TOTAL']
+        b_spd_str = game['BOOK_SPREAD_STR']
+        b_spd_val = game['BOOK_HOME_SPREAD']
+        
+        if pd.isna(b_tot) and matchup_str in existing_lines:
+            b_tot = existing_lines[matchup_str]['BOOK_TOTAL']
+            b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
+            b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
+            
         m = {
-            'GAME_DATE': game['GAME_DATE'],
+            'GAME_DATE': today_str,
             'GAME_ID': game['GAME_ID'],
-            'MATCHUP': f"{game['AWAY_TEAM']} @ {game['HOME_TEAM']}",
+            'MATCHUP': matchup_str,
             'HOME_TEAM': game['HOME_TEAM'],
             'AWAY_TEAM': game['AWAY_TEAM'],
-            'BOOK_TOTAL': game['BOOK_TOTAL'],
-            'BOOK_SPREAD_STR': game['BOOK_SPREAD_STR'],
-            'BOOK_HOME_SPREAD': game['BOOK_HOME_SPREAD']
+            'BOOK_TOTAL': b_tot,
+            'BOOK_SPREAD_STR': b_spd_str,
+            'BOOK_HOME_SPREAD': b_spd_val
         }
         for k, v in home_feats.items():
             m[f"HOME_{k}"] = v
@@ -237,16 +261,15 @@ def generate_projections():
     pred_df['PROJ_SPREAD'] = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS']).round(1)
     pred_df['INJURY_NOTES'] = injury_summaries
     
-    # Calculate Discrepancy / Edge vs. Consensus Benchmark Lines
     pred_df['TOTAL_EDGE'] = np.where(
         pred_df['BOOK_TOTAL'].notna(),
         (pred_df['PROJ_TOTAL'] - pred_df['BOOK_TOTAL']).round(1),
         np.nan
     )
     pred_df['SPREAD_EDGE'] = np.where(
-        pred_df['BOOK_SPREAD_STR'] != 'N/A',
-        (pred_df['PROJ_SPREAD'] - pred_df['BOOK_HOME_SPREAD']).round(1),
-        np.nan
+        pred_df['BOOK_SPREAD_STR'].isin(['N/A', 'nan']),
+        np.nan,
+        (pred_df['PROJ_SPREAD'] - pred_df['BOOK_HOME_SPREAD']).round(1)
     )
     
     pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
@@ -256,11 +279,10 @@ def generate_projections():
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
         'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
         'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
-        'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
+        'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
-    out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Benchmark-integrated projections generated for {len(output)} games.")
+    print(f"Timezone & Line locked projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
