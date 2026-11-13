@@ -1,5 +1,5 @@
 # NBA Mathematical Projections (Injury-Adjusted)
-**Date:** Thursday, November 12, 2026
+**Date:** Friday, November 13, 2026
 
 *Note: This model uses 10-game trailing efficiencies and dynamically deducts points based on live player injury & rest reports. No betting odds are used in these calculations.*
 
@@ -7,10 +7,10 @@
 
 | Matchup | Fair Total | Proj. Final Score | Model Spread | Home Win % |
 | :--- | :---: | :---: | :---: | :---: |
-| **TOR @ PHI** | 221.1 | 108.8 - 112.3 | Home +3.5 | 61.0% |
-| **DET @ WAS** | 222.4 | 112.3 - 110.1 | Away +2.2 | 43.0% |
-| **DAL @ MIN** | 220.4 | 111.9 - 108.5 | Away +3.4 | 39.3% |
-| **CHA @ PHX** | 228.3 | 110.7 - 117.6 | Home +6.9 | 71.0% |
+| **TOR @ PHI** | 221.4 | 109.3 - 112.1 | Home +2.8 | 58.9% |
+| **DET @ WAS** | 223.7 | 111.9 - 111.8 | Away +0.1 | 49.7% |
+| **DAL @ MIN** | 220.9 | 112.1 - 108.8 | Away +3.3 | 39.6% |
+| **CHA @ PHX** | 228.1 | 110.5 - 117.6 | Home +7.1 | 71.5% |
 
 ---
 ## 🚨 Active Injury Adjustments
