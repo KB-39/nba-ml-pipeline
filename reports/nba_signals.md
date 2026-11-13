@@ -1,5 +1,5 @@
 # NBA Mathematical Projections vs. Market Benchmarks
-**Date:** Friday, November 13, 2026
+**Date:** Thursday, November 12, 2026
 
 *Note: Pure mathematical model based on 10-game trailing efficiencies, pace, and live two-way injury adjustments. Consensus lines are shown strictly as post-model benchmark comparisons. No odds are scraped or used in model training.*
 
@@ -7,10 +7,10 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **TOR @ PHI** | 109.3 - 112.1 | 221.4 | N/A | **N/A** | Home +2.8 | nan | **N/A** | 58.9% |
-| **DET @ WAS** | 112.0 - 111.6 | 223.6 | N/A | **N/A** | Away +0.4 | nan | **N/A** | 48.7% |
-| **DAL @ MIN** | 112.1 - 108.8 | 220.9 | N/A | **N/A** | Away +3.3 | nan | **N/A** | 39.6% |
-| **CHA @ PHX** | 110.5 - 117.6 | 228.1 | N/A | **N/A** | Home +7.1 | nan | **N/A** | 71.5% |
+| **TOR @ PHI** | 108.8 - 112.3 | 221.1 | N/A (Pre-Tip) | **N/A** | Home +3.5 | N/A | **N/A** | 61.0% |
+| **DET @ WAS** | 112.3 - 109.9 | 222.2 | N/A (Pre-Tip) | **N/A** | Away +2.4 | N/A | **N/A** | 42.4% |
+| **DAL @ MIN** | 111.9 - 108.5 | 220.4 | N/A (Pre-Tip) | **N/A** | Away +3.4 | N/A | **N/A** | 39.3% |
+| **CHA @ PHX** | 110.7 - 117.6 | 228.3 | N/A (Pre-Tip) | **N/A** | Home +6.9 | N/A | **N/A** | 71.0% |
 
 ---
 ## 🚨 Active Injury Adjustments
