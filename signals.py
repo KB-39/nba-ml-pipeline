@@ -3,7 +3,7 @@ from datetime import datetime
 import config
 
 def generate_signals_report():
-    print("Generating Daily Signals Markdown Report...")
+    print("Generating Daily Signals Markdown Report (With Benchmark Comparisons)...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -12,9 +12,9 @@ def generate_signals_report():
     today_str = datetime.now().strftime('%A, %B %d, %Y')
     
     with open(report_path, "w") as f:
-        f.write(f"# NBA Mathematical Projections (Injury-Adjusted)\n")
+        f.write(f"# NBA Mathematical Projections vs. Market Benchmarks\n")
         f.write(f"**Date:** {today_str}\n\n")
-        f.write("*Note: This model uses 10-game trailing efficiencies and dynamically deducts points based on live player injury & rest reports. No betting odds are used in these calculations.*\n\n")
+        f.write("*Note: Pure mathematical model based on 10-game trailing efficiencies, pace, and live two-way injury adjustments. Consensus lines are shown strictly as post-model benchmark comparisons. No odds are scraped or used in model training.*\n\n")
         
         if not todays_path.exists():
             f.write("### No games scheduled for today.\n")
@@ -25,24 +25,49 @@ def generate_signals_report():
             f.write("### No games scheduled for today.\n")
             return
             
-        f.write("## 🏀 Tonight's Matchups\n\n")
-        f.write("| Matchup | Fair Total | Proj. Final Score | Model Spread | Home Win % |\n")
-        f.write("| :--- | :---: | :---: | :---: | :---: |\n")
+        f.write("## 🏀 Matchup Projections & Market Benchmarks\n\n")
+        f.write("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |\n")
+        f.write("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
         
         for _, row in todays_df.iterrows():
             matchup = row['MATCHUP']
-            total = f"{row['PROJ_TOTAL']:.1f}"
             score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
+            model_total = f"{row['PROJ_TOTAL']:.1f}"
             
-            if row['PROJ_SPREAD'] > 0:
-                spread = f"Home +{row['PROJ_SPREAD']:.1f}"
-            elif row['PROJ_SPREAD'] < 0:
-                spread = f"Away +{abs(row['PROJ_SPREAD']):.1f}"
+            # Book Total & Edge formatting
+            if pd.notna(row['BOOK_TOTAL']):
+                book_tot = f"{row['BOOK_TOTAL']:.1f}"
+                edge_val = row['TOTAL_EDGE']
+                if edge_val > 0:
+                    tot_edge = f"Over +{edge_val:.1f}"
+                elif edge_val < 0:
+                    tot_edge = f"Under {edge_val:.1f}"
+                else:
+                    tot_edge = "0.0"
             else:
-                spread = "PK (0.0)"
+                book_tot = "N/A"
+                tot_edge = "N/A"
+                
+            # Model Spread formatting (Home margin)
+            if row['PROJ_SPREAD'] > 0:
+                mod_spread = f"Home +{row['PROJ_SPREAD']:.1f}"
+            elif row['PROJ_SPREAD'] < 0:
+                mod_spread = f"Away +{abs(row['PROJ_SPREAD']):.1f}"
+            else:
+                mod_spread = "PK"
+                
+            # Book Spread formatting
+            book_spread = str(row['BOOK_SPREAD_STR'])
+            
+            # Spread Edge formatting
+            if pd.notna(row['SPREAD_EDGE']):
+                sp_edge = f"{row['SPREAD_EDGE']:+.1f}"
+            else:
+                sp_edge = "N/A"
                 
             win_prob = f"{row['HOME_WIN_PROB']:.1f}%"
-            f.write(f"| **{matchup}** | {total} | {score} | {spread} | {win_prob} |\n")
+            
+            f.write(f"| **{matchup}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_spread} | {book_spread} | **{sp_edge}** | {win_prob} |\n")
             
         f.write("\n---\n")
         
