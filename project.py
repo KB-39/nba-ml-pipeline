@@ -27,34 +27,38 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
+    """
+    Parses ESPN consensus spread string (e.g. 'MIN -3.5' or 'EVEN')
+    into Home Spread Margin (positive means Home is favored).
+    """
+    if not details or details in ['EVEN', 'PK', 'N/A']:
+        return 0.0, "PK"
+        
+    parts = str(details).strip().split()
+    if len(parts) >= 2:
+        fav_team = normalize_team(parts[0])
+        try:
+            spread_val = abs(float(parts[1]))
+            if fav_team == home_team:
+                return spread_val, f"{home_team} -{spread_val:.1f}"
+            elif fav_team == away_team:
+                return -spread_val, f"{away_team} -{spread_val:.1f}"
+        except ValueError:
+            pass
+    return 0.0, str(details)
+
 def get_todays_games():
+    """
+    Fetches today's games along with consensus benchmark lines (Over/Under & Spread)
+    from ESPN's free scoreboard feed.
+    """
     today_str = datetime.now().strftime('%Y-%m-%d')
     games = []
     
-    # 1. Try NBA Official Live CDN
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
     try:
-        from nba_api.live.nba.endpoints import scoreboard
-        sb = scoreboard.ScoreBoard()
-        data = sb.get_dict().get('scoreboard', {}).get('games', [])
-        for g in data:
-            home = normalize_team(g.get('homeTeam', {}).get('teamTricode'))
-            away = normalize_team(g.get('awayTeam', {}).get('teamTricode'))
-            if home and away:
-                games.append({
-                    'GAME_DATE': today_str,
-                    'GAME_ID': str(g.get('gameId')),
-                    'HOME_TEAM': home,
-                    'AWAY_TEAM': away
-                })
-        if games:
-            return pd.DataFrame(games)
-    except Exception:
-        pass
-        
-    # 2. Open ESPN Scoreboard Feed
-    try:
-        url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
-        r = requests.get(url, timeout=5)
+        r = requests.get(url, timeout=10)
         if r.status_code == 200:
             events = r.json().get('events', [])
             for ev in events:
@@ -63,17 +67,38 @@ def get_todays_games():
                 away_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'away')['team'].get('abbreviation')
                 home = normalize_team(home_raw)
                 away = normalize_team(away_raw)
+                
+                # Extract consensus book benchmark lines (Zero odds/moneyline)
+                odds_list = comp.get('odds', [])
+                book_total = np.nan
+                book_spread_str = "N/A"
+                book_home_spread = 0.0
+                
+                if odds_list:
+                    primary_odd = odds_list[0]
+                    raw_ou = primary_odd.get('overUnder')
+                    if raw_ou is not None:
+                        try:
+                            book_total = float(raw_ou)
+                        except ValueError:
+                            pass
+                    raw_details = primary_odd.get('details', 'N/A')
+                    book_home_spread, book_spread_str = parse_book_spread(raw_details, home, away)
+                
                 if home and away:
                     games.append({
                         'GAME_DATE': today_str,
                         'GAME_ID': str(ev.get('id')),
                         'HOME_TEAM': home,
-                        'AWAY_TEAM': away
+                        'AWAY_TEAM': away,
+                        'BOOK_TOTAL': book_total,
+                        'BOOK_SPREAD_STR': book_spread_str,
+                        'BOOK_HOME_SPREAD': book_home_spread
                     })
             if games:
                 return pd.DataFrame(games)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"Notice: ESPN schedule fetch: {e}")
         
     return pd.DataFrame(games)
 
@@ -104,14 +129,6 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     }
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
-    """
-    Calculates missing player deductions using Diminishing Marginal Returns:
-    - 1st player: 100% impact
-    - 2nd player: 75% impact
-    - 3rd player: 50% impact
-    - 4th+ players: 15% impact
-    This prevents deep-bench reserves from artificially cratering team totals.
-    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -119,7 +136,6 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     if team_inj.empty:
         return 0.0, ""
         
-    # Sort by highest impact first
     team_inj = team_inj.sort_values(by='POINT_IMPACT', ascending=False).reset_index(drop=True)
     
     weights = [1.00, 0.75, 0.50]
@@ -135,12 +151,11 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
         display_name = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else row['PLAYER_NAME']
         player_notes.append(f"{display_name} (-{row['POINT_IMPACT']:.1f})")
     
-    # Cap total team offensive penalty at 9.5 points max
     final_deduction = min(round(total_deduction, 1), 9.5)
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (Two-Way Injury Tuned)...")
+    print("Starting Daily Projections Engine (With Book Line Benchmarks)...")
     todays_games = get_todays_games()
     if todays_games.empty:
         print("No games scheduled today.")
@@ -172,7 +187,10 @@ def generate_projections():
             'GAME_ID': game['GAME_ID'],
             'MATCHUP': f"{game['AWAY_TEAM']} @ {game['HOME_TEAM']}",
             'HOME_TEAM': game['HOME_TEAM'],
-            'AWAY_TEAM': game['AWAY_TEAM']
+            'AWAY_TEAM': game['AWAY_TEAM'],
+            'BOOK_TOTAL': game['BOOK_TOTAL'],
+            'BOOK_SPREAD_STR': game['BOOK_SPREAD_STR'],
+            'BOOK_HOME_SPREAD': game['BOOK_HOME_SPREAD']
         }
         for k, v in home_feats.items():
             m[f"HOME_{k}"] = v
@@ -198,9 +216,7 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        # TWO-WAY DEFENSIVE LEAKAGE ADJUSTMENT:
-        # 1. Injured team loses points
-        # 2. Opponent gains 35% of that penalty because the injured team's defense is weaker
+        # Two-Way Defensive Leakage
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.35)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.35)
         
@@ -221,13 +237,30 @@ def generate_projections():
     pred_df['PROJ_SPREAD'] = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS']).round(1)
     pred_df['INJURY_NOTES'] = injury_summaries
     
+    # Calculate Discrepancy / Edge vs. Consensus Benchmark Lines
+    pred_df['TOTAL_EDGE'] = np.where(
+        pred_df['BOOK_TOTAL'].notna(),
+        (pred_df['PROJ_TOTAL'] - pred_df['BOOK_TOTAL']).round(1),
+        np.nan
+    )
+    pred_df['SPREAD_EDGE'] = np.where(
+        pred_df['BOOK_SPREAD_STR'] != 'N/A',
+        (pred_df['PROJ_SPREAD'] - pred_df['BOOK_HOME_SPREAD']).round(1),
+        np.nan
+    )
+    
     pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
     pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
     
-    output = pred_df[['GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS', 'PROJ_TOTAL', 'PROJ_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES']]
+    output = pred_df[[
+        'GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
+        'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
+        'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
+        'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
+    ]]
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     output.to_csv(out_path, index=False)
-    print(f"Two-Way Tuned Projections generated for {len(output)} games.")
+    print(f"Benchmark-integrated projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
