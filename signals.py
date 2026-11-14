@@ -7,14 +7,25 @@ import config
 TIMEZONE_ET = ZoneInfo("America/New_York")
 
 def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str]:
-    away_team = row['AWAY_TEAM']
-    home_team = row['HOME_TEAM']
+    # Safely extract team abbreviations from MATCHUP (e.g., 'DEN @ NOP')
+    matchup_str = str(row.get('MATCHUP', ''))
+    if ' @ ' in matchup_str:
+        parts = matchup_str.split(' @ ')
+        away_team = parts[0].strip()
+        home_team = parts[1].strip()
+    else:
+        away_team = str(row.get('AWAY_TEAM', 'AWAY'))
+        home_team = str(row.get('HOME_TEAM', 'HOME'))
     
     # 1. Outright Winner Pick
-    if row['PROJ_SPREAD'] > 0:
-        winner = f"**{home_team}** ({row['HOME_WIN_PROB']:.1f}%)"
-    elif row['PROJ_SPREAD'] < 0:
-        winner = f"**{away_team}** ({row['AWAY_WIN_PROB']:.1f}%)"
+    proj_spread = row.get('PROJ_SPREAD', 0.0)
+    home_prob = row.get('HOME_WIN_PROB', 50.0)
+    away_prob = row.get('AWAY_WIN_PROB', 50.0)
+    
+    if proj_spread > 0:
+        winner = f"**{home_team}** ({home_prob:.1f}%)"
+    elif proj_spread < 0:
+        winner = f"**{away_team}** ({away_prob:.1f}%)"
     else:
         winner = "PK / Coin Flip"
         
