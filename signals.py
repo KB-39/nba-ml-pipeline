@@ -7,17 +7,10 @@ import config
 TIMEZONE_ET = ZoneInfo("America/New_York")
 
 def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str]:
-    """
-    Translates complex raw metrics into clear, human-readable picks:
-    - Outright Winner (Team + Prob)
-    - Spread Value Pick (Team + Line + Edge)
-    - Total Value Pick (Over/Under + Line + Edge)
-    - Edge Tier (Fire, Moderate, Pass)
-    """
-    # 1. Outright Winner
     away_team = row['AWAY_TEAM']
     home_team = row['HOME_TEAM']
     
+    # 1. Outright Winner Pick
     if row['PROJ_SPREAD'] > 0:
         winner = f"**{home_team}** ({row['HOME_WIN_PROB']:.1f}%)"
     elif row['PROJ_SPREAD'] < 0:
@@ -37,16 +30,14 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str]:
         else:
             tot_pick = f"Pass ({book_tot:.1f})"
             
-    # 3. Spread Value Pick
+    # 3. Spread Pick
     spread_pick = "N/A"
     abs_sp_edge = 0.0
-    if pd.notna(row.get('SPREAD_EDGE')) and row.get('BOOK_SPREAD_STR') not in ['N/A', 'nan']:
+    if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
         sp_edge = row['SPREAD_EDGE']
         abs_sp_edge = abs(sp_edge)
         book_spread = str(row['BOOK_SPREAD_STR'])
         
-        # SPREAD_EDGE > 0 means model likes Home more than book does
-        # SPREAD_EDGE < 0 means model likes Away more than book does
         if sp_edge >= 2.0:
             spread_pick = f"**{home_team}** (+{sp_edge:.1f} edge)"
         elif sp_edge <= -2.0:
@@ -90,7 +81,7 @@ def generate_signals_report():
             f.write("### No games scheduled for today.\n")
             return
             
-        # --- SECTION 1: THE QUICK-ACTION CHEAT SHEET ---
+        # SECTION 1: QUICK-ACTION CHEAT SHEET
         f.write("## 🎯 Quick-Glance Signals (What the Model is Taking)\n\n")
         f.write("| Matchup | Outright Winner Pick | Spread Value Pick | Total Value Pick | Edge Tier |\n")
         f.write("| :--- | :---: | :---: | :---: | :---: |\n")
@@ -102,7 +93,7 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # --- SECTION 2: DETAILED TECHNICAL BREAKDOWN ---
+        # SECTION 2: FULL BENCHMARK TABLE
         f.write("## 🏀 Full Model Math & Market Benchmark Lines\n\n")
         f.write("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |\n")
         f.write("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
@@ -129,7 +120,7 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # --- SECTION 3: INJURY REPORT ---
+        # SECTION 3: INJURY REPORT
         f.write("## 🚨 Active Injury Adjustments\n\n")
         f.write("| Matchup | Sidelined Players & Point Impact |\n")
         f.write("| :--- | :--- |\n")
@@ -141,17 +132,38 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # --- SECTION 4: HISTORICAL AUDIT ---
+        # SECTION 4: HISTORICAL AUDIT & LIFETIME RECORD CARD
         if hist_path.exists():
             hist_df = pd.read_csv(hist_path)
-            graded = hist_df.dropna(subset=['ACTUAL_TOTAL'])
+            graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
+            
             if not graded.empty:
-                avg_total_err = graded['TOTAL_MAE'].mean()
-                avg_spread_err = graded['SPREAD_MAE'].mean()
-                f.write("## 📈 Model Performance Tracker\n")
-                f.write(f"- **Games Forward-Tested:** {len(graded)}\n")
-                f.write(f"- **Total Points Average Error (MAE):** {avg_total_err:.2f} pts\n")
-                f.write(f"- **Spread / Margin Average Error (MAE):** {avg_spread_err:.2f} pts\n")
+                ats_wins = len(graded[graded['ATS_RESULT'] == 'WIN'])
+                ats_losses = len(graded[graded['ATS_RESULT'] == 'LOSS'])
+                ats_pushes = len(graded[graded['ATS_RESULT'] == 'PUSH'])
+                ats_total = ats_wins + ats_losses
+                ats_pct = (ats_wins / ats_total * 100) if ats_total > 0 else 0.0
+                
+                su_wins = len(graded[graded['SU_RESULT'] == 'WIN'])
+                su_losses = len(graded[graded['SU_RESULT'] == 'LOSS'])
+                su_total = su_wins + su_losses
+                su_pct = (su_wins / su_total * 100) if su_total > 0 else 0.0
+                
+                ou_wins = len(graded[graded['OU_RESULT'] == 'WIN'])
+                ou_losses = len(graded[graded['OU_RESULT'] == 'LOSS'])
+                ou_pushes = len(graded[graded['OU_RESULT'] == 'PUSH'])
+                ou_total = ou_wins + ou_losses
+                ou_pct = (ou_wins / ou_total * 100) if ou_total > 0 else 0.0
+                
+                f.write("## 📈 Lifetime Model Performance Tracker\n\n")
+                f.write("| Category | Lifetime Record | Win % | Status |\n")
+                f.write("| :--- | :---: | :---: | :--- |\n")
+                f.write(f"| **Spreads (ATS)** | **{ats_wins}W – {ats_losses}L** ({ats_pushes}P) | **{ats_pct:.1f}%** | {'🔥 Elite Edge' if ats_pct >= 60 else 'Active'} |\n")
+                f.write(f"| **Moneyline (SU)** | **{su_wins}W – {su_losses}L** | **{su_pct:.1f}%** | Outright Winners |\n")
+                f.write(f"| **Totals (O/U)** | **{ou_wins}W – {ou_losses}L** ({ou_pushes}P) | **{ou_pct:.1f}%** | Over/Under Leans |\n\n")
+                f.write(f"- **Total Games Forward-Tested:** {len(graded)}\n")
+                f.write(f"- **Average Margin of Victory Error (MAE):** {graded['SPREAD_MAE'].mean():.2f} pts\n")
+                f.write(f"- **Average Total Points Error (MAE):** {graded['TOTAL_MAE'].mean():.2f} pts\n")
                 
     print(f"Report successfully written to {report_path}")
 
