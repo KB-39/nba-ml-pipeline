@@ -26,7 +26,6 @@ def normalize_team(abb: str) -> str:
     return TEAM_ABBR_MAP.get(clean, clean)
 
 def fetch_espn_final_scores(date_str: str) -> dict:
-    """Fetches completed final scores for a given date (YYYY-MM-DD) from ESPN."""
     clean_date = date_str.replace('-', '')
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={clean_date}"
     scores = {}
@@ -37,7 +36,6 @@ def fetch_espn_final_scores(date_str: str) -> dict:
             events = r.json().get('events', [])
             for ev in events:
                 status_desc = ev.get('status', {}).get('type', {}).get('description', '')
-                # Only record completed games
                 if status_desc.lower() in ['final', 'final/ot', 'final/2ot']:
                     comp = ev['competitions'][0]
                     home_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'home')
@@ -54,7 +52,7 @@ def fetch_espn_final_scores(date_str: str) -> dict:
                             'HOME_PTS': home_pts,
                             'AWAY_PTS': away_pts,
                             'TOTAL': home_pts + away_pts,
-                            'MARGIN': home_pts - away_pts # Positive = Home Won
+                            'MARGIN': home_pts - away_pts
                         }
                     except ValueError:
                         continue
@@ -64,13 +62,12 @@ def fetch_espn_final_scores(date_str: str) -> dict:
     return scores
 
 def grade_matchup(row: pd.Series, actual: dict) -> dict:
-    """Calculates win/loss outcomes for Spread (ATS), Total (O/U), and Straight Up (SU)."""
     home_pts = actual['HOME_PTS']
     away_pts = actual['AWAY_PTS']
     act_total = actual['TOTAL']
-    act_margin = actual['MARGIN'] # Actual Home Margin
+    act_margin = actual['MARGIN']
     
-    # 1. Straight Up (SU / Moneyline)
+    # 1. Straight Up (SU)
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     if act_margin == 0:
@@ -85,26 +82,12 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
         book_home_spread = row['BOOK_HOME_SPREAD']
         sp_edge = row['SPREAD_EDGE']
-        
-        # Cover Margin: Actual Home Margin - Book Home Spread
         cover_margin = act_margin - book_home_spread
         
-        # SPREAD_EDGE >= 1.5 -> Model picked HOME
-        # SPREAD_EDGE <= -1.5 -> Model picked AWAY
         if sp_edge >= 1.5:
-            if cover_margin > 0:
-                ats_result = 'WIN'
-            elif cover_margin < 0:
-                ats_result = 'LOSS'
-            else:
-                ats_result = 'PUSH'
+            ats_result = 'WIN' if cover_margin > 0 else ('LOSS' if cover_margin < 0 else 'PUSH')
         elif sp_edge <= -1.5:
-            if cover_margin < 0:
-                ats_result = 'WIN'
-            elif cover_margin > 0:
-                ats_result = 'LOSS'
-            else:
-                ats_result = 'PUSH'
+            ats_result = 'WIN' if cover_margin < 0 else ('LOSS' if cover_margin > 0 else 'PUSH')
         else:
             ats_result = 'PASS'
             
@@ -114,20 +97,10 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         book_tot = row['BOOK_TOTAL']
         tot_edge = row['TOTAL_EDGE']
         
-        if tot_edge >= 2.0: # Leaned OVER
-            if act_total > book_tot:
-                ou_result = 'WIN'
-            elif act_total < book_tot:
-                ou_result = 'LOSS'
-            else:
-                ou_result = 'PUSH'
-        elif tot_edge <= -2.0: # Leaned UNDER
-            if act_total < book_tot:
-                ou_result = 'WIN'
-            elif act_total > book_tot:
-                ou_result = 'LOSS'
-            else:
-                ou_result = 'PUSH'
+        if tot_edge >= 2.0:
+            ou_result = 'WIN' if act_total > book_tot else ('LOSS' if act_total < book_tot else 'PUSH')
+        elif tot_edge <= -2.0:
+            ou_result = 'WIN' if act_total < book_tot else ('LOSS' if act_total > book_tot else 'PUSH')
         else:
             ou_result = 'PASS'
             
@@ -154,13 +127,11 @@ def update_historical_log():
         
     todays_df = pd.read_csv(todays_path)
     
-    # 1. Load or Initialize Historical Log
     if hist_path.exists():
         hist_df = pd.read_csv(hist_path)
     else:
         hist_df = pd.DataFrame()
         
-    # 2. Append new games (deduplicating by GAME_DATE + MATCHUP)
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
         existing_keys = set(hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP'])
         new_games = todays_df[~(todays_df['GAME_DATE'].astype(str) + "_" + todays_df['MATCHUP']).isin(existing_keys)]
@@ -169,13 +140,16 @@ def update_historical_log():
     else:
         hist_df = todays_df.copy()
         
-    # Ensure result columns exist
-    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 
-                'TOTAL_MAE', 'SPREAD_MAE', 'SU_RESULT', 'ATS_RESULT', 'OU_RESULT']:
+    # Explicitly set object dtypes for string result columns to avoid pandas warnings
+    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT']:
+        if col not in hist_df.columns:
+            hist_df[col] = None
+        hist_df[col] = hist_df[col].astype(object)
+        
+    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 'TOTAL_MAE', 'SPREAD_MAE']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
             
-    # 3. Grade Ungraded Games
     ungraded = hist_df[hist_df['ACTUAL_TOTAL'].isna()]
     if not ungraded.empty:
         unique_dates = ungraded['GAME_DATE'].unique()
@@ -193,10 +167,8 @@ def update_historical_log():
                     for k, v in grades.items():
                         hist_df.at[idx, k] = v
                         
-    # 4. Save back to disk
     hist_df.to_csv(hist_path, index=False)
     
-    # 5. Print Summary to Console
     graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
     if not graded.empty:
         ats_wins = len(graded[graded['ATS_RESULT'] == 'WIN'])
