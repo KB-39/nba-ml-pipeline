@@ -1,6 +1,6 @@
 GAME_DATE,GAME_ID,MATCHUP,PROJ_AWAY_PTS,PROJ_HOME_PTS,PROJ_TOTAL,BOOK_TOTAL,TOTAL_EDGE,PROJ_SPREAD,BOOK_SPREAD_STR,SPREAD_EDGE,BOOK_HOME_SPREAD,AWAY_WIN_PROB,HOME_WIN_PROB,INJURY_NOTES
 2026-11-14,401909980,DEN @ NOP,113.9,111.2,225.1,235.5,-10.4,-2.7,DEN -12.5,9.8,-12.5,58.6,41.4,"DEN: J. Strawther (-1.2) ; NOP: Y. Missi (-1.2), T. Watford (-1.2), B. McGowens (-1.2), T. III (-1.2), D. Murray (-1.2)"
-2026-11-14,401909981,DAL @ CLE,110.7,109.4,220.1,228.5,-8.4,-1.3,DAL -4.5,3.2,-4.5,54.1,45.9,"DAL: M. Christie (-1.2), D. II (-1.2), T. Biberovic (-1.2), S. Larrea (-1.2) ; CLE: E. Mobley (-2.5), S. Merrill (-1.2), N. Tomlin (-1.2)"
+2026-11-14,401909981,DAL @ CLE,110.7,109.4,220.1,227.5,-7.4,-1.3,DAL -4.5,3.2,-4.5,54.1,45.9,"DAL: M. Christie (-1.2), D. II (-1.2), T. Biberovic (-1.2), S. Larrea (-1.2) ; CLE: E. Mobley (-2.5), S. Merrill (-1.2), N. Tomlin (-1.2)"
 2026-11-14,401909982,DET @ MIA,110.9,115.0,225.9,229.5,-3.6,4.1,DET -3.5,7.6,-3.5,37.1,62.9,"DET: I. Joe (-1.2), J. Duren (-1.2) ; MIA: P. Larsson (-1.2)"
-2026-11-14,401909983,BKN @ MEM,112.7,112.4,225.1,228.5,-3.4,-0.3,MEM -2.5,-2.8,2.5,51.0,49.0,"MEM: Q. Post (-1.2), S. Jr. (-1.2), R. Saunders (-1.2)"
-2026-11-14,401909984,CHI @ MIN,112.3,108.7,221.0,235.5,-14.5,-3.6,MIN -15.5,-19.1,15.5,61.3,38.7,"CHI: T. Awaka (-1.2), C. Wilson (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-1.2)"
+2026-11-14,401909983,BKN @ MEM,112.7,112.2,224.9,227.5,-2.6,-0.5,MEM -1.5,-2.0,1.5,51.6,48.4,"MEM: Q. Post (-1.2), T. Jerome (-1.2), S. Jr. (-1.2), R. Saunders (-1.2)"
+2026-11-14,401909984,CHI @ MIN,112.3,108.7,221.0,234.5,-13.5,-3.6,MIN -15.5,-19.1,15.5,61.3,38.7,"CHI: T. Awaka (-1.2), C. Wilson (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-1.2)"
