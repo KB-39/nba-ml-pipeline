@@ -6,12 +6,12 @@ ATL,Henri Veesaar,OUT,1.2,veesaar was diagnosed with a torn right acl and is exp
 BOS,Paul George,OUT,1.2,"george (illness) has been ruled out for wednesday's game against toronto, taylor"
 CHA,Kon Knueppel,OUT,1.2,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
 CHA,Dennis Schroder,OUT,1.2,schroder has been diagnosed with a left hamstring strain and will be reevaluated
-CHI,Dailyn Swain,OUT,1.2,swain (back) is out for friday's game against the hawks.
-CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for friday's game against the hawks.
+CHI,Tobe Awaka,OUT,1.2,awaka has been ruled out for saturday's game against the timberwolves.
 CHI,Caleb Wilson,OUT,1.2,"wilson (hand) is expected to miss four to six weeks, shams charania of espn repo"
-CLE,Evan Mobley,OUT,2.5,mobley (toe) is out for friday's game against the heat.
+CLE,Evan Mobley,OUT,2.5,mobley (toe) has been ruled out for saturday's meeting with dallas.
 CLE,Sam Merrill,OUT,1.2,merrill (elbow) is listed as out for wednesday's game against the knicks.
 CLE,Nae'Qwan Tomlin,OUT,1.2,"tomlin is set to miss several weeks with a lower back stress reaction, chris fed"
+DAL,Max Christie,OUT,1.2,christie (ankle) has been downgraded to doubtful for saturday's game against the
 DAL,Dereck Lively II,OUT,1.2,lively (foot) is listed as out for thursday's game in minnesota.
 DAL,Tarik Biberovic,OUT,1.2,biberovic (heel) is out for thursday's game against minnesota.
 DAL,Sergio de Larrea,OUT,1.2,de larrea (knee) has been ruled out for thursday's game at minnesota.
@@ -34,27 +34,25 @@ LAC,Yanic Konan Niederhauser,OUT,1.2,"niederhauser (foot) is out for tuesday's g
 LAC,Bradley Beal,OUT,1.2,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,OUT,1.2,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
 MEM,Quinten Post,OUT,1.2,post (concussion) has been ruled out for friday's game against new orleans.
-MEM,Zach Edey,OUT,1.2,edey won't play in friday's game against the pelicans due to left ankle injury m
 MEM,Scotty Pippen Jr.,OUT,1.2,"pippen (back) remains out for wednesday's game against denver, michael wallace o"
 MEM,Richie Saunders,OUT,1.2,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
-MIA,Klay Thompson,OUT,1.2,thompson (ankle) is out for friday's game against the cavaliers.
-MIA,Pelle Larsson,OUT,1.2,larsson (illness) is out for friday's game against cleveland.
+MIA,Pelle Larsson,OUT,1.2,larsson (illness) is listed as doubtful for saturday's game against detroit.
 MIN,Anthony Edwards,OUT,4.5,edwards underwent a successful arthroscopic procedure on his right knee thursday
 MIN,Donte DiVincenzo,OUT,1.2,divincenzo (achilles) remains confident that he'll return during the 2026-27 sea
+NOP,Yves Missi,OUT,1.2,missi (knee) has been upgraded to probable for saturday's game versus the nugget
+NOP,Trendon Watford,OUT,1.2,watford (ankle) has been ruled out for saturday's game against denver.
+NOP,Bryce McGowens,OUT,1.2,mcgowens (elbow) has been ruled out for saturday's game against the nuggets.
+NOP,Trey Murphy III,OUT,1.2,murphy (knees) has been ruled out for saturday's game against the nuggets.
 NOP,Dejounte Murray,OUT,1.2,murray (ankle) is out for friday's game against memphis.
-NOP,Bryce McGowens,OUT,1.2,mcgowens (elbow) is listed as out for friday's game against the grizzlies.
-NOP,Yves Missi,OUT,1.2,missi (knee) is out for friday's game against the grizzlies.
-NOP,Trey Murphy III,OUT,1.2,murphy (knee) is out for friday's game against memphis.
-NOP,Trendon Watford,OUT,1.2,watford (ankle) is listed as out for friday's game against the grizzlies.
-OKC,Ajay Mitchell,OUT,1.2,mitchell (ankle) is questionable for friday's game against the clippers.
+OKC,Ajay Mitchell,OUT,1.2,mitchell (ankle) has been ruled out for friday's game against the clippers.
 OKC,Thomas Sorber,OUT,1.2,sorber (knee) has been ruled out for friday's game against the clippers.
 OKC,Jaylin Williams,OUT,1.2,williams (back) has been ruled out for wednesday's game against portland and rem
 OKC,Cason Wallace,OUT,1.2,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
 OKC,Chet Holmgren,OUT,3.5,holmgren underwent a biological treatment friday to address a small patellar ten
 OKC,Jalen Williams,OUT,3.0,"williams (leg) underwent successful surgery wednesday to ""address a fractured le"
+ORL,Noah Penda,OUT,1.2,penda (hamstring) is making progress but remains without a timetable to return t
 ORL,Jonathan Isaac,OUT,1.2,isaac (knee) is out for tuesday's game against sacramento.
 ORL,Paolo Banchero,OUT,4.0,banchero is expected to be sidelined for the next four-to-six weeks due to a rig
-ORL,Noah Penda,OUT,1.2,"penda was diagnosed with a partially torn right hamstring saturday, jason beede "
 ORL,Izaiyah Nelson,OUT,1.2,team president jeff weltman said monday that nelson (ankle) remains about a mont
 PHI,LeBron James,OUT,4.5,james (back) is out for thursday's game against toronto.
 PHI,Dominick Barlow,OUT,1.2,barlow (back) participated in thursday's shootaround but doesn't have a timeline
@@ -70,8 +68,8 @@ SAS,Jayden Quaintance,OUT,1.2,quaintance has been around the team but has not ye
 SAC,Precious Achiuwa,OUT,1.2,achiuwa (ankle) is out for friday's game against the trail blazers.
 SAC,Maxime Raynaud,OUT,1.2,raynaud (knee) has been ruled out for tuesday's game against orlando.
 SAC,Ben Simmons,OUT,1.2,simmons underwent successful surgery tuesday to repair a torn right achilles ten
+TOR,Scottie Barnes,OUT,4.0,"barnes (groin) is listed as questionable for sunday's game against the knicks, m"
 TOR,Trayce Jackson-Davis,OUT,1.2,jackson-davis is out for thursday's game against the 76ers due to an illness.
-TOR,Scottie Barnes,OUT,4.0,barnes (groin) is out for thursday's game against philadelphia.
 TOR,Kawhi Leonard,OUT,4.5,head coach darko rajakovic said wednesday that leonard (knee) is doing individua
 TOR,Nate Bittle,OUT,1.2,bittle (foot) is listed as out for monday's game against memphis.
 UTA,Trey Alexander,OUT,1.2,alexander won't play wednesday against the grizzlies due to a left knee bone bru
