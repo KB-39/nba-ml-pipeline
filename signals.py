@@ -6,8 +6,7 @@ import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
 
-def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str]:
-    # Safely extract team abbreviations from MATCHUP (e.g., 'DEN @ NOP')
+def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str]:
     matchup_str = str(row.get('MATCHUP', ''))
     if ' @ ' in matchup_str:
         parts = matchup_str.split(' @ ')
@@ -17,60 +16,85 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str]:
         away_team = str(row.get('AWAY_TEAM', 'AWAY'))
         home_team = str(row.get('HOME_TEAM', 'HOME'))
     
-    # 1. Outright Winner Pick
     proj_spread = row.get('PROJ_SPREAD', 0.0)
     home_prob = row.get('HOME_WIN_PROB', 50.0)
     away_prob = row.get('AWAY_WIN_PROB', 50.0)
+    book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
     
+    # 1. Outright Winner Pick
     if proj_spread > 0:
-        winner = f"**{home_team}** ({home_prob:.1f}%)"
+        is_dog = book_home_spread < 0
+        if is_dog:
+            badge = " 🔥" if home_prob >= 55.0 else " 🟡"
+            winner = f"🐶 **{home_team}** ({home_prob:.1f}%){badge}"
+        else:
+            badge = " 🔥" if home_prob >= 70.0 else ""
+            icon = "👑 " if home_prob >= 60.0 else ""
+            winner = f"{icon}**{home_team}** ({home_prob:.1f}%){badge}"
     elif proj_spread < 0:
-        winner = f"**{away_team}** ({away_prob:.1f}%)"
-    else:
-        winner = "PK / Coin Flip"
-        
-    # 2. Total Pick
-    tot_pick = "N/A"
-    if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
-        book_tot = row['BOOK_TOTAL']
-        edge = row['TOTAL_EDGE']
-        if edge >= 2.5:
-            tot_pick = f"**OVER {book_tot:.1f}** (+{edge:.1f})"
-        elif edge <= -2.5:
-            tot_pick = f"**UNDER {book_tot:.1f}** ({edge:.1f})"
+        is_dog = book_home_spread > 0
+        if is_dog:
+            badge = " 🔥" if away_prob >= 55.0 else " 🟡"
+            winner = f"🐶 **{away_team}** ({away_prob:.1f}%){badge}"
         else:
-            tot_pick = f"Pass ({book_tot:.1f})"
-            
-    # 3. Spread Pick
-    spread_pick = "N/A"
-    abs_sp_edge = 0.0
+            badge = " 🔥" if away_prob >= 70.0 else ""
+            icon = "👑 " if away_prob >= 60.0 else ""
+            winner = f"{icon}**{away_team}** ({away_prob:.1f}%){badge}"
+    else:
+        winner = "⚪ PK"
+        
+    # 2. Spread Pick
+    spread_pick = "⚪ N/A"
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
-        sp_edge = row['SPREAD_EDGE']
+        sp_edge = float(row['SPREAD_EDGE'])
         abs_sp_edge = abs(sp_edge)
-        book_spread = str(row['BOOK_SPREAD_STR'])
         
-        if sp_edge >= 2.0:
-            spread_pick = f"**{home_team}** (+{sp_edge:.1f} edge)"
-        elif sp_edge <= -2.0:
-            spread_pick = f"**{away_team}** (+{abs_sp_edge:.1f} edge)"
+        home_line = -book_home_spread
+        away_line = book_home_spread
+        
+        if abs_sp_edge >= 7.0:
+            tier_badge = " 🔥"
+        elif abs_sp_edge >= 4.0:
+            tier_badge = " 🟡"
         else:
-            spread_pick = f"Pass ({book_spread})"
+            tier_badge = ""
             
-    # 4. Edge Strength Tier
-    tot_abs_edge = abs(row.get('TOTAL_EDGE', 0.0)) if pd.notna(row.get('TOTAL_EDGE')) else 0.0
-    max_edge = max(abs_sp_edge, tot_abs_edge)
-    
-    if max_edge >= 7.0:
-        tier = "🔥 **Huge Edge**"
-    elif max_edge >= 4.0:
-        tier = "🟡 **Strong Edge**"
-    else:
-        tier = "⚪ Moderate / Lean"
+        if sp_edge >= 2.0:
+            line_str = "PK" if home_line == 0 else f"{home_line:+.1f}"
+            icon = "🛡️ " if home_line > 0 else "⚔️ "
+            spread_pick = f"{icon}**{home_team} {line_str}** (+{sp_edge:.1f}){tier_badge}"
+        elif sp_edge <= -2.0:
+            line_str = "PK" if away_line == 0 else f"{away_line:+.1f}"
+            icon = "🛡️ " if away_line > 0 else "⚔️ "
+            spread_pick = f"{icon}**{away_team} {line_str}** (+{abs_sp_edge:.1f}){tier_badge}"
+        else:
+            spread_pick = "⚪ Pass"
+            
+    # 3. Total Pick
+    tot_pick = "⚪ N/A"
+    if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
+        book_tot = float(row['BOOK_TOTAL'])
+        edge = float(row['TOTAL_EDGE'])
+        abs_tot_edge = abs(edge)
         
-    return winner, spread_pick, tot_pick, tier
+        if abs_tot_edge >= 7.0:
+            tier_badge = " 🔥"
+        elif abs_tot_edge >= 4.0:
+            tier_badge = " 🟡"
+        else:
+            tier_badge = ""
+            
+        if edge >= 2.5:
+            tot_pick = f"🔺 **OVER {book_tot:.1f}** (+{edge:.1f}){tier_badge}"
+        elif edge <= -2.5:
+            tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({edge:.1f}){tier_badge}"
+        else:
+            tot_pick = "⚪ Pass"
+            
+    return winner, spread_pick, tot_pick
 
 def generate_signals_report():
-    print("Generating Actionable Daily Signals Report...")
+    print("Generating Actionable Visual Daily Signals Report...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -92,19 +116,34 @@ def generate_signals_report():
             f.write("### No games scheduled for today.\n")
             return
             
-        # SECTION 1: QUICK-ACTION CHEAT SHEET
-        f.write("## 🎯 Quick-Glance Signals (What the Model is Taking)\n\n")
-        f.write("| Matchup | Outright Winner Pick | Spread Value Pick | Total Value Pick | Edge Tier |\n")
-        f.write("| :--- | :---: | :---: | :---: | :---: |\n")
+        # SECTION 1: QUICK-GLANCE SIGNALS RIGHT AT THE TOP
+        f.write("## 🎯 Quick-Glance Signals (What the Model Likes)\n\n")
+        f.write("| Matchup | Outright Winner | Spread Pick | Total Pick |\n")
+        f.write("| :--- | :---: | :---: | :---: |\n")
         
         for _, row in todays_df.iterrows():
             matchup = row['MATCHUP']
-            winner, spread_pick, tot_pick, tier = derive_actionable_signals(row)
-            f.write(f"| **{matchup}** | {winner} | {spread_pick} | {tot_pick} | {tier} |\n")
+            winner, spread_pick, tot_pick = derive_actionable_signals(row)
+            f.write(f"| **{matchup}** | {winner} | {spread_pick} | {tot_pick} |\n")
             
         f.write("\n---\n")
         
-        # SECTION 2: FULL BENCHMARK TABLE
+        # SECTION 2: CLEAN SYMBOL GUIDE TABLE
+        f.write("## 📖 How to Read Your Signals\n\n")
+        f.write("| Symbol | Category | What It Means (In Plain English) |\n")
+        f.write("| :---: | :--- | :--- |\n")
+        f.write("| 🔥 | **Strength** | **Huge Edge (7.0+ pt gap).** The model's strongest, highest-conviction signal. |\n")
+        f.write("| 🟡 | **Strength** | **Strong Edge (4.0–6.9 pt gap).** Solid mathematical disagreement with the book. |\n")
+        f.write("| ⚪ | **Strength** | **Pass / No Edge.** Model agrees with the book line (< 2.0 pt gap). Stay away. |\n")
+        f.write("| 🐶 | **Winner** | **Live Underdog Alert.** Model picks the underdog to win the game outright! |\n")
+        f.write("| 👑 | **Winner** | **Heavy Favorite.** Model gives the favorite a 60%+ chance to win outright. |\n")
+        f.write("| 🛡️ | **Spread** | **Taking Points.** Model likes the underdog catching points (e.g., SAC +10.5). |\n")
+        f.write("| ⚔️ | **Spread** | **Laying Points.** Model likes the favorite to win by blowout (e.g., MIA -2.5). |\n")
+        f.write("| 🔺 | **Total** | **OVER.** Model projects a higher-scoring game than the book total. |\n")
+        f.write("| 🔻 | **Total** | **UNDER.** Model projects a lower-scoring game than the book total. |\n")
+        f.write("\n---\n")
+        
+        # SECTION 3: FULL BENCHMARK TABLE
         f.write("## 🏀 Full Model Math & Market Benchmark Lines\n\n")
         f.write("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |\n")
         f.write("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
@@ -131,7 +170,7 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # SECTION 3: INJURY REPORT
+        # SECTION 4: INJURY REPORT
         f.write("## 🚨 Active Injury Adjustments\n\n")
         f.write("| Matchup | Sidelined Players & Point Impact |\n")
         f.write("| :--- | :--- |\n")
@@ -143,7 +182,7 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # SECTION 4: HISTORICAL AUDIT & LIFETIME RECORD CARD
+        # SECTION 5: HISTORICAL AUDIT & LIFETIME RECORD CARD
         if hist_path.exists():
             hist_df = pd.read_csv(hist_path)
             graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
