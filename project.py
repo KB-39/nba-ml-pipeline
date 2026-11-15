@@ -10,8 +10,8 @@ import config
 NBA_SPREAD_SD = 12.5
 NBA_TOTAL_SD = 14.0
 
-# Lock pipeline to US Eastern Time so UTC never rolls the date over prematurely
 TIMEZONE_ET = ZoneInfo("America/New_York")
+TIMEZONE_CT = ZoneInfo("America/Chicago")
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
@@ -48,6 +48,21 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
             pass
     return 0.0, str(details)
 
+def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
+    """Converts ESPN UTC timestamp to Central Time string + sortable timestamp."""
+    if game_state == 'in':
+        return "🔴 LIVE", 2
+    if game_state == 'post':
+        return "🏁 FINAL", 3
+        
+    try:
+        dt_utc = datetime.fromisoformat(raw_date.replace('Z', '+00:00'))
+        dt_ct = dt_utc.astimezone(TIMEZONE_CT)
+        tip_str = dt_ct.strftime("%I:%M %p").lstrip("0") + " CT"
+        return tip_str, int(dt_ct.timestamp())
+    except Exception:
+        return "TBD", 1
+
 def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
     url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
@@ -61,6 +76,10 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                 away_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'away')['team'].get('abbreviation')
                 home = normalize_team(home_raw)
                 away = normalize_team(away_raw)
+                
+                game_state = ev.get('status', {}).get('type', {}).get('state', 'pre')
+                raw_date = ev.get('date', '')
+                tip_time_str, sort_ts = format_tip_time(raw_date, game_state)
                 
                 odds_list = comp.get('odds', [])
                 book_total = np.nan
@@ -84,6 +103,9 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                         'GAME_ID': str(ev.get('id')),
                         'HOME_TEAM': home,
                         'AWAY_TEAM': away,
+                        'TIP_TIME': tip_time_str,
+                        'GAME_STATE': game_state,
+                        'SORT_TS': sort_ts,
                         'BOOK_TOTAL': book_total,
                         'BOOK_SPREAD_STR': book_spread_str,
                         'BOOK_HOME_SPREAD': book_home_spread
@@ -148,9 +170,8 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (Timezone & Lines Locked)...")
+    print("Starting Daily Projections Engine (Full QOL Edition)...")
     
-    # 1. Strictly use US Eastern Time
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
     
@@ -166,19 +187,19 @@ def generate_projections():
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
-    # 2. Sticky Odds Logic: If pre-game lines were already captured today, don't overwrite with N/A after tip-off
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     existing_lines = {}
     if out_path.exists():
         try:
             old_df = pd.read_csv(out_path)
-            for _, r in old_df.iterrows():
-                if pd.notna(r.get('BOOK_TOTAL')):
-                    existing_lines[r['MATCHUP']] = {
-                        'BOOK_TOTAL': r['BOOK_TOTAL'],
-                        'BOOK_SPREAD_STR': r.get('BOOK_SPREAD_STR', 'N/A'),
-                        'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0)
-                    }
+            if not old_df.empty and str(old_df.iloc[0]['GAME_DATE']) == today_str:
+                for _, r in old_df.iterrows():
+                    if pd.notna(r.get('BOOK_TOTAL')):
+                        existing_lines[r['MATCHUP']] = {
+                            'BOOK_TOTAL': r['BOOK_TOTAL'],
+                            'BOOK_SPREAD_STR': r.get('BOOK_SPREAD_STR', 'N/A'),
+                            'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0)
+                        }
         except Exception:
             pass
 
@@ -196,7 +217,6 @@ def generate_projections():
         if not home_feats or not away_feats:
             continue
             
-        # Use fresh lines if available; otherwise fall back to sticky saved lines
         b_tot = game['BOOK_TOTAL']
         b_spd_str = game['BOOK_SPREAD_STR']
         b_spd_val = game['BOOK_HOME_SPREAD']
@@ -210,6 +230,9 @@ def generate_projections():
             'GAME_DATE': today_str,
             'GAME_ID': game['GAME_ID'],
             'MATCHUP': matchup_str,
+            'TIP_TIME': game['TIP_TIME'],
+            'GAME_STATE': game['GAME_STATE'],
+            'SORT_TS': game['SORT_TS'],
             'HOME_TEAM': game['HOME_TEAM'],
             'AWAY_TEAM': game['AWAY_TEAM'],
             'BOOK_TOTAL': b_tot,
@@ -240,7 +263,6 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        # Two-Way Defensive Leakage
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.35)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.35)
         
@@ -276,13 +298,14 @@ def generate_projections():
     pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
     
     output = pred_df[[
-        'GAME_DATE', 'GAME_ID', 'MATCHUP', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
+        'GAME_DATE', 'GAME_ID', 'MATCHUP', 'TIP_TIME', 'GAME_STATE', 'SORT_TS',
+        'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
         'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
         'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"Timezone & Line locked projections saved for {len(output)} games.")
+    print(f"QOL projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
