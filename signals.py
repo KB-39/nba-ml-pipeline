@@ -1,25 +1,29 @@
 import pandas as pd
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
 
-def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str]:
+def extract_teams(row: pd.Series) -> tuple[str, str]:
     matchup_str = str(row.get('MATCHUP', ''))
     if ' @ ' in matchup_str:
         parts = matchup_str.split(' @ ')
-        away_team = parts[0].strip()
-        home_team = parts[1].strip()
-    else:
-        away_team = str(row.get('AWAY_TEAM', 'AWAY'))
-        home_team = str(row.get('HOME_TEAM', 'HOME'))
+        return parts[0].strip(), parts[1].strip()
+    return str(row.get('AWAY_TEAM', 'AWAY')), str(row.get('HOME_TEAM', 'HOME'))
+
+def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, float, str, str, str]:
+    away_team, home_team = extract_teams(row)
     
-    proj_spread = row.get('PROJ_SPREAD', 0.0)
-    home_prob = row.get('HOME_WIN_PROB', 50.0)
-    away_prob = row.get('AWAY_WIN_PROB', 50.0)
+    proj_spread = float(row.get('PROJ_SPREAD', 0.0))
+    home_prob = float(row.get('HOME_WIN_PROB', 50.0))
+    away_prob = float(row.get('AWAY_WIN_PROB', 50.0))
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
+    
+    raw_dog_pick = ""
+    raw_spread_pick = ""
+    raw_total_pick = ""
     
     # 1. Outright Winner Pick
     if proj_spread > 0:
@@ -27,6 +31,8 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str]:
         if is_dog:
             badge = " 🔥" if home_prob >= 55.0 else " 🟡"
             winner = f"🐶 **{home_team}** ({home_prob:.1f}%){badge}"
+            if home_prob >= 55.0:
+                raw_dog_pick = f"{home_team} ({home_prob:.0f}%)"
         else:
             badge = " 🔥" if home_prob >= 70.0 else ""
             icon = "👑 " if home_prob >= 60.0 else ""
@@ -36,6 +42,8 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str]:
         if is_dog:
             badge = " 🔥" if away_prob >= 55.0 else " 🟡"
             winner = f"🐶 **{away_team}** ({away_prob:.1f}%){badge}"
+            if away_prob >= 55.0:
+                raw_dog_pick = f"{away_team} ({away_prob:.0f}%)"
         else:
             badge = " 🔥" if away_prob >= 70.0 else ""
             icon = "👑 " if away_prob >= 60.0 else ""
@@ -45,62 +53,104 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str]:
         
     # 2. Spread Pick
     spread_pick = "⚪ N/A"
+    abs_sp_edge = 0.0
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
         sp_edge = float(row['SPREAD_EDGE'])
         abs_sp_edge = abs(sp_edge)
-        
         home_line = -book_home_spread
         away_line = book_home_spread
         
-        if abs_sp_edge >= 7.0:
-            tier_badge = " 🔥"
-        elif abs_sp_edge >= 4.0:
-            tier_badge = " 🟡"
-        else:
-            tier_badge = ""
+        tier_badge = " 🔥" if abs_sp_edge >= 7.0 else (" 🟡" if abs_sp_edge >= 4.0 else "")
             
         if sp_edge >= 2.0:
             line_str = "PK" if home_line == 0 else f"{home_line:+.1f}"
             icon = "🛡️ " if home_line > 0 else "⚔️ "
             spread_pick = f"{icon}**{home_team} {line_str}** (+{sp_edge:.1f}){tier_badge}"
+            if abs_sp_edge >= 7.0:
+                raw_spread_pick = f"{home_team} {line_str} (+{sp_edge:.1f})"
         elif sp_edge <= -2.0:
             line_str = "PK" if away_line == 0 else f"{away_line:+.1f}"
             icon = "🛡️ " if away_line > 0 else "⚔️ "
             spread_pick = f"{icon}**{away_team} {line_str}** (+{abs_sp_edge:.1f}){tier_badge}"
+            if abs_sp_edge >= 7.0:
+                raw_spread_pick = f"{away_team} {line_str} (+{abs_sp_edge:.1f})"
         else:
             spread_pick = "⚪ Pass"
             
     # 3. Total Pick
     tot_pick = "⚪ N/A"
+    abs_tot_edge = 0.0
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         edge = float(row['TOTAL_EDGE'])
         abs_tot_edge = abs(edge)
         
-        if abs_tot_edge >= 7.0:
-            tier_badge = " 🔥"
-        elif abs_tot_edge >= 4.0:
-            tier_badge = " 🟡"
-        else:
-            tier_badge = ""
+        tier_badge = " 🔥" if abs_tot_edge >= 7.0 else (" 🟡" if abs_tot_edge >= 4.0 else "")
             
         if edge >= 2.5:
             tot_pick = f"🔺 **OVER {book_tot:.1f}** (+{edge:.1f}){tier_badge}"
+            if abs_tot_edge >= 7.0:
+                raw_total_pick = f"{away_team}/{home_team} OVER {book_tot:.1f} (+{edge:.1f})"
         elif edge <= -2.5:
             tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({edge:.1f}){tier_badge}"
+            if abs_tot_edge >= 7.0:
+                raw_total_pick = f"{away_team}/{home_team} UNDER {book_tot:.1f} ({edge:.1f})"
         else:
             tot_pick = "⚪ Pass"
             
-    return winner, spread_pick, tot_pick
+    max_edge = max(abs_sp_edge, abs_tot_edge)
+    return winner, spread_pick, tot_pick, max_edge, raw_spread_pick, raw_total_pick, raw_dog_pick
+
+def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
+    away_team, home_team = extract_teams(row)
+    act_away = int(row['ACTUAL_AWAY_PTS'])
+    act_home = int(row['ACTUAL_HOME_PTS'])
+    score_str = f"{away_team} {act_away} – {home_team} {act_home}"
+    
+    # Spread Grade
+    ats_res = str(row.get('ATS_RESULT', 'N/A'))
+    ats_icon = "✅" if ats_res == 'WIN' else ("❌" if ats_res == 'LOSS' else ("➖" if ats_res == 'PUSH' else "⚪"))
+    if ats_res in ['WIN', 'LOSS', 'PUSH'] and pd.notna(row.get('SPREAD_EDGE')):
+        book_home = float(row.get('BOOK_HOME_SPREAD', 0.0))
+        sp_edge = float(row['SPREAD_EDGE'])
+        if sp_edge > 0:
+            line_str = "PK" if -book_home == 0 else f"{-book_home:+.1f}"
+            sp_label = f"{ats_icon} {home_team} {line_str}"
+        else:
+            line_str = "PK" if book_home == 0 else f"{book_home:+.1f}"
+            sp_label = f"{ats_icon} {away_team} {line_str}"
+    else:
+        sp_label = f"{ats_icon} Pass"
+        
+    # Total Grade
+    ou_res = str(row.get('OU_RESULT', 'N/A'))
+    ou_icon = "✅" if ou_res == 'WIN' else ("❌" if ou_res == 'LOSS' else ("➖" if ou_res == 'PUSH' else "⚪"))
+    if ou_res in ['WIN', 'LOSS', 'PUSH'] and pd.notna(row.get('TOTAL_EDGE')):
+        b_tot = float(row['BOOK_TOTAL'])
+        t_edge = float(row['TOTAL_EDGE'])
+        direction = "OVER" if t_edge > 0 else "UNDER"
+        ou_label = f"{ou_icon} {direction} {b_tot:.1f}"
+    else:
+        ou_label = f"{ou_icon} Pass"
+        
+    # Winner Grade
+    su_res = str(row.get('SU_RESULT', 'N/A'))
+    su_icon = "✅" if su_res == 'WIN' else ("❌" if su_res == 'LOSS' else "➖")
+    picked_team = home_team if row['PROJ_SPREAD'] > 0 else away_team
+    su_label = f"{su_icon} {picked_team}"
+    
+    return score_str, sp_label, ou_label, su_label
 
 def generate_signals_report():
-    print("Generating Actionable Visual Daily Signals Report...")
+    print("Generating Full QOL Actionable Daily Signals Report...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
-    today_str = datetime.now(TIMEZONE_ET).strftime('%A, %B %d, %Y')
+    now_et = datetime.now(TIMEZONE_ET)
+    today_str = now_et.strftime('%A, %B %d, %Y')
+    today_iso = now_et.strftime('%Y-%m-%d')
     
     with open(report_path, "w") as f:
         f.write(f"# NBA Actionable Projections & Market Benchmarks\n")
@@ -116,15 +166,59 @@ def generate_signals_report():
             f.write("### No games scheduled for today.\n")
             return
             
-        # SECTION 1: QUICK-GLANCE SIGNALS RIGHT AT THE TOP
-        f.write("## 🎯 Quick-Glance Signals (What the Model Likes)\n\n")
-        f.write("| Matchup | Outright Winner | Spread Pick | Total Pick |\n")
-        f.write("| :--- | :---: | :---: | :---: |\n")
+        # Compute derived signals and sort keys
+        processed_rows = []
+        top_spreads, top_totals, top_dogs = [], [], []
         
         for _, row in todays_df.iterrows():
-            matchup = row['MATCHUP']
-            winner, spread_pick, tot_pick = derive_actionable_signals(row)
-            f.write(f"| **{matchup}** | {winner} | {spread_pick} | {tot_pick} |\n")
+            winner, spread_pick, tot_pick, max_edge, r_sp, r_tot, r_dog = derive_actionable_signals(row)
+            
+            # Keep active/upcoming games ahead of already-finished games
+            is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
+            tip_str = str(row.get('TIP_TIME', ''))
+            tip_display = f" *({tip_str})*" if tip_str and tip_str != 'nan' else ""
+            
+            if is_final == 0:
+                if r_sp: top_spreads.append((max_edge, r_sp))
+                if r_tot: top_totals.append((abs(float(row.get('TOTAL_EDGE', 0))), r_tot))
+                if r_dog: top_dogs.append(r_dog)
+                
+            processed_rows.append({
+                'row': row,
+                'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
+                'winner': winner,
+                'spread_pick': spread_pick,
+                'tot_pick': tot_pick,
+                'max_edge': max_edge,
+                'is_final': is_final
+            })
+            
+        # Sort by: 1) Not Final first, 2) Highest Edge descending
+        processed_rows.sort(key=lambda x: (x['is_final'], -x['max_edge']))
+        
+        # SECTION 0: TOP PLAYS SPOTLIGHT BOX
+        if top_spreads or top_totals or top_dogs:
+            f.write("## ⚡ Today's Top Plays Spotlight\n")
+            if top_spreads:
+                top_spreads.sort(key=lambda x: -x[0])
+                sp_list = " | ".join([x[1] for x in top_spreads[:4]])
+                f.write(f"- 🔥 **Top Spread Edges:** {sp_list}\n")
+            if top_totals:
+                top_totals.sort(key=lambda x: -x[0])
+                tot_list = " | ".join([x[1] for x in top_totals[:3]])
+                f.write(f"- 🔥 **Top Total Edges:** {tot_list}\n")
+            if top_dogs:
+                dog_list = " | ".join(top_dogs[:4])
+                f.write(f"- 🐶 **Live Underdog Upsets:** {dog_list}\n")
+            f.write("\n---\n\n")
+            
+        # SECTION 1: QUICK-GLANCE SIGNALS (Sorted by Best Edge)
+        f.write("## 🎯 Quick-Glance Signals (Sorted by Best Edge)\n\n")
+        f.write("| Matchup (CT) | Outright Winner | Spread Pick | Total Pick |\n")
+        f.write("| :--- | :---: | :---: | :---: |\n")
+        
+        for item in processed_rows:
+            f.write(f"| {item['matchup_display']} | {item['winner']} | {item['spread_pick']} | {item['tot_pick']} |\n")
             
         f.write("\n---\n")
         
@@ -148,7 +242,8 @@ def generate_signals_report():
         f.write("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |\n")
         f.write("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
         
-        for _, row in todays_df.iterrows():
+        for item in processed_rows:
+            row = item['row']
             matchup = row['MATCHUP']
             score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
             model_total = f"{row['PROJ_TOTAL']:.1f}"
@@ -174,7 +269,8 @@ def generate_signals_report():
         f.write("## 🚨 Active Injury Adjustments\n\n")
         f.write("| Matchup | Sidelined Players & Point Impact |\n")
         f.write("| :--- | :--- |\n")
-        for _, row in todays_df.iterrows():
+        for item in processed_rows:
+            row = item['row']
             notes = str(row.get('INJURY_NOTES', 'Full Strength'))
             if notes in ['nan', 'None', '']:
                 notes = 'Full Strength'
@@ -182,12 +278,27 @@ def generate_signals_report():
             
         f.write("\n---\n")
         
-        # SECTION 5: HISTORICAL AUDIT & LIFETIME RECORD CARD
+        # SECTION 5: YESTERDAY'S GRADED SCORECARD + LIFETIME TRACKER
         if hist_path.exists():
             hist_df = pd.read_csv(hist_path)
             graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
             
             if not graded.empty:
+                # Find yesterday's (or most recent prior slate's) graded games
+                past_graded = graded[graded['GAME_DATE'] < today_iso]
+                if not past_graded.empty:
+                    last_date = past_graded['GAME_DATE'].max()
+                    last_slate = past_graded[past_graded['GAME_DATE'] == last_date]
+                    
+                    f.write(f"## 📅 Previous Slate Scorecard ({last_date})\n\n")
+                    f.write("| Matchup | Final Score | Spread Pick | Total Pick | Winner |\n")
+                    f.write("| :--- | :---: | :---: | :---: | :---: |\n")
+                    for _, gr in last_slate.iterrows():
+                        sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
+                        f.write(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
+                    f.write("\n---\n")
+                    
+                # Lifetime Record Card
                 ats_wins = len(graded[graded['ATS_RESULT'] == 'WIN'])
                 ats_losses = len(graded[graded['ATS_RESULT'] == 'LOSS'])
                 ats_pushes = len(graded[graded['ATS_RESULT'] == 'PUSH'])
