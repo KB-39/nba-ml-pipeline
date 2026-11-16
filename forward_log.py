@@ -70,6 +70,11 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     # 1. Straight Up (SU)
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
+    book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
+    
+    # Tag if model picked an outright underdog
+    picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
+    
     if act_margin == 0:
         su_result = 'PUSH'
     elif model_picked_home == home_won:
@@ -79,27 +84,38 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         
     # 2. Against The Spread (ATS)
     ats_result = 'N/A'
+    spread_tier = 'PASS'
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
-        book_home_spread = row['BOOK_HOME_SPREAD']
-        sp_edge = row['SPREAD_EDGE']
+        sp_edge = float(row['SPREAD_EDGE'])
+        abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
         
-        if sp_edge >= 1.5:
+        if abs_edge >= 6.0:
+            spread_tier = 'TOP_TIER' # Diamond / Huge Edge
+        elif abs_edge >= 2.5:
+            spread_tier = 'STRONG'   # Strong Edge
+        else:
+            spread_tier = 'PASS'
+            
+        if sp_edge >= 2.0:
             ats_result = 'WIN' if cover_margin > 0 else ('LOSS' if cover_margin < 0 else 'PUSH')
-        elif sp_edge <= -1.5:
+        elif sp_edge <= -2.0:
             ats_result = 'WIN' if cover_margin < 0 else ('LOSS' if cover_margin > 0 else 'PUSH')
         else:
             ats_result = 'PASS'
             
     # 3. Totals (O/U)
     ou_result = 'N/A'
+    total_direction = 'PASS'
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
-        book_tot = row['BOOK_TOTAL']
-        tot_edge = row['TOTAL_EDGE']
+        book_tot = float(row['BOOK_TOTAL'])
+        tot_edge = float(row['TOTAL_EDGE'])
         
-        if tot_edge >= 2.0:
+        if tot_edge >= 2.5:
+            total_direction = 'OVER'
             ou_result = 'WIN' if act_total > book_tot else ('LOSS' if act_total < book_tot else 'PUSH')
-        elif tot_edge <= -2.0:
+        elif tot_edge <= -2.5:
+            total_direction = 'UNDER'
             ou_result = 'WIN' if act_total < book_tot else ('LOSS' if act_total > book_tot else 'PUSH')
         else:
             ou_result = 'PASS'
@@ -112,17 +128,19 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'TOTAL_MAE': abs(row['PROJ_TOTAL'] - act_total),
         'SPREAD_MAE': abs(row['PROJ_SPREAD'] - act_margin),
         'SU_RESULT': su_result,
+        'PICKED_DOG': 1 if picked_dog else 0,
         'ATS_RESULT': ats_result,
-        'OU_RESULT': ou_result
+        'SPREAD_TIER': spread_tier,
+        'OU_RESULT': ou_result,
+        'TOTAL_DIRECTION': total_direction
     }
 
 def update_historical_log():
-    print("Updating & Live-Grading Historical Log...")
+    print("Updating & Live-Grading Historical Log (Stratified Edition)...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
     if not todays_path.exists():
-        print("No daily projections found.")
         return
         
     todays_df = pd.read_csv(todays_path)
@@ -140,13 +158,12 @@ def update_historical_log():
     else:
         hist_df = todays_df.copy()
         
-    # Explicitly set object dtypes for string result columns to avoid pandas warnings
-    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT']:
+    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION']:
         if col not in hist_df.columns:
             hist_df[col] = None
         hist_df[col] = hist_df[col].astype(object)
         
-    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 'TOTAL_MAE', 'SPREAD_MAE']:
+    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
             
@@ -168,23 +185,7 @@ def update_historical_log():
                         hist_df.at[idx, k] = v
                         
     hist_df.to_csv(hist_path, index=False)
-    
-    graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
-    if not graded.empty:
-        ats_wins = len(graded[graded['ATS_RESULT'] == 'WIN'])
-        ats_losses = len(graded[graded['ATS_RESULT'] == 'LOSS'])
-        su_wins = len(graded[graded['SU_RESULT'] == 'WIN'])
-        su_losses = len(graded[graded['SU_RESULT'] == 'LOSS'])
-        ou_wins = len(graded[graded['OU_RESULT'] == 'WIN'])
-        ou_losses = len(graded[graded['OU_RESULT'] == 'LOSS'])
-        
-        print("\n--- LIFETIME MODEL PERFORMANCE AUDIT ---")
-        print(f"Total Games Graded:  {len(graded)}")
-        print(f"Spreads (ATS):       {ats_wins}W - {ats_losses}L")
-        print(f"Straight Up (SU):    {su_wins}W - {su_losses}L")
-        print(f"Totals (O/U):        {ou_wins}W - {ou_losses}L")
-        print(f"Spread Average MAE:  {graded['SPREAD_MAE'].mean():.2f} pts")
-        print(f"Total Average MAE:   {graded['TOTAL_MAE'].mean():.2f} pts\n")
+    print("Historical log successfully synced and graded.")
 
 if __name__ == "__main__":
     update_historical_log()
