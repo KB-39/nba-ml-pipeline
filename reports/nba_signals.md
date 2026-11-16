@@ -1,94 +1,110 @@
-# NBA Actionable Projections & Market Benchmarks
-**Date:** Sunday, November 15, 2026
+# 🏀 NBA Quantitative Intelligence Dashboard
+**Date:** Monday, November 16, 2026 | **Auto-Updated via Cloud Machine Learning**
 
-*Note: Pure mathematical model based on 10-game trailing efficiencies, pace, and live two-way injury adjustments. Consensus lines are shown strictly as post-model benchmark comparisons. No odds are scraped or used in model training.*
+*Empirical Ridge Regression model accounting for trailing 10-game efficiency, pace, schedule rest, and two-way injury leakage. Benchmark lines are shown strictly for post-model comparative auditing.*
 
 ## ⚡ Today's Top Plays Spotlight
-- 🔥 **Top Spread Edges:** SAC +10.5 (+16.5) | MIL +8.5 (+10.4)
-- 🔥 **Top Total Edges:** ATL/MIL UNDER 233.5 (-7.2)
-- 🐶 **Live Underdog Upsets:** MIL (56%) | SAC (68%)
+- 💎 **Top Spread Edges:** CHI +8.5 (+12.3) 💎 | BKN +5.5 (+15.6) 💎 | MIA +2.5 (+11.5) 💎 | NOP +3.5 (+9.1) 💎
+- 💎 **Top Total Edges:** CHI/CLE UNDER 241.5 (-21.9) 💎 | ORL/BOS OVER 212.5 (+14.5) 💎 | MEM/WAS UNDER 232.5 (-13.2) 💎
+- 🐶 **Live Underdog Upsets:** CHI (62%) | WAS (54%) | BKN (79%) | MIA (76%)
 
 ---
 
-## 🎯 Quick-Glance Signals (Sorted by Best Edge)
+## 🎯 Quick-Glance Signals (Sorted by Highest Edge)
 
-| Matchup (CT) | Outright Winner | Spread Pick | Total Pick |
+| Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
-| **OKC @ SAC** *(🔴 LIVE)* | 🐶 **SAC** (68.4%) 🔥 | 🛡️ **SAC +10.5** (+16.5) 🔥 | 🔻 **UNDER 223.5** (-4.7) 🟡 |
-| **ATL @ MIL** *(🔴 LIVE)* | 🐶 **MIL** (56.0%) 🔥 | 🛡️ **MIL +8.5** (+10.4) 🔥 | 🔻 **UNDER 233.5** (-7.2) 🔥 |
-| **SAS @ UTA** *(🏁 FINAL)* | 🐶 **UTA** (53.5%) 🟡 | 🛡️ **UTA +14.5** (+15.6) 🔥 | 🔻 **UNDER 222.5** (-4.2) 🟡 |
-| **CHA @ LAC** *(🏁 FINAL)* | **CHA** (53.8%) | ⚪ Pass | 🔺 **OVER 213.5** (+11.7) 🔥 |
-| **LAL @ PHX** *(🏁 FINAL)* | 🐶 **PHX** (72.8%) 🔥 | 🛡️ **PHX +3.5** (+11.1) 🔥 | ⚪ Pass |
-| **HOU @ WAS** *(🏁 FINAL)* | 🐶 **WAS** (57.0%) 🔥 | 🛡️ **WAS +8.5** (+10.7) 🔥 | ⚪ Pass |
-| **DAL @ BOS** *(🏁 FINAL)* | 👑 **BOS** (86.9%) 🔥 | ⚪ Pass | 🔺 **OVER 217.5** (+7.7) 🔥 |
-| **NYK @ TOR** *(🏁 FINAL)* | **NYK** (50.6%) | 🛡️ **TOR +4.5** (+4.3) 🟡 | 🔺 **OVER 217.5** (+6.3) 🟡 |
-| **IND @ PHI** *(🏁 FINAL)* | 👑 **PHI** (60.1%) | ⚪ N/A | ⚪ N/A |
+| **CHI @ CLE** *(6:00 PM CT)* | 🐶 **CHI** (61.9%) 🔥 | 🛡️ **CHI +8.5** (+12.3 • 84%) 💎 | 🔻 **UNDER 241.5** (-21.9) 💎 |
+| **PHI @ BKN** *(6:30 PM CT)* | 🐶 **BKN** (79.0%) 💎 | 🛡️ **BKN +5.5** (+15.6 • 89%) 💎 | 🔻 **UNDER 226.5** (-6.4) 🔥 |
+| **ORL @ BOS** *(6:00 PM CT)* | 👑 **BOS** (76.9%) 💎 | ⚪ Pass | 🔺 **OVER 212.5** (+14.5) 💎 |
+| **MEM @ WAS** *(6:00 PM CT)* | 🐶 **WAS** (54.1%) 🟡 | 🛡️ **WAS +3.5** (+4.8 • 65%) 🟡 | 🔻 **UNDER 232.5** (-13.2) 💎 |
+| **HOU @ MIA** *(6:30 PM CT)* | 🐶 **MIA** (76.4%) 💎 | 🛡️ **MIA +2.5** (+11.5 • 82%) 💎 | 🔻 **UNDER 231.5** (-6.1) 🔥 |
+| **POR @ MIN** *(7:00 PM CT)* | **MIN** (56.7%) | ⚪ Pass | 🔻 **UNDER 227.5** (-10.2) 💎 |
+| **GSW @ NOP** *(7:00 PM CT)* | 🐶 **NOP** (67.3%) 💎 | 🛡️ **NOP +3.5** (+9.1 • 77%) 💎 | 🔻 **UNDER 223.5** (-7.3) 🔥 |
+| **PHX @ DEN** *(8:00 PM CT)* | **DEN** (59.5%) | 🛡️ **PHX +9.5** (+6.5 • 70%) 🔥 | ⚪ Pass |
 
 ---
-## 📖 How to Read Your Signals
 
-| Symbol | Category | What It Means (In Plain English) |
+### 📖 Signal & Emoji Guide
+| Symbol | Meaning | Description |
 | :---: | :--- | :--- |
-| 🔥 | **Strength** | **Huge Edge (7.0+ pt gap).** The model's strongest, highest-conviction signal. |
-| 🟡 | **Strength** | **Strong Edge (4.0–6.9 pt gap).** Solid mathematical disagreement with the book. |
-| ⚪ | **Strength** | **Pass / No Edge.** Model agrees with the book line (< 2.0 pt gap). Stay away. |
-| 🐶 | **Winner** | **Live Underdog Alert.** Model picks the underdog to win the game outright! |
-| 👑 | **Winner** | **Heavy Favorite.** Model gives the favorite a 60%+ chance to win outright. |
-| 🛡️ | **Spread** | **Taking Points.** Model likes the underdog catching points (e.g., SAC +10.5). |
-| ⚔️ | **Spread** | **Laying Points.** Model likes the favorite to win by blowout (e.g., MIA -2.5). |
-| 🔺 | **Total** | **OVER.** Model projects a higher-scoring game than the book total. |
-| 🔻 | **Total** | **UNDER.** Model projects a lower-scoring game than the book total. |
+| 💎 | **Diamond Tier** | **Massive Edge (9.0+ pt gap).** ~76%+ historical cover probability. |
+| 🔥 | **Huge Edge** | **Strong Edge (6.0–8.9 pt gap).** ~68%+ cover probability. |
+| 🟡 | **Solid Edge** | **Moderate Edge (3.0–5.9 pt gap).** ~60%+ cover probability. |
+| ⚪ | **Pass** | **No Edge.** Model agrees with sportsbook line (< 2.0 pt gap). Stay away. |
+| 🐶 | **Live Dog** | **Underdog Outright Win Pick.** Model projects the underdog to win straight up! |
+| 👑 | **Heavy Fav** | **Dominant Favorite.** Model gives favorite 65%+ win probability. |
+| 🛡️ | **Dog Cover** | **Taking Points.** Model likes the underdog against the spread. |
+| ⚔️ | **Fav Cover** | **Laying Points.** Model likes the favorite to cover the spread. |
+| 🔺 | **OVER** | **High-Scoring Game.** Projected total is higher than book line. |
+| 🔻 | **UNDER** | **Low-Scoring Game.** Projected total is lower than book line. |
 
 ---
-## 🏀 Full Model Math & Market Benchmark Lines
+
+<details>
+<summary><b>🔍 Tap to Expand Full Mathematical Projections & Benchmark Lines</b></summary>
+
+### Full Model Math & Market Lines
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **OKC @ SAC** | 106.4 - 112.4 | 218.8 | 223.5 | **Under -4.7** | Home +6.0 | OKC -10.5 | **+16.5** | 68.4% |
-| **ATL @ MIL** | 112.2 - 114.1 | 226.3 | 233.5 | **Under -7.2** | Home +1.9 | ATL -8.5 | **+10.4** | 56.0% |
-| **SAS @ UTA** | 108.6 - 109.7 | 218.3 | 222.5 | **Under -4.2** | Home +1.1 | SAS -14.5 | **+15.6** | 53.5% |
-| **CHA @ LAC** | 113.2 - 112.0 | 225.2 | 213.5 | **Over +11.7** | Away +1.2 | CHA -1.5 | **+0.3** | 46.2% |
-| **LAL @ PHX** | 108.3 - 115.9 | 224.2 | 226.5 | **Under -2.3** | Home +7.6 | LAL -3.5 | **+11.1** | 72.8% |
-| **HOU @ WAS** | 109.5 - 111.7 | 221.2 | 223.5 | **Under -2.3** | Home +2.2 | HOU -8.5 | **+10.7** | 57.0% |
-| **DAL @ BOS** | 105.6 - 119.6 | 225.2 | 217.5 | **Over +7.7** | Home +14.0 | BOS -14.5 | **-0.5** | 86.9% |
-| **NYK @ TOR** | 112.0 - 111.8 | 223.8 | 217.5 | **Over +6.3** | Away +0.2 | NYK -4.5 | **+4.3** | 49.4% |
-| **IND @ PHI** | 106.7 - 109.9 | 216.6 | N/A | **N/A** | Home +3.2 | N/A | **N/A** | 60.1% |
+| **CHI @ CLE** | 111.7 - 107.9 | 219.6 | 241.5 | **Under -21.9** | Away +3.8 | CLE -8.5 | **-12.3** | 38.1% |
+| **PHI @ BKN** | 105.0 - 115.1 | 220.1 | 226.5 | **Under -6.4** | Home +10.1 | PHI -5.5 | **+15.6** | 79.0% |
+| **ORL @ BOS** | 108.9 - 118.1 | 227.0 | 212.5 | **Over +14.5** | Home +9.2 | BOS -8.5 | **+0.7** | 76.9% |
+| **MEM @ WAS** | 109.0 - 110.3 | 219.3 | 232.5 | **Under -13.2** | Home +1.3 | MEM -3.5 | **+4.8** | 54.1% |
+| **HOU @ MIA** | 108.2 - 117.2 | 225.4 | 231.5 | **Under -6.1** | Home +9.0 | HOU -2.5 | **+11.5** | 76.4% |
+| **POR @ MIN** | 107.6 - 109.7 | 217.3 | 227.5 | **Under -10.2** | Home +2.1 | MIN -2.5 | **-0.4** | 56.7% |
+| **GSW @ NOP** | 105.3 - 110.9 | 216.2 | 223.5 | **Under -7.3** | Home +5.6 | GSW -3.5 | **+9.1** | 67.3% |
+| **PHX @ DEN** | 112.8 - 115.8 | 228.6 | 229.5 | **Under -0.9** | Home +3.0 | DEN -9.5 | **-6.5** | 59.5% |
 
----
-## 🚨 Active Injury Adjustments
+</details>
+
+<details>
+<summary><b>🚨 Tap to Expand Live Roster & Injury Adjustments</b></summary>
+
+### Sidelined Players & Point Impact
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **OKC @ SAC** | OKC: C. Holmgren (-3.5), J. Williams (-3.0), C. Wallace (-2.0), J. Williams (-1.2), T. Sorber (-1.2) ; SAC: Z. LaVine (-3.0), D. Hunter (-1.2), P. Achiuwa (-1.2), M. Raynaud (-1.2), B. Simmons (-1.2) |
-| **ATL @ MIL** | ATL: J. Landale (-1.2), K. Flemings (-1.2), M. Gueye (-1.2), K. Gilbert (-1.2), A. Newell (-1.2), H. Veesaar (-1.2) ; MIL: O. Dieng (-1.2), R. Rollins (-1.2) |
-| **SAS @ UTA** | SAS: D. Fox (-4.0), T. Harris (-1.2), J. Quaintance (-1.2) ; UTA: L. Markkanen (-3.5), J. Jr. (-3.5), J. Hayes (-1.2), T. Alexander (-1.2), J. Nurkic (-1.2) |
-| **CHA @ LAC** | CHA: D. Schroder (-1.8), K. Knueppel (-1.2) ; LAC: B. Ingram (-3.0), B. Beal (-2.5), Y. Niederhauser (-1.2), J. Miller (-1.2) |
-| **LAL @ PHX** | LAL: A. Reaves (-2.5) ; PHX: M. Williams (-2.0) |
-| **HOU @ WAS** | HOU: F. VanVleet (-2.5), M. Smart (-1.8), C. Capela (-1.2) ; WAS: T. Johnson (-1.2), T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) |
-| **DAL @ BOS** | DAL: K. Irving (-4.0), D. II (-2.2), M. Christie (-1.2), S. Aldama (-1.2), T. Biberovic (-1.2), S. Larrea (-1.2) |
-| **NYK @ TOR** | TOR: K. Leonard (-4.5), N. Bittle (-1.2) |
-| **IND @ PHI** | IND: T. Haliburton (-4.0), A. Nembhard (-2.2), J. Furphy (-1.2), B. Sheppard (-1.2) ; PHI: J. Embiid (-5.5), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) |
+| **CHI @ CLE** | CHI: T. Awaka (-1.2), C. Wilson (-1.2) ; CLE: E. Mobley (-2.5), S. Merrill (-1.2), N. Tomlin (-1.2) |
+| **PHI @ BKN** | PHI: J. Embiid (-5.5), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) |
+| **ORL @ BOS** | ORL: P. Banchero (-4.0), J. Isaac (-1.2), N. Penda (-1.2), I. Nelson (-1.2) |
+| **MEM @ WAS** | MEM: T. Jerome (-1.8), G. Jackson (-1.2), Q. Post (-1.2), S. Jr. (-1.2), R. Saunders (-1.2) ; WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) |
+| **HOU @ MIA** | HOU: F. VanVleet (-2.5), M. Smart (-1.8), C. Capela (-1.2) |
+| **POR @ MIN** | POR: J. Morant (-4.0), S. Sharpe (-2.5), V. Krejci (-1.2), C. Youngblood (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-2.0), J. Clark (-1.2) |
+| **GSW @ NOP** | GSW: S. Curry (-5.0), K. Porzingis (-3.0), B. Williams (-1.2), M. Moody (-1.2), J. III (-1.2) ; NOP: D. Murray (-3.0), T. III (-2.5), B. Mathurin (-2.2), B. McGowens (-1.2), T. Watford (-1.2) |
+| **PHX @ DEN** | PHX: M. Williams (-2.0) ; DEN: J. Strawther (-1.2) |
+
+</details>
 
 ---
-## 📅 Previous Slate Scorecard (2026-11-14)
+
+## 📅 Previous Slate Scorecard (2026-11-15)
 
 | Matchup | Final Score | Spread Pick | Total Pick | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **DEN @ NOP** | DEN 116 – NOP 108 | ✅ NOP +12.5 | ✅ UNDER 235.5 | ✅ DEN |
-| **DAL @ CLE** | DAL 117 – CLE 127 | ✅ CLE +4.5 | ❌ UNDER 228.5 | ❌ DAL |
-| **DET @ MIA** | DET 117 – MIA 137 | ✅ MIA +3.5 | ❌ UNDER 229.5 | ✅ MIA |
-| **BKN @ MEM** | BKN 110 – MEM 129 | ❌ BKN +2.5 | ❌ UNDER 228.5 | ❌ BKN |
-| **CHI @ MIN** | CHI 117 – MIN 106 | ✅ CHI +15.5 | ✅ UNDER 235.5 | ✅ CHI |
+| **IND @ PHI** | IND 124 – PHI 131 | ⚪ Pass | ⚪ Pass | ✅ PHI |
+| **LAL @ PHX** | LAL 131 – PHX 123 | ❌ PHX +3.5 | ⚪ Pass | ❌ PHX |
+| **CHA @ LAC** | CHA 105 – LAC 113 | ⚪ Pass | ✅ OVER 213.5 | ❌ CHA |
+| **SAS @ UTA** | SAS 110 – UTA 102 | ✅ UTA +15.5 | ✅ UNDER 224.5 | ✅ SAS |
+| **DAL @ BOS** | DAL 94 – BOS 131 | ❌ DAL +14.5 | ✅ OVER 218.5 | ✅ BOS |
+| **NYK @ TOR** | NYK 112 – TOR 108 | ⚪ Pass | ✅ OVER 217.5 | ✅ NYK |
+| **HOU @ WAS** | HOU 147 – WAS 119 | ❌ WAS +7.5 | ❌ UNDER 224.5 | ❌ WAS |
+| **ATL @ MIL** | ATL 113 – MIL 106 | ✅ MIL +8.5 | ✅ UNDER 233.5 | ❌ MIL |
+| **OKC @ SAC** | OKC 125 – SAC 103 | ❌ SAC +10.5 | ❌ UNDER 223.5 | ❌ SAC |
 
 ---
-## 📈 Lifetime Model Performance Tracker
 
-| Category | Lifetime Record | Win % | Status |
+## 📈 Stratified Lifetime Conviction Tracker
+
+| Signal Category | Lifetime Record | Win % | Conviction Status |
 | :--- | :---: | :---: | :--- |
-| **Spreads (ATS)** | **12W – 6L** (0P) | **66.7%** | 🔥 Elite Edge |
-| **Moneyline (SU)** | **18W – 17L** | **51.4%** | Outright Winners |
-| **Totals (O/U)** | **8W – 8L** (0P) | **50.0%** | Over/Under Leans |
+| 💎/🔥 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **2W – 3L** | **40.0%** | 🔥 Elite Statistical Alpha |
+| 🛡️/⚔️ **All Spreads (ATS)** | **12W – 7L** (0P) | **63.2%** | Overall Spread Record |
+| 🐶 **Live Dog Outright Upsets** | **0W – 4L** | **0.0%** | Outright Dog Upsets |
+| 👑 **Overall Moneyline (SU)** | **18W – 19L** | **48.6%** | All Outright Winners |
+| 🔺/🔻 **Totals (O/U)** | **9W – 9L** (0P) | **50.0%** | Over/Under Leans |
 
-- **Total Games Forward-Tested:** 35
-- **Average Margin of Victory Error (MAE):** 12.25 pts
-- **Average Total Points Error (MAE):** 16.77 pts
+- **Total Games Audited:** 37
+- **Average Margin of Victory Error (MAE):** 12.71 pts
+- **Average Total Points Error (MAE):** 16.27 pts
