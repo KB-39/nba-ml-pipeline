@@ -1,4 +1,5 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
+ATL,Jock Landale,OUT,1.2,"landale (hip) is out for sunday's game against bucks, brad rowland of the locked"
 ATL,Kingston Flemings,OUT,1.2,flemings (back) has been ruled out for sunday's game against the bucks.
 ATL,Mouhamed Gueye,OUT,1.2,gueye (foot) is ready to begin on-court activities and will be re-evaluated in f
 ATL,Keshon Gilbert,OUT,1.2,gilbert (knee) has been ruled out for friday's game against the bulls.
@@ -10,10 +11,8 @@ CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for monday's game against
 CHI,Caleb Wilson,OUT,1.2,"wilson (hand) is expected to miss four to six weeks, shams charania of espn repo"
 CLE,Evan Mobley,OUT,2.5,mobley (toe) has been ruled out for monday's game against chicago.
 CLE,Sam Merrill,OUT,1.2,merrill (elbow) has been ruled out for monday's game against the bulls.
-CLE,Jarrett Allen,OUT,2.5,allen (knee) has been ruled out for saturday's game against the mavericks.
-CLE,Donovan Mitchell,OUT,4.5,mitchell (knee) has been ruled out for saturday's game against the mavericks.
-CLE,James Harden,OUT,4.0,harden (calf) has been ruled out for saturday's game against dallas.
 CLE,Nae'Qwan Tomlin,OUT,1.2,"tomlin is set to miss several weeks with a lower back stress reaction, chris fed"
+DAL,Santi Aldama,OUT,1.2,aldama (ankle) is out for sunday's game against the celtics.
 DAL,Max Christie,OUT,1.2,christie (ankle) has been ruled out for sunday's game against the celtics.
 DAL,Kyrie Irving,OUT,4.0,irving (knee) has been ruled out for sunday's game against the celtics.
 DAL,Dereck Lively II,OUT,2.2,lively (foot) is listed as out for thursday's game in minnesota.
@@ -39,20 +38,20 @@ LAC,Yanic Konan Niederhauser,OUT,1.2,"niederhauser (foot) is out for tuesday's g
 LAC,Bradley Beal,OUT,2.5,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,OUT,1.2,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
 LAL,Austin Reaves,OUT,2.5,"reaves (heel) has been ruled out for sunday's game against the suns, daniel star"
-MEM,Ty Jerome,OUT,1.8,jerome (hip) has been ruled out for saturday's game against the nets.
-MEM,GG Jackson,OUT,1.2,"according to grizzlies head coach tuomas iisalo, jackson suffered a ""relatively "
-MEM,Quinten Post,OUT,1.2,post (concussion) has been ruled out for saturday's game against the nets.
+MEM,GG Jackson,OUT,1.2,jackson (foot) is out for monday's game against washington.
+MEM,Ty Jerome,OUT,1.8,jerome (hip) has been ruled out for monday's game against the wizards.
+MEM,Quinten Post,OUT,1.2,post (concussion) is questionable for monday's game against the wizards.
 MEM,Scotty Pippen Jr.,OUT,1.2,"pippen (back) remains out for wednesday's game against denver, michael wallace o"
 MEM,Richie Saunders,OUT,1.2,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
-MIA,Pelle Larsson,OUT,1.2,larsson (illness) has been ruled out for saturday's game against the pistons.
-MIL,Ousmane Dieng,OUT,1.2,dieng (finger) is listed as out for sunday's game versus the hawks.
-MIN,Jaylen Clark,OUT,1.2,clark (hamstring) has been ruled out for the remainder of saturday's game agains
+MIL,Ousmane Dieng,OUT,1.2,"dieng will undergo a procedure to repair a fractured left finger monday, justin "
+MIL,Ryan Rollins,OUT,1.2,rollins (illness) is out for sunday's game against the hawks.
+MIN,Jaylen Clark,OUT,1.2,clark (hamstring) has been ruled out for the next two weeks.
 MIN,Anthony Edwards,OUT,4.5,edwards underwent a successful arthroscopic procedure on his right knee thursday
 MIN,Donte DiVincenzo,OUT,2.0,divincenzo (achilles) remains confident that he'll return during the 2026-27 sea
-NOP,Bryce McGowens,OUT,1.2,mcgowens (elbow) has been ruled out for saturday's game against the nuggets.
-NOP,Bennedict Mathurin,OUT,2.2,mathurin is out for saturday's game against the nuggets due to left plantar fasc
-NOP,Trendon Watford,OUT,1.2,watford (ankle) has been ruled out for saturday's game against denver.
-NOP,Trey Murphy III,OUT,2.5,murphy (knees) has been ruled out for saturday's game against the nuggets.
+NOP,Bryce McGowens,OUT,1.2,mcgowens (elbow) has been ruled out for monday's game against the warriors.
+NOP,Bennedict Mathurin,OUT,2.2,mathurin (foot) has been ruled out for monday's game against the warriors.
+NOP,Trey Murphy III,OUT,2.5,murphy (knees) has been ruled out for monday's game against golden state.
+NOP,Trendon Watford,OUT,1.2,watford (ankle) has been ruled out for monday's game against golden state.
 NOP,Dejounte Murray,OUT,3.0,murray (ankle) is out for friday's game against memphis.
 OKC,Jaylin Williams,OUT,1.2,williams (back) has been ruled out for sunday's game against the kings.
 OKC,Thomas Sorber,OUT,1.2,sorber (knee) has been ruled out for friday's game against the clippers.
@@ -68,16 +67,18 @@ PHI,Dominick Barlow,OUT,1.2,barlow (back) participated in thursday's shootaround
 PHI,Adem Bona,OUT,1.2,bona (back) will be re-evaluated in approximately one week after seeing a specia
 PHI,Ariel Hukporti,OUT,1.2,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,OUT,2.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Chris Youngblood,OUT,1.2,youngblood (foot) is out for friday's game against sacramento.
+POR,Chris Youngblood,OUT,1.2,youngblood (foot) is out for monday's game against the timberwolves.
 POR,Vit Krejci,OUT,1.2,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 POR,Ja Morant,OUT,4.0,"head coach micah nori said morant met with a doctor in los angeles, who gave him"
 POR,Shaedon Sharpe,OUT,2.5,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
 SAS,De'Aaron Fox,OUT,4.0,fox (hip) has been ruled out for sunday's game against the jazz.
 SAS,Tobias Harris,OUT,1.2,"harris (calf) is out for wednesday's game against chicago, jared weiss of the at"
 SAS,Jayden Quaintance,OUT,1.2,quaintance has been around the team but has not yet been cleared for basketball 
+SAC,De'Andre Hunter,OUT,1.2,hunter (hip) is out for sunday's game against the thunder.
+SAC,Zach LaVine,OUT,3.0,"lavine is out for sunday's game against oklahoma city due to illness, brandon ra"
+SAC,Precious Achiuwa,OUT,1.2,"achiuwa (ankle) has been ruled out for sunday's game against the thunder, brende"
 SAC,Maxime Raynaud,OUT,1.2,raynaud (knee) has been ruled out for sunday's game against the thunder.
 SAC,Ben Simmons,OUT,1.2,simmons underwent successful surgery tuesday to repair a torn right achilles ten
-TOR,Scottie Barnes,OUT,4.0,barnes (groin) is listed as probable to play in sunday's game against the knicks
 TOR,Nate Bittle,OUT,1.2,"bittle (foot) has been ruled out for sunday's game against the knicks, zulfi she"
 TOR,Kawhi Leonard,OUT,4.5,head coach darko rajakovic said wednesday that leonard (knee) is doing individua
 UTA,Jaxson Hayes,OUT,1.2,hayes (knee) has been ruled out for sunday's game against the spurs.
@@ -85,6 +86,7 @@ UTA,Trey Alexander,OUT,1.2,alexander won't play wednesday against the grizzlies 
 UTA,Lauri Markkanen,OUT,3.5,markkanen has been diagnosed with a non-displaced fracture in his right hand and
 UTA,Jusuf Nurkic,OUT,1.2,nurkic (toe) has begun participating in on-court activities as he continues reco
 UTA,Jaren Jackson Jr.,OUT,3.5,jackson has been diagnosed with a torn mcl in his right knee and will be sidelin
+WAS,Tre Johnson,OUT,1.2,"johnson (back) won't play in sunday's game against houston, josh robbins of the "
 WAS,Tristan Vukcevic,OUT,1.2,vukcevic (hip) has been ruled out for monday's game against detroit.
 WAS,Reece Beekman,OUT,1.2,the wizards announced monday that beekman sustained a right acromioclavicular jo
 WAS,Justin Champagnie,OUT,1.2,"champagnie (foot) is expected to miss several months, per josh robbins of the at"
