@@ -4,9 +4,9 @@
 *Empirical Ridge Regression model accounting for trailing 10-game efficiency, pace, schedule rest, and two-way injury leakage. Benchmark lines are shown strictly for post-model comparative auditing.*
 
 ## ⚡ Today's Top Plays Spotlight
-- 💎 **Top Spread Edges:** CHI +8.5 (+12.3) 💎 | BKN +5.5 (+15.6) 💎 | MIA +2.5 (+11.5) 💎 | NOP +3.5 (+9.1) 💎
-- 💎 **Top Total Edges:** CHI/CLE UNDER 241.5 (-21.9) 💎 | ORL/BOS OVER 212.5 (+14.5) 💎 | MEM/WAS UNDER 232.5 (-13.2) 💎
-- 🐶 **Live Underdog Upsets:** CHI (62%) | WAS (54%) | BKN (79%) | MIA (76%)
+- 💎 **Top Spread Edges:** CHI +8.5 (+12.5) 💎 | BKN +4.5 (+13.3) 💎 | NOP +3.5 (+9.1) 💎 | MIA +2.5 (+7.0) 🔥
+- 💎 **Top Total Edges:** CHI/CLE UNDER 241.5 (-22.1) 💎 | MEM/WAS UNDER 232.5 (-13.3) 💎 | ORL/BOS OVER 214.5 (+11.7) 💎
+- 🐶 **Live Underdog Upsets:** CHI (63%) | WAS (54%) | BKN (76%) | MIA (64%)
 
 ---
 
@@ -14,13 +14,13 @@
 
 | Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
-| **CHI @ CLE** *(6:00 PM CT)* | 🐶 **CHI** (61.9%) 🔥 | 🛡️ **CHI +8.5** (+12.3 • 84%) 💎 | 🔻 **UNDER 241.5** (-21.9) 💎 |
-| **PHI @ BKN** *(6:30 PM CT)* | 🐶 **BKN** (79.0%) 💎 | 🛡️ **BKN +5.5** (+15.6 • 89%) 💎 | 🔻 **UNDER 226.5** (-6.4) 🔥 |
-| **ORL @ BOS** *(6:00 PM CT)* | 👑 **BOS** (76.9%) 💎 | ⚪ Pass | 🔺 **OVER 212.5** (+14.5) 💎 |
-| **MEM @ WAS** *(6:00 PM CT)* | 🐶 **WAS** (54.1%) 🟡 | 🛡️ **WAS +3.5** (+4.8 • 65%) 🟡 | 🔻 **UNDER 232.5** (-13.2) 💎 |
-| **HOU @ MIA** *(6:30 PM CT)* | 🐶 **MIA** (76.4%) 💎 | 🛡️ **MIA +2.5** (+11.5 • 82%) 💎 | 🔻 **UNDER 231.5** (-6.1) 🔥 |
+| **CHI @ CLE** *(6:00 PM CT)* | 🐶 **CHI** (62.6%) 🔥 | 🛡️ **CHI +8.5** (+12.5 • 84%) 💎 | 🔻 **UNDER 241.5** (-22.1) 💎 |
+| **MEM @ WAS** *(6:00 PM CT)* | 🐶 **WAS** (54.5%) 🟡 | 🛡️ **WAS +3.5** (+4.9 • 65%) 🟡 | 🔻 **UNDER 232.5** (-13.3) 💎 |
+| **PHI @ BKN** *(6:30 PM CT)* | 🐶 **BKN** (75.9%) 💎 | 🛡️ **BKN +4.5** (+13.3 • 86%) 💎 | 🔻 **UNDER 226.5** (-5.7) 🟡 |
+| **ORL @ BOS** *(6:00 PM CT)* | 👑 **BOS** (72.8%) 🔥 | ⚪ Pass | 🔺 **OVER 214.5** (+11.7) 💎 |
 | **POR @ MIN** *(7:00 PM CT)* | **MIN** (56.7%) | ⚪ Pass | 🔻 **UNDER 227.5** (-10.2) 💎 |
 | **GSW @ NOP** *(7:00 PM CT)* | 🐶 **NOP** (67.3%) 💎 | 🛡️ **NOP +3.5** (+9.1 • 77%) 💎 | 🔻 **UNDER 223.5** (-7.3) 🔥 |
+| **HOU @ MIA** *(6:30 PM CT)* | 🐶 **MIA** (64.1%) 🔥 | 🛡️ **MIA +2.5** (+7.0 • 71%) 🔥 | 🔻 **UNDER 232.5** (-7.6) 🔥 |
 | **PHX @ DEN** *(8:00 PM CT)* | **DEN** (59.5%) | 🛡️ **PHX +9.5** (+6.5 • 70%) 🔥 | ⚪ Pass |
 
 ---
@@ -48,13 +48,13 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **CHI @ CLE** | 111.7 - 107.9 | 219.6 | 241.5 | **Under -21.9** | Away +3.8 | CLE -8.5 | **-12.3** | 38.1% |
-| **PHI @ BKN** | 105.0 - 115.1 | 220.1 | 226.5 | **Under -6.4** | Home +10.1 | PHI -5.5 | **+15.6** | 79.0% |
-| **ORL @ BOS** | 108.9 - 118.1 | 227.0 | 212.5 | **Over +14.5** | Home +9.2 | BOS -8.5 | **+0.7** | 76.9% |
-| **MEM @ WAS** | 109.0 - 110.3 | 219.3 | 232.5 | **Under -13.2** | Home +1.3 | MEM -3.5 | **+4.8** | 54.1% |
-| **HOU @ MIA** | 108.2 - 117.2 | 225.4 | 231.5 | **Under -6.1** | Home +9.0 | HOU -2.5 | **+11.5** | 76.4% |
+| **CHI @ CLE** | 111.7 - 107.7 | 219.4 | 241.5 | **Under -22.1** | Away +4.0 | CLE -8.5 | **-12.5** | 37.4% |
+| **MEM @ WAS** | 108.9 - 110.3 | 219.2 | 232.5 | **Under -13.3** | Home +1.4 | MEM -3.5 | **+4.9** | 54.5% |
+| **PHI @ BKN** | 106.0 - 114.8 | 220.8 | 226.5 | **Under -5.7** | Home +8.8 | PHI -4.5 | **+13.3** | 75.9% |
+| **ORL @ BOS** | 109.3 - 116.9 | 226.2 | 214.5 | **Over +11.7** | Home +7.6 | BOS -9.5 | **-1.9** | 72.8% |
 | **POR @ MIN** | 107.6 - 109.7 | 217.3 | 227.5 | **Under -10.2** | Home +2.1 | MIN -2.5 | **-0.4** | 56.7% |
 | **GSW @ NOP** | 105.3 - 110.9 | 216.2 | 223.5 | **Under -7.3** | Home +5.6 | GSW -3.5 | **+9.1** | 67.3% |
+| **HOU @ MIA** | 110.2 - 114.7 | 224.9 | 232.5 | **Under -7.6** | Home +4.5 | HOU -2.5 | **+7.0** | 64.1% |
 | **PHX @ DEN** | 112.8 - 115.8 | 228.6 | 229.5 | **Under -0.9** | Home +3.0 | DEN -9.5 | **-6.5** | 59.5% |
 
 </details>
@@ -66,13 +66,13 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **CHI @ CLE** | CHI: T. Awaka (-1.2), C. Wilson (-1.2) ; CLE: E. Mobley (-2.5), S. Merrill (-1.2), N. Tomlin (-1.2) |
-| **PHI @ BKN** | PHI: J. Embiid (-5.5), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) |
-| **ORL @ BOS** | ORL: P. Banchero (-4.0), J. Isaac (-1.2), N. Penda (-1.2), I. Nelson (-1.2) |
-| **MEM @ WAS** | MEM: T. Jerome (-1.8), G. Jackson (-1.2), Q. Post (-1.2), S. Jr. (-1.2), R. Saunders (-1.2) ; WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) |
-| **HOU @ MIA** | HOU: F. VanVleet (-2.5), M. Smart (-1.8), C. Capela (-1.2) |
+| **CHI @ CLE** | CHI: T. Awaka (-1.2), C. Wilson (-1.2) ; CLE: E. Mobley (-2.5), J. Tyson (-1.2), S. Merrill (-1.2), N. Tomlin (-1.2) |
+| **MEM @ WAS** | MEM: T. Jerome (-1.8), I. Stewart (-1.2), S. Jr. (-1.2), G. Jackson (-1.2), Q. Post (-1.2), R. Saunders (-1.2) ; WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) |
+| **PHI @ BKN** | PHI: L. James (-4.5), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) |
+| **ORL @ BOS** | ORL: P. Banchero (-4.0), J. Isaac (-1.2), N. Penda (-1.2), I. Nelson (-1.2) ; BOS: N. Queta (-1.2) |
 | **POR @ MIN** | POR: J. Morant (-4.0), S. Sharpe (-2.5), V. Krejci (-1.2), C. Youngblood (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-2.0), J. Clark (-1.2) |
 | **GSW @ NOP** | GSW: S. Curry (-5.0), K. Porzingis (-3.0), B. Williams (-1.2), M. Moody (-1.2), J. III (-1.2) ; NOP: D. Murray (-3.0), T. III (-2.5), B. Mathurin (-2.2), B. McGowens (-1.2), T. Watford (-1.2) |
+| **HOU @ MIA** | HOU: M. Smart (-1.8), C. Capela (-1.2), S. Adams (-1.2) ; MIA: N. Jovic (-1.2), P. Larsson (-1.2) |
 | **PHX @ DEN** | PHX: M. Williams (-2.0) ; DEN: J. Strawther (-1.2) |
 
 </details>
