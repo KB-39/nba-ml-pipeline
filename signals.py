@@ -31,27 +31,29 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, float, str
     if proj_spread > 0:
         is_dog = book_home_spread < 0
         if is_dog:
-            badge = " 💎" if home_prob >= 65.0 else (" 🔥" if home_prob >= 55.0 else " 🟡")
-            winner = f"🐶 **{home_team}** ({home_prob:.1f}%){badge}"
-            raw_dog_pick = f"{home_team} ({home_prob:.0f}%)"
+            badge = " 💎" if home_prob >= 60.0 else " 🟡"
+            winner = f"🐶 **{home_team}** ({home_prob:.0f}%){badge}"
+            if home_prob >= 54.0:
+                raw_dog_pick = f"{home_team} ({home_prob:.0f}%)"
         else:
-            badge = " 💎" if home_prob >= 75.0 else (" 🔥" if home_prob >= 65.0 else "")
+            badge = " 💎" if home_prob >= 72.0 else (" 🔥" if home_prob >= 62.0 else "")
             icon = "👑 " if home_prob >= 60.0 else ""
-            winner = f"{icon}**{home_team}** ({home_prob:.1f}%){badge}"
+            winner = f"{icon}**{home_team}** ({home_prob:.0f}%){badge}"
     elif proj_spread < 0:
         is_dog = book_home_spread > 0
         if is_dog:
-            badge = " 💎" if away_prob >= 65.0 else (" 🔥" if away_prob >= 55.0 else " 🟡")
-            winner = f"🐶 **{away_team}** ({away_prob:.1f}%){badge}"
-            raw_dog_pick = f"{away_team} ({away_prob:.0f}%)"
+            badge = " 💎" if away_prob >= 60.0 else " 🟡"
+            winner = f"🐶 **{away_team}** ({away_prob:.0f}%){badge}"
+            if away_prob >= 54.0:
+                raw_dog_pick = f"{away_team} ({away_prob:.0f}%)"
         else:
-            badge = " 💎" if away_prob >= 75.0 else (" 🔥" if away_prob >= 65.0 else "")
+            badge = " 💎" if away_prob >= 72.0 else (" 🔥" if away_prob >= 62.0 else "")
             icon = "👑 " if away_prob >= 60.0 else ""
-            winner = f"{icon}**{away_team}** ({away_prob:.1f}%){badge}"
+            winner = f"{icon}**{away_team}** ({away_prob:.0f}%){badge}"
     else:
         winner = "⚪ PK"
         
-    # 2. Spread Pick (with Cover Probability %)
+    # 2. Spread Pick (Realistic Calibrated Cover Probability)
     spread_pick = "⚪ N/A"
     abs_sp_edge = 0.0
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
@@ -60,15 +62,15 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, float, str
         home_line = -book_home_spread
         away_line = book_home_spread
         
-        # Calculate statistical cover probability
-        cover_pct = norm.cdf(abs_sp_edge / NBA_SPREAD_SD) * 100
+        # Real calibrated cover probability (capped at realistic 67% bounds)
+        cover_pct = min(max(norm.cdf((abs_sp_edge * 0.65) / NBA_SPREAD_SD) * 100, 51.0), 67.5)
         
-        if abs_sp_edge >= 9.0:
-            badge = " 💎" # Diamond Tier (76%+ Cover Prob)
-        elif abs_sp_edge >= 6.0:
-            badge = " 🔥" # Huge Edge
-        elif abs_sp_edge >= 3.0:
-            badge = " 🟡" # Strong Edge
+        if abs_sp_edge >= 7.0:
+            badge = " 💎"
+        elif abs_sp_edge >= 4.5:
+            badge = " 🔥"
+        elif abs_sp_edge >= 2.5:
+            badge = " 🟡"
         else:
             badge = ""
             
@@ -76,13 +78,13 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, float, str
             line_str = "PK" if home_line == 0 else f"{home_line:+.1f}"
             icon = "🛡️ " if home_line > 0 else "⚔️ "
             spread_pick = f"{icon}**{home_team} {line_str}** (+{sp_edge:.1f} • {cover_pct:.0f}%){badge}"
-            if abs_sp_edge >= 6.0:
+            if abs_sp_edge >= 4.5:
                 raw_spread_pick = f"{home_team} {line_str} (+{sp_edge:.1f}){badge}"
         elif sp_edge <= -2.0:
             line_str = "PK" if away_line == 0 else f"{away_line:+.1f}"
             icon = "🛡️ " if away_line > 0 else "⚔️ "
             spread_pick = f"{icon}**{away_team} {line_str}** (+{abs_sp_edge:.1f} • {cover_pct:.0f}%){badge}"
-            if abs_sp_edge >= 6.0:
+            if abs_sp_edge >= 4.5:
                 raw_spread_pick = f"{away_team} {line_str} (+{abs_sp_edge:.1f}){badge}"
         else:
             spread_pick = "⚪ Pass"
@@ -95,22 +97,22 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, float, str
         edge = float(row['TOTAL_EDGE'])
         abs_tot_edge = abs(edge)
         
-        if abs_tot_edge >= 9.0:
+        if abs_tot_edge >= 8.0:
             badge = " 💎"
-        elif abs_tot_edge >= 6.0:
+        elif abs_tot_edge >= 4.5:
             badge = " 🔥"
-        elif abs_tot_edge >= 3.0:
+        elif abs_tot_edge >= 2.5:
             badge = " 🟡"
         else:
             badge = ""
             
         if edge >= 2.5:
             tot_pick = f"🔺 **OVER {book_tot:.1f}** (+{edge:.1f}){badge}"
-            if abs_tot_edge >= 6.0:
+            if abs_tot_edge >= 4.5:
                 raw_total_pick = f"{away_team}/{home_team} OVER {book_tot:.1f} (+{edge:.1f}){badge}"
         elif edge <= -2.5:
             tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({edge:.1f}){badge}"
-            if abs_tot_edge >= 6.0:
+            if abs_tot_edge >= 4.5:
                 raw_total_pick = f"{away_team}/{home_team} UNDER {book_tot:.1f} ({edge:.1f}){badge}"
         else:
             tot_pick = "⚪ Pass"
@@ -156,7 +158,7 @@ def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
     return score_str, sp_label, ou_label, su_label
 
 def generate_signals_report():
-    print("Generating Root README Dashboard & Signals Report...")
+    print("Generating Calibrated Master Dashboard & Signals Report...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -200,11 +202,10 @@ def generate_signals_report():
         
     processed_rows.sort(key=lambda x: (x['is_final'], -x['max_edge']))
     
-    # Construct Markdown Payload
     md = []
     md.append(f"# 🏀 NBA Quantitative Intelligence Dashboard\n")
     md.append(f"**Date:** {today_str} | **Auto-Updated via Cloud Machine Learning**\n\n")
-    md.append("*Empirical Ridge Regression model accounting for trailing 10-game efficiency, pace, schedule rest, and two-way injury leakage. Benchmark lines are shown strictly for post-model comparative auditing.*\n\n")
+    md.append("*Anchored Bayesian Ridge Regression model accounting for 60% season baseline, 40% trailing form, capped injury impact, and market edge shrinkage.*\n\n")
     
     # TOP PLAYS SPOTLIGHT
     if top_spreads or top_totals or top_dogs:
@@ -231,14 +232,14 @@ def generate_signals_report():
     md.append("### 📖 Signal & Emoji Guide\n")
     md.append("| Symbol | Meaning | Description |\n")
     md.append("| :---: | :--- | :--- |\n")
-    md.append("| 💎 | **Diamond Tier** | **Massive Edge (9.0+ pt gap).** ~76%+ historical cover probability. |\n")
-    md.append("| 🔥 | **Huge Edge** | **Strong Edge (6.0–8.9 pt gap).** ~68%+ cover probability. |\n")
-    md.append("| 🟡 | **Solid Edge** | **Moderate Edge (3.0–5.9 pt gap).** ~60%+ cover probability. |\n")
+    md.append("| 💎 | **Diamond Tier** | **Massive Edge (7.0+ pt gap).** Highest conviction statistical edge. |\n")
+    md.append("| 🔥 | **Huge Edge** | **Strong Edge (4.5–6.9 pt gap).** Solid mathematical value over market. |\n")
+    md.append("| 🟡 | **Solid Edge** | **Moderate Edge (2.5–4.4 pt gap).** Actionable statistical lean. |\n")
     md.append("| ⚪ | **Pass** | **No Edge.** Model agrees with sportsbook line (< 2.0 pt gap). Stay away. |\n")
-    md.append("| 🐶 | **Live Dog** | **Underdog Outright Win Pick.** Model projects the underdog to win straight up! |\n")
-    md.append("| 👑 | **Heavy Fav** | **Dominant Favorite.** Model gives favorite 65%+ win probability. |\n")
-    md.append("| 🛡️ | **Dog Cover** | **Taking Points.** Model likes the underdog against the spread. |\n")
-    md.append("| ⚔️ | **Fav Cover** | **Laying Points.** Model likes the favorite to cover the spread. |\n")
+    md.append("| 🐶 | **Live Dog** | **Underdog Outright Pick.** Model projects underdog to win straight up. |\n")
+    md.append("| 👑 | **Heavy Fav** | **Dominant Favorite.** Model gives favorite 62%+ win probability. |\n")
+    md.append("| 🛡️ | **Dog Cover** | **Taking Points.** Model likes underdog against the spread. |\n")
+    md.append("| ⚔️ | **Fav Cover** | **Laying Points.** Model likes favorite to cover the spread. |\n")
     md.append("| 🔺 | **OVER** | **High-Scoring Game.** Projected total is higher than book line. |\n")
     md.append("| 🔻 | **UNDER** | **Low-Scoring Game.** Projected total is lower than book line. |\n\n")
     md.append("---\n\n")
@@ -296,7 +297,6 @@ def generate_signals_report():
                 md.append("\n---\n\n")
                 
             # SECTION 5: STRATIFIED LIFETIME TRACKER
-            # Overall Records
             ats_wins = len(graded[graded['ATS_RESULT'] == 'WIN'])
             ats_losses = len(graded[graded['ATS_RESULT'] == 'LOSS'])
             ats_pushes = len(graded[graded['ATS_RESULT'] == 'PUSH'])
@@ -314,7 +314,6 @@ def generate_signals_report():
             ou_total = ou_wins + ou_losses
             ou_pct = (ou_wins / ou_total * 100) if ou_total > 0 else 0.0
             
-            # Stratified Tiers
             top_tier_graded = graded[graded.get('SPREAD_TIER') == 'TOP_TIER']
             top_ats_w = len(top_tier_graded[top_tier_graded['ATS_RESULT'] == 'WIN'])
             top_ats_l = len(top_tier_graded[top_tier_graded['ATS_RESULT'] == 'LOSS'])
@@ -331,7 +330,7 @@ def generate_signals_report():
             md.append("| Signal Category | Lifetime Record | Win % | Conviction Status |\n")
             md.append("| :--- | :---: | :---: | :--- |\n")
             if top_total > 0:
-                md.append(f"| 💎/🔥 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **{top_ats_w}W – {top_ats_l}L** | **{top_pct:.1f}%** | 🔥 Elite Statistical Alpha |\n")
+                md.append(f"| 💎/🔥 **High-Conviction Spreads ($\ge 4.5$ pt edge)** | **{top_ats_w}W – {top_ats_l}L** | **{top_pct:.1f}%** | Elite Statistical Value |\n")
             md.append(f"| 🛡️/⚔️ **All Spreads (ATS)** | **{ats_wins}W – {ats_losses}L** ({ats_pushes}P) | **{ats_pct:.1f}%** | Overall Spread Record |\n")
             if dog_tot > 0:
                 md.append(f"| 🐶 **Live Dog Outright Upsets** | **{dog_w}W – {dog_l}L** | **{dog_pct:.1f}%** | Outright Dog Upsets |\n")
@@ -343,8 +342,6 @@ def generate_signals_report():
             md.append(f"- **Average Total Points Error (MAE):** {graded['TOTAL_MAE'].mean():.2f} pts\n")
             
     content = "".join(md)
-    
-    # Save simultaneously to BOTH reports/nba_signals.md AND root README.md!
     with open(report_path, "w") as f:
         f.write(content)
     with open(readme_path, "w") as f:
