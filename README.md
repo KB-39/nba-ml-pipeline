@@ -3,18 +3,21 @@
 
 *Anchored Bayesian Ridge Regression model accounting for 60% season baseline, 40% trailing form, capped injury impact, and market edge shrinkage.*
 
+## ⚡ Today's Top Plays Spotlight
+- 💎 **Top Spread Edges:** CHA +7.5 (+8.7) 💎 | DET +9.5 (+5.7) 🔥
+- 💎 **Top Total Edges:** NYK/TOR OVER 214.5 (+10.9) 💎 | POR/MIN UNDER 225.5 (-9.2) 💎 | DET/SAS OVER 221.5 (+4.9) 🔥
+
+---
+
 ## 🎯 Quick-Glance Signals (Sorted by Highest Edge)
 
 | Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
-| **ORL @ BOS** *(🏁 FINAL)* | 👑 **BOS** (68%) 🔥 | ⚪ N/A | ⚪ N/A |
-| **CHI @ CLE** *(🏁 FINAL)* | 👑 **CHI** (61%) | ⚪ N/A | ⚪ N/A |
-| **MEM @ WAS** *(🏁 FINAL)* | **WAS** (56%) | ⚪ N/A | ⚪ N/A |
-| **PHI @ BKN** *(🏁 FINAL)* | 👑 **BKN** (78%) 💎 | ⚪ N/A | ⚪ N/A |
-| **HOU @ MIA** *(🏁 FINAL)* | 👑 **MIA** (63%) 🔥 | ⚪ N/A | ⚪ N/A |
-| **POR @ MIN** *(🏁 FINAL)* | **MIN** (59%) | ⚪ N/A | ⚪ N/A |
-| **GSW @ NOP** *(🏁 FINAL)* | **NOP** (54%) | ⚪ N/A | ⚪ N/A |
-| **PHX @ DEN** *(🏁 FINAL)* | **DEN** (59%) | ⚪ N/A | ⚪ N/A |
+| **NYK @ TOR** *(6:30 PM CT)* | **NYK** (53%) | 🛡️ **TOR +4.5** (+3.7 • 58%) 🟡 | 🔺 **OVER 214.5** (+10.9) 💎 |
+| **POR @ MIN** *(7:00 PM CT)* | **MIN** (59%) | ⚪ Pass | 🔻 **UNDER 225.5** (-9.2) 💎 |
+| **CHA @ LAL** *(10:00 PM CT)* | 🐶 **CHA** (54%) 🟡 | 🛡️ **CHA +7.5** (+8.7 • 67%) 💎 | 🔺 **OVER 221.5** (+3.5) 🟡 |
+| **DET @ SAS** *(7:00 PM CT)* | 👑 **SAS** (62%) | 🛡️ **DET +9.5** (+5.7 • 62%) 🔥 | 🔺 **OVER 221.5** (+4.9) 🔥 |
+| **UTA @ LAC** *(9:30 PM CT)* | 👑 **LAC** (66%) 🔥 | ⚪ Pass | ⚪ Pass |
 
 ---
 
@@ -41,14 +44,11 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ORL @ BOS** | 110.7 - 116.5 | 227.2 | N/A | **N/A** | Home +5.8 | N/A | **N/A** | 67.9% |
-| **CHI @ CLE** | 112.4 - 108.9 | 221.3 | N/A | **N/A** | Away +3.5 | N/A | **N/A** | 39.0% |
-| **MEM @ WAS** | 108.6 - 110.6 | 219.2 | N/A | **N/A** | Home +2.0 | N/A | **N/A** | 56.4% |
-| **PHI @ BKN** | 106.6 - 116.1 | 222.7 | N/A | **N/A** | Home +9.5 | N/A | **N/A** | 77.6% |
-| **HOU @ MIA** | 109.5 - 113.5 | 223.0 | N/A | **N/A** | Home +4.0 | N/A | **N/A** | 62.6% |
-| **POR @ MIN** | 106.8 - 109.5 | 216.3 | N/A | **N/A** | Home +2.7 | N/A | **N/A** | 58.6% |
-| **GSW @ NOP** | 108.4 - 109.8 | 218.2 | N/A | **N/A** | Home +1.4 | N/A | **N/A** | 54.5% |
-| **PHX @ DEN** | 112.4 - 115.3 | 227.7 | N/A | **N/A** | Home +2.9 | N/A | **N/A** | 59.2% |
+| **NYK @ TOR** | 113.1 - 112.3 | 225.4 | 214.5 | **Over +10.9** | Away +0.8 | NYK -4.5 | **+3.7** | 47.4% |
+| **POR @ MIN** | 106.8 - 109.5 | 216.3 | 225.5 | **Under -9.2** | Home +2.7 | MIN -3.5 | **-0.8** | 58.6% |
+| **CHA @ LAL** | 113.7 - 111.3 | 225.0 | 221.5 | **Over +3.5** | Away +1.2 | LAL -7.5 | **-8.7** | 46.2% |
+| **DET @ SAS** | 111.3 - 115.1 | 226.4 | 221.5 | **Over +4.9** | Home +3.8 | SAS -9.5 | **-5.7** | 61.9% |
+| **UTA @ LAC** | 109.3 - 114.4 | 223.7 | 225.5 | **Under -1.8** | Home +5.1 | LAC -6.5 | **-1.4** | 65.8% |
 
 </details>
 
@@ -59,14 +59,11 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **ORL @ BOS** | ORL: P. Banchero (-4.0), J. Isaac (-1.2), N. Penda (-1.2), I. Nelson (-1.2) |
-| **CHI @ CLE** | CHI: P. Williams (-1.2), T. Awaka (-1.2), C. Wilson (-1.2) ; CLE: E. Mobley (-2.5), J. Tyson (-1.2), S. Merrill (-1.2), N. Tomlin (-1.2) |
-| **MEM @ WAS** | MEM: T. Jerome (-1.8), I. Stewart (-1.2), S. Jr. (-1.2), G. Jackson (-1.2), R. Saunders (-1.2) ; WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) |
-| **PHI @ BKN** | PHI: L. James (-4.5), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) |
-| **HOU @ MIA** | HOU: A. Thompson (-2.2), S. Adams (-1.2), C. Capela (-1.2) ; MIA: N. Jovic (-1.2), P. Larsson (-1.2) |
-| **POR @ MIN** | POR: J. Morant (-4.0), S. Sharpe (-2.5), V. Krejci (-1.2), C. Youngblood (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-2.0), J. Clark (-1.2) |
-| **GSW @ NOP** | GSW: S. Curry (-5.0), K. Porzingis (-3.0), B. Williams (-1.2), M. Moody (-1.2), J. III (-1.2) ; NOP: D. Murray (-3.0), T. III (-2.5), B. Mathurin (-2.2), B. McGowens (-1.2), T. Watford (-1.2) |
-| **PHX @ DEN** | PHX: M. Williams (-2.0) ; DEN: J. Strawther (-1.2) |
+| **NYK @ TOR** | TOR: K. Leonard (-4.5), N. Bittle (-1.2) |
+| **POR @ MIN** | POR: J. Morant (-4.0), S. Sharpe (-2.5), C. Youngblood (-1.2), V. Krejci (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-2.0), Z. Pullin (-1.2), J. Kuminga (-1.2), J. Clark (-1.2) |
+| **CHA @ LAL** | CHA: D. Schroder (-1.8), K. Knueppel (-1.2) ; LAL: A. Reaves (-2.5), W. Kessler (-1.2) |
+| **DET @ SAS** | DET: J. Duren (-2.5), I. Joe (-1.2), D. Robinson (-1.2), T. Prince (-1.2), R. II (-1.2) ; SAS: T. Harris (-1.2), J. Quaintance (-1.2) |
+| **UTA @ LAC** | UTA: L. Markkanen (-3.5), J. Jr. (-3.5), J. Hayes (-1.2), J. Nurkic (-1.2) ; LAC: B. Ingram (-3.0), B. Beal (-2.5), Y. Niederhauser (-1.2), J. Miller (-1.2) |
 
 </details>
 

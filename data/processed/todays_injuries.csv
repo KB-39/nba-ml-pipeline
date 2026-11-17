@@ -1,40 +1,36 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
 ATL,Jock Landale,OUT,1.2,"landale (hip) is out for sunday's game against bucks, brad rowland of the locked"
-ATL,Kingston Flemings,OUT,1.2,flemings (back) has been ruled out for sunday's game against the bucks.
 ATL,Mouhamed Gueye,OUT,1.2,gueye (foot) is ready to begin on-court activities and will be re-evaluated in f
 ATL,Asa Newell,OUT,1.2,newell (toe) has been ruled out for friday's game against chicago.
 ATL,Henri Veesaar,OUT,1.2,veesaar was diagnosed with a torn right acl and is expected to miss the 2026-27 
 CHA,Kon Knueppel,OUT,1.2,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
 CHA,Dennis Schroder,OUT,1.8,schroder has been diagnosed with a left hamstring strain and will be reevaluated
+CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for wednesday's game against the nets.
 CHI,Patrick Williams,OUT,1.2,williams (finger) has been ruled out for the remainder of monday's game against 
-CHI,Tobe Awaka,OUT,1.2,awaka (back) has been ruled out for monday's game against the cavaliers.
 CHI,Caleb Wilson,OUT,1.2,"wilson (hand) is expected to miss four to six weeks, shams charania of espn repo"
 CLE,Jaylon Tyson,OUT,1.2,tyson (ankle) has been ruled out for monday's game against chicago.
 CLE,Evan Mobley,OUT,2.5,mobley will receive treatment and participate in rehab after the team confirmed 
 CLE,Sam Merrill,OUT,1.2,merrill (elbow) has been ruled out for monday's game against the bulls.
 CLE,Nae'Qwan Tomlin,OUT,1.2,"tomlin is set to miss several weeks with a lower back stress reaction, chris fed"
-DAL,Max Christie,OUT,1.2,christie (ankle) has been ruled out for sunday's game against the celtics.
-DAL,Santi Aldama,OUT,1.2,aldama (ankle) is out for sunday's game against the celtics.
 DAL,Kyrie Irving,OUT,4.0,irving (knee) has been ruled out for sunday's game against the celtics.
 DAL,Dereck Lively II,OUT,2.2,lively (foot) is listed as out for thursday's game in minnesota.
 DAL,Tarik Biberovic,OUT,1.2,biberovic (heel) is out for thursday's game against minnesota.
 DAL,Sergio de Larrea,OUT,1.2,de larrea (knee) has been ruled out for thursday's game at minnesota.
 DEN,Julian Strawther,OUT,1.2,strawther (knee) was diagnosed with a left knee sprain friday and will be re-eva
+DET,Isaiah Joe,OUT,1.2,joe (hip) is out for tuesday's game against the spurs.
+DET,Duncan Robinson,OUT,1.2,"robinson will be re-evaluated in one week due to a left quadriceps strain, coty "
 DET,Taurean Prince,OUT,1.2,prince (knee) has been ruled out for tuesday's game against the spurs.
 DET,Ronald Holland II,OUT,1.2,holland is out for tuesday's game against san antonio due to a left knee contusi
-DET,Isaiah Joe,OUT,1.2,joe (hip) is doubtful to play in tuesday's game against the spurs.
-DET,Duncan Robinson,OUT,1.2,robinson (quadriceps) has been ruled out for tuesday's game against the spurs.
 DET,Jalen Duren,OUT,2.5,duren (hamstring) has begun on-court activity and will be re-evaluated in two we
 GSW,Stephen Curry,OUT,5.0,curry has been diagnosed with an oblique abdominal tear and will be re-evaluated
 GSW,Brandon Williams,OUT,1.2,"williams (hamstring) will miss at least one week, per anthony slater of espn.com"
 GSW,Kristaps Porzingis,OUT,3.0,porzingis announced on his social media that he's stepping away from basketball.
 GSW,Moses Moody,OUT,1.2,moody (knee) is progressing toward a potential return between december and janua
 GSW,Jimmy Butler III,OUT,1.2,butler (knee) could return sometime between january and february as he continues
-HOU,Amen Thompson,OUT,2.2,thompson (knee) is out for monday's game against the heat.
 HOU,Steven Adams,OUT,1.2,adams (calf) is out for monday's game against the heat.
 HOU,Clint Capela,OUT,1.2,capela (ankle) is out for monday's game against the heat.
+IND,Tyrese Haliburton,OUT,4.0,"head coach rick carlisle said tuesday that haliburton (hamstring) is ""getting th"
 IND,Andrew Nembhard,OUT,2.2,"nembhard (hip) has been ruled out for sunday's game against the 76ers, tony east"
-IND,Tyrese Haliburton,OUT,4.0,head coach rick carlisle said wednesday that haliburton (hamstring) will miss at
 IND,Johnny Furphy,OUT,1.2,"furphy (knee) is practicing with the g league's noblesville boom, per alex golde"
 IND,Ben Sheppard,OUT,1.2,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
 LAC,Yanic Konan Niederhauser,OUT,1.2,niederhauser (foot) has been ruled out for tuesday's game against the jazz.
@@ -52,6 +48,8 @@ MIA,Nikola Jovic,OUT,1.2,jovic (illness) is out for monday's game against housto
 MIA,Pelle Larsson,OUT,1.2,"larsson won't play in monday's game against the rockets due to an illness, ira w"
 MIL,Ryan Rollins,OUT,1.2,rollins (illness) is out for sunday's game against the hawks.
 MIL,Ousmane Dieng,OUT,1.2,"dieng will undergo a procedure to repair a fractured left finger monday, justin "
+MIN,Zyon Pullin,OUT,1.2,pullin (quadriceps) has been ruled out for tuesday's game against portland.
+MIN,Jonathan Kuminga,OUT,1.2,kuminga (shoulder) is out for tuesday's game against portland.
 MIN,Jaylen Clark,OUT,1.2,clark (hamstring) has been ruled out for the next two weeks.
 MIN,Anthony Edwards,OUT,4.5,edwards underwent a successful arthroscopic procedure on his right knee thursday
 MIN,Donte DiVincenzo,OUT,2.0,divincenzo (achilles) remains confident that he'll return during the 2026-27 sea
@@ -74,7 +72,7 @@ PHI,Dominick Barlow,OUT,1.2,barlow (back) will be re-evaluated later in the week
 PHI,Adem Bona,OUT,1.2,bona (back) will be re-evaluated in approximately one week after seeing a specia
 PHI,Ariel Hukporti,OUT,1.2,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,OUT,2.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Chris Youngblood,OUT,1.2,youngblood (foot) is out for monday's game against the timberwolves.
+POR,Chris Youngblood,OUT,1.2,youngblood (heel) has been ruled out for tuesday's game at minnesota.
 POR,Vit Krejci,OUT,1.2,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 POR,Ja Morant,OUT,4.0,"head coach micah nori said morant met with a doctor in los angeles, who gave him"
 POR,Shaedon Sharpe,OUT,2.5,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
