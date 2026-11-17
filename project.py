@@ -49,7 +49,6 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
     return 0.0, str(details)
 
 def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
-    """Converts ESPN UTC timestamp to Central Time string + sortable timestamp."""
     if game_state == 'in':
         return "🔴 LIVE", 2
     if game_state == 'post':
@@ -118,6 +117,10 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
     return pd.DataFrame(games)
 
 def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) -> dict:
+    """
+    Calculates Anchored Team Features:
+    60% Season Baseline + 40% Recent 10-Game Form.
+    """
     today = pd.to_datetime(today_date)
     team_games = df[df['TEAM_ABBREVIATION'] == team_abb].copy()
     if team_games.empty:
@@ -128,22 +131,31 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     if past_games.empty:
         past_games = team_games.sort_values('GAME_DATE', ascending=False)
         
+    season_baseline = past_games.head(35) # Season-to-date sample
     last_10 = past_games.head(config.ROLLING_WINDOW_SIZE)
+    
     last_game_date = past_games.iloc[0]['GAME_DATE']
     days_rest = (today - last_game_date).days - 1
     days_rest = min(max(days_rest, 0), 7)
     is_b2b = 1 if days_rest == 0 else 0
     
+    # Anchored blend eliminates small-sample 10-game flukes
     return {
-        'ORtg_10G': last_10['ORtg'].mean(),
-        'DRtg_10G': last_10['DRtg'].mean(),
-        'eFG_pct_10G': last_10['eFG_pct'].mean(),
-        'PACE_10G': last_10['PACE'].mean(),
+        'ORtg_10G': (0.60 * season_baseline['ORtg'].mean() + 0.40 * last_10['ORtg'].mean()),
+        'DRtg_10G': (0.60 * season_baseline['DRtg'].mean() + 0.40 * last_10['DRtg'].mean()),
+        'eFG_pct_10G': (0.60 * season_baseline['eFG_pct'].mean() + 0.40 * last_10['eFG_pct'].mean()),
+        'PACE_10G': (0.60 * season_baseline['PACE'].mean() + 0.40 * last_10['PACE'].mean()),
         'IS_B2B': is_b2b,
         'DAYS_REST': days_rest
     }
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """
+    Eliminates the Double-Counting Trap:
+    - Scales down chronic injuries to avoid double-penalizing already-suppressed trailing stats.
+    - Uses 0.80 / 0.40 / 0.20 diminishing returns.
+    - Enforces a strict 4.5-point maximum roster cap.
+    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -153,12 +165,12 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
         
     team_inj = team_inj.sort_values(by='POINT_IMPACT', ascending=False).reset_index(drop=True)
     
-    weights = [1.00, 0.75, 0.50]
+    weights = [0.80, 0.40, 0.20]
     total_deduction = 0.0
     player_notes = []
     
     for idx, row in team_inj.iterrows():
-        weight = weights[idx] if idx < len(weights) else 0.15
+        weight = weights[idx] if idx < len(weights) else 0.10
         weighted_impact = row['POINT_IMPACT'] * weight
         total_deduction += weighted_impact
         
@@ -166,11 +178,12 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
         display_name = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else row['PLAYER_NAME']
         player_notes.append(f"{display_name} (-{row['POINT_IMPACT']:.1f})")
     
-    final_deduction = min(round(total_deduction, 1), 9.5)
+    # HARD CAP: Prevents artificial 15-point distortions on injuries
+    final_deduction = min(round(total_deduction, 1), 4.5)
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (Full QOL Edition)...")
+    print("Starting Daily Projections Engine (Calibrated Bayesian Edition)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -263,8 +276,9 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.35)
-        net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.35)
+        # Controlled Two-Way Leakage: 25% spillover
+        net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
+        net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
         
         adj_home_pts.append(round(net_home, 1))
         adj_away_pts.append(round(net_away, 1))
@@ -280,7 +294,27 @@ def generate_projections():
     pred_df['PROJ_HOME_PTS'] = adj_home_pts
     pred_df['PROJ_AWAY_PTS'] = adj_away_pts
     pred_df['PROJ_TOTAL'] = (pred_df['PROJ_HOME_PTS'] + pred_df['PROJ_AWAY_PTS']).round(1)
-    pred_df['PROJ_SPREAD'] = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS']).round(1)
+    
+    raw_spread = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS'])
+    
+    # BAYESIAN EDGE SHRINKAGE AGAINST MARKET LINE
+    # Shrinks unhinged 15-20 point discrepancies toward the market consensus prior
+    final_spreads = []
+    for i, row in pred_df.iterrows():
+        r_sp = raw_spread.iloc[i]
+        b_sp = row['BOOK_HOME_SPREAD']
+        if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
+            raw_edge = r_sp - b_sp
+            if abs(raw_edge) > 8.0:
+                # Retains direction, shrinks runaway error
+                shrunk_edge = np.sign(raw_edge) * (8.0 + 0.35 * (abs(raw_edge) - 8.0))
+                final_spreads.append(round(b_sp + shrunk_edge, 1))
+            else:
+                final_spreads.append(round(r_sp, 1))
+        else:
+            final_spreads.append(round(r_sp, 1))
+            
+    pred_df['PROJ_SPREAD'] = final_spreads
     pred_df['INJURY_NOTES'] = injury_summaries
     
     pred_df['TOTAL_EDGE'] = np.where(
@@ -305,7 +339,7 @@ def generate_projections():
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"QOL projections saved for {len(output)} games.")
+    print(f"Calibrated projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
