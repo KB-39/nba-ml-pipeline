@@ -1,22 +1,17 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-**Date:** Tuesday, November 17, 2026 | **Auto-Updated via Cloud Machine Learning**
+**Date:** Wednesday, November 18, 2026 | **Auto-Updated via Cloud Machine Learning**
 
 *Anchored Bayesian Ridge Regression model accounting for 60% season baseline, 40% trailing form, capped injury impact, and market edge shrinkage.*
-
-## ⚡ Today's Top Plays Spotlight
-- 💎 **Top Spread Edges:** CHA +7.5 (+8.5) 💎
-
----
 
 ## 🎯 Quick-Glance Signals (Sorted by Highest Edge)
 
 | Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
-| **CHA @ LAL** *(10:00 PM CT)* | 🐶 **CHA** (53%) 🟡 | 🛡️ **CHA +7.5** (+8.5 • 67%) 💎 | 🔺 **OVER 221.5** (+3.3) 🟡 |
-| **UTA @ LAC** *(🔴 LIVE)* | 👑 **LAC** (66%) 🔥 | ⚪ Pass | ⚪ Pass |
-| **NYK @ TOR** *(🏁 FINAL)* | **NYK** (53%) | 🛡️ **TOR +4.5** (+3.7 • 58%) 🟡 | 🔺 **OVER 214.5** (+10.9) 💎 |
-| **POR @ MIN** *(🏁 FINAL)* | **MIN** (59%) | ⚪ Pass | 🔻 **UNDER 225.5** (-9.2) 💎 |
-| **DET @ SAS** *(🏁 FINAL)* | 👑 **SAS** (62%) | 🛡️ **DET +9.5** (+5.7 • 62%) 🔥 | 🔺 **OVER 221.5** (+4.9) 🔥 |
+| **NYK @ TOR** *(🏁 FINAL)* | **NYK** (51%) | ⚪ N/A | ⚪ N/A |
+| **POR @ MIN** *(🏁 FINAL)* | 👑 **MIN** (61%) | ⚪ N/A | ⚪ N/A |
+| **DET @ SAS** *(🏁 FINAL)* | 👑 **SAS** (60%) | ⚪ N/A | ⚪ N/A |
+| **UTA @ LAC** *(🏁 FINAL)* | 👑 **LAC** (67%) 🔥 | ⚪ N/A | ⚪ N/A |
+| **CHA @ LAL** *(🏁 FINAL)* | **CHA** (54%) | ⚪ N/A | ⚪ N/A |
 
 ---
 
@@ -43,11 +38,11 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **CHA @ LAL** | 113.4 - 111.4 | 224.8 | 221.5 | **Over +3.3** | Away +1.0 | LAL -7.5 | **-8.5** | 46.8% |
-| **UTA @ LAC** | 109.3 - 114.4 | 223.7 | 225.5 | **Under -1.8** | Home +5.1 | LAC -6.5 | **-1.4** | 65.8% |
-| **NYK @ TOR** | 113.1 - 112.3 | 225.4 | 214.5 | **Over +10.9** | Away +0.8 | NYK -4.5 | **+3.7** | 47.4% |
-| **POR @ MIN** | 106.8 - 109.5 | 216.3 | 225.5 | **Under -9.2** | Home +2.7 | MIN -2.5 | **+0.2** | 58.6% |
-| **DET @ SAS** | 111.3 - 115.1 | 226.4 | 221.5 | **Over +4.9** | Home +3.8 | SAS -9.5 | **-5.7** | 61.9% |
+| **NYK @ TOR** | 112.6 - 112.2 | 224.8 | N/A | **N/A** | Away +0.4 | N/A | **N/A** | 48.7% |
+| **POR @ MIN** | 106.9 - 110.4 | 217.3 | N/A | **N/A** | Home +3.5 | N/A | **N/A** | 61.0% |
+| **DET @ SAS** | 111.3 - 114.6 | 225.9 | N/A | **N/A** | Home +3.3 | N/A | **N/A** | 60.4% |
+| **UTA @ LAC** | 108.9 - 114.3 | 223.2 | N/A | **N/A** | Home +5.4 | N/A | **N/A** | 66.7% |
+| **CHA @ LAL** | 112.9 - 111.6 | 224.5 | N/A | **N/A** | Away +1.3 | N/A | **N/A** | 45.9% |
 
 </details>
 
@@ -58,28 +53,25 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **CHA @ LAL** | CHA: D. Schroder (-1.8), G. Allen (-1.2), K. Knueppel (-1.2) ; LAL: A. Reaves (-2.5), W. Kessler (-1.2) |
-| **UTA @ LAC** | UTA: L. Markkanen (-3.5), J. Jr. (-3.5), J. Hayes (-1.2), J. Nurkic (-1.2) ; LAC: B. Ingram (-3.0), B. Beal (-2.5), Y. Niederhauser (-1.2), J. Miller (-1.2) |
 | **NYK @ TOR** | TOR: K. Leonard (-4.5), N. Bittle (-1.2) |
 | **POR @ MIN** | POR: J. Morant (-4.0), S. Sharpe (-2.5), D. Avdija (-1.2), V. Krejci (-1.2), C. Youngblood (-1.2) ; MIN: A. Edwards (-4.5), D. DiVincenzo (-2.0), Z. Pullin (-1.2), J. Clark (-1.2), J. Kuminga (-1.2) |
 | **DET @ SAS** | DET: J. Duren (-2.5), I. Joe (-1.2), D. Robinson (-1.2), T. Prince (-1.2), R. II (-1.2) ; SAS: T. Harris (-1.2), J. Quaintance (-1.2) |
+| **UTA @ LAC** | UTA: L. Markkanen (-3.5), J. Jr. (-3.5), J. Hayes (-1.2), J. Nurkic (-1.2) ; LAC: B. Ingram (-3.0), B. Beal (-2.5), Y. Niederhauser (-1.2), J. Miller (-1.2) |
+| **CHA @ LAL** | CHA: D. Schroder (-1.8), G. Allen (-1.2), K. Knueppel (-1.2) ; LAL: A. Reaves (-2.5), W. Kessler (-1.2) |
 
 </details>
 
 ---
 
-## 📅 Previous Slate Scorecard (2026-11-16)
+## 📅 Previous Slate Scorecard (2026-11-17)
 
 | Matchup | Final Score | Spread Pick | Total Pick | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **ORL @ BOS** | ORL 115 – BOS 105 | ⚪ Pass | ✅ OVER 212.5 | ❌ BOS |
-| **CHI @ CLE** | CHI 115 – CLE 126 | ❌ CHI +8.5 | ✅ UNDER 241.5 | ❌ CHI |
-| **MEM @ WAS** | MEM 136 – WAS 120 | ❌ WAS +3.5 | ❌ UNDER 232.5 | ❌ WAS |
-| **PHI @ BKN** | PHI 135 – BKN 123 | ❌ BKN +5.5 | ❌ UNDER 226.5 | ❌ BKN |
-| **HOU @ MIA** | HOU 110 – MIA 128 | ✅ MIA +2.5 | ❌ UNDER 231.5 | ✅ MIA |
-| **POR @ MIN** | POR 98 – MIN 106 | ⚪ Pass | ✅ UNDER 227.5 | ✅ MIN |
-| **GSW @ NOP** | GSW 94 – NOP 115 | ✅ NOP +3.5 | ✅ UNDER 223.5 | ✅ NOP |
-| **PHX @ DEN** | PHX 117 – DEN 105 | ✅ PHX +9.5 | ⚪ Pass | ❌ DEN |
+| **POR @ MIN** | POR 105 – MIN 106 | ⚪ Pass | ⚪ Pass | ✅ MIN |
+| **NYK @ TOR** | NYK 111 – TOR 102 | ❌ TOR +4.5 | ❌ OVER 214.5 | ✅ NYK |
+| **DET @ SAS** | DET 105 – SAS 93 | ✅ DET +9.5 | ❌ OVER 221.5 | ❌ SAS |
+| **UTA @ LAC** | UTA 132 – LAC 107 | ⚪ Pass | ⚪ Pass | ❌ LAC |
+| **CHA @ LAL** | CHA 114 – LAL 118 | ✅ CHA +7.5 | ✅ OVER 221.5 | ❌ CHA |
 
 ---
 
@@ -87,12 +79,12 @@
 
 | Signal Category | Lifetime Record | Win % | Conviction Status |
 | :--- | :---: | :---: | :--- |
-| 💎/🔥 **High-Conviction Spreads ($\ge 4.5$ pt edge)** | **5W – 5L** | **50.0%** | Elite Statistical Value |
-| 🛡️/⚔️ **All Spreads (ATS)** | **16W – 11L** (0P) | **59.3%** | Overall Spread Record |
-| 🐶 **Live Dog Outright Upsets** | **2W – 7L** | **22.2%** | Outright Dog Upsets |
-| 👑 **Overall Moneyline (SU)** | **23W – 25L** | **47.9%** | All Outright Winners |
-| 🔺/🔻 **Totals (O/U)** | **13W – 14L** (0P) | **48.1%** | Over/Under Leans |
+| 💎/🔥 **High-Conviction Spreads ($\ge 4.5$ pt edge)** | **6W – 5L** | **54.5%** | Elite Statistical Value |
+| 🛡️/⚔️ **All Spreads (ATS)** | **17W – 11L** (0P) | **60.7%** | Overall Spread Record |
+| 🐶 **Live Dog Outright Upsets** | **2W – 8L** | **20.0%** | Outright Dog Upsets |
+| 👑 **Overall Moneyline (SU)** | **23W – 27L** | **46.0%** | All Outright Winners |
+| 🔺/🔻 **Totals (O/U)** | **14W – 14L** (0P) | **50.0%** | Over/Under Leans |
 
-- **Total Games Audited:** 48
-- **Average Margin of Victory Error (MAE):** 12.80 pts
-- **Average Total Points Error (MAE):** 16.48 pts
+- **Total Games Audited:** 50
+- **Average Margin of Victory Error (MAE):** 13.00 pts
+- **Average Total Points Error (MAE):** 16.26 pts
