@@ -1,11 +1,11 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-**Date:** Wednesday, November 18, 2026 | **Last Ran:** 3:35 PM CT
+**Date:** Wednesday, November 18, 2026 | **Last Ran:** 3:46 PM CT
 
 *Real 2026–27 box scores • 60% Season Anchor + 40% Form • Auto-filtered Ghost Players • Bayesian Shrinkage*
 
 ## ⚡ Today's Top Plays Spotlight
 - 💎 **Top Spread Edges:** DEN +2.5 (+5.3) 🔥 | IND +7.5 (+4.5) 🔥 | ORL +1.5 (+6.3) 🔥 | SAC +6.5 (+4.9) 🔥
-- 💎 **Top Total Edges:** BOS/DEN OVER 218.5 (+13.7) 💎 | MIL/MIA UNDER 236.5 (-13.0) 💎 | CHI/BKN UNDER 239.5 (-9.3) 💎
+- 💎 **Top Total Edges:** BOS/DEN OVER 218.5 (+13.7) 💎 | MIL/MIA UNDER 235.5 (-12.0) 💎 | CHI/BKN UNDER 239.5 (-9.3) 💎
 - 🐶 **Live Underdog Upsets:** ORL (65%) | DEN (59%)
 
 ---
@@ -15,7 +15,7 @@
 | Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
 | **BOS @ DEN** *(8:30 PM CT)* | 🐶 **DEN** (59%) 🟡 | 🛡️ **DEN +2.5** (+5.3 • 61%) 🔥 | 🔺 **OVER 218.5** (+13.7) 💎 |
-| **MIL @ MIA** *(6:00 PM CT)* | 👑 **MIA** (77%) 💎 | 🛡️ **MIL +11.5** (+2.2 • 55%) | 🔻 **UNDER 236.5** (-13.0) 💎 |
+| **MIL @ MIA** *(6:00 PM CT)* | 👑 **MIA** (77%) 💎 | 🛡️ **MIL +11.5** (+2.2 • 55%) | 🔻 **UNDER 235.5** (-12.0) 💎 |
 | **CHI @ BKN** *(6:30 PM CT)* | 👑 **BKN** (68%) 🔥 | ⚔️ **BKN -2.5** (+3.3 • 57%) 🟡 | 🔻 **UNDER 239.5** (-9.3) 💎 |
 | **HOU @ IND** *(6:00 PM CT)* | **HOU** (60%) | 🛡️ **IND +7.5** (+4.5 • 59%) 🔥 | 🔺 **OVER 225.5** (+6.3) 🔥 |
 | **PHI @ ORL** *(6:00 PM CT)* | 🐶 **ORL** (65%) 💎 | 🛡️ **ORL +1.5** (+6.3 • 63%) 🔥 | 🔺 **OVER 221.5** (+5.7) 🔥 |
@@ -40,12 +40,12 @@
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **BOS @ DEN** | 114.7 - 117.5 | 232.2 | 218.5 | **Over +13.7** | Home +2.8 | BOS -2.5 | **+5.3** | 58.9% |
-| **MIL @ MIA** | 107.1 - 116.4 | 223.5 | 236.5 | **Under -13.0** | Home +9.3 | MIA -11.5 | **-2.2** | 77.2% |
+| **MIL @ MIA** | 107.1 - 116.4 | 223.5 | 235.5 | **Under -12.0** | Home +9.3 | MIA -11.5 | **-2.2** | 77.2% |
 | **CHI @ BKN** | 112.2 - 118.0 | 230.2 | 239.5 | **Under -9.3** | Home +5.8 | BKN -2.5 | **+3.3** | 67.9% |
 | **HOU @ IND** | 117.4 - 114.4 | 231.8 | 225.5 | **Over +6.3** | Away +3.0 | HOU -7.5 | **+4.5** | 40.5% |
 | **PHI @ ORL** | 111.2 - 116.0 | 227.2 | 221.5 | **Over +5.7** | Home +4.8 | PHI -1.5 | **+6.3** | 65.0% |
 | **UTA @ LAL** | 107.0 - 119.2 | 226.2 | 231.5 | **Under -5.3** | Home +12.2 | LAL -12.5 | **-0.3** | 83.5% |
-| **PHX @ SAC** | 114.7 - 113.1 | 227.8 | 227.5 | **Over +0.3** | Away +1.6 | PHX -6.5 | **+4.9** | 44.9% |
+| **PHX @ SAC** | 114.7 - 113.1 | 227.8 | 226.5 | **Over +1.3** | Away +1.6 | PHX -6.5 | **+4.9** | 44.9% |
 | **MEM @ CLE** | 116.9 - 117.3 | 234.2 | 238.5 | **Under -4.3** | Home +0.4 | CLE -4.5 | **-4.1** | 51.3% |
 | **WAS @ TOR** | 113.1 - 114.0 | 227.1 | 225.5 | **Over +1.6** | Home +0.9 | TOR -4.5 | **-3.6** | 52.9% |
 | **DET @ NOP** | 112.6 - 110.8 | 223.4 | 226.5 | **Under -3.1** | Away +1.8 | DET -4.5 | **+2.7** | 44.3% |
