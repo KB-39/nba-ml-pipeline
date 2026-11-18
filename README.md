@@ -1,7 +1,7 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-**Date:** Wednesday, November 18, 2026 | **Auto-Updated via Cloud Machine Learning**
+**Date:** Wednesday, November 18, 2026 | **Last Ran:** 3:25 PM CT
 
-*Anchored Bayesian Ridge Regression model accounting for 60% season baseline, 40% trailing form, capped injury impact, and market edge shrinkage.*
+*Real 2026–27 box scores • 60% Season Anchor + 40% Form • Auto-filtered Ghost Players • Bayesian Shrinkage*
 
 ## ⚡ Today's Top Plays Spotlight
 - 💎 **Top Spread Edges:** CHI +2.5 (+4.7) 🔥 | ATL +5.5 (+4.6) 🔥 | MEM +4.5 (+8.9) 💎 | MIL +11.5 (+9.2) 💎
@@ -18,7 +18,7 @@
 | **ATL @ OKC** *(7:00 PM CT)* | **OKC** (53%) | 🛡️ **ATL +5.5** (+4.6 • 59%) 🔥 | 🔻 **UNDER 228.5** (-37.2) 💎 |
 | **MEM @ CLE** *(6:00 PM CT)* | 🐶 **MEM** (64%) 💎 | 🛡️ **MEM +4.5** (+8.9 • 68%) 💎 | 🔻 **UNDER 238.5** (-36.4) 💎 |
 | **MIL @ MIA** *(6:00 PM CT)* | **MIA** (57%) | 🛡️ **MIL +11.5** (+9.2 • 68%) 💎 | 🔻 **UNDER 235.5** (-36.4) 💎 |
-| **UTA @ LAL** *(9:00 PM CT)* | 👑 **LAL** (64%) 🔥 | 🛡️ **UTA +11.5** (+7.1 • 64%) 💎 | 🔻 **UNDER 231.5** (-32.9) 💎 |
+| **UTA @ LAL** *(9:00 PM CT)* | 👑 **LAL** (64%) 🔥 | 🛡️ **UTA +12.5** (+8.0 • 66%) 💎 | 🔻 **UNDER 231.5** (-32.9) 💎 |
 | **WAS @ TOR** *(6:30 PM CT)* | 🐶 **WAS** (64%) 💎 | 🛡️ **WAS +4.5** (+9.1 • 68%) 💎 | 🔻 **UNDER 225.5** (-28.4) 💎 |
 | **PHX @ SAC** *(9:00 PM CT)* | 👑 **PHX** (76%) 💎 | ⚔️ **PHX -6.5** (+2.2 • 55%) | 🔻 **UNDER 227.5** (-27.0) 💎 |
 | **DET @ NOP** *(7:00 PM CT)* | 👑 **DET** (79%) 💎 | ⚔️ **DET -4.5** (+5.6 • 61%) 🔥 | 🔻 **UNDER 225.5** (-26.2) 💎 |
@@ -27,21 +27,8 @@
 | **HOU @ IND** *(6:00 PM CT)* | 👑 **HOU** (75%) 💎 | ⚪ Pass | 🔻 **UNDER 225.5** (-18.6) 💎 |
 | **BOS @ DEN** *(8:30 PM CT)* | 👑 **BOS** (61%) | ⚪ Pass | 🔻 **UNDER 218.5** (-9.9) 💎 |
 
----
-
-### 📖 Signal & Emoji Guide
-| Symbol | Meaning | Description |
-| :---: | :--- | :--- |
-| 💎 | **Diamond Tier** | **Massive Edge (7.0+ pt gap).** Highest conviction statistical edge. |
-| 🔥 | **Huge Edge** | **Strong Edge (4.5–6.9 pt gap).** Solid mathematical value over market. |
-| 🟡 | **Solid Edge** | **Moderate Edge (2.5–4.4 pt gap).** Actionable statistical lean. |
-| ⚪ | **Pass** | **No Edge.** Model agrees with sportsbook line (< 2.0 pt gap). Stay away. |
-| 🐶 | **Live Dog** | **Underdog Outright Pick.** Model projects underdog to win straight up. |
-| 👑 | **Heavy Fav** | **Dominant Favorite.** Model gives favorite 62%+ win probability. |
-| 🛡️ | **Dog Cover** | **Taking Points.** Model likes underdog against the spread. |
-| ⚔️ | **Fav Cover** | **Laying Points.** Model likes favorite to cover the spread. |
-| 🔺 | **OVER** | **High-Scoring Game.** Projected total is higher than book line. |
-| 🔻 | **UNDER** | **Low-Scoring Game.** Projected total is lower than book line. |
+> **Legend:** 💎 Massive Edge (7.0+) • 🔥 Strong Edge (4.5–6.9) • 🟡 Solid Lean (2.5–4.4) • ⚪ Pass  
+> 🐶 Live Dog • 👑 Heavy Fav • 🛡️ Dog Taking Pts • ⚔️ Fav Laying Pts • 🔺 Over • 🔻 Under
 
 ---
 
@@ -56,7 +43,7 @@
 | **ATL @ OKC** | 95.2 - 96.1 | 191.3 | 228.5 | **Under -37.2** | Home +0.9 | OKC -5.5 | **-4.6** | 52.9% |
 | **MEM @ CLE** | 104.1 - 98.0 | 202.1 | 238.5 | **Under -36.4** | Away +4.4 | CLE -4.5 | **-8.9** | 36.2% |
 | **MIL @ MIA** | 99.5 - 99.6 | 199.1 | 235.5 | **Under -36.4** | Home +2.3 | MIA -11.5 | **-9.2** | 57.3% |
-| **UTA @ LAL** | 97.1 - 101.5 | 198.6 | 231.5 | **Under -32.9** | Home +4.4 | LAL -11.5 | **-7.1** | 63.8% |
+| **UTA @ LAL** | 97.1 - 101.5 | 198.6 | 231.5 | **Under -32.9** | Home +4.5 | LAL -12.5 | **-8.0** | 64.1% |
 | **WAS @ TOR** | 101.8 - 95.3 | 197.1 | 225.5 | **Under -28.4** | Away +4.6 | TOR -4.5 | **-9.1** | 35.6% |
 | **PHX @ SAC** | 104.6 - 95.9 | 200.5 | 227.5 | **Under -27.0** | Away +8.7 | PHX -6.5 | **-2.2** | 24.3% |
 | **DET @ NOP** | 104.7 - 94.6 | 199.3 | 225.5 | **Under -26.2** | Away +10.1 | DET -4.5 | **-5.6** | 21.0% |
@@ -107,7 +94,7 @@
 
 | Signal Category | Lifetime Record | Win % | Conviction Status |
 | :--- | :---: | :---: | :--- |
-| 💎/🔥 **High-Conviction Spreads ($\ge 4.5$ pt edge)** | **6W – 5L** | **54.5%** | Elite Statistical Value |
+| 💎/🔥 **High-Conviction Spreads (4.5+ pt edge)** | **6W – 5L** | **54.5%** | Elite Statistical Value |
 | 🛡️/⚔️ **All Spreads (ATS)** | **17W – 11L** (0P) | **60.7%** | Overall Spread Record |
 | 🐶 **Live Dog Outright Upsets** | **2W – 8L** | **20.0%** | Outright Dog Upsets |
 | 👑 **Overall Moneyline (SU)** | **23W – 27L** | **46.0%** | All Outright Winners |
