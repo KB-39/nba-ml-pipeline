@@ -4,9 +4,9 @@
 *Anchored Bayesian Ridge Regression model accounting for 60% season baseline, 40% trailing form, capped injury impact, and market edge shrinkage.*
 
 ## ⚡ Today's Top Plays Spotlight
-- 💎 **Top Spread Edges:** MIL +11.5 (+7.5) 💎 | SAC +6.5 (+8.9) 💎 | ORL +1.5 (+7.6) 💎 | UTA +10.5 (+6.9) 🔥
-- 💎 **Top Total Edges:** MEM/CLE UNDER 237.5 (-19.0) 💎 | CHI/BKN UNDER 239.5 (-12.8) 💎 | MIL/MIA UNDER 236.5 (-8.9) 💎
-- 🐶 **Live Underdog Upsets:** ORL (69%) | DEN (54%) | SAC (58%)
+- 💎 **Top Spread Edges:** MEM +4.5 (+8.2) 💎 | MIL +11.5 (+8.7) 💎 | UTA +11.5 (+7.6) 💎 | WAS +4.5 (+8.1) 💎
+- 💎 **Top Total Edges:** CHI/BKN UNDER 239.5 (-32.0) 💎 | MEM/CLE UNDER 238.5 (-30.2) 💎 | MIL/MIA UNDER 235.5 (-26.7) 💎
+- 🐶 **Live Underdog Upsets:** MEM (62%) | ORL (60%) | WAS (61%)
 
 ---
 
@@ -14,18 +14,18 @@
 
 | Matchup (CT) | Outright Winner | Spread Value Pick | Total Value Pick |
 | :--- | :---: | :---: | :---: |
-| **MEM @ CLE** *(6:00 PM CT)* | **CLE** (52%) | 🛡️ **MEM +4.5** (+4.0 • 58%) 🟡 | 🔻 **UNDER 237.5** (-19.0) 💎 |
-| **CHI @ BKN** *(6:30 PM CT)* | **BKN** (60%) | ⚪ Pass | 🔻 **UNDER 239.5** (-12.8) 💎 |
-| **MIL @ MIA** *(6:00 PM CT)* | 👑 **MIA** (63%) 🔥 | 🛡️ **MIL +11.5** (+7.5 • 65%) 💎 | 🔻 **UNDER 236.5** (-8.9) 💎 |
-| **PHX @ SAC** *(9:00 PM CT)* | 🐶 **SAC** (58%) 🟡 | 🛡️ **SAC +6.5** (+8.9 • 68%) 💎 | ⚪ Pass |
-| **BOS @ DEN** *(8:30 PM CT)* | 🐶 **DEN** (54%) 🟡 | 🛡️ **DEN +2.5** (+3.8 • 58%) 🟡 | 🔺 **OVER 219.5** (+7.8) 🔥 |
-| **PHI @ ORL** *(6:00 PM CT)* | 🐶 **ORL** (69%) 💎 | 🛡️ **ORL +1.5** (+7.6 • 65%) 💎 | ⚪ Pass |
-| **UTA @ LAL** *(9:00 PM CT)* | 👑 **LAL** (61%) | 🛡️ **UTA +10.5** (+6.9 • 64%) 🔥 | 🔻 **UNDER 228.5** (-6.1) 🔥 |
-| **ATL @ OKC** *(7:00 PM CT)* | **OKC** (53%) | 🛡️ **ATL +6.5** (+5.7 • 62%) 🔥 | 🔻 **UNDER 228.5** (-6.1) 🔥 |
-| **DET @ NOP** *(7:00 PM CT)* | 👑 **DET** (62%) | 🛡️ **NOP +6.5** (+2.7 • 56%) 🟡 | 🔻 **UNDER 227.5** (-5.9) 🔥 |
-| **HOU @ IND** *(6:00 PM CT)* | **HOU** (57%) | 🛡️ **IND +7.5** (+5.4 • 61%) 🔥 | ⚪ Pass |
-| **GSW @ DAL** *(7:00 PM CT)* | 👑 **DAL** (71%) 🔥 | ⚔️ **DAL -4.5** (+2.5 • 55%) 🟡 | 🔻 **UNDER 224.5** (-2.7) 🟡 |
-| **WAS @ TOR** *(6:30 PM CT)* | **TOR** (59%) | ⚪ N/A | ⚪ N/A |
+| **CHI @ BKN** *(6:30 PM CT)* | **BKN** (53%) | ⚪ Pass | 🔻 **UNDER 239.5** (-32.0) 💎 |
+| **MEM @ CLE** *(6:00 PM CT)* | 🐶 **MEM** (62%) 💎 | 🛡️ **MEM +4.5** (+8.2 • 67%) 💎 | 🔻 **UNDER 238.5** (-30.2) 💎 |
+| **MIL @ MIA** *(6:00 PM CT)* | **MIA** (59%) | 🛡️ **MIL +11.5** (+8.7 • 67%) 💎 | 🔻 **UNDER 235.5** (-26.7) 💎 |
+| **ATL @ OKC** *(7:00 PM CT)* | 👑 **OKC** (65%) 🔥 | ⚪ Pass | 🔻 **UNDER 228.5** (-26.4) 💎 |
+| **UTA @ LAL** *(9:00 PM CT)* | 👑 **LAL** (62%) 🔥 | 🛡️ **UTA +11.5** (+7.6 • 65%) 💎 | 🔻 **UNDER 231.5** (-23.2) 💎 |
+| **WAS @ TOR** *(6:30 PM CT)* | 🐶 **WAS** (61%) 💎 | 🛡️ **WAS +4.5** (+8.1 • 66%) 💎 | 🔻 **UNDER 225.5** (-19.1) 💎 |
+| **DET @ NOP** *(7:00 PM CT)* | 👑 **DET** (77%) 💎 | ⚔️ **DET -4.5** (+4.8 • 60%) 🔥 | 🔻 **UNDER 225.5** (-17.4) 💎 |
+| **GSW @ DAL** *(7:00 PM CT)* | 👑 **DAL** (63%) 🔥 | ⚪ Pass | 🔻 **UNDER 224.5** (-16.6) 💎 |
+| **PHX @ SAC** *(9:00 PM CT)* | 👑 **PHX** (62%) | 🛡️ **SAC +6.5** (+2.7 • 56%) 🟡 | 🔻 **UNDER 227.5** (-16.3) 💎 |
+| **PHI @ ORL** *(6:00 PM CT)* | 🐶 **ORL** (60%) 💎 | 🛡️ **ORL +1.5** (+4.8 • 60%) 🔥 | 🔻 **UNDER 221.5** (-12.6) 💎 |
+| **HOU @ IND** *(6:00 PM CT)* | 👑 **HOU** (60%) | 🛡️ **IND +7.5** (+4.2 • 59%) 🟡 | 🔻 **UNDER 225.5** (-10.4) 💎 |
+| **BOS @ DEN** *(8:30 PM CT)* | **BOS** (52%) | 🛡️ **DEN +2.5** (+2.0 • 54%) | 🔻 **UNDER 218.5** (-2.8) 🟡 |
 
 ---
 
@@ -52,18 +52,18 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MEM @ CLE** | 109.0 - 109.5 | 218.5 | 237.5 | **Under -19.0** | Home +0.5 | CLE -4.5 | **-4.0** | 51.6% |
-| **CHI @ BKN** | 111.8 - 114.9 | 226.7 | 239.5 | **Under -12.8** | Home +3.1 | BKN -2.5 | **+0.6** | 59.8% |
-| **MIL @ MIA** | 111.8 - 115.8 | 227.6 | 236.5 | **Under -8.9** | Home +4.0 | MIA -11.5 | **-7.5** | 62.6% |
-| **PHX @ SAC** | 111.2 - 115.2 | 226.4 | 226.5 | **Under -0.1** | Home +2.4 | PHX -6.5 | **+8.9** | 57.6% |
-| **BOS @ DEN** | 113.0 - 114.3 | 227.3 | 219.5 | **Over +7.8** | Home +1.3 | BOS -2.5 | **+3.8** | 54.1% |
-| **PHI @ ORL** | 108.4 - 114.5 | 222.9 | 221.5 | **Over +1.4** | Home +6.1 | PHI -1.5 | **+7.6** | 68.7% |
-| **UTA @ LAL** | 109.4 - 113.0 | 222.4 | 228.5 | **Under -6.1** | Home +3.6 | LAL -10.5 | **-6.9** | 61.3% |
-| **ATL @ OKC** | 110.8 - 111.6 | 222.4 | 228.5 | **Under -6.1** | Home +0.8 | OKC -6.5 | **-5.7** | 52.6% |
-| **DET @ NOP** | 112.7 - 108.9 | 221.6 | 227.5 | **Under -5.9** | Away +3.8 | DET -6.5 | **+2.7** | 38.1% |
-| **HOU @ IND** | 112.6 - 110.5 | 223.1 | 225.5 | **Under -2.4** | Away +2.1 | HOU -7.5 | **+5.4** | 43.3% |
-| **GSW @ DAL** | 107.4 - 114.4 | 221.8 | 224.5 | **Under -2.7** | Home +7.0 | DAL -4.5 | **+2.5** | 71.2% |
-| **WAS @ TOR** | 109.7 - 112.6 | 222.3 | N/A | **N/A** | Home +2.9 | N/A | **N/A** | 59.2% |
+| **CHI @ BKN** | 103.3 - 104.2 | 207.5 | 239.5 | **Under -32.0** | Home +0.9 | BKN -2.5 | **-1.6** | 52.9% |
+| **MEM @ CLE** | 106.2 - 102.1 | 208.3 | 238.5 | **Under -30.2** | Away +3.7 | CLE -4.5 | **-8.2** | 38.4% |
+| **MIL @ MIA** | 103.6 - 105.2 | 208.8 | 235.5 | **Under -26.7** | Home +2.8 | MIA -11.5 | **-8.7** | 58.9% |
+| **ATL @ OKC** | 98.6 - 103.5 | 202.1 | 228.5 | **Under -26.4** | Home +4.9 | OKC -5.5 | **-0.6** | 65.2% |
+| **UTA @ LAL** | 102.2 - 106.1 | 208.3 | 231.5 | **Under -23.2** | Home +3.9 | LAL -11.5 | **-7.6** | 62.2% |
+| **WAS @ TOR** | 105.1 - 101.3 | 206.4 | 225.5 | **Under -19.1** | Away +3.6 | TOR -4.5 | **-8.1** | 38.7% |
+| **DET @ NOP** | 108.7 - 99.4 | 208.1 | 225.5 | **Under -17.4** | Away +9.3 | DET -4.5 | **-4.8** | 22.8% |
+| **GSW @ DAL** | 101.9 - 106.0 | 207.9 | 224.5 | **Under -16.6** | Home +4.1 | DAL -4.5 | **-0.4** | 62.9% |
+| **PHX @ SAC** | 107.5 - 103.7 | 211.2 | 227.5 | **Under -16.3** | Away +3.8 | PHX -6.5 | **+2.7** | 38.1% |
+| **PHI @ ORL** | 102.8 - 106.1 | 208.9 | 221.5 | **Under -12.6** | Home +3.3 | PHI -1.5 | **+4.8** | 60.4% |
+| **HOU @ IND** | 109.2 - 105.9 | 215.1 | 225.5 | **Under -10.4** | Away +3.3 | HOU -7.5 | **+4.2** | 39.6% |
+| **BOS @ DEN** | 108.1 - 107.6 | 215.7 | 218.5 | **Under -2.8** | Away +0.5 | BOS -2.5 | **+2.0** | 48.4% |
 
 </details>
 
@@ -74,18 +74,18 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **MEM @ CLE** | MEM: T. Jerome (-1.8), G. Jackson (-1.2), I. Stewart (-1.2), S. Jr. (-1.2), R. Saunders (-1.2) ; CLE: E. Mobley (-2.5), N. Tomlin (-1.2), J. Tyson (-1.2), S. Merrill (-1.2) |
-| **CHI @ BKN** | CHI: T. Awaka (-1.2), C. Wilson (-1.2) |
-| **MIL @ MIA** | MIL: O. Dieng (-1.2) |
-| **PHX @ SAC** | PHX: M. Williams (-2.0) ; SAC: M. Raynaud (-1.2), B. Simmons (-1.2) |
-| **BOS @ DEN** | DEN: J. Strawther (-1.2) |
-| **PHI @ ORL** | PHI: J. Brown (-4.0), D. Barlow (-1.2), A. Bona (-1.2), A. Hukporti (-1.2) ; ORL: P. Banchero (-4.0), I. Nelson (-1.2), J. Isaac (-1.2), N. Penda (-1.2) |
-| **UTA @ LAL** | UTA: L. Markkanen (-3.5), J. Jr. (-3.5), J. Hayes (-1.2), J. Nurkic (-1.2) ; LAL: A. Reaves (-2.5) |
-| **ATL @ OKC** | ATL: C. McCollum (-2.5), J. Landale (-1.2), K. Flemings (-1.2), A. Newell (-1.2), M. Gueye (-1.2), H. Veesaar (-1.2) ; OKC: C. Holmgren (-3.5), J. Williams (-3.0), C. Wallace (-2.0), T. Sorber (-1.2), J. Williams (-1.2) |
-| **DET @ NOP** | DET: J. Duren (-2.5), T. Prince (-1.2), R. II (-1.2), I. Joe (-1.2), D. Robinson (-1.2) ; NOP: D. Murray (-3.0), T. III (-2.5), B. Mathurin (-2.2), T. Watford (-1.2), B. McGowens (-1.2) |
-| **HOU @ IND** | HOU: C. Capela (-1.2) ; IND: T. Haliburton (-4.0), J. Furphy (-1.2), B. Sheppard (-1.2) |
-| **GSW @ DAL** | GSW: S. Curry (-5.0), K. Porzingis (-3.0), B. Williams (-1.2), M. Moody (-1.2), J. III (-1.2) ; DAL: D. II (-2.2), S. Larrea (-1.2), T. Lawal (-1.2), T. Biberovic (-1.2) |
-| **WAS @ TOR** | WAS: T. Vukcevic (-1.2), R. Beekman (-1.2), J. Champagnie (-1.2), J. Watkins (-1.2) ; TOR: K. Leonard (-4.5), N. Bittle (-1.2) |
+| **CHI @ BKN** | CHI: C. Wilson (-1.2), T. Awaka (-0.0) |
+| **MEM @ CLE** | MEM: T. Jerome (-1.8), I. Stewart (-1.2), G. Jackson (-0.0), S. Jr. (-0.0), R. Saunders (-0.0) ; CLE: E. Mobley (-2.5), J. Tyson (-1.2), S. Merrill (-1.2), N. Tomlin (-0.0) |
+| **MIL @ MIA** | MIL: R. Rollins (-1.2), O. Dieng (-0.0) ; MIA: M. Gardner (-1.2) |
+| **ATL @ OKC** | ATL: C. McCollum (-2.5), K. Flemings (-1.8), J. Landale (-1.2), A. Newell (-0.0), M. Gueye (-0.0), H. Veesaar (-0.0) ; OKC: T. Sorber (-0.0), J. Williams (-0.0), C. Wallace (-0.0), C. Holmgren (-0.0), J. Williams (-0.0) |
+| **UTA @ LAL** | UTA: L. Markkanen (-3.5), J. Nurkic (-0.0), J. Jr. (-0.0) ; LAL: A. Reaves (-2.5) |
+| **WAS @ TOR** | WAS: T. Vukcevic (-0.0), R. Beekman (-0.0), J. Champagnie (-0.0), J. Watkins (-0.0) ; TOR: S. Barnes (-4.0), K. Leonard (-0.0), N. Bittle (-0.0) |
+| **DET @ NOP** | DET: T. Prince (-1.2), D. Robinson (-1.2), R. II (-1.2), I. Joe (-0.0), J. Duren (-0.0) ; NOP: D. Murray (-3.0), T. III (-2.5), B. Mathurin (-2.2), T. Watford (-1.2), B. McGowens (-1.2) |
+| **GSW @ DAL** | GSW: S. Curry (-5.0), B. Williams (-1.2), K. Porzingis (-0.0), M. Moody (-0.0), J. III (-0.0) ; DAL: S. Larrea (-0.0), D. II (-0.0), T. Biberovic (-0.0) |
+| **PHX @ SAC** | PHX: M. Williams (-0.0) ; SAC: M. Raynaud (-0.0), B. Simmons (-0.0) |
+| **PHI @ ORL** | PHI: J. Brown (-4.0), A. Bona (-1.2), D. Barlow (-0.0), A. Hukporti (-0.0) ; ORL: I. Nelson (-0.0), J. Isaac (-0.0), N. Penda (-0.0), P. Banchero (-0.0) |
+| **HOU @ IND** | HOU: C. Capela (-0.0) ; IND: T. Haliburton (-0.0), J. Furphy (-0.0), B. Sheppard (-0.0) |
+| **BOS @ DEN** | DEN: J. Strawther (-0.0) |
 
 </details>
 
