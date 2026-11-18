@@ -31,6 +31,14 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+def format_player_short_name(full_name: str) -> str:
+    """Strips Jr./II/III suffixes cleanly so Dereck Lively II displays as D. Lively."""
+    suffixes = {'JR', 'SR', 'II', 'III', 'IV', 'V'}
+    parts = [p for p in str(full_name).split() if p.replace('.', '').upper() not in suffixes]
+    if len(parts) > 1:
+        return f"{parts[0][0]}. {parts[-1]}"
+    return str(full_name)
+
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
     if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
         return 0.0, "PK"
@@ -118,7 +126,7 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
 
 def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) -> dict:
     """
-    Calculates Anchored Team Features:
+    Calculates Anchored Team Features using REAL 2026-27 games:
     60% Season Baseline + 40% Recent 10-Game Form.
     """
     today = pd.to_datetime(today_date)
@@ -131,15 +139,20 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     if past_games.empty:
         past_games = team_games.sort_values('GAME_DATE', ascending=False)
         
-    season_baseline = past_games.head(35) # Season-to-date sample
-    last_10 = past_games.head(config.ROLLING_WINDOW_SIZE)
-    
+    # Prioritize real 2026-27 season games if available
+    curr_season_games = past_games[past_games['SEASON'] == '2026-27']
+    if len(curr_season_games) >= 3:
+        season_baseline = curr_season_games
+        last_10 = curr_season_games.head(config.ROLLING_WINDOW_SIZE)
+    else:
+        season_baseline = past_games.head(35)
+        last_10 = past_games.head(config.ROLLING_WINDOW_SIZE)
+        
     last_game_date = past_games.iloc[0]['GAME_DATE']
     days_rest = (today - last_game_date).days - 1
     days_rest = min(max(days_rest, 0), 7)
     is_b2b = 1 if days_rest == 0 else 0
     
-    # Anchored blend eliminates small-sample 10-game flukes
     return {
         'ORtg_10G': (0.60 * season_baseline['ORtg'].mean() + 0.40 * last_10['ORtg'].mean()),
         'DRtg_10G': (0.60 * season_baseline['DRtg'].mean() + 0.40 * last_10['DRtg'].mean()),
@@ -150,12 +163,6 @@ def get_current_team_features(team_abb: str, df: pd.DataFrame, today_date: str) 
     }
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
-    """
-    Eliminates the Double-Counting Trap:
-    - Scales down chronic injuries to avoid double-penalizing already-suppressed trailing stats.
-    - Uses 0.80 / 0.40 / 0.20 diminishing returns.
-    - Enforces a strict 4.5-point maximum roster cap.
-    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -168,22 +175,26 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     weights = [0.80, 0.40, 0.20]
     total_deduction = 0.0
     player_notes = []
+    fresh_idx = 0
     
-    for idx, row in team_inj.iterrows():
-        weight = weights[idx] if idx < len(weights) else 0.10
-        weighted_impact = row['POINT_IMPACT'] * weight
-        total_deduction += weighted_impact
+    for _, row in team_inj.iterrows():
+        impact = float(row['POINT_IMPACT'])
+        short_name = format_player_short_name(row['PLAYER_NAME'])
         
-        parts = row['PLAYER_NAME'].split()
-        display_name = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else row['PLAYER_NAME']
-        player_notes.append(f"{display_name} (-{row['POINT_IMPACT']:.1f})")
+        if impact <= 0.0:
+            # Ghost / Season-long chronic player explicitly tagged as Baked In (0.0 penalty)
+            player_notes.append(f"{short_name} (0.0 Baked In)")
+        else:
+            weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.10
+            total_deduction += (impact * weight)
+            fresh_idx += 1
+            player_notes.append(f"{short_name} (-{impact:.1f})")
     
-    # HARD CAP: Prevents artificial 15-point distortions on injuries
     final_deduction = min(round(total_deduction, 1), 4.5)
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting Daily Projections Engine (Calibrated Bayesian Edition)...")
+    print("Starting Daily Projections Engine (Real 2026-27 Data + Ghost Filter)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -276,7 +287,6 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        # Controlled Two-Way Leakage: 25% spillover
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
         
@@ -297,8 +307,6 @@ def generate_projections():
     
     raw_spread = (pred_df['PROJ_HOME_PTS'] - pred_df['PROJ_AWAY_PTS'])
     
-    # BAYESIAN EDGE SHRINKAGE AGAINST MARKET LINE
-    # Shrinks unhinged 15-20 point discrepancies toward the market consensus prior
     final_spreads = []
     for i, row in pred_df.iterrows():
         r_sp = raw_spread.iloc[i]
@@ -306,7 +314,6 @@ def generate_projections():
         if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
             raw_edge = r_sp - b_sp
             if abs(raw_edge) > 8.0:
-                # Retains direction, shrinks runaway error
                 shrunk_edge = np.sign(raw_edge) * (8.0 + 0.35 * (abs(raw_edge) - 8.0))
                 final_spreads.append(round(b_sp + shrunk_edge, 1))
             else:
@@ -339,7 +346,7 @@ def generate_projections():
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"Calibrated projections saved for {len(output)} games.")
+    print(f"Real-data projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
