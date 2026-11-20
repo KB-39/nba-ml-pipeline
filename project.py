@@ -122,10 +122,6 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
     return pd.DataFrame(games)
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
-    """
-    Computes live Strength-of-Schedule (SOS) adjusted ratings for every NBA team
-    using all real completed games strictly BEFORE today.
-    """
     today = pd.to_datetime(today_str)
     df = history_df.copy()
     df['GAME_ID'] = df['GAME_ID'].astype(str)
@@ -140,14 +136,12 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     daily_eff['LEAGUE_EFF'] = daily_eff['ORtg'].expanding().mean().shift(1).fillna(114.0)
     df = pd.merge(df, daily_eff[['GAME_DATE', 'LEAGUE_EFF']], on='GAME_DATE', how='left')
     
-    # Pass 1: Pre-game raw trailing ratings
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
     for col in ['ORtg', 'DRtg']:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
         r_10g = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(window=config.ROLLING_WINDOW_SIZE, min_periods=1).mean().shift(1))
         df[f'{col}_TRAIL'] = 0.60 * s_avg + 0.40 * r_10g
         
-    # Pass 2: Merge opponent's pre-game rating
     opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_TRAIL', 'DRtg_TRAIL']].copy().rename(columns={
         'TEAM_ID': 'OPP_ID_CHECK',
         'ORtg_TRAIL': 'OPP_ORtg_TRAIL',
@@ -159,7 +153,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['ADJ_ORtg'] = df['ORtg'] + (df['LEAGUE_EFF'] - df['OPP_DRtg_TRAIL'].fillna(df['LEAGUE_EFF']))
     df['ADJ_DRtg'] = df['DRtg'] + (df['LEAGUE_EFF'] - df['OPP_ORtg_TRAIL'].fillna(df['LEAGUE_EFF']))
     
-    # Pass 3: Extract each team's live anchored rating entering today
     team_ratings = {}
     for team_abb, grp in df.groupby('TEAM_ABBREVIATION'):
         grp = grp.sort_values('GAME_DATE', ascending=False)
@@ -183,6 +176,11 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     return team_ratings, league_eff, league_pace
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """
+    Now that Ghost Players are already filtered to 0.0 in injuries.py,
+    active fresh injuries use realistic weights [1.00, 0.85, 0.70, 0.50]
+    with a smart 8.5-point ceiling for severe hospital-ward depletion.
+    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -192,7 +190,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
         
     team_inj = team_inj.sort_values(by='POINT_IMPACT', ascending=False).reset_index(drop=True)
     
-    weights = [0.80, 0.40, 0.20]
+    weights = [1.00, 0.85, 0.70, 0.50]
     total_deduction = 0.0
     player_notes = []
     fresh_idx = 0
@@ -204,16 +202,16 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
         if impact <= 0.0:
             player_notes.append(f"{short_name} (0.0 Baked In)")
         else:
-            weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.10
+            weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.30
             total_deduction += (impact * weight)
             fresh_idx += 1
             player_notes.append(f"{short_name} (-{impact:.1f})")
     
-    final_deduction = min(round(total_deduction, 1), 4.5)
+    final_deduction = min(round(total_deduction, 1), 8.5)
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting v2.0 Daily Projections Engine (Real SOS + Empirical Injuries)...")
+    print("Starting v2.0 Daily Projections Engine (Smart 8.5 Injury Ceiling)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -323,13 +321,11 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        # Controlled Two-Way Leakage: 25% defensive spillover
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
         proj_tot = net_home + net_away
         raw_spread = net_home - net_away
         
-        # Symmetric Bayesian Shrinkage so PROJ_HOME_PTS - PROJ_AWAY_PTS == PROJ_SPREAD ALWAYS
         b_sp = row['BOOK_HOME_SPREAD']
         if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
             raw_edge = raw_spread - b_sp
@@ -384,7 +380,7 @@ def generate_projections():
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"v2.0 Real-Data SOS Projections generated for {len(output)} games.")
+    print(f"v2.0 Smart-Cap Projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
