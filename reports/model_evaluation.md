@@ -1,15 +1,15 @@
-# NBA Machine Learning Model Evaluation
+# NBA v2.0 Real-Data Model Evaluation
 
-**Training Seasons:** 2021-22, 2022-23, 2023-24
-**Holdout Test Seasons:** 2024-25, 2025-26
-**Test Sample Size:** 2053 Games
+**Out-of-Sample Training:** 2024-25 (1021 real games)
+**Out-of-Sample Holdout:** 2025-26 (1032 real games)
+**Production Fit Total:** 2263 real NBA games through yesterday
 
 ### Game Totals (RMSE)
-- **Naive Baseline:** 15.34 points
-- **ML Model:** 15.11 points
+- **Naive Baseline:** 15.06 points
+- **v2.0 RidgeCV Model:** 15.04 points
 
 ### Margin of Victory / Spread (RMSE)
-- **Naive Baseline:** 13.47 points
-- **ML Model:** 12.88 points
+- **Naive Baseline:** 13.53 points
+- **v2.0 RidgeCV Model:** 13.00 points
 
-*Note: RMSE (Root Mean Squared Error) represents the average point error of the predictions. Lower is better. The ML model should consistently beat the naive baseline by learning from defense, rest advantages, and opponent context.*
+*Optimal Ridge Alphas Learned: Home=303.9, Away=1.0*
