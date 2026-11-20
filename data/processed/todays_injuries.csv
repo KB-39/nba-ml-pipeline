@@ -1,20 +1,24 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
+ATL,Jock Landale,OUT,1.2,"landale (hip) won't play in friday's game against the hornets, brad rowland of t"
 ATL,Asa Newell,BAKED IN,0.0,"newell underwent surgery tuesday for a plantar plate tear in his left great toe,"
 ATL,CJ McCollum,OUT,2.5,"mccollum (calf) will miss at least four weeks, per brad rowland of the locked on"
 ATL,Mouhamed Gueye,BAKED IN,0.0,gueye (foot) is ready to begin on-court activities and will be re-evaluated in f
 ATL,Henri Veesaar,BAKED IN,0.0,veesaar was diagnosed with a torn right acl and is expected to miss the 2026-27 
 BKN,Grant Nelson,BAKED IN,0.0,nelson (ankle) has been ruled out for friday's game against orlando.
+CHA,Grant Williams,OUT,1.2,williams (hamstring) is listed as out for friday's game versus the hawks.
+CHA,Grayson Allen,OUT,1.2,allen (concussion) has been ruled out for friday's game against atlanta.
 CHA,Kon Knueppel,BAKED IN,0.0,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
 CHA,Dennis Schroder,BAKED IN,0.0,schroder has been diagnosed with a left hamstring strain and will be reevaluated
 CHI,Tobe Awaka,BAKED IN,0.0,awaka (back) has been ruled out for wednesday's game against the nets.
 CHI,Caleb Wilson,OUT,1.2,"wilson (hand) is expected to miss four to six weeks, shams charania of espn repo"
+CLE,Jaylon Tyson,OUT,1.2,tyson (ankle) has been ruled out for friday's game against indiana.
 CLE,Nae'Qwan Tomlin,BAKED IN,0.0,tomlin (back) will remain on the inactive list for wednesday's game against the 
 CLE,Evan Mobley,OUT,2.5,mobley will receive treatment and participate in rehab after the team confirmed 
 DAL,Sergio de Larrea,BAKED IN,0.0,de larrea (knee) is listed as out for wednesday's game against the warriors.
 DAL,Dereck Lively II,BAKED IN,0.0,lively (foot) is out for wednesday's game against the warriors.
 DAL,Tarik Biberovic,BAKED IN,0.0,biberovic (heel) is out for wednesday's game against the warriors.
 DEN,Julian Strawther,BAKED IN,0.0,strawther (knee) was diagnosed with a left knee sprain friday and will be re-eva
-DET,Taurean Prince,OUT,1.2,prince (knee) is out for wednesday's game against the pelicans.
+DET,Taurean Prince,BAKED IN,0.0,prince underwent right knee surgery and is listed as out for friday's game again
 DET,Ebuka Okorie,OUT,1.2,okorie (oblique) has been ruled out for friday's game against toronto.
 DET,Ronald Holland II,OUT,1.2,"holland (knee) won't play in friday's game against the raptors, blake murphy of "
 DET,Duncan Robinson,OUT,1.2,"robinson will be re-evaluated in one week due to a left quadriceps strain, coty "
@@ -25,14 +29,14 @@ GSW,Stephen Curry,OUT,5.0,curry has been diagnosed with an oblique abdominal tea
 GSW,Kristaps Porzingis,BAKED IN,0.0,porzingis announced on his social media that he's stepping away from basketball.
 GSW,Moses Moody,BAKED IN,0.0,moody (knee) is progressing toward a potential return between december and janua
 GSW,Jimmy Butler III,BAKED IN,0.0,butler (knee) could return sometime between january and february as he continues
-HOU,Clint Capela,BAKED IN,0.0,capela (ankle) has been ruled out for wednesday's game against indiana.
+HOU,Clint Capela,BAKED IN,0.0,capela (ankle) is out for friday's game against denver.
 IND,Tyrese Haliburton,BAKED IN,0.0,"head coach rick carlisle said tuesday that haliburton (hamstring) is ""getting th"
 IND,Johnny Furphy,BAKED IN,0.0,"furphy (knee) is practicing with the g league's noblesville boom, per alex golde"
 IND,Ben Sheppard,BAKED IN,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
 LAC,Brandon Ingram,BAKED IN,0.0,ingram (heel/achilles) will remain on the inactive list for thursday's game in s
 LAC,Bradley Beal,BAKED IN,0.0,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,BAKED IN,0.0,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
-LAL,Austin Reaves,OUT,2.5,"head coach jj redick said reaves' (heel) pregame workout went ""well,"" but he rem"
+LAL,Austin Reaves,OUT,2.5,reaves (heel) is listed as out for friday's game against the kings.
 MEM,Zach Edey,OUT,2.2,edey (hip) has been ruled out for thursday's game against the warriors.
 MEM,Ty Jerome,OUT,1.8,jerome (hip) has been ruled out for thursday's game against the warriors.
 MEM,GG Jackson,BAKED IN,0.0,jackson underwent a procedure wednesday to repair a broken fifth metatarsal in h
@@ -62,6 +66,7 @@ PHI,Dominick Barlow,BAKED IN,0.0,barlow (back) is out for wednesday's game again
 PHI,Adem Bona,BAKED IN,0.0,bona (back) will be re-evaluated in approximately one week after seeing a specia
 PHI,Ariel Hukporti,BAKED IN,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,BAKED IN,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
+POR,Deni Avdija,OUT,1.2,avdija (foot) is listed as out for thursday's game against the bucks.
 POR,Chris Youngblood,OUT,1.2,youngblood (heel) has been ruled out for thursday's game against the bucks.
 POR,Robert Williams III,OUT,1.2,williams (rest) is listed as out for thursday's game versus the bucks.
 POR,Vit Krejci,BAKED IN,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
@@ -76,8 +81,8 @@ TOR,Collin Murray-Boyles,OUT,1.2,murray-boyles (concussion) has been ruled out f
 TOR,RJ Barrett,OUT,2.5,barrett has been diagnosed with a right hamstring strain and will be re-evaluate
 TOR,Kawhi Leonard,BAKED IN,0.0,leonard (knee) has progressed in his strength and conditioning program but will 
 TOR,Nate Bittle,BAKED IN,0.0,"bittle (foot) has been ruled out for sunday's game against the knicks, zulfi she"
+UTA,Jusuf Nurkic,BAKED IN,0.0,nurkic (toe) is listed as out for friday's game against phoenix.
 UTA,Lauri Markkanen,OUT,3.5,markkanen has been diagnosed with a non-displaced fracture in his right hand and
-UTA,Jusuf Nurkic,BAKED IN,0.0,nurkic (toe) has begun participating in on-court activities as he continues reco
 UTA,Jaren Jackson Jr.,BAKED IN,0.0,jackson has been diagnosed with a torn mcl in his right knee and will be sidelin
 WAS,Tristan Vukcevic,BAKED IN,0.0,vukcevic (hip) has been ruled out for monday's game against memphis.
 WAS,Reece Beekman,BAKED IN,0.0,the wizards announced monday that beekman sustained a right acromioclavicular jo
