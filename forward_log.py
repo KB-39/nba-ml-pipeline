@@ -67,12 +67,10 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     act_total = actual['TOTAL']
     act_margin = actual['MARGIN']
     
-    # 1. Straight Up (SU)
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
     
-    # Tag if model picked an outright underdog
     picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
     
     if act_margin == 0:
@@ -82,7 +80,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     else:
         su_result = 'LOSS'
         
-    # 2. Against The Spread (ATS)
     ats_result = 'N/A'
     spread_tier = 'PASS'
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
@@ -91,9 +88,9 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         cover_margin = act_margin - book_home_spread
         
         if abs_edge >= 6.0:
-            spread_tier = 'TOP_TIER' # Diamond / Huge Edge
+            spread_tier = 'TOP_TIER'
         elif abs_edge >= 2.5:
-            spread_tier = 'STRONG'   # Strong Edge
+            spread_tier = 'STRONG'
         else:
             spread_tier = 'PASS'
             
@@ -104,7 +101,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         else:
             ats_result = 'PASS'
             
-    # 3. Totals (O/U)
     ou_result = 'N/A'
     total_direction = 'PASS'
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
@@ -136,7 +132,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     }
 
 def update_historical_log():
-    print("Updating & Live-Grading Historical Log (Stratified Edition)...")
+    print("Updating & Live-Grading Historical Log (Pre-Tip Lock Enabled)...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
@@ -150,11 +146,38 @@ def update_historical_log():
     else:
         hist_df = pd.DataFrame()
         
+    # Ensure schema alignment and compatible object dtypes
+    for col in todays_df.columns:
+        if col not in hist_df.columns:
+            hist_df[col] = np.nan
+        if todays_df[col].dtype == object:
+            hist_df[col] = hist_df[col].astype(object)
+            
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
-        existing_keys = set(hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP'])
-        new_games = todays_df[~(todays_df['GAME_DATE'].astype(str) + "_" + todays_df['MATCHUP']).isin(existing_keys)]
-        if not new_games.empty:
-            hist_df = pd.concat([hist_df, new_games], ignore_index=True)
+        hist_df['KEY'] = hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP']
+        
+        new_rows = []
+        updated_count = 0
+        for _, row in todays_df.iterrows():
+            key = str(row['GAME_DATE']) + "_" + str(row['MATCHUP'])
+            match_idx = hist_df.index[hist_df['KEY'] == key].tolist()
+            
+            if not match_idx:
+                new_rows.append(row.to_dict())
+            else:
+                idx = match_idx[0]
+                is_ungraded = pd.isna(hist_df.at[idx, 'ACTUAL_TOTAL'])
+                is_pre_game = str(row.get('GAME_STATE', 'pre')) == 'pre'
+                if is_ungraded and is_pre_game:
+                    for col in todays_df.columns:
+                        hist_df.at[idx, col] = row[col]
+                    updated_count += 1
+                    
+        hist_df = hist_df.drop(columns=['KEY'])
+        if new_rows:
+            hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
+        if updated_count > 0:
+            print(f"Updated {updated_count} pre-game rows with latest lines & injury scratches.")
     else:
         hist_df = todays_df.copy()
         
@@ -170,7 +193,7 @@ def update_historical_log():
     ungraded = hist_df[hist_df['ACTUAL_TOTAL'].isna()]
     if not ungraded.empty:
         unique_dates = ungraded['GAME_DATE'].unique()
-        print(f"Checking final scores for {len(unique_dates)} past dates...")
+        print(f"Checking final scores for {len(unique_dates)} dates...")
         
         for d in unique_dates:
             scores_dict = fetch_espn_final_scores(str(d))
