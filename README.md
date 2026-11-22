@@ -1,10 +1,10 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Saturday, November 21, 2026 | **Last Update:** 2:25 PM CT
+🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Saturday, November 21, 2026 | **Last Update:** 8:51 PM CT
 
 ## ⚡ High-Conviction Core Plays
-- 💎 **Top Spread Edge:** MIL +10.5 (+9.5) 💎
-- 💎 **Top Total Edge:** POR/NYK OVER 215.5 (+15.1) 💎
-- 🐶 **Top Value Dog:** None (Favoring Chalk)
+- 💎 **Top Spread Edge:** POR +3.5 (+8.2) 💎
+- 💎 **Top Total Edge:** POR/NYK OVER 215.5 (+10.6) 💎
+- 🐶 **Top Value Dog:** POR (65%)
 
 ---
 
@@ -12,12 +12,12 @@
 
 | Matchup (CT) | Spread Value Pick | Total Value Pick | Model Winner |
 | :--- | :---: | :---: | :---: |
-| **POR @ NYK** *(6:30 PM CT)* | ⚪ Pass | 🔺 **OVER 215.5** (+15.1) 💎 | NYK (58%) |
-| **BOS @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +13.5** (+8.1 • 66%) 💎 | 🔺 **OVER 217.5** (+13.1) 💎 | 👑 BOS (67%) |
-| **MIL @ PHI** *(🔴 LIVE)* | 🛡️ **MIL +10.5** (+9.5 • 68%) 💎 | ⚪ Pass | PHI (53%) |
-| **NOP @ SAS** *(7:00 PM CT)* | 🛡️ **NOP +18.5** (+8.8 • 68%) 💎 | ⚪ Pass | 👑 SAS (78%) |
-| **LAC @ DAL** *(7:00 PM CT)* | 🛡️ **LAC +4.5** (+3.9 • 58%) 🟡 | ⚪ Pass | DAL (52%) |
-| **MEM @ MIN** *(7:00 PM CT)* | ⚪ Pass | ⚪ Pass | 👑 MIN (73%) |
+| **BOS @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +12.5** (+11.2 • 68%) 💎 | 🔺 **OVER 217.5** (+7.4) 🔥 | BOS (54%) |
+| **POR @ NYK** *(🔴 LIVE)* | 🛡️ **POR +3.5** (+8.2 • 67%) 💎 | 🔺 **OVER 215.5** (+10.6) 💎 | 🐶 POR (65%) |
+| **NOP @ SAS** *(🔴 LIVE)* | 🛡️ **NOP +18.5** (+8.0 • 66%) 💎 | 🔻 **UNDER 228.5** (-3.8) 🟡 | 👑 SAS (80%) |
+| **LAC @ DAL** *(🔴 LIVE)* | 🛡️ **LAC +4.5** (+6.6 • 63%) 🔥 | ⚪ Pass | 🐶 LAC (57%) |
+| **MEM @ MIN** *(🔴 LIVE)* | ⚪ Pass | ⚪ Pass | 👑 MIN (73%) |
+| **MIL @ PHI** *(🏁 FINAL)* | 🛡️ **MIL +10.5** (+9.5 • 68%) 💎 | ⚪ Pass | PHI (53%) |
 
 ---
 
@@ -41,15 +41,15 @@
 
 | Category | Record | Win Rate | Conviction Tier |
 | :--- | :---: | :---: | :--- |
-| 💎 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **12W – 9L** | **57.1%** | Primary Alpha Tier |
-| 🛡️ **All Spreads (ATS)** | **29W – 18L** (0P) | **61.7%** | Overall Spread Engine |
+| 💎 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **13W – 9L** | **59.1%** | Primary Alpha Tier |
+| 🛡️ **All Spreads (ATS)** | **30W – 18L** (0P) | **62.5%** | Overall Spread Engine |
 | 🔺 **Totals (O/U)** | **21W – 26L** (0P) | **44.7%** | Over/Under Leans |
-| 👑 **Moneyline (SU)** | **38W – 37L** | **50.7%** | All Straight Up |
+| 👑 **Moneyline (SU)** | **39W – 37L** | **51.3%** | All Straight Up |
 | 🐶 **Live Dog Upsets (High Risk)** | **4W – 12L** | **25.0%** | Straight-Up Dog Bets |
 
-- **Total Games Audited:** 75 games
-- **Spread MAE (Average Point Error):** 11.78 pts
-- **Total MAE (Average Point Error):** 16.28 pts
+- **Total Games Audited:** 76 games
+- **Spread MAE (Average Point Error):** 11.66 pts
+- **Total MAE (Average Point Error):** 16.51 pts
 
 ---
 
@@ -60,12 +60,12 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **POR @ NYK** | POR: C. Youngblood (-1.0), V. Krejci (0.0 Baked In), J. Morant (0.0 Baked In), S. Sharpe (0.0 Baked In) ; NYK: J. Clarkson (-0.8) |
-| **BOS @ SAC** | SAC: M. Raynaud (0.0 Baked In), B. Simmons (0.0 Baked In) |
-| **MIL @ PHI** | MIL: O. Dieng (0.0 Baked In) ; PHI: J. Brown (-3.7), D. Wade (-1.2), A. Bona (0.0 Baked In), A. Hukporti (0.0 Baked In) |
-| **NOP @ SAS** | NOP: T. Murphy (-2.7), D. Murray (-2.7), T. Watford (-1.3), B. Mathurin (-1.0), B. McGowens (-0.6) ; SAS: D. Harper (-3.3), T. Harris (0.0 Baked In), J. Quaintance (0.0 Baked In) |
-| **LAC @ DAL** | LAC: B. Ingram (0.0 Baked In), B. Beal (0.0 Baked In), J. Miller (0.0 Baked In) ; DAL: T. Lawal (-0.4), D. Lively (0.0 Baked In), S. Larrea (0.0 Baked In), T. Biberovic (0.0 Baked In) |
+| **BOS @ SAC** | BOS: J. Tatum (-4.7), D. White (-2.6), M. Robinson (-1.1) ; SAC: M. Raynaud (0.0 Baked In), B. Simmons (0.0 Baked In) |
+| **POR @ NYK** | POR: C. Youngblood (-1.0), V. Krejci (0.0 Baked In), J. Morant (0.0 Baked In), S. Sharpe (0.0 Baked In) ; NYK: K. Towns (-4.1), O. Anunoby (-2.6), J. Clarkson (-0.8) |
+| **NOP @ SAS** | NOP: Z. Williamson (-3.4), T. Murphy (-2.7), D. Murray (-2.7), T. Watford (-1.3), B. Mathurin (-1.0), B. McGowens (-0.6) ; SAS: D. Harper (-3.3), T. Harris (0.0 Baked In), J. Quaintance (0.0 Baked In) |
+| **LAC @ DAL** | LAC: B. Ingram (0.0 Baked In), B. Beal (0.0 Baked In), J. Miller (0.0 Baked In) ; DAL: P. Washington (-2.3), T. Lawal (-0.4), D. Lively (0.0 Baked In), S. Larrea (0.0 Baked In), T. Biberovic (0.0 Baked In) |
 | **MEM @ MIN** | MEM: C. Boozer (-3.5), J. Small (-2.3), J. Grant (-1.7), G. Jackson (0.0 Baked In), S. Pippen (0.0 Baked In), R. Saunders (0.0 Baked In) ; MIN: J. Clark (-0.8), A. Edwards (0.0 Baked In), D. DiVincenzo (0.0 Baked In) |
+| **MIL @ PHI** | MIL: O. Dieng (0.0 Baked In) ; PHI: J. Brown (-3.7), D. Wade (-1.2), A. Bona (0.0 Baked In), A. Hukporti (0.0 Baked In) |
 
 </details>
 
@@ -76,12 +76,12 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **POR @ NYK** | 114.0 - 116.6 | 230.6 | 215.5 | **Over +15.1** | Home +2.6 | NYK -3.5 | **-0.9** | 58.2% |
-| **BOS @ SAC** | 118.0 - 112.6 | 230.6 | 217.5 | **Over +13.1** | Away +5.4 | BOS -13.5 | **+8.1** | 33.3% |
-| **MIL @ PHI** | 113.4 - 114.4 | 227.8 | 228.5 | **Under -0.7** | Home +1.0 | PHI -10.5 | **-9.5** | 53.2% |
-| **NOP @ SAS** | 108.2 - 117.9 | 226.1 | 228.5 | **Under -2.4** | Home +9.7 | SAS -18.5 | **-8.8** | 78.1% |
-| **LAC @ DAL** | 115.1 - 115.7 | 230.8 | 230.5 | **Over +0.3** | Home +0.6 | DAL -4.5 | **-3.9** | 51.9% |
+| **BOS @ SAC** | 113.1 - 111.8 | 224.9 | 217.5 | **Over +7.4** | Away +1.3 | BOS -12.5 | **+11.2** | 45.9% |
+| **POR @ NYK** | 115.4 - 110.7 | 226.1 | 215.5 | **Over +10.6** | Away +4.7 | NYK -3.5 | **-8.2** | 35.3% |
+| **NOP @ SAS** | 107.1 - 117.6 | 224.7 | 228.5 | **Under -3.8** | Home +10.5 | SAS -18.5 | **-8.0** | 80.0% |
+| **LAC @ DAL** | 115.6 - 113.5 | 229.1 | 230.5 | **Under -1.4** | Away +2.1 | DAL -4.5 | **-6.6** | 43.3% |
 | **MEM @ MIN** | 109.5 - 117.1 | 226.6 | 228.5 | **Under -1.9** | Home +7.6 | MIN -6.5 | **+1.1** | 72.8% |
+| **MIL @ PHI** | 113.4 - 114.4 | 227.8 | 228.5 | **Under -0.7** | Home +1.0 | PHI -10.5 | **-9.5** | 53.2% |
 
 </details>
 
