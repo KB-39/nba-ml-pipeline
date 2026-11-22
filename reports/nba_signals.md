@@ -1,10 +1,10 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Saturday, November 21, 2026 | **Last Update:** 8:51 PM CT
+🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Sunday, November 22, 2026 | **Last Update:** 2:39 PM CT
 
 ## ⚡ High-Conviction Core Plays
-- 💎 **Top Spread Edge:** POR +3.5 (+8.2) 💎
-- 💎 **Top Total Edge:** POR/NYK OVER 215.5 (+10.6) 💎
-- 🐶 **Top Value Dog:** POR (65%)
+- 💎 **Top Spread Edge:** IND +7.5 (+6.0) 🔥
+- 💎 **Top Total Edge:** ORL/WAS OVER 220.5 (+10.5) 💎
+- 🐶 **Top Value Dog:** None (Favoring Chalk)
 
 ---
 
@@ -12,28 +12,26 @@
 
 | Matchup (CT) | Spread Value Pick | Total Value Pick | Model Winner |
 | :--- | :---: | :---: | :---: |
-| **BOS @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +12.5** (+11.2 • 68%) 💎 | 🔺 **OVER 217.5** (+7.4) 🔥 | BOS (54%) |
-| **POR @ NYK** *(🔴 LIVE)* | 🛡️ **POR +3.5** (+8.2 • 67%) 💎 | 🔺 **OVER 215.5** (+10.6) 💎 | 🐶 POR (65%) |
-| **NOP @ SAS** *(🔴 LIVE)* | 🛡️ **NOP +18.5** (+8.0 • 66%) 💎 | 🔻 **UNDER 228.5** (-3.8) 🟡 | 👑 SAS (80%) |
-| **LAC @ DAL** *(🔴 LIVE)* | 🛡️ **LAC +4.5** (+6.6 • 63%) 🔥 | ⚪ Pass | 🐶 LAC (57%) |
-| **MEM @ MIN** *(🔴 LIVE)* | ⚪ Pass | ⚪ Pass | 👑 MIN (73%) |
-| **MIL @ PHI** *(🏁 FINAL)* | 🛡️ **MIL +10.5** (+9.5 • 68%) 💎 | ⚪ Pass | PHI (53%) |
+| **BOS @ GSW** *(7:30 PM CT)* | ⚪ Pass | 🔺 **OVER 210.5** (+15.2) 💎 | 👑 BOS (74%) |
+| **IND @ NYK** *(7:00 PM CT)* | 🛡️ **IND +7.5** (+6.0 • 62%) 🔥 | 🔺 **OVER 213.5** (+12.8) 💎 | NYK (55%) |
+| **ORL @ WAS** *(6:00 PM CT)* | 🛡️ **WAS +4.5** (+3.7 • 58%) 🟡 | 🔺 **OVER 220.5** (+10.5) 💎 | ORL (53%) |
+| **DEN @ CHI** *(6:00 PM CT)* | ⚔️ **DEN -9.5** (+2.8 • 56%) 🟡 | 🔻 **UNDER 235.5** (-7.6) 🔥 | 👑 DEN (84%) |
+| **DAL @ UTA** *(6:00 PM CT)* | ⚪ Pass | 🔺 **OVER 225.5** (+4.3) 🟡 | ⚪ PK |
+| **DET @ ATL** *(2:30 PM CT)* | ⚔️ **DET -2.5** (+2.4 • 55%) | 🔺 **OVER 224.5** (+3.8) 🟡 | 👑 DET (65%) |
+| **OKC @ MIA** *(5:00 PM CT)* | ⚪ Pass | ⚪ Pass | MIA (61%) |
 
 ---
 
-## 📅 Previous Slate Scorecard (2026-11-20)
+## 📅 Previous Slate Scorecard (2026-11-21)
 
 | Matchup | Final Score | Spread Result | Total Result | Moneyline |
 | :--- | :---: | :---: | :---: | :---: |
-| **CHA @ ATL** | CHA 97 – ATL 111 | ❌ CHA +7.5 | ❌ OVER 218.5 | ✅ ATL |
-| **ORL @ BKN** | ORL 113 – BKN 111 | ✅ BKN +6.5 | ✅ OVER 223.5 | ✅ ORL |
-| **IND @ CLE** | IND 119 – CLE 128 | ❌ IND +5.5 | ❌ UNDER 234.5 | ❌ IND |
-| **TOR @ DET** | TOR 105 – DET 102 | ⚪ Pass | ❌ OVER 216.5 | ❌ DET |
-| **WAS @ CHI** | WAS 98 – CHI 94 | ✅ WAS +2.5 | ✅ UNDER 238.5 | ✅ WAS |
-| **NOP @ OKC** | NOP 120 – OKC 126 | ⚪ Pass | ⚪ Pass | ✅ OKC |
-| **PHX @ UTA** | PHX 111 – UTA 101 | ⚪ Pass | ❌ OVER 225.5 | ✅ PHX |
-| **HOU @ DEN** | HOU 124 – DEN 133 | ❌ HOU +1.5 | ✅ OVER 226.5 | ❌ HOU |
-| **SAC @ LAL** | SAC 104 – LAL 106 | ✅ SAC +14.5 | ✅ UNDER 229.5 | ✅ LAL |
+| **MIL @ PHI** | MIL 129 – PHI 132 | ✅ MIL +10.5 | ⚪ Pass | ✅ PHI |
+| **POR @ NYK** | POR 96 – NYK 97 | ⚪ Pass | ❌ OVER 215.5 | ✅ NYK |
+| **LAC @ DAL** | LAC 100 – DAL 110 | ❌ LAC +4.5 | ⚪ Pass | ✅ DAL |
+| **MEM @ MIN** | MEM 95 – MIN 104 | ⚪ Pass | ⚪ Pass | ✅ MIN |
+| **NOP @ SAS** | NOP 91 – SAS 114 | ❌ NOP +18.5 | ⚪ Pass | ✅ SAS |
+| **BOS @ SAC** | BOS 96 – SAC 97 | ✅ SAC +12.5 | ❌ OVER 217.5 | ❌ BOS |
 
 ---
 
@@ -41,15 +39,15 @@
 
 | Category | Record | Win Rate | Conviction Tier |
 | :--- | :---: | :---: | :--- |
-| 💎 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **13W – 9L** | **59.1%** | Primary Alpha Tier |
-| 🛡️ **All Spreads (ATS)** | **30W – 18L** (0P) | **62.5%** | Overall Spread Engine |
-| 🔺 **Totals (O/U)** | **21W – 26L** (0P) | **44.7%** | Over/Under Leans |
-| 👑 **Moneyline (SU)** | **39W – 37L** | **51.3%** | All Straight Up |
+| 💎 **Top-Tier Spreads ($\ge 6.0$ pt edge)** | **14W – 10L** | **58.3%** | Primary Alpha Tier |
+| 🛡️ **All Spreads (ATS)** | **31W – 20L** (0P) | **60.8%** | Overall Spread Engine |
+| 🔺 **Totals (O/U)** | **21W – 28L** (0P) | **42.9%** | Over/Under Leans |
+| 👑 **Moneyline (SU)** | **43W – 38L** | **53.1%** | All Straight Up |
 | 🐶 **Live Dog Upsets (High Risk)** | **4W – 12L** | **25.0%** | Straight-Up Dog Bets |
 
-- **Total Games Audited:** 76 games
-- **Spread MAE (Average Point Error):** 11.66 pts
-- **Total MAE (Average Point Error):** 16.51 pts
+- **Total Games Audited:** 81 games
+- **Spread MAE (Average Point Error):** 11.28 pts
+- **Total MAE (Average Point Error):** 17.20 pts
 
 ---
 
@@ -60,12 +58,13 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **BOS @ SAC** | BOS: J. Tatum (-4.7), D. White (-2.6), M. Robinson (-1.1) ; SAC: M. Raynaud (0.0 Baked In), B. Simmons (0.0 Baked In) |
-| **POR @ NYK** | POR: C. Youngblood (-1.0), V. Krejci (0.0 Baked In), J. Morant (0.0 Baked In), S. Sharpe (0.0 Baked In) ; NYK: K. Towns (-4.1), O. Anunoby (-2.6), J. Clarkson (-0.8) |
-| **NOP @ SAS** | NOP: Z. Williamson (-3.4), T. Murphy (-2.7), D. Murray (-2.7), T. Watford (-1.3), B. Mathurin (-1.0), B. McGowens (-0.6) ; SAS: D. Harper (-3.3), T. Harris (0.0 Baked In), J. Quaintance (0.0 Baked In) |
-| **LAC @ DAL** | LAC: B. Ingram (0.0 Baked In), B. Beal (0.0 Baked In), J. Miller (0.0 Baked In) ; DAL: P. Washington (-2.3), T. Lawal (-0.4), D. Lively (0.0 Baked In), S. Larrea (0.0 Baked In), T. Biberovic (0.0 Baked In) |
-| **MEM @ MIN** | MEM: C. Boozer (-3.5), J. Small (-2.3), J. Grant (-1.7), G. Jackson (0.0 Baked In), S. Pippen (0.0 Baked In), R. Saunders (0.0 Baked In) ; MIN: J. Clark (-0.8), A. Edwards (0.0 Baked In), D. DiVincenzo (0.0 Baked In) |
-| **MIL @ PHI** | MIL: O. Dieng (0.0 Baked In) ; PHI: J. Brown (-3.7), D. Wade (-1.2), A. Bona (0.0 Baked In), A. Hukporti (0.0 Baked In) |
+| **BOS @ GSW** | GSW: S. Curry (-4.2), B. Williams (-1.8), K. Porzingis (0.0 Baked In), M. Moody (0.0 Baked In), J. Butler (0.0 Baked In) |
+| **IND @ NYK** | IND: T. McConnell (-1.7), T. Haliburton (0.0 Baked In), J. Furphy (0.0 Baked In), B. Sheppard (0.0 Baked In) ; NYK: O. Anunoby (-2.6), J. Clarkson (-0.8) |
+| **ORL @ WAS** | ORL: J. Isaac (0.0 Baked In), I. Nelson (0.0 Baked In), N. Penda (0.0 Baked In), P. Banchero (0.0 Baked In) ; WAS: T. Vukcevic (0.0 Baked In), R. Beekman (0.0 Baked In), J. Champagnie (0.0 Baked In), J. Watkins (0.0 Baked In) |
+| **DEN @ CHI** | DEN: J. Strawther (0.0 Baked In) ; CHI: N. Powell (-3.1), C. Wilson (-3.0), N. Claxton (-1.7) |
+| **DAL @ UTA** | DAL: T. Lawal (-0.4), D. Lively (0.0 Baked In), S. Larrea (0.0 Baked In), T. Biberovic (0.0 Baked In) ; UTA: J. Nurkic (0.0 Baked In), L. Markkanen (0.0 Baked In), J. Jackson (0.0 Baked In) |
+| **DET @ ATL** | DET: D. Robinson (-2.6), E. Okorie (-0.4), T. Prince (0.0 Baked In), J. Duren (0.0 Baked In) ; ATL: C. McCollum (-2.6), J. Landale (-1.4), A. Newell (0.0 Baked In), M. Gueye (0.0 Baked In), H. Veesaar (0.0 Baked In) |
+| **OKC @ MIA** | OKC: A. Caruso (-1.6), J. Williams (-0.8), N. Topic (-0.6), T. Sorber (0.0 Baked In), C. Wallace (0.0 Baked In), C. Holmgren (0.0 Baked In), J. Williams (0.0 Baked In) |
 
 </details>
 
@@ -76,12 +75,13 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Spread Edge | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BOS @ SAC** | 113.1 - 111.8 | 224.9 | 217.5 | **Over +7.4** | Away +1.3 | BOS -12.5 | **+11.2** | 45.9% |
-| **POR @ NYK** | 115.4 - 110.7 | 226.1 | 215.5 | **Over +10.6** | Away +4.7 | NYK -3.5 | **-8.2** | 35.3% |
-| **NOP @ SAS** | 107.1 - 117.6 | 224.7 | 228.5 | **Under -3.8** | Home +10.5 | SAS -18.5 | **-8.0** | 80.0% |
-| **LAC @ DAL** | 115.6 - 113.5 | 229.1 | 230.5 | **Under -1.4** | Away +2.1 | DAL -4.5 | **-6.6** | 43.3% |
-| **MEM @ MIN** | 109.5 - 117.1 | 226.6 | 228.5 | **Under -1.9** | Home +7.6 | MIN -6.5 | **+1.1** | 72.8% |
-| **MIL @ PHI** | 113.4 - 114.4 | 227.8 | 228.5 | **Under -0.7** | Home +1.0 | PHI -10.5 | **-9.5** | 53.2% |
+| **BOS @ GSW** | 116.9 - 108.8 | 225.7 | 210.5 | **Over +15.2** | Away +8.1 | BOS -8.5 | **+0.4** | 25.8% |
+| **IND @ NYK** | 112.4 - 113.9 | 226.3 | 213.5 | **Over +12.8** | Home +1.5 | NYK -7.5 | **-6.0** | 54.8% |
+| **ORL @ WAS** | 115.9 - 115.1 | 231.0 | 220.5 | **Over +10.5** | Away +0.8 | ORL -4.5 | **+3.7** | 47.4% |
+| **DEN @ CHI** | 120.1 - 107.8 | 227.9 | 235.5 | **Under -7.6** | Away +12.3 | DEN -9.5 | **-2.8** | 16.3% |
+| **DAL @ UTA** | 114.9 - 114.9 | 229.8 | 225.5 | **Over +4.3** | PK | DAL -1.5 | **+1.5** | 50.0% |
+| **DET @ ATL** | 116.6 - 111.7 | 228.3 | 224.5 | **Over +3.8** | Away +4.9 | DET -2.5 | **-2.4** | 34.8% |
+| **OKC @ MIA** | 113.1 - 116.6 | 229.7 | 231.5 | **Under -1.8** | Home +3.5 | MIA -3.5 | **+0.0** | 61.0% |
 
 </details>
 
