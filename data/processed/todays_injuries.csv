@@ -1,13 +1,13 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
-ATL,Jock Landale,OUT,1.4,landale (hip) is out for friday's game against the celtics.
+ATL,Jock Landale,BAKED IN,0.0,landale (hip) is out for friday's game against the celtics.
 ATL,Asa Newell,BAKED IN,0.0,"newell underwent surgery tuesday for a plantar plate tear in his left great toe,"
 ATL,CJ McCollum,OUT,2.6,"mccollum (calf) will miss at least four weeks, per brad rowland of the locked on"
 ATL,Mouhamed Gueye,BAKED IN,0.0,gueye (foot) is ready to begin on-court activities and will be re-evaluated in f
 ATL,Henri Veesaar,BAKED IN,0.0,veesaar was diagnosed with a torn right acl and is expected to miss the 2026-27 
 BOS,Mitchell Robinson,OUT,1.1,robinson has been ruled out marc d'amico of the celtics' official sitefor friday
-BKN,Moritz Wagner,OUT,1.7,wagner (knee) won't be available for friday's game against toronto.
+BKN,Moritz Wagner,OUT,1.7,"wagner (knee) won't play against the hornets on saturday, erik slater of clutchp"
 BKN,Nolan Traore,OUT,2.1,traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring
-CHA,Grayson Allen,OUT,2.6,allen (concussion) is questionable for saturday's game against the nets.
+CHA,Grayson Allen,OUT,2.6,allen (concussion) has been upgraded to probable for saturday's game against the
 CHA,Dennis Schroder,BAKED IN,0.0,schroder (hamstring) is out for wednesday's game the bulls.
 CHA,Kon Knueppel,BAKED IN,0.0,knueppel (hamstring) was diagnosed with a left hamstring strain sunday and will 
 CHI,Norman Powell,OUT,3.1,powell (hamstring) is out for saturday's game against the pacers.
@@ -20,33 +20,33 @@ DAL,Sergio de Larrea,BAKED IN,0.0,de larrea (knee) is out for friday's game agai
 DAL,Dereck Lively II,BAKED IN,0.0,lively (foot) is out for friday's game against the suns.
 DAL,Tarik Biberovic,BAKED IN,0.0,biberovic (heel) is out for friday's game against the suns.
 DET,Duncan Robinson,OUT,2.6,robinson (quadriceps) is out for friday's game against the bucks.
-DET,Cade Cunningham,OUT,4.6,cunningham (knee) is out for friday's game against the bucks.
 DET,Jalen Duren,BAKED IN,0.0,detroit recalled duren (hamstring) from the g league's motor city cruise on wedn
 DET,Ebuka Okorie,BAKED IN,0.0,the pistons announced tuesday that okorie (oblique) will miss at least two weeks
 DET,Taurean Prince,BAKED IN,0.0,prince underwent arthroscopic right knee surgery nov. 18 and will be re-evaluate
-GSW,Gui Santos,OUT,1.5,"santos registered 22 points (8-11 fg, 2-4 3pt, 4-4 ft), three rebounds, one assi"
 GSW,Stephen Curry,BAKED IN,0.0,curry (abdomen/oblique) has been ruled out for each of the warriors' next three 
 GSW,Kristaps Porzingis,BAKED IN,0.0,porzingis announced on his social media that he's stepping away from basketball.
 GSW,Moses Moody,BAKED IN,0.0,moody (knee) is progressing toward a potential return between december and janua
 GSW,Jimmy Butler III,BAKED IN,0.0,butler (knee) could return sometime between january and february as he continues
-IND,T.J. McConnell,OUT,1.7,"mcconnell (hamstring) has been ruled out for friday's game against the 76ers, al"
-IND,Tyrese Haliburton,BAKED IN,0.0,haliburton (hamstring) has been ruled out per scott agness of fieldhousefiles.co
+HOU,Steven Adams,OUT,1.0,adams (knee) has been ruled out for saturday's game against the 76ers.
+IND,Quenton Jackson,OUT,1.9,jackson has been ruled out for saturday's game against the bulls due to personal
+IND,T.J. McConnell,OUT,1.7,mcconnell (hamstring) is listed as questionable for saturday's game against chic
+IND,Tyrese Haliburton,BAKED IN,0.0,the pacers recalled haliburton (hamstring) from the g league's noblesville boom 
 IND,Ben Sheppard,BAKED IN,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
-LAC,Yanic Konan Niederhauser,OUT,0.7,niederhauser suffered a right toe injury during friday's game against the pelica
 LAC,Bradley Beal,BAKED IN,0.0,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,BAKED IN,0.0,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
-MEM,Isaiah Stewart,OUT,1.6,"stewart (hip) is out for friday's game against the timberwolves, jon krawczynski"
 MEM,Scotty Pippen Jr.,BAKED IN,0.0,pippen (back) is out for wednesday's game against the clippers.
 MEM,Cameron Boozer,OUT,3.5,"boozer (ankle) will be re-evaluated in four weeks, brett siegel of clutchpoints."
 MEM,Jerami Grant,OUT,1.7,grant was diagnosed with a grade 1 left calf strain and will be re-evaluated in 
 MEM,GG Jackson,BAKED IN,0.0,jackson underwent a procedure wednesday to repair a broken fifth metatarsal in h
 MEM,Richie Saunders,BAKED IN,0.0,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
-MIL,Kasparas Jakucionis,OUT,1.6,jakucionis (ankle) won't play friday's game against the pistons.
-MIN,LaMelo Ball,OUT,3.4,ball (ankle) has been ruled out for friday's game against the grizzlies. the gua
+MIL,Kasparas Jakucionis,OUT,1.6,jakucionis (ankle) is out for saturday's game against the thunder.
+MIL,Jaime Jaquez Jr.,OUT,2.4,jaquez has been ruled out for saturday's game against oklahoma city due to a rig
+MIL,Tyler Herro,OUT,3.6,herro (foot) has been ruled out for saturday's game against the thunder.
+MIL,Kyle Kuzma,OUT,2.1,kuzma has been ruled out for saturday's game against the thunder due to left foo
 MIN,Donte DiVincenzo,BAKED IN,0.0,divincenzo (achilles) has been cleared for team basketball activities and is tar
 MIN,Jaylen Clark,OUT,0.8,clark (hamstring) has been ruled out for the next two weeks.
 MIN,Anthony Edwards,BAKED IN,0.0,edwards underwent a successful arthroscopic procedure on his right knee thursday
-NOP,Bennedict Mathurin,OUT,1.0,mathurin (foot) is out for friday's game against the clippers.
+NOP,Bennedict Mathurin,BAKED IN,0.0,mathurin (foot) is out for friday's game against the clippers.
 NOP,Dejounte Murray,BAKED IN,0.0,murray (ankle) is out for friday's game against memphis.
 NYK,Miles McBride,OUT,1.1,mcbride (groin) is out for friday's game against the heat.
 NYK,OG Anunoby,OUT,2.6,anunoby (calf) has been ruled out for friday's game against the heat. the forwar
@@ -59,17 +59,19 @@ OKC,Jalen Williams,BAKED IN,0.0,"williams (ankle) has been ruled out for monday'
 OKC,Thomas Sorber,BAKED IN,0.0,sorber underwent an arthroscopic knee procedure tuesday to address inflammation 
 OKC,Cason Wallace,BAKED IN,0.0,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
 OKC,Chet Holmgren,BAKED IN,0.0,holmgren underwent a biological treatment friday to address a small patellar ten
-ORL,Colin Castleton,BAKED IN,0.0,"castleton totaled five points (2-4 fg, 1-1 3pt) and four rebounds in seven minut"
+ORL,Anthony Black,OUT,3.0,"black (back soreness) has been ruled out for saturday's game at washington, jaso"
 ORL,Kevin Porter Jr.,BAKED IN,0.0,porter won't play saturday against the wizards as he's still in the process of g
 ORL,Jonathan Isaac,BAKED IN,0.0,isaac (knee) is out for sunday's game against the wizards.
 ORL,Izaiyah Nelson,BAKED IN,0.0,"head coach sean sweeney said wednesday that nelson (ankle) has been doing ""some "
 ORL,Noah Penda,BAKED IN,0.0,penda (hamstring) is making progress but remains without a timetable to return t
 ORL,Paolo Banchero,BAKED IN,0.0,banchero is expected to be sidelined for the next four-to-six weeks due to a rig
-PHI,Dean Wade,OUT,1.1,"wade (hamstring) is out for friday's game against the pacers, austin krell of ve"
+PHI,Dean Wade,OUT,1.1,wade (hamstring) has been ruled out for saturday's game against houston.
+PHI,Dominick Barlow,OUT,1.6,barlow is out for saturday's game against the rockets due to lower-back injury m
+PHI,Joel Embiid,OUT,3.7,"embiid (foot) chipped in 14 points (5-14 fg, 1-3 3pt, 3-4 ft), 11 rebounds, thre"
+PHI,LeBron James,OUT,3.7,james (back injury management) won't be available for saturday's game against th
 PHI,Jaylen Brown,OUT,3.5,brown (hamstring) underwent an mri that showed no signs of a new injury or re-ag
 PHI,Ariel Hukporti,BAKED IN,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,BAKED IN,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Damian Lillard,OUT,3.4,lillard (calf) has been ruled out for friday's game against the warriors. the ve
 POR,Chris Youngblood,BAKED IN,0.0,youngblood (heel) is out for friday's game against the warriors.
 POR,Vit Krejci,BAKED IN,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 POR,Ja Morant,BAKED IN,0.0,"head coach micah nori said morant met with a doctor in los angeles, who gave him"
@@ -78,13 +80,11 @@ SAS,Tobias Harris,BAKED IN,0.0,"harris (calf) is likely to be sidelined until ea
 SAS,Jayden Quaintance,BAKED IN,0.0,quaintance has been around the team but has not yet been cleared for basketball 
 SAC,Maxime Raynaud,BAKED IN,0.0,"raynaud (knee) was recalled from the g league's stockton kings on wednesday, mar"
 SAC,Ben Simmons,BAKED IN,0.0,simmons underwent successful surgery tuesday to repair a torn right achilles ten
-TOR,Ja'Kobe Walter,OUT,2.1,walter won't return to friday's game against brooklyn due to a right quad contus
 TOR,Kawhi Leonard,BAKED IN,0.0,leonard has begun individual on-court workouts following treatment to address sw
-TOR,Nate Bittle,BAKED IN,0.0,"bittle (foot) has been ruled out for monday's game against the bucks, blake murp"
 TOR,RJ Barrett,OUT,3.6,barrett has been diagnosed with a right hamstring strain and will be re-evaluate
-UTA,Mo Bamba,OUT,1.6,bamba (illness) has been ruled out for friday's game against the nuggets.
 UTA,Lauri Markkanen,BAKED IN,0.0,markkanen has been diagnosed with a non-displaced fracture in his right hand and
 UTA,Jaren Jackson Jr.,BAKED IN,0.0,jackson has been diagnosed with a torn mcl in his right knee and will be sidelin
+WAS,Anthony Davis,OUT,4.1,davis (illness) has been ruled out for saturday's game against orlando.
 WAS,Tristan Vukcevic,BAKED IN,0.0,vukcevic (hip) has been ruled out for tuesday's game against boston.
 WAS,Reece Beekman,BAKED IN,0.0,the wizards announced monday that beekman sustained a right acromioclavicular jo
 WAS,Justin Champagnie,BAKED IN,0.0,"champagnie (foot) is expected to miss several months, per josh robbins of the at"
