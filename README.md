@@ -1,5 +1,5 @@
 # 🏀 NBA Quantitative Intelligence Dashboard
-🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Monday, November 30, 2026 | **Last Update:** 9:46 AM CT
+🟢 **STATUS: LIVE AUTOPILOT** | **Date:** Monday, November 30, 2026 | **Last Update:** 10:11 AM CT
 
 ## ⚡ High-Conviction Core Plays
 - 💎 **Top Spread Edge:** No High-Edge Spread
@@ -19,7 +19,7 @@
 | **ORL @ DET** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | 👑 ORL (66%) |
 | **ATL @ NYK** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | NYK (56%) |
 | **DEN @ TOR** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | 👑 DEN (65%) |
-| **NOP @ POR** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | 👑 POR (73%) |
+| **NOP @ POR** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | POR (61%) |
 | **LAC @ GSW** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | GSW (52%) |
 | **MIN @ SAC** *(🏁 FINAL)* | ⚪ Pass | ⚪ Pass | MIN (59%) |
 
@@ -72,7 +72,7 @@
 | **ORL @ DET** | ORL: P. Banchero (0.0 Baked In), I. Nelson (0.0 Baked In), J. Isaac (0.0 Baked In), N. Penda (0.0 Baked In) ; DET: C. Cunningham (-4.6), D. Robinson (0.0 Baked In), J. Duren (0.0 Baked In), E. Okorie (0.0 Baked In), T. Prince (0.0 Baked In) |
 | **ATL @ NYK** | ATL: J. Landale (0.0 Baked In), A. Newell (0.0 Baked In), C. McCollum (0.0 Baked In), M. Gueye (0.0 Baked In), H. Veesaar (0.0 Baked In) |
 | **DEN @ TOR** | TOR: R. Barrett (-3.6), K. Leonard (0.0 Baked In) |
-| **NOP @ POR** | NOP: Z. Williamson (-3.5), B. Mathurin (0.0 Baked In), D. Murray (0.0 Baked In) ; POR: C. Youngblood (0.0 Baked In), V. Krejci (0.0 Baked In), S. Sharpe (0.0 Baked In) |
+| **NOP @ POR** | NOP: B. Mathurin (0.0 Baked In), D. Murray (0.0 Baked In) ; POR: C. Youngblood (0.0 Baked In), V. Krejci (0.0 Baked In), S. Sharpe (0.0 Baked In) |
 | **LAC @ GSW** | LAC: B. Beal (0.0 Baked In), J. Miller (0.0 Baked In) ; GSW: S. Curry (0.0 Baked In), K. Porzingis (0.0 Baked In), M. Moody (0.0 Baked In), J. Butler (0.0 Baked In) |
 | **MIN @ SAC** | MIN: J. Clark (0.0 Baked In), D. DiVincenzo (0.0 Baked In), A. Edwards (0.0 Baked In) ; SAC: M. Raynaud (0.0 Baked In), B. Simmons (0.0 Baked In) |
 
@@ -92,7 +92,7 @@
 | **ORL @ DET** | 115.1 - 110.0 | 225.1 | N/A | **N/A** | Away +5.1 | N/A | **N/A** | 34.2% |
 | **ATL @ NYK** | 113.8 - 115.8 | 229.6 | N/A | **N/A** | Home +2.0 | N/A | **N/A** | 56.4% |
 | **DEN @ TOR** | 116.6 - 111.9 | 228.5 | N/A | **N/A** | Away +4.7 | N/A | **N/A** | 35.3% |
-| **NOP @ POR** | 111.5 - 119.3 | 230.8 | N/A | **N/A** | Home +7.8 | N/A | **N/A** | 73.4% |
+| **NOP @ POR** | 115.0 - 118.4 | 233.4 | N/A | **N/A** | Home +3.4 | N/A | **N/A** | 60.7% |
 | **LAC @ GSW** | 113.3 - 113.9 | 227.2 | N/A | **N/A** | Home +0.6 | N/A | **N/A** | 51.9% |
 | **MIN @ SAC** | 115.5 - 112.7 | 228.2 | N/A | **N/A** | Away +2.8 | N/A | **N/A** | 41.1% |
 
