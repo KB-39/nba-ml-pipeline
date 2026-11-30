@@ -1,15 +1,15 @@
-# NBA v2.0 Real-Data Model Evaluation
+# NBA v2.5 Dedicated Totals & Spread Model Evaluation
 
 **Out-of-Sample Training:** 2024-25 (1021 real games)
 **Out-of-Sample Holdout:** 2025-26 (1032 real games)
 **Production Fit Total:** 2332 real NBA games through yesterday
 
-### Game Totals (RMSE)
+### Dedicated Game Totals (RMSE)
 - **Naive Baseline:** 15.06 points
-- **v2.0 RidgeCV Model:** 15.04 points
+- **v2.5 Dedicated Total Model:** 14.96 points
 
 ### Margin of Victory / Spread (RMSE)
 - **Naive Baseline:** 13.53 points
-- **v2.0 RidgeCV Model:** 13.00 points
+- **Spread Model:** 13.00 points
 
-*Optimal Ridge Alphas Learned: Home=303.9, Away=1.0*
+*Learned Alphas -> Spread Home: 303.9, Away: 1.0 | Dedicated Total: 316.2*
