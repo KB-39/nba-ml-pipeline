@@ -69,7 +69,8 @@ def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
 
 def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
-    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
+    clean_date = today_str.replace('-', '')
+    url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={clean_date}"
     try:
         r = requests.get(url, timeout=10)
         if r.status_code == 200:
@@ -128,6 +129,10 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df[df['GAME_DATE'] < today].sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
     
+    df['FG3A_RATE'] = df['FG3A'] / df['FGA'].replace(0, np.nan)
+    df['FT_RATE'] = df['FTA'] / df['FGA'].replace(0, np.nan)
+    df['TOV_RATE'] = df['TOV'] / df['POSS'].replace(0, np.nan)
+    
     curr_26 = df[df['SEASON'] == '2026-27']
     league_eff = curr_26['ORtg'].mean() if not curr_26.empty else df['ORtg'].mean()
     league_pace = curr_26['PACE'].mean() if not curr_26.empty else df['PACE'].mean()
@@ -159,28 +164,34 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
         curr_grp = grp[grp['SEASON'] == '2026-27']
         sample = curr_grp if len(curr_grp) >= 3 else grp.head(35)
         last_10 = sample.head(config.ROLLING_WINDOW_SIZE)
+        last_5 = sample.head(5)
         
         last_game_date = grp.iloc[0]['GAME_DATE']
         days_rest = min(max((today - last_game_date).days - 1, 0), 7)
         is_b2b = 1 if days_rest == 0 else 0
         
         team_ratings[team_abb] = {
+            # Spread Engine Features (60% Season + 40% 10G)
             'ADJ_ORtg_10G': 0.60 * sample['ADJ_ORtg'].mean() + 0.40 * last_10['ADJ_ORtg'].mean(),
             'ADJ_DRtg_10G': 0.60 * sample['ADJ_DRtg'].mean() + 0.40 * last_10['ADJ_DRtg'].mean(),
             'eFG_pct_10G': 0.60 * sample['eFG_pct'].mean() + 0.40 * last_10['eFG_pct'].mean(),
             'PACE_10G': 0.60 * sample['PACE'].mean() + 0.40 * last_10['PACE'].mean(),
             'IS_B2B': is_b2b,
-            'DAYS_REST': days_rest
+            'DAYS_REST': days_rest,
+            # Dedicated Totals Features (Pure Recent 50% 10G + 50% 5G)
+            'ORtg_REC': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
+            'DRtg_REC': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
+            'PACE_REC': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
+            'PTS_REC': 0.50 * last_10['PTS'].mean() + 0.50 * last_5['PTS'].mean(),
+            'OPP_PTS_REC': 0.50 * last_10['OPP_PTS'].mean() + 0.50 * last_5['OPP_PTS'].mean(),
+            'FG3A_RATE_REC': last_10['FG3A_RATE'].mean(),
+            'FT_RATE_REC': last_10['FT_RATE'].mean(),
+            'TOV_RATE_REC': last_10['TOV_RATE'].mean()
         }
         
     return team_ratings, league_eff, league_pace
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
-    """
-    Now that Ghost Players are already filtered to 0.0 in injuries.py,
-    active fresh injuries use realistic weights [1.00, 0.85, 0.70, 0.50]
-    with a smart 8.5-point ceiling for severe hospital-ward depletion.
-    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -211,7 +222,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting v2.0 Daily Projections Engine (Smart 8.5 Injury Ceiling)...")
+    print("Starting v2.5 Projections Engine (Dedicated Totals Model)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -250,6 +261,8 @@ def generate_projections():
         model_home = pickle.load(f)
     with open(config.MODELS_DIR / 'model_away.pkl', 'rb') as f:
         model_away = pickle.load(f)
+    with open(config.MODELS_DIR / 'model_total.pkl', 'rb') as f:
+        model_total = pickle.load(f)
         
     matchups = []
     for _, game in todays_games.iterrows():
@@ -271,12 +284,19 @@ def generate_projections():
             b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
             b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
             
+        # Spread interactions
         exp_pace = (home_feats['PACE_10G'] * away_feats['PACE_10G']) / league_pace
         home_off_edge = home_feats['ADJ_ORtg_10G'] - away_feats['ADJ_DRtg_10G']
         away_off_edge = away_feats['ADJ_ORtg_10G'] - home_feats['ADJ_DRtg_10G']
-        
         home_proj_raw = (exp_pace / 100.0) * (league_eff + home_off_edge)
         away_proj_raw = (exp_pace / 100.0) * (league_eff + away_off_edge)
+        
+        # Dedicated Totals interactions
+        exp_pace_rec = (home_feats['PACE_REC'] * away_feats['PACE_REC']) / league_pace
+        h_eff_rec = league_eff + (home_feats['ORtg_REC'] - league_eff) + (away_feats['DRtg_REC'] - league_eff)
+        a_eff_rec = league_eff + (away_feats['ORtg_REC'] - league_eff) + (home_feats['DRtg_REC'] - league_eff)
+        tot_eff_pace_proj = (exp_pace_rec / 100.0) * (h_eff_rec + a_eff_rec)
+        comb_pts_rec = (home_feats['PTS_REC'] + home_feats['OPP_PTS_REC'] + away_feats['PTS_REC'] + away_feats['OPP_PTS_REC']) / 2.0
         
         m = {
             'GAME_DATE': today_str,
@@ -292,7 +312,14 @@ def generate_projections():
             'BOOK_HOME_SPREAD': b_spd_val,
             'EXP_PACE': exp_pace,
             'HOME_PROJ_RAW': home_proj_raw,
-            'AWAY_PROJ_RAW': away_proj_raw
+            'AWAY_PROJ_RAW': away_proj_raw,
+            'EXP_PACE_REC': exp_pace_rec,
+            'TOT_EFF_PACE_PROJ': tot_eff_pace_proj,
+            'COMB_PTS_REC': comb_pts_rec,
+            'COMB_FG3A_RATE': home_feats['FG3A_RATE_REC'] + away_feats['FG3A_RATE_REC'],
+            'COMB_FT_RATE': home_feats['FT_RATE_REC'] + away_feats['FT_RATE_REC'],
+            'COMB_TOV_RATE': home_feats['TOV_RATE_REC'] + away_feats['TOV_RATE_REC'],
+            'TOTAL_B2B_COUNT': home_feats['IS_B2B'] + away_feats['IS_B2B']
         }
         for k, v in home_feats.items():
             m[f"HOME_{k}"] = v
@@ -304,26 +331,35 @@ def generate_projections():
         return
         
     pred_df = pd.DataFrame(matchups)
-    feature_cols = [
+    spread_cols = [
         'HOME_ADJ_ORtg_10G', 'HOME_ADJ_DRtg_10G', 'HOME_eFG_pct_10G', 'HOME_PACE_10G',
         'HOME_IS_B2B', 'HOME_DAYS_REST',
         'AWAY_ADJ_ORtg_10G', 'AWAY_ADJ_DRtg_10G', 'AWAY_eFG_pct_10G', 'AWAY_PACE_10G',
         'AWAY_IS_B2B', 'AWAY_DAYS_REST',
         'EXP_PACE', 'HOME_PROJ_RAW', 'AWAY_PROJ_RAW'
     ]
+    total_cols = [
+        'HOME_ORtg_REC', 'HOME_DRtg_REC', 'HOME_PACE_REC', 'HOME_PTS_REC', 'HOME_OPP_PTS_REC',
+        'HOME_FG3A_RATE_REC', 'HOME_FT_RATE_REC', 'HOME_TOV_RATE_REC',
+        'AWAY_ORtg_REC', 'AWAY_DRtg_REC', 'AWAY_PACE_REC', 'AWAY_PTS_REC', 'AWAY_OPP_PTS_REC',
+        'AWAY_FG3A_RATE_REC', 'AWAY_FT_RATE_REC', 'AWAY_TOV_RATE_REC',
+        'EXP_PACE_REC', 'TOT_EFF_PACE_PROJ', 'COMB_PTS_REC',
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
+        'TOTAL_B2B_COUNT', 'HOME_IS_B2B', 'AWAY_IS_B2B'
+    ]
     
-    X_today = pred_df[feature_cols]
-    raw_home_pts = model_home.predict(X_today)
-    raw_away_pts = model_away.predict(X_today)
+    raw_home_pts = model_home.predict(pred_df[spread_cols])
+    raw_away_pts = model_away.predict(pred_df[spread_cols])
+    raw_total_pts = model_total.predict(pred_df[total_cols])
     
     final_home_pts, final_away_pts, final_spreads, injury_summaries = [], [], [], []
     for i, row in pred_df.iterrows():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
+        # 1. Spread from Spread Engine (untouched)
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
-        proj_tot = net_home + net_away
         raw_spread = net_home - net_away
         
         b_sp = row['BOOK_HOME_SPREAD']
@@ -337,6 +373,10 @@ def generate_projections():
         else:
             final_spread = raw_spread
             
+        # 2. Dedicated Totals Model + 0.55 fresh injury impact (45% usage/defense absorption)
+        proj_tot = raw_total_pts[i] - 0.55 * (home_deduction + away_deduction)
+        
+        # Reconstruct symmetric scores so Home + Away == Dedicated Total and Home - Away == Spread
         sym_home = round((proj_tot + final_spread) / 2.0, 1)
         sym_away = round((proj_tot - final_spread) / 2.0, 1)
         
@@ -380,7 +420,7 @@ def generate_projections():
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"v2.0 Smart-Cap Projections generated for {len(output)} games.")
+    print(f"v2.5 Dedicated Total Projections generated for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
