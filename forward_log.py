@@ -68,11 +68,10 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     act_total = actual['TOTAL']
     act_margin = actual['MARGIN']
     
-    # 1. Straight Up (SU)
+    # 1. Straight Up (SU) & Real Moneyline P&L
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
-    
     picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
     
     if act_margin == 0:
@@ -82,17 +81,36 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     else:
         su_result = 'LOSS'
         
-    # 2. Against The Spread (ATS) & Unit Accounting
+    ml_val_res = 'N/A'
+    ml_units = np.nan
+    ml_pick_str = str(row.get('ML_VALUE_PICK', 'Pass'))
+    if ml_pick_str not in ['Pass', 'N/A', 'nan']:
+        # If model explicitly had an edge on Moneyline
+        h_team = str(row.get('HOME_TEAM'))
+        a_team = str(row.get('AWAY_TEAM'))
+        if h_team in ml_pick_str:
+            ml_won = home_won
+            odds = float(row.get('BOOK_HOME_ML', -110))
+        else:
+            ml_won = not home_won
+            odds = float(row.get('BOOK_AWAY_ML', -110))
+            
+        if ml_won:
+            ml_val_res = 'WIN'
+            ml_units = (odds / 100.0) if odds > 0 else (100.0 / abs(odds))
+        else:
+            ml_val_res = 'LOSS'
+            ml_units = -1.00
+            
+    # 2. Against The Spread (ATS)
     ats_result = 'N/A'
     spread_tier = 'PASS'
     ats_units = np.nan
-    
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
         sp_edge = float(row['SPREAD_EDGE'])
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
         
-        # Tagging Tiers: Sweet Spot (2.0-5.9) vs High Volatility (6.0+)
         if 2.0 <= abs_edge <= 5.9:
             spread_tier = 'SWEET_SPOT'
         elif abs_edge >= 6.0:
@@ -123,11 +141,10 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         else:
             ats_result = 'PASS'
             
-    # 3. Totals (O/U) & Unit Accounting
+    # 3. Totals (O/U)
     ou_result = 'N/A'
     total_direction = 'PASS'
     ou_units = np.nan
-    
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
@@ -157,7 +174,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         else:
             ou_result = 'PASS'
             
-    # Engine Version Tag
     game_date_str = str(row.get('GAME_DATE', ''))
     version_tag = 'v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy'
     
@@ -176,11 +192,13 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'OU_RESULT': ou_result,
         'TOTAL_DIRECTION': total_direction,
         'OU_UNITS': ou_units,
+        'ML_VALUE_RESULT': ml_val_res,
+        'ML_UNITS': ml_units,
         'ENGINE_VERSION': version_tag
     }
 
 def update_historical_log():
-    print("Updating & Live-Grading Historical Log (P&L Telemetry Online)...")
+    print("Updating & Live-Grading Historical Log...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
@@ -223,39 +241,26 @@ def update_historical_log():
         hist_df = hist_df.drop(columns=['KEY'])
         if new_rows:
             hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
-        if updated_count > 0:
-            print(f"Updated {updated_count} pre-game rows with latest telemetry.")
     else:
         hist_df = todays_df.copy()
         
-    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ENGINE_VERSION']:
+    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ML_VALUE_RESULT', 'ENGINE_VERSION']:
         if col not in hist_df.columns:
             hist_df[col] = None
         hist_df[col] = hist_df[col].astype(object)
         
     for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 
-                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS']:
+                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
-            
-    # Auto-tag versions for existing rows
-    if 'ENGINE_VERSION' in hist_df.columns:
-        hist_df['ENGINE_VERSION'] = np.where(
-            hist_df['GAME_DATE'].astype(str) >= V25_START_DATE,
-            'v2.5',
-            'v1.0_legacy'
-        )
             
     ungraded = hist_df[hist_df['ACTUAL_TOTAL'].isna()]
     if not ungraded.empty:
         unique_dates = ungraded['GAME_DATE'].unique()
-        print(f"Auditing box scores across {len(unique_dates)} dates...")
-        
         for d in unique_dates:
             scores_dict = fetch_espn_final_scores(str(d))
             if not scores_dict:
                 continue
-                
             for idx in hist_df[hist_df['GAME_DATE'] == d].index:
                 matchup = hist_df.at[idx, 'MATCHUP']
                 if matchup in scores_dict:
