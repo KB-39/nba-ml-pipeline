@@ -16,18 +16,18 @@ def extract_teams(row: pd.Series) -> tuple[str, str]:
         return parts[0].strip(), parts[1].strip()
     return str(row.get('AWAY_TEAM', 'AWAY')), str(row.get('HOME_TEAM', 'HOME'))
 
-def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str, float, str, str, str, bool]:
+def format_odds_num(val) -> str:
+    if pd.isna(val) or val == 0:
+        return "-110"
+    return f"{float(val):+.0f}"
+
+def derive_actionable_signals(row: pd.Series) -> dict:
     away_team, home_team = extract_teams(row)
     
     proj_spread = float(row.get('PROJ_SPREAD', 0.0))
     home_prob = float(row.get('HOME_WIN_PROB', 50.0))
     away_prob = float(row.get('AWAY_WIN_PROB', 50.0))
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
-    
-    raw_dog_pick = ""
-    raw_spread_pick = ""
-    raw_total_pick = ""
-    is_sweet_spot = False
     
     # 1. Outright Model Winner
     if proj_spread > 0:
@@ -39,20 +39,12 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str, float
     else:
         winner = "⚪ PK"
         
-    # 2. Real Moneyline Value & Edge
-    ml_pick_display = "⚪ Pass"
-    ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
-    ml_edge = row.get('ML_EDGE')
-    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 3.0:
-        badge = " ⭐" if float(ml_edge) >= 6.0 else ""
-        icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
-        ml_pick_display = f"{icon}**{ml_pick_raw}** (+{float(ml_edge):.1f}% EV){badge}"
-        if "+" in ml_pick_raw:
-            raw_dog_pick = f"{ml_pick_raw} (+{float(ml_edge):.1f}% EV)"
-            
-    # 3. Spread Value Pick (With ⭐ SWEET SPOT tagging)
+    # 2. Spread Pick with Real Odds
     spread_pick = "⚪ Stand Down"
     abs_sp_edge = 0.0
+    is_sweet_spot = False
+    card_sp = "⚪ Pass (No Edge)"
+    
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
         sp_edge = float(row['SPREAD_EDGE'])
         abs_sp_edge = abs(sp_edge)
@@ -61,7 +53,6 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str, float
         
         cover_pct = min(max(norm.cdf((abs_sp_edge * 0.65) / NBA_SPREAD_SD) * 100, 51.0), 67.5)
         
-        # SWEET SPOT IDENTIFIER: 2.0 to 5.9 pt gap (63.0% Historical Alpha)
         if 2.0 <= abs_sp_edge <= 5.9:
             badge = " ⭐"
             is_sweet_spot = True
@@ -72,24 +63,24 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str, float
         else:
             badge = ""
             
+        h_odds_str = format_odds_num(row.get('HOME_SP_ODDS'))
+        a_odds_str = format_odds_num(row.get('AWAY_SP_ODDS'))
+        
         if sp_edge >= 2.0:
             line_str = "PK" if home_line == 0 else f"{home_line:+.1f}"
             icon = "🛡️ " if home_line > 0 else "⚔️ "
-            spread_pick = f"{icon}**{home_team} {line_str}** (+{sp_edge:.1f} • {cover_pct:.0f}%){badge}"
-            if is_sweet_spot or abs_sp_edge >= 6.0:
-                raw_spread_pick = f"{home_team} {line_str} (+{sp_edge:.1f}){badge}"
+            spread_pick = f"{icon}**{home_team} {line_str}** ({h_odds_str}){badge}"
+            card_sp = f"{icon}**{home_team} {line_str} ({h_odds_str})** • Edge: `+{sp_edge:.1f} pts` ({cover_pct:.0f}% Cover){badge}"
         elif sp_edge <= -2.0:
             line_str = "PK" if away_line == 0 else f"{away_line:+.1f}"
             icon = "🛡️ " if away_line > 0 else "⚔️ "
-            spread_pick = f"{icon}**{away_team} {line_str}** (+{abs_sp_edge:.1f} • {cover_pct:.0f}%){badge}"
-            if is_sweet_spot or abs_sp_edge >= 6.0:
-                raw_spread_pick = f"{away_team} {line_str} (+{abs_sp_edge:.1f}){badge}"
-        else:
-            spread_pick = "⚪ Stand Down"
+            spread_pick = f"{icon}**{away_team} {line_str}** ({a_odds_str}){badge}"
+            card_sp = f"{icon}**{away_team} {line_str} ({a_odds_str})** • Edge: `+{abs_sp_edge:.1f} pts` ({cover_pct:.0f}% Cover){badge}"
             
-    # 4. Total Value Pick
+    # 3. Total Pick with Real Odds
     tot_pick = "⚪ Stand Down"
     abs_tot_edge = 0.0
+    card_tot = "⚪ Pass (No Edge)"
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         edge = float(row['TOTAL_EDGE'])
@@ -104,19 +95,52 @@ def derive_actionable_signals(row: pd.Series) -> tuple[str, str, str, str, float
         else:
             badge = ""
             
+        o_odds_str = format_odds_num(row.get('OVER_ODDS'))
+        u_odds_str = format_odds_num(row.get('UNDER_ODDS'))
+        
         if edge >= 2.5:
-            tot_pick = f"🔺 **OVER {book_tot:.1f}** (+{edge:.1f}){badge}"
-            if abs_tot_edge >= 4.5:
-                raw_total_pick = f"{away_team}/{home_team} OVER {book_tot:.1f} (+{edge:.1f}){badge}"
+            tot_pick = f"🔺 **OVER {book_tot:.1f}** ({o_odds_str}){badge}"
+            card_tot = f"🔺 **OVER {book_tot:.1f} ({o_odds_str})** • Edge: `+{edge:.1f} pts`{badge}"
         elif edge <= -2.5:
-            tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({edge:.1f}){badge}"
-            if abs_tot_edge >= 4.5:
-                raw_total_pick = f"{away_team}/{home_team} UNDER {book_tot:.1f} ({edge:.1f}){badge}"
-        else:
-            tot_pick = "⚪ Stand Down"
+            tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({u_odds_str}){badge}"
+            card_tot = f"🔻 **UNDER {book_tot:.1f} ({u_odds_str})** • Edge: `{edge:.1f} pts`{badge}"
             
-    max_edge = max(abs_sp_edge, abs_tot_edge)
-    return winner, spread_pick, tot_pick, ml_pick_display, max_edge, raw_spread_pick, raw_total_pick, raw_dog_pick, is_sweet_spot
+    # 4. Moneyline with Real Odds
+    card_ml = "⚪ Pass / Neutral"
+    ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
+    ml_edge = row.get('ML_EDGE')
+    book_ml_str = str(row.get('BOOK_ML_STR', 'N/A'))
+    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 3.0:
+        icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
+        card_ml = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.1f}% EV` (Market: {book_ml_str})"
+    elif book_ml_str not in ['N/A', 'nan']:
+        card_ml = f"{winner} • Market: `{book_ml_str}`"
+        
+    # Best play for 3-column table
+    if abs_sp_edge >= 2.0 and abs_sp_edge >= abs_tot_edge:
+        primary_play = spread_pick
+        primary_edge = f"`+{abs_sp_edge:.1f} pts`" + (" ⭐" if is_sweet_spot else (" 💎" if abs_sp_edge >= 7.0 else ""))
+    elif abs_tot_edge >= 2.5:
+        primary_play = tot_pick
+        primary_edge = f"`{edge:+.1f} pts`" + (" 💎" if abs_tot_edge >= 8.0 else (" 🔥" if abs_tot_edge >= 4.5 else ""))
+    else:
+        primary_play = "⚪ Market In Balance"
+        primary_edge = "Pass"
+        
+    return {
+        'winner': winner,
+        'spread_pick': spread_pick,
+        'tot_pick': tot_pick,
+        'card_sp': card_sp,
+        'card_tot': card_tot,
+        'card_ml': card_ml,
+        'primary_play': primary_play,
+        'primary_edge': primary_edge,
+        'abs_sp_edge': abs_sp_edge,
+        'abs_tot_edge': abs_tot_edge,
+        'max_edge': max(abs_sp_edge, abs_tot_edge),
+        'is_sweet_spot': is_sweet_spot
+    }
 
 def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
     away_team, home_team = extract_teams(row)
@@ -169,10 +193,10 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str):
     roi = (units / risked * 100) if risked > 0 else 0.0
     sign = "+" if units >= 0 else ""
     roi_sign = "+" if roi >= 0 else ""
-    return f"**{w}W – {l}L** ({p}P)", f"**{pct:.1f}%**", f"**{sign}{units:.2f}u**", f"**{roi_sign}{roi:.1f}%**"
+    return f"{w}W – {l}L ({p}P)", f"{pct:.1f}%", f"{sign}{units:.2f}u", f"{roi_sign}{roi:.1f}%"
 
 def generate_signals_report():
-    print("Generating Command Center with Real Moneyline Odds & Unbroken Records...")
+    print("Generating Clean Mobile HUD with Full Odds Package...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -194,34 +218,18 @@ def generate_signals_report():
         return
         
     processed_rows = []
-    top_spreads, top_totals, top_dogs = [], [], []
-    sweet_spot_plays = []
-    
     for _, row in todays_df.iterrows():
-        winner, spread_pick, tot_pick, ml_val, max_edge, r_sp, r_tot, r_dog, is_sw = derive_actionable_signals(row)
+        sig = derive_actionable_signals(row)
         is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
         tip_str = str(row.get('TIP_TIME', ''))
         tip_display = f" *({tip_str})*" if tip_str and tip_str != 'nan' else ""
         
-        if is_final == 0:
-            if is_sw and r_sp:
-                sweet_spot_plays.append((abs(float(row.get('SPREAD_EDGE', 0))), r_sp))
-            elif r_sp:
-                top_spreads.append((abs(float(row.get('SPREAD_EDGE', 0))), r_sp))
-                
-            if r_tot: 
-                top_totals.append((abs(float(row.get('TOTAL_EDGE', 0))), r_tot))
-            if r_dog: 
-                top_dogs.append(r_dog)
-            
         processed_rows.append({
             'row': row,
+            'matchup': str(row['MATCHUP']),
             'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
-            'winner': winner,
-            'spread_pick': spread_pick,
-            'tot_pick': tot_pick,
-            'ml_val': ml_val,
-            'max_edge': max_edge,
+            'sig': sig,
+            'max_edge': sig['max_edge'],
             'is_final': is_final
         })
         
@@ -229,113 +237,80 @@ def generate_signals_report():
     
     md = []
     
-    # 1. J.A.R.V.I.S. HUD HEADER
+    # 1. CLEAN MODERN HUD HEADER
     md.append("# ⚡ STARK QUANT // NBA PREDICTIVE HUD\n")
-    md.append(f"🟢 **STATUS: ONLINE (MARK V • LIVE ODDS)** | **Date:** {today_str} | **Core Sync:** {core_sync_ct}\n\n")
-    md.append("*Real 2026–27 Box Scores • Real Moneyline Odds & Implied Probabilities • Continuous 150+ Game Spread Record • Dedicated Totals Engine*\n\n")
+    md.append(f"🟢 **STATUS: ONLINE (MARK V • FULL ODDS)** | **Date:** {today_str} | **Core Sync:** {core_sync_ct}\n\n")
     
-    # 2. TACTICAL TARGET LOCKS
-    md.append("## ⚡ Tactical Target Locks\n")
-    if sweet_spot_plays:
-        sweet_spot_plays.sort(key=lambda x: -x[0])
-        sp_lead = sweet_spot_plays[0][1]
-    elif top_spreads:
-        top_spreads.sort(key=lambda x: -x[0])
-        sp_lead = top_spreads[0][1]
-    else:
-        sp_lead = "⚪ Market In Neutral Alignment"
-        
-    if top_totals:
-        top_totals.sort(key=lambda x: -x[0])
-        tot_lead = top_totals[0][1]
-    else:
-        tot_lead = "⚪ Market In Neutral Alignment"
-        
-    dog_lead = top_dogs[0] if top_dogs else "👑 No Positive-EV Underdogs on Board"
-    
-    md.append(f"- ⭐ **Primary Spread Target (63% Sweet Spot):** {sp_lead}\n")
-    md.append(f"- 💎 **Primary Total Discrepancy:** {tot_lead}\n")
-    md.append(f"- 🐶 **Positive-EV Moneyline Play:** {dog_lead}\n\n")
-    md.append("---\n\n")
-    
-    # 3. ACTIONABLE TARGET GRID WITH REAL MONEYLINE VALUE
-    md.append("## 🎯 Actionable Target Grid (Sorted by Edge)\n\n")
-    md.append("| Matchup (CT) | Spread Value Pick | Total Value Pick | Moneyline Value (+EV) | Model Winner |\n")
-    md.append("| :--- | :---: | :---: | :---: | :---: |\n")
-    for item in processed_rows:
-        md.append(f"| {item['matchup_display']} | {item['spread_pick']} | {item['tot_pick']} | {item['ml_val']} | {item['winner']} |\n")
-    md.append("\n")
-    md.append("> **Quick Legend:** ⭐ Sweet Spot (63% Spread Zone) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Taking Pts • ⚔️ Laying Pts • 🔺 Over • 🔻 Under • ⚪ Stand Down\n\n")
-    md.append("---\n\n")
-    
-    # 4. PREVIOUS SLATE AUDIT
+    # 2. MONOSPACE FINANCIAL TELEMETRY (Never wraps or breaks on iPhone)
     if hist_path.exists():
         hist_df = pd.read_csv(hist_path)
         graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
         
         if not graded.empty:
-            past_graded = graded[graded['GAME_DATE'] < today_iso]
-            if not past_graded.empty:
-                last_date = past_graded['GAME_DATE'].max()
-                last_slate = past_graded[past_graded['GAME_DATE'] == last_date]
-                
-                md.append(f"## 📅 Previous Slate Audit ({last_date})\n\n")
-                md.append("| Matchup | Final Score | Spread Result | Total Result | Moneyline |\n")
-                md.append("| :--- | :---: | :---: | :---: | :---: |\n")
-                for _, gr in last_slate.iterrows():
-                    sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
-                    md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
-                md.append("\n---\n\n")
-                
-            # 5. CONTINUOUS LIFETIME SPREAD TRACKER & CLEAN TOTALS ERA
-            # All-time continuous spreads (52-42)
             all_sp_rec, all_sp_pct, all_sp_u, all_sp_roi = calc_stats_block(graded, 'ATS_RESULT')
             sw_df = graded[graded['SPREAD_EDGE'].abs().between(2.0, 5.9)] if 'SPREAD_EDGE' in graded else pd.DataFrame()
             sw_rec, sw_pct, sw_u, sw_roi = calc_stats_block(sw_df, 'ATS_RESULT')
-            
-            # Totals post-v2.5 upgrade (Nov 30 onward)
             v25_totals = graded[graded['GAME_DATE'] >= '2026-11-30']
             v25_ou_rec, v25_ou_pct, v25_ou_u, v25_ou_roi = calc_stats_block(v25_totals, 'OU_RESULT')
             
-            # All-time Totals (for archival transparency)
-            all_ou_rec, all_ou_pct, all_ou_u, all_ou_roi = calc_stats_block(graded, 'OU_RESULT')
+            md.append("```text\n")
+            md.append("┌── LIVE FINANCIAL & PERFORMANCE TELEMETRY ────────────────────────────┐\n")
+            md.append(f"│ ⭐ Sweet Spot Spreads (2.0-5.9): {sw_rec:<14} {sw_pct:<7} {sw_u:<9} ({sw_roi:<6}) │\n")
+            md.append(f"│ 🛡️ All Spreads ATS (Unbroken):  {all_sp_rec:<14} {all_sp_pct:<7} {all_sp_u:<9} ({all_sp_roi:<6}) │\n")
+            md.append(f"│ 🔺 v2.5 Totals (Since Nov 30):   {v25_ou_rec:<14} {v25_ou_pct:<7} {v25_ou_u:<9} ({v25_ou_roi:<6}) │\n")
+            md.append(f"│ 📊 Total Audited Games: {len(graded):<5} | Spread Error (MAE): {graded['SPREAD_MAE'].mean():.2f} pts               │\n")
+            md.append("└──────────────────────────────────────────────────────────────────────┘\n")
+            md.append("```\n\n")
             
-            # Outright Winners
-            all_su_w = len(graded[graded['SU_RESULT'] == 'WIN'])
-            all_su_l = len(graded[graded['SU_RESULT'] == 'LOSS'])
-            all_su_tot = all_su_w + all_su_l
-            all_su_pct = (all_su_w / all_su_tot * 100) if all_su_tot > 0 else 0.0
-            
-            md.append("## 📈 Quantitative Performance & P&L Telemetry\n\n")
-            md.append("| Category | Record | Win Rate | Net Profit | ROI % | Status |\n")
-            md.append("| :--- | :---: | :---: | :---: | :---: | :--- |\n")
-            md.append(f"| ⭐ **Sweet Spot Spreads (2.0–5.9 pts)** | {sw_rec} | {sw_pct} | {sw_u} | {sw_roi} | 🔥 Verified Alpha |\n")
-            md.append(f"| 🛡️ **Continuous All-Time Spreads (ATS)** | {all_sp_rec} | {all_sp_pct} | {all_sp_u} | {all_sp_roi} | Unbroken 150+ Game Engine |\n")
-            md.append(f"| 🔺 **Dedicated Totals (Since Nov 30 Upgrade)** | {v25_ou_rec} | {v25_ou_pct} | {v25_ou_u} | {v25_ou_roi} | 🟢 Fresh Dedicated Model |\n")
-            md.append(f"| 🏛️ *Archival All-Time Totals (Includes v1.0)* | *{all_ou_rec}* | *{all_ou_pct}* | *{all_ou_u}* | *{all_ou_roi}* | *Legacy Archive* |\n")
-            md.append(f"| 👑 **Moneyline Straight Up (SU)** | **{all_su_w}W – {all_su_l}L** | **{all_su_pct:.1f}%** | — | — | All Outright Winners |\n\n")
-            md.append(f"- **Total Forward-Tested Games:** {len(graded)} games\n")
-            md.append(f"- **Spread MAE (Mean Point Error):** {graded['SPREAD_MAE'].mean():.2f} pts\n")
-            md.append(f"- **Total MAE (Mean Point Error):** {graded['TOTAL_MAE'].mean():.2f} pts\n\n")
-            
+    # 3. STREAMLINED 3-COLUMN TARGET BOARD (No sideways scrolling!)
+    md.append("## 🎯 Today's Primary Target Board (Sorted by Edge)\n\n")
+    md.append("| Matchup (CT) | 🎯 Best Tactical Play (With Juice) | Value Edge |\n")
+    md.append("| :--- | :--- | :---: |\n")
+    for item in processed_rows:
+        md.append(f"| {item['matchup_display']} | {item['sig']['primary_play']} | {item['sig']['primary_edge']} |\n")
+    md.append("\n---\n\n")
+    
+    # 4. FULL MATCHUP CARDS WITH COMPLETE SPREAD, TOTAL & MONEYLINE ODDS
+    md.append("## 📋 Complete Game Telemetry Cards (All Lines & Odds)\n\n")
+    for item in processed_rows:
+        r = item['row']
+        sig = item['sig']
+        md.append(f"### 🏀 {item['matchup_display']}\n")
+        md.append(f"- **Spread:** {sig['card_sp']}\n")
+        md.append(f"- **Total:** {sig['card_tot']}\n")
+        md.append(f"- **Moneyline:** {sig['card_ml']}\n\n")
     md.append("---\n\n")
     
-    # 6. COLLAPSIBLE DEEP DIVES
+    # 5. PREVIOUS SLATE AUDIT
+    if hist_path.exists() and not graded.empty:
+        past_graded = graded[graded['GAME_DATE'] < today_iso]
+        if not past_graded.empty:
+            last_date = past_graded['GAME_DATE'].max()
+            last_slate = past_graded[past_graded['GAME_DATE'] == last_date]
+            
+            md.append(f"## 📅 Previous Slate Audit ({last_date})\n\n")
+            md.append("| Matchup | Final Score | Spread Result | Total Result | Winner |\n")
+            md.append("| :--- | :---: | :---: | :---: | :---: |\n")
+            for _, gr in last_slate.iterrows():
+                sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
+                md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
+            md.append("\n---\n\n")
+            
+    # 6. CLEAN COLLAPSIBLE DRAWERS AT THE BOTTOM
     md.append("<details>\n<summary><b>🚨 Tactical Damage Report (Roster Injuries & Ghost Player Filter)</b></summary>\n\n")
     md.append("### Sidelined Players & Point Impact\n\n")
     md.append("| Matchup | Sidelined Players & Point Impact |\n")
     md.append("| :--- | :--- |\n")
     for item in processed_rows:
-        row = item['row']
-        notes = str(row.get('INJURY_NOTES', 'Full Strength'))
+        notes = str(item['row'].get('INJURY_NOTES', 'Full Strength'))
         if notes in ['nan', 'None', '']: notes = 'Full Strength'
-        md.append(f"| **{row['MATCHUP']}** | {notes} |\n")
+        md.append(f"| **{item['row']['MATCHUP']}** | {notes} |\n")
     md.append("\n</details>\n\n")
     
-    md.append("<details>\n<summary><b>🔬 Quantum Math & Live Book Odds Telemetry</b></summary>\n\n")
-    md.append("### Full Model Math, SOS Ratings & Market Lines\n\n")
-    md.append("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |\n")
-    md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+    md.append("<details>\n<summary><b>🔬 Full Math, Projections & Market Lines Table</b></summary>\n\n")
+    md.append("### Full Model Math & Market Lines\n\n")
+    md.append("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Home Win % |\n")
+    md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
     for item in processed_rows:
         row = item['row']
         matchup = row['MATCHUP']
@@ -347,9 +322,8 @@ def generate_signals_report():
         mod_spread = f"Home +{row['PROJ_SPREAD']:.1f}" if row['PROJ_SPREAD'] > 0 else (f"Away +{abs(row['PROJ_SPREAD']):.1f}" if row['PROJ_SPREAD'] < 0 else "PK")
         raw_b_spread = str(row.get('BOOK_SPREAD_STR', 'N/A'))
         book_spread = "N/A" if raw_b_spread in ['nan', 'None'] else raw_b_spread
-        ml_str = str(row.get('BOOK_ML_STR', 'N/A'))
         win_prob = f"{row['HOME_WIN_PROB']:.1f}%"
-        md.append(f"| **{matchup}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_spread} | {book_spread} | {ml_str} | {win_prob} |\n")
+        md.append(f"| **{matchup}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_spread} | {book_spread} | {win_prob} |\n")
     md.append("\n</details>\n\n")
     
     content = "".join(md)
@@ -358,7 +332,7 @@ def generate_signals_report():
     with open(readme_path, "w") as f:
         f.write(content)
         
-    print(f"J.A.R.V.I.S. Command Center synced to {readme_path} and {report_path}")
+    print(f"J.A.R.V.I.S. Command Center v3.0 synced to {readme_path} and {report_path}")
 
 if __name__ == "__main__":
     generate_signals_report()
