@@ -53,6 +53,15 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
             pass
     return 0.0, str(details)
 
+def american_to_implied_prob(ml_val: float) -> float:
+    """Converts American odds (-150, +130) into exact implied probability %."""
+    if pd.isna(ml_val) or ml_val == 0:
+        return 50.0
+    if ml_val < 0:
+        return (abs(ml_val) / (abs(ml_val) + 100.0)) * 100.0
+    else:
+        return (100.0 / (ml_val + 100.0)) * 100.0
+
 def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     if game_state == 'in':
         return "🔴 LIVE", 2
@@ -90,6 +99,8 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                 book_total = np.nan
                 book_spread_str = "N/A"
                 book_home_spread = 0.0
+                home_ml = np.nan
+                away_ml = np.nan
                 
                 if odds_list:
                     primary_odd = odds_list[0]
@@ -101,6 +112,17 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                             pass
                     raw_details = primary_odd.get('details', 'N/A')
                     book_home_spread, book_spread_str = parse_book_spread(raw_details, home, away)
+                    
+                    # Extract real Moneyline odds!
+                    try:
+                        home_ml_raw = primary_odd.get('homeTeamOdds', {}).get('moneyLine')
+                        away_ml_raw = primary_odd.get('awayTeamOdds', {}).get('moneyLine')
+                        if home_ml_raw is not None:
+                            home_ml = float(home_ml_raw)
+                        if away_ml_raw is not None:
+                            away_ml = float(away_ml_raw)
+                    except Exception:
+                        pass
                 
                 if home and away:
                     games.append({
@@ -113,7 +135,9 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                         'SORT_TS': sort_ts,
                         'BOOK_TOTAL': book_total,
                         'BOOK_SPREAD_STR': book_spread_str,
-                        'BOOK_HOME_SPREAD': book_home_spread
+                        'BOOK_HOME_SPREAD': book_home_spread,
+                        'BOOK_HOME_ML': home_ml,
+                        'BOOK_AWAY_ML': away_ml
                     })
             if games:
                 return pd.DataFrame(games)
@@ -171,14 +195,12 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
         is_b2b = 1 if days_rest == 0 else 0
         
         team_ratings[team_abb] = {
-            # Spread Engine Features (60% Season + 40% 10G)
             'ADJ_ORtg_10G': 0.60 * sample['ADJ_ORtg'].mean() + 0.40 * last_10['ADJ_ORtg'].mean(),
             'ADJ_DRtg_10G': 0.60 * sample['ADJ_DRtg'].mean() + 0.40 * last_10['ADJ_DRtg'].mean(),
             'eFG_pct_10G': 0.60 * sample['eFG_pct'].mean() + 0.40 * last_10['eFG_pct'].mean(),
             'PACE_10G': 0.60 * sample['PACE'].mean() + 0.40 * last_10['PACE'].mean(),
             'IS_B2B': is_b2b,
             'DAYS_REST': days_rest,
-            # Dedicated Totals Features (Pure Recent 50% 10G + 50% 5G)
             'ORtg_REC': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
             'DRtg_REC': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
             'PACE_REC': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
@@ -222,7 +244,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(player_notes)
 
 def generate_projections():
-    print("Starting v2.5 Projections Engine (Dedicated Totals Model)...")
+    print("Starting Projections Engine with Real Moneyline Odds...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -252,7 +274,9 @@ def generate_projections():
                         existing_lines[r['MATCHUP']] = {
                             'BOOK_TOTAL': r['BOOK_TOTAL'],
                             'BOOK_SPREAD_STR': r.get('BOOK_SPREAD_STR', 'N/A'),
-                            'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0)
+                            'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0),
+                            'BOOK_HOME_ML': r.get('BOOK_HOME_ML', np.nan),
+                            'BOOK_AWAY_ML': r.get('BOOK_AWAY_ML', np.nan)
                         }
         except Exception:
             pass
@@ -278,20 +302,22 @@ def generate_projections():
         b_tot = game['BOOK_TOTAL']
         b_spd_str = game['BOOK_SPREAD_STR']
         b_spd_val = game['BOOK_HOME_SPREAD']
+        h_ml = game.get('BOOK_HOME_ML', np.nan)
+        a_ml = game.get('BOOK_AWAY_ML', np.nan)
         
         if pd.isna(b_tot) and matchup_str in existing_lines:
             b_tot = existing_lines[matchup_str]['BOOK_TOTAL']
             b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
             b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
+            h_ml = existing_lines[matchup_str].get('BOOK_HOME_ML', np.nan)
+            a_ml = existing_lines[matchup_str].get('BOOK_AWAY_ML', np.nan)
             
-        # Spread interactions
         exp_pace = (home_feats['PACE_10G'] * away_feats['PACE_10G']) / league_pace
         home_off_edge = home_feats['ADJ_ORtg_10G'] - away_feats['ADJ_DRtg_10G']
         away_off_edge = away_feats['ADJ_ORtg_10G'] - home_feats['ADJ_DRtg_10G']
         home_proj_raw = (exp_pace / 100.0) * (league_eff + home_off_edge)
         away_proj_raw = (exp_pace / 100.0) * (league_eff + away_off_edge)
         
-        # Dedicated Totals interactions
         exp_pace_rec = (home_feats['PACE_REC'] * away_feats['PACE_REC']) / league_pace
         h_eff_rec = league_eff + (home_feats['ORtg_REC'] - league_eff) + (away_feats['DRtg_REC'] - league_eff)
         a_eff_rec = league_eff + (away_feats['ORtg_REC'] - league_eff) + (home_feats['DRtg_REC'] - league_eff)
@@ -310,6 +336,8 @@ def generate_projections():
             'BOOK_TOTAL': b_tot,
             'BOOK_SPREAD_STR': b_spd_str,
             'BOOK_HOME_SPREAD': b_spd_val,
+            'BOOK_HOME_ML': h_ml,
+            'BOOK_AWAY_ML': a_ml,
             'EXP_PACE': exp_pace,
             'HOME_PROJ_RAW': home_proj_raw,
             'AWAY_PROJ_RAW': away_proj_raw,
@@ -357,7 +385,6 @@ def generate_projections():
         home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
         away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
         
-        # 1. Spread from Spread Engine (untouched)
         net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
         net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
         raw_spread = net_home - net_away
@@ -373,10 +400,7 @@ def generate_projections():
         else:
             final_spread = raw_spread
             
-        # 2. Dedicated Totals Model + 0.55 fresh injury impact (45% usage/defense absorption)
         proj_tot = raw_total_pts[i] - 0.55 * (home_deduction + away_deduction)
-        
-        # Reconstruct symmetric scores so Home + Away == Dedicated Total and Home - Away == Spread
         sym_home = round((proj_tot + final_spread) / 2.0, 1)
         sym_away = round((proj_tot - final_spread) / 2.0, 1)
         
@@ -412,15 +436,57 @@ def generate_projections():
     pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
     pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
     
+    # Calculate Real Moneyline Value & Edges!
+    ml_picks = []
+    ml_edges = []
+    ml_strings = []
+    for _, r in pred_df.iterrows():
+        h_prob = r['HOME_WIN_PROB']
+        a_prob = r['AWAY_WIN_PROB']
+        h_ml = r.get('BOOK_HOME_ML')
+        a_ml = r.get('BOOK_AWAY_ML')
+        
+        if pd.notna(h_ml) and pd.notna(a_ml):
+            h_implied = american_to_implied_prob(h_ml)
+            a_implied = american_to_implied_prob(a_ml)
+            
+            h_edge = h_prob - h_implied
+            a_edge = a_prob - a_implied
+            
+            h_str = f"{h_ml:+.0f}"
+            a_str = f"{a_ml:+.0f}"
+            ml_strings.append(f"{r['AWAY_TEAM']} {a_str} / {r['HOME_TEAM']} {h_str}")
+            
+            # Actionable Moneyline Pick if Edge >= +3.0%
+            if h_edge >= 3.0:
+                ml_picks.append(f"{r['HOME_TEAM']} ({h_str})")
+                ml_edges.append(round(h_edge, 1))
+            elif a_edge >= 3.0:
+                ml_picks.append(f"{r['AWAY_TEAM']} ({a_str})")
+                ml_edges.append(round(a_edge, 1))
+            else:
+                ml_picks.append("Pass")
+                ml_edges.append(round(max(h_edge, a_edge), 1))
+        else:
+            ml_strings.append("N/A")
+            ml_picks.append("N/A")
+            ml_edges.append(np.nan)
+            
+    pred_df['BOOK_ML_STR'] = ml_strings
+    pred_df['ML_VALUE_PICK'] = ml_picks
+    pred_df['ML_EDGE'] = ml_edges
+    
     output = pred_df[[
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'TIP_TIME', 'GAME_STATE', 'SORT_TS',
         'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
         'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
         'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
-        'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB', 'INJURY_NOTES'
+        'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB',
+        'BOOK_HOME_ML', 'BOOK_AWAY_ML', 'BOOK_ML_STR', 'ML_VALUE_PICK', 'ML_EDGE',
+        'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"v2.5 Dedicated Total Projections generated for {len(output)} games.")
+    print(f"Projections with Real Moneyline Odds saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
