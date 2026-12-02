@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
+V25_START_DATE = "2026-11-30"
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
@@ -67,6 +68,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     act_total = actual['TOTAL']
     act_margin = actual['MARGIN']
     
+    # 1. Straight Up (SU)
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
@@ -80,42 +82,85 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     else:
         su_result = 'LOSS'
         
+    # 2. Against The Spread (ATS) & Unit Accounting
     ats_result = 'N/A'
     spread_tier = 'PASS'
+    ats_units = np.nan
+    
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
         sp_edge = float(row['SPREAD_EDGE'])
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
         
-        if abs_edge >= 6.0:
-            spread_tier = 'TOP_TIER'
-        elif abs_edge >= 2.5:
-            spread_tier = 'STRONG'
+        # Tagging Tiers: Sweet Spot (2.0-5.9) vs High Volatility (6.0+)
+        if 2.0 <= abs_edge <= 5.9:
+            spread_tier = 'SWEET_SPOT'
+        elif abs_edge >= 6.0:
+            spread_tier = 'EXTREME_EDGE'
         else:
             spread_tier = 'PASS'
             
         if sp_edge >= 2.0:
-            ats_result = 'WIN' if cover_margin > 0 else ('LOSS' if cover_margin < 0 else 'PUSH')
+            if cover_margin > 0:
+                ats_result = 'WIN'
+                ats_units = 1.00
+            elif cover_margin < 0:
+                ats_result = 'LOSS'
+                ats_units = -1.10
+            else:
+                ats_result = 'PUSH'
+                ats_units = 0.00
         elif sp_edge <= -2.0:
-            ats_result = 'WIN' if cover_margin < 0 else ('LOSS' if cover_margin > 0 else 'PUSH')
+            if cover_margin < 0:
+                ats_result = 'WIN'
+                ats_units = 1.00
+            elif cover_margin > 0:
+                ats_result = 'LOSS'
+                ats_units = -1.10
+            else:
+                ats_result = 'PUSH'
+                ats_units = 0.00
         else:
             ats_result = 'PASS'
             
+    # 3. Totals (O/U) & Unit Accounting
     ou_result = 'N/A'
     total_direction = 'PASS'
+    ou_units = np.nan
+    
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
         
         if tot_edge >= 2.5:
             total_direction = 'OVER'
-            ou_result = 'WIN' if act_total > book_tot else ('LOSS' if act_total < book_tot else 'PUSH')
+            if act_total > book_tot:
+                ou_result = 'WIN'
+                ou_units = 1.00
+            elif act_total < book_tot:
+                ou_result = 'LOSS'
+                ou_units = -1.10
+            else:
+                ou_result = 'PUSH'
+                ou_units = 0.00
         elif tot_edge <= -2.5:
             total_direction = 'UNDER'
-            ou_result = 'WIN' if act_total < book_tot else ('LOSS' if act_total > book_tot else 'PUSH')
+            if act_total < book_tot:
+                ou_result = 'WIN'
+                ou_units = 1.00
+            elif act_total > book_tot:
+                ou_result = 'LOSS'
+                ou_units = -1.10
+            else:
+                ou_result = 'PUSH'
+                ou_units = 0.00
         else:
             ou_result = 'PASS'
             
+    # Engine Version Tag
+    game_date_str = str(row.get('GAME_DATE', ''))
+    version_tag = 'v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy'
+    
     return {
         'ACTUAL_AWAY_PTS': away_pts,
         'ACTUAL_HOME_PTS': home_pts,
@@ -127,12 +172,15 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'PICKED_DOG': 1 if picked_dog else 0,
         'ATS_RESULT': ats_result,
         'SPREAD_TIER': spread_tier,
+        'ATS_UNITS': ats_units,
         'OU_RESULT': ou_result,
-        'TOTAL_DIRECTION': total_direction
+        'TOTAL_DIRECTION': total_direction,
+        'OU_UNITS': ou_units,
+        'ENGINE_VERSION': version_tag
     }
 
 def update_historical_log():
-    print("Updating & Live-Grading Historical Log (Pre-Tip Lock Enabled)...")
+    print("Updating & Live-Grading Historical Log (P&L Telemetry Online)...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
@@ -146,7 +194,6 @@ def update_historical_log():
     else:
         hist_df = pd.DataFrame()
         
-    # Ensure schema alignment and compatible object dtypes
     for col in todays_df.columns:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
@@ -177,23 +224,32 @@ def update_historical_log():
         if new_rows:
             hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
         if updated_count > 0:
-            print(f"Updated {updated_count} pre-game rows with latest lines & injury scratches.")
+            print(f"Updated {updated_count} pre-game rows with latest telemetry.")
     else:
         hist_df = todays_df.copy()
         
-    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION']:
+    for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ENGINE_VERSION']:
         if col not in hist_df.columns:
             hist_df[col] = None
         hist_df[col] = hist_df[col].astype(object)
         
-    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG']:
+    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 
+                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
+            
+    # Auto-tag versions for existing rows
+    if 'ENGINE_VERSION' in hist_df.columns:
+        hist_df['ENGINE_VERSION'] = np.where(
+            hist_df['GAME_DATE'].astype(str) >= V25_START_DATE,
+            'v2.5',
+            'v1.0_legacy'
+        )
             
     ungraded = hist_df[hist_df['ACTUAL_TOTAL'].isna()]
     if not ungraded.empty:
         unique_dates = ungraded['GAME_DATE'].unique()
-        print(f"Checking final scores for {len(unique_dates)} dates...")
+        print(f"Auditing box scores across {len(unique_dates)} dates...")
         
         for d in unique_dates:
             scores_dict = fetch_espn_final_scores(str(d))
@@ -208,7 +264,7 @@ def update_historical_log():
                         hist_df.at[idx, k] = v
                         
     hist_df.to_csv(hist_path, index=False)
-    print("Historical log successfully synced and graded.")
+    print("Historical telemetry log synced and graded.")
 
 if __name__ == "__main__":
     update_historical_log()
