@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE PIPELINE** &nbsp;|&nbsp; **Date:** Thursday, December 03, 2026 &nbsp;|&nbsp; **Updated:** 10:25 AM CT
+🟢 **LIVE PIPELINE** &nbsp;|&nbsp; **Date:** Thursday, December 03, 2026 &nbsp;|&nbsp; **Updated:** 3:59 PM CT
 
 *Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*
 
@@ -21,9 +21,9 @@
 
 | Matchup (CT) | Spread Value Play | Total Value Play | Moneyline Value | Model Winner |
 | :--- | :--- | :--- | :--- | :---: |
+| **UTA @ POR** *(9:00 PM CT)* | 🛡️ **UTA +10.5** (-110) • `+8.7` 💎 | 🔻 **UNDER 225.5** (-110) • `-5.5` 🔥 | — | POR (56%) |
 | **WAS @ MIA** *(6:30 PM CT)* | 🛡️ **WAS +10.5** (-110) • `+8.6` 💎 | 🔻 **UNDER 231.5** (-110) • `-6.6` 🔥 | — | MIA (56%) |
-| **UTA @ POR** *(9:00 PM CT)* | 🛡️ **UTA +10.5** (-110) • `+8.2` 💎 | 🔻 **UNDER 225.5** (-110) • `-4.8` 🔥 | — | POR (57%) |
-| **CLE @ CHI** *(7:00 PM CT)* | — | 🔻 **UNDER 236.5** (-110) • `-8.1` 💎 | — | CLE (65%) |
+| **CLE @ CHI** *(7:00 PM CT)* | — | 🔻 **UNDER 235.5** (-110) • `-7.1` 🔥 | — | CLE (65%) |
 
 > **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond Edge (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass
 
@@ -52,8 +52,8 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
+| **UTA @ POR** | UTA: S. Mykhailiuk (-1.5), J. Green (-0.9), L. Markkanen (0.0 Baked In), J. Jackson (0.0 Baked In) ; POR: D. Lillard (-3.4), R. Williams (-1.4), Y. Hansen (-0.6), V. Krejci (0.0 Baked In), S. Sharpe (0.0 Baked In) |
 | **WAS @ MIA** | WAS: T. Vukcevic (0.0 Baked In), F. Okpara (0.0 Baked In), J. Champagnie (0.0 Baked In), J. Watkins (0.0 Baked In) |
-| **UTA @ POR** | UTA: S. Mykhailiuk (-1.5), J. Green (-0.9), L. Markkanen (0.0 Baked In), J. Jackson (0.0 Baked In) ; POR: D. Lillard (-3.4), Y. Hansen (-0.6), C. Youngblood (0.0 Baked In), V. Krejci (0.0 Baked In), S. Sharpe (0.0 Baked In) |
 | **CLE @ CHI** | CLE: N. Omier (-0.9), N. Tomlin (0.0 Baked In), E. Mobley (0.0 Baked In) ; CHI: N. Powell (-3.1), C. Wilson (0.0 Baked In) |
 
 </details>
@@ -63,8 +63,8 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **UTA @ POR** | 109.1 - 110.9 | 220.0 | 225.5 | **Under -5.5** | Home +1.8 | POR -10.5 | nan | 55.7% |
 | **WAS @ MIA** | 111.5 - 113.4 | 224.9 | 231.5 | **Under -6.6** | Home +1.9 | MIA -10.5 | nan | 56.0% |
-| **UTA @ POR** | 109.2 - 111.5 | 220.7 | 225.5 | **Under -4.8** | Home +2.3 | POR -10.5 | nan | 57.3% |
-| **CLE @ CHI** | 116.6 - 111.8 | 228.4 | 236.5 | **Under -8.1** | Away +4.8 | CLE -3.5 | nan | 35.0% |
+| **CLE @ CHI** | 116.6 - 111.8 | 228.4 | 235.5 | **Under -7.1** | Away +4.8 | CLE -4.5 | nan | 35.0% |
 
 </details>
