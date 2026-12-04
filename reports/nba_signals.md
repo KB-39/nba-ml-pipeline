@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE PIPELINE** &nbsp;|&nbsp; **Date:** Thursday, December 03, 2026 &nbsp;|&nbsp; **Updated:** 3:59 PM CT
+🟢 **LIVE PIPELINE** &nbsp;|&nbsp; **Date:** Thursday, December 03, 2026 &nbsp;|&nbsp; **Updated:** 10:43 PM CT
 
 *Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*
 
@@ -10,10 +10,10 @@
 | Strategy Segment | Record | Win Rate | Net Profit | ROI | Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | ⭐ **Sweet Spot Spreads (2.0–5.9)** | **25W – 18L (0P)** | **58.1%** | **+5.20u** | **+11.0%** | 🔥 Primary Edge |
-| 🛡️ **All Spreads ATS (Unbroken)** | **59W – 44L (0P)** | **57.3%** | **+10.60u** | **+9.4%** | 150+ Game Baseline |
-| 🔺 **Dedicated Totals (Since Nov 30)** | **10W – 9L (0P)** | **52.6%** | **+0.10u** | **+0.5%** | 🟢 Upgraded Engine |
+| 🛡️ **All Spreads ATS (Unbroken)** | **60W – 44L (0P)** | **57.7%** | **+11.60u** | **+10.1%** | 150+ Game Baseline |
+| 🔺 **Dedicated Totals (Since Nov 30)** | **11W – 10L (0P)** | **52.4%** | **+0.00u** | **+0.0%** | 🟢 Upgraded Engine |
 
-*(Audited: 162 games &nbsp;•&nbsp; Spread Error: 11.10 pts &nbsp;•&nbsp; Total Error: 16.18 pts)*
+*(Audited: 164 games &nbsp;•&nbsp; Spread Error: 11.02 pts &nbsp;•&nbsp; Total Error: 16.16 pts)*
 
 ---
 
@@ -21,9 +21,9 @@
 
 | Matchup (CT) | Spread Value Play | Total Value Play | Moneyline Value | Model Winner |
 | :--- | :--- | :--- | :--- | :---: |
-| **UTA @ POR** *(9:00 PM CT)* | 🛡️ **UTA +10.5** (-110) • `+8.7` 💎 | 🔻 **UNDER 225.5** (-110) • `-5.5` 🔥 | — | POR (56%) |
-| **WAS @ MIA** *(6:30 PM CT)* | 🛡️ **WAS +10.5** (-110) • `+8.6` 💎 | 🔻 **UNDER 231.5** (-110) • `-6.6` 🔥 | — | MIA (56%) |
-| **CLE @ CHI** *(7:00 PM CT)* | — | 🔻 **UNDER 235.5** (-110) • `-7.1` 🔥 | — | CLE (65%) |
+| **UTA @ POR** *(🔴 LIVE)* | 🛡️ **UTA +10.5** (-110) • `+8.7` 💎 | 🔻 **UNDER 225.5** (-110) • `-5.5` 🔥 | 🐶 **UTA (+331)** • `+21.1% EV` ⭐ | POR (56%) |
+| **WAS @ MIA** *(🏁 FINAL)* | 🛡️ **WAS +10.5** (-110) • `+8.6` 💎 | 🔻 **UNDER 231.5** (-110) • `-6.6` 🔥 | 🐶 **WAS (+331)** • `+20.8% EV` ⭐ | MIA (56%) |
+| **CLE @ CHI** *(🏁 FINAL)* | — | 🔻 **UNDER 235.5** (-110) • `-7.1` 🔥 | — | CLE (65%) |
 
 > **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond Edge (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass
 
@@ -52,9 +52,9 @@
 
 | Matchup | Sidelined Players & Point Impact |
 | :--- | :--- |
-| **UTA @ POR** | UTA: S. Mykhailiuk (-1.5), J. Green (-0.9), L. Markkanen (0.0 Baked In), J. Jackson (0.0 Baked In) ; POR: D. Lillard (-3.4), R. Williams (-1.4), Y. Hansen (-0.6), V. Krejci (0.0 Baked In), S. Sharpe (0.0 Baked In) |
-| **WAS @ MIA** | WAS: T. Vukcevic (0.0 Baked In), F. Okpara (0.0 Baked In), J. Champagnie (0.0 Baked In), J. Watkins (0.0 Baked In) |
-| **CLE @ CHI** | CLE: N. Omier (-0.9), N. Tomlin (0.0 Baked In), E. Mobley (0.0 Baked In) ; CHI: N. Powell (-3.1), C. Wilson (0.0 Baked In) |
+| **UTA @ POR** | UTA: S. Mykhailiuk (-1.5) ; POR: D. Lillard (-3.4), R. Williams (-1.4) |
+| **WAS @ MIA** | No Fresh Lineup Impacts |
+| **CLE @ CHI** | CHI: N. Powell (-3.1) |
 
 </details>
 
@@ -63,8 +63,8 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **UTA @ POR** | 109.1 - 110.9 | 220.0 | 225.5 | **Under -5.5** | Home +1.8 | POR -10.5 | nan | 55.7% |
-| **WAS @ MIA** | 111.5 - 113.4 | 224.9 | 231.5 | **Under -6.6** | Home +1.9 | MIA -10.5 | nan | 56.0% |
-| **CLE @ CHI** | 116.6 - 111.8 | 228.4 | 235.5 | **Under -7.1** | Away +4.8 | CLE -4.5 | nan | 35.0% |
+| **UTA @ POR** | 109.1 - 110.9 | 220.0 | 225.5 | **Under -5.5** | Home +1.8 | POR -10.5 | UTA +331 / POR -423 | 55.7% |
+| **WAS @ MIA** | 111.5 - 113.4 | 224.9 | 231.5 | **Under -6.6** | Home +1.9 | MIA -10.5 | WAS +331 / MIA -423 | 56.0% |
+| **CLE @ CHI** | 116.6 - 111.8 | 228.4 | 235.5 | **Under -7.1** | Away +4.8 | CLE -4.5 | CLE -188 / CHI +157 | 35.0% |
 
 </details>
