@@ -26,6 +26,14 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+def calc_bet_payout(won: bool, american_odds: float) -> float:
+    """Standard unit accounting: Risk to win 1.0u on favorites (-odds); risk 1.0u on dogs (+odds)."""
+    odds = float(american_odds) if pd.notna(american_odds) and abs(float(american_odds)) >= 100 else -110.0
+    if won:
+        return (odds / 100.0) if odds > 0 else 1.00
+    else:
+        return -1.00 if odds > 0 else -(abs(odds) / 100.0)
+
 def fetch_espn_final_scores(date_str: str) -> dict:
     clean_date = date_str.replace('-', '')
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={clean_date}"
@@ -68,6 +76,13 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     act_total = actual['TOTAL']
     act_margin = actual['MARGIN']
     
+    matchup_str = str(row.get('MATCHUP', ''))
+    if ' @ ' in matchup_str:
+        a_team, h_team = [p.strip() for p in matchup_str.split(' @ ')[:2]]
+    else:
+        a_team = str(row.get('AWAY_TEAM', ''))
+        h_team = str(row.get('HOME_TEAM', ''))
+        
     # 1. Straight Up (SU) & Real Moneyline P&L
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
@@ -84,23 +99,17 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     ml_val_res = 'N/A'
     ml_units = np.nan
     ml_pick_str = str(row.get('ML_VALUE_PICK', 'Pass'))
-    if ml_pick_str not in ['Pass', 'N/A', 'nan']:
-        # If model explicitly had an edge on Moneyline
-        h_team = str(row.get('HOME_TEAM'))
-        a_team = str(row.get('AWAY_TEAM'))
+    if ml_pick_str not in ['Pass', 'N/A', 'nan'] and h_team and a_team:
         if h_team in ml_pick_str:
             ml_won = home_won
-            odds = float(row.get('BOOK_HOME_ML', -110))
+            odds = row.get('BOOK_HOME_ML')
         else:
             ml_won = not home_won
-            odds = float(row.get('BOOK_AWAY_ML', -110))
+            odds = row.get('BOOK_AWAY_ML')
             
-        if ml_won:
-            ml_val_res = 'WIN'
-            ml_units = (odds / 100.0) if odds > 0 else (100.0 / abs(odds))
-        else:
-            ml_val_res = 'LOSS'
-            ml_units = -1.00
+        if pd.notna(odds) and abs(float(odds)) >= 100:
+            ml_val_res = 'WIN' if ml_won else 'LOSS'
+            ml_units = round(calc_bet_payout(ml_won, odds), 3)
             
     # 2. Against The Spread (ATS)
     ats_result = 'N/A'
@@ -119,25 +128,21 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
             spread_tier = 'PASS'
             
         if sp_edge >= 2.0:
+            odds = row.get('HOME_SP_ODDS', -110.0)
             if cover_margin > 0:
-                ats_result = 'WIN'
-                ats_units = 1.00
+                ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
             elif cover_margin < 0:
-                ats_result = 'LOSS'
-                ats_units = -1.10
+                ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
-                ats_result = 'PUSH'
-                ats_units = 0.00
+                ats_result, ats_units = 'PUSH', 0.0
         elif sp_edge <= -2.0:
+            odds = row.get('AWAY_SP_ODDS', -110.0)
             if cover_margin < 0:
-                ats_result = 'WIN'
-                ats_units = 1.00
+                ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
             elif cover_margin > 0:
-                ats_result = 'LOSS'
-                ats_units = -1.10
+                ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
-                ats_result = 'PUSH'
-                ats_units = 0.00
+                ats_result, ats_units = 'PUSH', 0.0
         else:
             ats_result = 'PASS'
             
@@ -151,26 +156,22 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         
         if tot_edge >= 2.5:
             total_direction = 'OVER'
+            odds = row.get('OVER_ODDS', -110.0)
             if act_total > book_tot:
-                ou_result = 'WIN'
-                ou_units = 1.00
+                ou_result, ou_units = 'WIN', round(calc_bet_payout(True, odds), 3)
             elif act_total < book_tot:
-                ou_result = 'LOSS'
-                ou_units = -1.10
+                ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
-                ou_result = 'PUSH'
-                ou_units = 0.00
+                ou_result, ou_units = 'PUSH', 0.0
         elif tot_edge <= -2.5:
             total_direction = 'UNDER'
+            odds = row.get('UNDER_ODDS', -110.0)
             if act_total < book_tot:
-                ou_result = 'WIN'
-                ou_units = 1.00
+                ou_result, ou_units = 'WIN', round(calc_bet_payout(True, odds), 3)
             elif act_total > book_tot:
-                ou_result = 'LOSS'
-                ou_units = -1.10
+                ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
-                ou_result = 'PUSH'
-                ou_units = 0.00
+                ou_result, ou_units = 'PUSH', 0.0
         else:
             ou_result = 'PASS'
             
