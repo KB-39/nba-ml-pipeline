@@ -38,10 +38,6 @@ def format_player_short_name(full_name: str) -> str:
     return str(full_name)
 
 def parse_valid_american_odds(val) -> float:
-    """
-    Validates true American odds (abs >= 100).
-    Protects against ESPN's percentage splits (e.g. 49.07%) masquerading as odds!
-    """
     if val is None or pd.isna(val):
         return np.nan
     try:
@@ -95,7 +91,6 @@ def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
         return "TBD", 1
 
 def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
-    """Fallback to ESPN summary pickcenter when scoreboard omits moneyline or juice."""
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
     res = {}
     try:
@@ -213,7 +208,6 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                     if pd.isna(home_ml) or pd.isna(away_ml):
                         needs_pickcenter.append(len(games) - 1)
                         
-            # Fetch pickcenter in parallel for any games missing Moneyline on scoreboard
             if needs_pickcenter:
                 with ThreadPoolExecutor(max_workers=6) as ex:
                     futs = {ex.submit(fetch_pickcenter_odds, session, games[idx]['GAME_ID']): idx for idx in needs_pickcenter}
@@ -228,7 +222,6 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                             if pd.isna(games[idx][k_g]) and pd.notna(pc_data.get(k_pc)):
                                 games[idx][k_g] = pc_data[k_pc]
                                 
-            # Apply standard -110 fallback ONLY for spread/total juice (never fake moneyline!)
             for g in games:
                 for k_j in ['HOME_SP_ODDS', 'AWAY_SP_ODDS', 'OVER_ODDS', 'UNDER_ODDS']:
                     if pd.isna(g[k_j]):
@@ -309,10 +302,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     return team_ratings, league_eff, league_pace
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
-    """
-    Calculates full empirical deductions behind the scenes,
-    while hiding (0.0 Baked In) and < 1.0 deep-bench clutter from the visual table!
-    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -335,7 +324,6 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
             weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.30
             total_deduction += (impact * weight)
             fresh_idx += 1
-            # Only display meaningful active deductions (>= 1.0 pt) in the UI table
             if impact >= 1.0:
                 display_notes.append(f"{short_name} (-{impact:.1f})")
     
@@ -343,7 +331,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting Projections Engine (Pickcenter Real Moneyline + Clean Injuries)...")
+    print("Starting Projections Engine (Calibrated +EV Moneyline Filter)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -573,10 +561,11 @@ def generate_projections():
             a_str = f"{a_ml:+.0f}"
             ml_strings.append(f"{r['AWAY_TEAM']} {a_str} / {r['HOME_TEAM']} {h_str}")
             
-            if h_edge >= 3.0:
+            # Only tag +EV Moneyline when picked team is a genuine contender (>= 48% win prob) & >= +4.0% EV!
+            if h_edge >= 4.0 and h_prob >= 48.0:
                 ml_picks.append(f"{r['HOME_TEAM']} ({h_str})")
                 ml_edges.append(round(h_edge, 1))
-            elif a_edge >= 3.0:
+            elif a_edge >= 4.0 and a_prob >= 48.0:
                 ml_picks.append(f"{r['AWAY_TEAM']} ({a_str})")
                 ml_edges.append(round(a_edge, 1))
             else:
