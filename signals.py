@@ -32,11 +32,11 @@ def derive_actionable_signals(row: pd.Series) -> dict:
     h_ml = row.get('BOOK_HOME_ML')
     a_ml = row.get('BOOK_AWAY_ML')
     
-    # 1. Model Winner + Real Book Moneyline integrated into one crisp cell!
+    # 1. Model Winner + Real Book Moneyline
     ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
     ml_edge = row.get('ML_EDGE')
     
-    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 3.0:
+    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 4.0:
         icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
         badge = " ⭐" if float(ml_edge) >= 6.0 else ""
         winner_col = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.0f}% EV`{badge}"
@@ -168,17 +168,19 @@ def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
 def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if df_sub.empty:
         return "0W – 0L (0P)", "0.0%", "+0.00u", "0.0%"
-    valid = df_sub[df_sub[res_col].isin(['WIN', 'LOSS', 'PUSH'])]
+    valid = df_sub[df_sub[res_col].isin(['WIN', 'LOSS', 'PUSH'])].copy()
     w = len(valid[valid[res_col] == 'WIN'])
     l = len(valid[valid[res_col] == 'LOSS'])
     p = len(valid[valid[res_col] == 'PUSH'])
     tot = w + l
     pct = (w / tot * 100) if tot > 0 else 0.0
     
-    if units_col and units_col in valid.columns and valid[units_col].notna().any():
-        units = valid[units_col].fillna(0.0).sum()
+    # Backfill missing historical units cleanly with standard -110 (+1.0 / -1.10) instead of 0.0!
+    default_u = np.where(valid[res_col] == 'WIN', 1.00, np.where(valid[res_col] == 'LOSS', -1.10, 0.00))
+    if units_col and units_col in valid.columns:
+        units = valid[units_col].fillna(pd.Series(default_u, index=valid.index)).sum()
     else:
-        units = (w * 1.0) - (l * 1.10)
+        units = default_u.sum()
         
     risked = tot * 1.10
     roi = (units / risked * 100) if risked > 0 else 0.0
@@ -240,13 +242,11 @@ def generate_signals_report():
     
     md = []
     
-    # 1. CLEAN EXECUTIVE HEADER
     md.append(f"# 🏀 NBA Predictive Analytics Dashboard\n")
     md.append(f"🟢 **LIVE** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
     md.append("*Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*\n\n")
     md.append("---\n\n")
     
-    # 2. PERFORMANCE & P&L TELEMETRY
     if hist_path.exists():
         hist_df = pd.read_csv(hist_path)
         graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()]
@@ -265,7 +265,6 @@ def generate_signals_report():
             md.append(f"| 🛡️ **All Spreads ATS (Unbroken)** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
             md.append(f"| 🔺 **Dedicated Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n")
             
-            # Show +EV Moneyline tracking once graded
             if 'ML_VALUE_RESULT' in graded.columns:
                 ml_valid = graded[graded['ML_VALUE_RESULT'].isin(['WIN', 'LOSS'])]
                 if not ml_valid.empty:
@@ -278,7 +277,6 @@ def generate_signals_report():
             md.append(f"\n*(Audited: {len(graded)} games • Outright Winners: {all_su_w}W–{all_su_l}L [{su_pct:.1f}%] • Spread Error: {graded['SPREAD_MAE'].mean():.2f} pts)*\n\n")
             md.append("---\n\n")
             
-    # 3. TODAY'S TOP EDGES (Crisp 3-Line Highlight)
     md.append("### ⚡ Today's Top Edges\n")
     if sweet_spot_tops:
         sweet_spot_tops.sort(key=lambda x: -x[0])
@@ -305,7 +303,6 @@ def generate_signals_report():
     md.append(f"- 💎 **Best Total:** {tot_txt}\n")
     md.append(f"- 💰 **Best Moneyline Value:** {ml_txt}\n\n")
     
-    # 4. STREAMLINED 4-COLUMN ACTION BOARD (Real Odds + ML integrated)
     md.append("### 🎯 Today's Action Board\n\n")
     md.append("| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |\n")
     md.append("| :--- | :--- | :--- | :---: |\n")
@@ -316,7 +313,6 @@ def generate_signals_report():
     md.append("> **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass\n\n")
     md.append("---\n\n")
     
-    # 5. PREVIOUS SLATE AUDIT
     if hist_path.exists() and not graded.empty:
         past_graded = graded[graded['GAME_DATE'] < today_iso]
         if not past_graded.empty:
@@ -331,7 +327,6 @@ def generate_signals_report():
                 md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
             md.append("\n---\n\n")
             
-    # 6. CLEAN EXPANDABLE DRAWERS AT THE BOTTOM
     md.append("<details>\n<summary><b>🚨 Active Line-Moving Injuries (Fresh Scratches Only)</b></summary>\n\n")
     md.append("| Matchup | Active Sidelined Impact |\n")
     md.append("| :--- | :--- |\n")
