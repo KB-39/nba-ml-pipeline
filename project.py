@@ -4,6 +4,7 @@ import pickle
 import requests
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from scipy.stats import norm
 import config
 
@@ -35,6 +36,24 @@ def format_player_short_name(full_name: str) -> str:
     if len(parts) > 1:
         return f"{parts[0][0]}. {parts[-1]}"
     return str(full_name)
+
+def parse_valid_american_odds(val) -> float:
+    """
+    Validates true American odds (abs >= 100).
+    Protects against ESPN's percentage splits (e.g. 49.07%) masquerading as odds!
+    """
+    if val is None or pd.isna(val):
+        return np.nan
+    try:
+        s = str(val).strip().upper()
+        if s in ['EVEN', 'EV', 'PK']:
+            return 100.0
+        num = float(s)
+        if abs(num) >= 100.0:
+            return num
+    except Exception:
+        pass
+    return np.nan
 
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
     if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
@@ -75,14 +94,58 @@ def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     except Exception:
         return "TBD", 1
 
+def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
+    """Fallback to ESPN summary pickcenter when scoreboard omits moneyline or juice."""
+    url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
+    res = {}
+    try:
+        r = session.get(url, timeout=5)
+        if r.status_code == 200:
+            pc = r.json().get('pickcenter', [])
+            if pc:
+                p = pc[0]
+                h_obj = p.get('homeTeamOdds') or {}
+                a_obj = p.get('awayTeamOdds') or {}
+                ml_obj = p.get('moneyline') or {}
+                sp_obj = p.get('pointSpread') or {}
+                tot_obj = p.get('total') or {}
+                
+                res['home_ml'] = parse_valid_american_odds(
+                    h_obj.get('moneyLine') or (ml_obj.get('home') or {}).get('close', {}).get('odds') or (ml_obj.get('home') or {}).get('open', {}).get('odds')
+                )
+                res['away_ml'] = parse_valid_american_odds(
+                    a_obj.get('moneyLine') or (ml_obj.get('away') or {}).get('close', {}).get('odds') or (ml_obj.get('away') or {}).get('open', {}).get('odds')
+                )
+                res['home_sp_odds'] = parse_valid_american_odds(
+                    (sp_obj.get('home') or {}).get('close', {}).get('odds') or h_obj.get('spreadOdds')
+                )
+                res['away_sp_odds'] = parse_valid_american_odds(
+                    (sp_obj.get('away') or {}).get('close', {}).get('odds') or a_obj.get('spreadOdds')
+                )
+                res['over_odds'] = parse_valid_american_odds(
+                    (tot_obj.get('over') or {}).get('close', {}).get('odds') or p.get('overOdds')
+                )
+                res['under_odds'] = parse_valid_american_odds(
+                    (tot_obj.get('under') or {}).get('close', {}).get('odds') or p.get('underOdds')
+                )
+    except Exception:
+        pass
+    return res
+
 def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
     clean_date = today_str.replace('-', '')
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={clean_date}"
+    
+    session = requests.Session()
+    session.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+    
     try:
-        r = requests.get(url, timeout=10)
+        r = session.get(url, timeout=10)
         if r.status_code == 200:
             events = r.json().get('events', [])
+            needs_pickcenter = []
+            
             for ev in events:
                 comp = ev['competitions'][0]
                 home_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'home')['team'].get('abbreviation')
@@ -100,10 +163,10 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                 book_home_spread = 0.0
                 home_ml = np.nan
                 away_ml = np.nan
-                home_sp_odds = -110.0
-                away_sp_odds = -110.0
-                over_odds = -110.0
-                under_odds = -110.0
+                home_sp_odds = np.nan
+                away_sp_odds = np.nan
+                over_odds = np.nan
+                under_odds = np.nan
                 
                 if odds_list:
                     primary_odd = odds_list[0]
@@ -119,34 +182,18 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                     home_odds_obj = primary_odd.get('homeTeamOdds') or {}
                     away_odds_obj = primary_odd.get('awayTeamOdds') or {}
                     
-                    try:
-                        h_ml_val = home_odds_obj.get('moneyLine')
-                        a_ml_val = away_odds_obj.get('moneyLine')
-                        if h_ml_val is not None: home_ml = float(h_ml_val)
-                        if a_ml_val is not None: away_ml = float(a_ml_val)
-                    except Exception:
-                        pass
-                        
-                    try:
-                        h_sp_o = home_odds_obj.get('spreadOdds')
-                        a_sp_o = away_odds_obj.get('spreadOdds')
-                        if h_sp_o is not None: home_sp_odds = float(h_sp_o)
-                        if a_sp_o is not None: away_sp_odds = float(a_sp_o)
-                    except Exception:
-                        pass
-                        
-                    try:
-                        o_o = primary_odd.get('overOdds')
-                        u_o = primary_odd.get('underOdds')
-                        if o_o is not None: over_odds = float(o_o)
-                        if u_o is not None: under_odds = float(u_o)
-                    except Exception:
-                        pass
+                    home_ml = parse_valid_american_odds(home_odds_obj.get('moneyLine'))
+                    away_ml = parse_valid_american_odds(away_odds_obj.get('moneyLine'))
+                    home_sp_odds = parse_valid_american_odds(home_odds_obj.get('spreadOdds'))
+                    away_sp_odds = parse_valid_american_odds(away_odds_obj.get('spreadOdds'))
+                    over_odds = parse_valid_american_odds(primary_odd.get('overOdds'))
+                    under_odds = parse_valid_american_odds(primary_odd.get('underOdds'))
                 
+                eid = str(ev.get('id'))
                 if home and away:
-                    games.append({
+                    g_dict = {
                         'GAME_DATE': today_str,
-                        'GAME_ID': str(ev.get('id')),
+                        'GAME_ID': eid,
                         'HOME_TEAM': home,
                         'AWAY_TEAM': away,
                         'TIP_TIME': tip_time_str,
@@ -161,7 +208,32 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                         'AWAY_SP_ODDS': away_sp_odds,
                         'OVER_ODDS': over_odds,
                         'UNDER_ODDS': under_odds
-                    })
+                    }
+                    games.append(g_dict)
+                    if pd.isna(home_ml) or pd.isna(away_ml):
+                        needs_pickcenter.append(len(games) - 1)
+                        
+            # Fetch pickcenter in parallel for any games missing Moneyline on scoreboard
+            if needs_pickcenter:
+                with ThreadPoolExecutor(max_workers=6) as ex:
+                    futs = {ex.submit(fetch_pickcenter_odds, session, games[idx]['GAME_ID']): idx for idx in needs_pickcenter}
+                    for fut in as_completed(futs):
+                        idx = futs[fut]
+                        pc_data = fut.result()
+                        for k_pc, k_g in [
+                            ('home_ml', 'BOOK_HOME_ML'), ('away_ml', 'BOOK_AWAY_ML'),
+                            ('home_sp_odds', 'HOME_SP_ODDS'), ('away_sp_odds', 'AWAY_SP_ODDS'),
+                            ('over_odds', 'OVER_ODDS'), ('under_odds', 'UNDER_ODDS')
+                        ]:
+                            if pd.isna(games[idx][k_g]) and pd.notna(pc_data.get(k_pc)):
+                                games[idx][k_g] = pc_data[k_pc]
+                                
+            # Apply standard -110 fallback ONLY for spread/total juice (never fake moneyline!)
+            for g in games:
+                for k_j in ['HOME_SP_ODDS', 'AWAY_SP_ODDS', 'OVER_ODDS', 'UNDER_ODDS']:
+                    if pd.isna(g[k_j]):
+                        g[k_j] = -110.0
+                        
             if games:
                 return pd.DataFrame(games)
     except Exception as e:
@@ -237,6 +309,10 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     return team_ratings, league_eff, league_pace
 
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """
+    Calculates full empirical deductions behind the scenes,
+    while hiding (0.0 Baked In) and < 1.0 deep-bench clutter from the visual table!
+    """
     if injuries_df.empty:
         return 0.0, ""
     
@@ -248,26 +324,26 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     
     weights = [1.00, 0.85, 0.70, 0.50]
     total_deduction = 0.0
-    player_notes = []
+    display_notes = []
     fresh_idx = 0
     
     for _, row in team_inj.iterrows():
         impact = float(row['POINT_IMPACT'])
         short_name = format_player_short_name(row['PLAYER_NAME'])
         
-        if impact <= 0.0:
-            player_notes.append(f"{short_name} (0.0 Baked In)")
-        else:
+        if impact > 0.0:
             weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.30
             total_deduction += (impact * weight)
             fresh_idx += 1
-            player_notes.append(f"{short_name} (-{impact:.1f})")
+            # Only display meaningful active deductions (>= 1.0 pt) in the UI table
+            if impact >= 1.0:
+                display_notes.append(f"{short_name} (-{impact:.1f})")
     
     final_deduction = min(round(total_deduction, 1), 8.5)
-    return final_deduction, ", ".join(player_notes)
+    return final_deduction, ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting Projections Engine (Complete Odds Package)...")
+    print("Starting Projections Engine (Pickcenter Real Moneyline + Clean Injuries)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -336,16 +412,18 @@ def generate_projections():
         ov_o = game.get('OVER_ODDS', -110.0)
         un_o = game.get('UNDER_ODDS', -110.0)
         
-        if pd.isna(b_tot) and matchup_str in existing_lines:
-            b_tot = existing_lines[matchup_str]['BOOK_TOTAL']
-            b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
-            b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
-            h_ml = existing_lines[matchup_str].get('BOOK_HOME_ML', np.nan)
-            a_ml = existing_lines[matchup_str].get('BOOK_AWAY_ML', np.nan)
-            h_sp_o = existing_lines[matchup_str].get('HOME_SP_ODDS', -110.0)
-            a_sp_o = existing_lines[matchup_str].get('AWAY_SP_ODDS', -110.0)
-            ov_o = existing_lines[matchup_str].get('OVER_ODDS', -110.0)
-            un_o = existing_lines[matchup_str].get('UNDER_ODDS', -110.0)
+        if matchup_str in existing_lines:
+            if pd.isna(b_tot):
+                b_tot = existing_lines[matchup_str]['BOOK_TOTAL']
+                b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
+                b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
+                h_sp_o = existing_lines[matchup_str].get('HOME_SP_ODDS', -110.0)
+                a_sp_o = existing_lines[matchup_str].get('AWAY_SP_ODDS', -110.0)
+                ov_o = existing_lines[matchup_str].get('OVER_ODDS', -110.0)
+                un_o = existing_lines[matchup_str].get('UNDER_ODDS', -110.0)
+            if pd.isna(h_ml):
+                h_ml = existing_lines[matchup_str].get('BOOK_HOME_ML', np.nan)
+                a_ml = existing_lines[matchup_str].get('BOOK_AWAY_ML', np.nan)
             
         exp_pace = (home_feats['PACE_10G'] * away_feats['PACE_10G']) / league_pace
         home_off_edge = home_feats['ADJ_ORtg_10G'] - away_feats['ADJ_DRtg_10G']
@@ -453,7 +531,7 @@ def generate_projections():
         if home_notes:
             summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
             
-        injury_summaries.append(" ; ".join(summary_parts) if summary_parts else "Full Strength")
+        injury_summaries.append(" ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts")
         
     pred_df['PROJ_HOME_PTS'] = final_home_pts
     pred_df['PROJ_AWAY_PTS'] = final_away_pts
@@ -515,7 +593,7 @@ def generate_projections():
     
     output = pred_df[[
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'TIP_TIME', 'GAME_STATE', 'SORT_TS',
-        'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
+        'HOME_TEAM', 'AWAY_TEAM', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
         'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
         'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
         'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB',
@@ -524,7 +602,7 @@ def generate_projections():
         'INJURY_NOTES'
     ]]
     output.to_csv(out_path, index=False)
-    print(f"Odds-complete projections saved for {len(output)} games.")
+    print(f"Complete odds & clean injuries saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
