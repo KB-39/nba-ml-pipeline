@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 05, 2026** &nbsp;|&nbsp; **Updated:** 1:45 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 05, 2026** &nbsp;|&nbsp; **Updated:** 3:49 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -20,15 +20,15 @@
 
 ### ⚡ Today's Top Edges
 - ⭐ **Best Spread:** DET +5.5 (-109) • +2.2 pts ⭐
-- 💎 **Best Total:** BOS/DET OVER 206.5 (-110) • +10.8 pts 💎
-- 💰 **Best Moneyline Value:** MEM (+160) (+23.1% EV)
+- 💎 **Best Total:** BOS/DET OVER 206.5 (-108) • +10.8 pts 💎
+- 💰 **Best Moneyline Value:** MEM (+142) (+23.7% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **BOS @ DET** *(6:30 PM CT)* | 🛡️ **DET +5.5** (-109) • `+2.2` ⭐ | 🔺 **OVER 206.5** (-110) • `+10.8` 💎 | BOS (-218) • 60% |
-| **MEM @ POR** *(9:00 PM CT)* | 🛡️ **MEM +4.5** (-108) • `+8.2` 💎 | — | 🐶 **MEM (+160)** • `+23% EV` ⭐ |
+| **BOS @ DET** *(6:30 PM CT)* | 🛡️ **DET +5.5** (-109) • `+2.2` ⭐ | 🔺 **OVER 206.5** (-108) • `+10.8` 💎 | BOS (-205) • 60% |
+| **MEM @ POR** *(9:00 PM CT)* | 🛡️ **MEM +3.5** (-104) • `+8.3` 💎 | 🔻 **UNDER 223.5** (-112) • `-2.5` 🟡 | 🐶 **MEM (+142)** • `+24% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -49,7 +49,7 @@
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
 | **BOS @ DET** | DET: C. Cunningham (-4.6) |
-| **MEM @ POR** | POR: D. Lillard (-3.4), R. Williams (-1.4) |
+| **MEM @ POR** | POR: D. Lillard (-3.4), J. Holiday (-2.7) |
 
 </details>
 
@@ -58,7 +58,7 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BOS @ DET** | 110.3 - 107.0 | 217.3 | 206.5 | **Over +10.8** | Away +3.3 | BOS -5.5 | `BOS -218 / DET +181` | 39.6% |
-| **MEM @ POR** | 112.6 - 108.9 | 221.5 | 223.5 | **Under -2.0** | Away +3.7 | POR -4.5 | `MEM +160 / POR -192` | 38.4% |
+| **BOS @ DET** | 110.3 - 107.0 | 217.3 | 206.5 | **Over +10.8** | Away +3.3 | BOS -5.5 | `BOS -205 / DET +171` | 39.6% |
+| **MEM @ POR** | 112.9 - 108.1 | 221.0 | 223.5 | **Under -2.5** | Away +4.8 | POR -3.5 | `MEM +142 / POR -170` | 35.0% |
 
 </details>
