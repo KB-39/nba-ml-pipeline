@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 04, 2026** &nbsp;|&nbsp; **Updated:** 10:05 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 05, 2026** &nbsp;|&nbsp; **Updated:** 1:45 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -10,37 +10,36 @@
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
 | ⭐ **Sweet Spot Spreads (2.0–5.9)** | **25W – 18L (0P)** | **58.1%** | **+5.20u** | **+11.0%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **62W – 44L (0P)** | **58.5%** | **+13.60u** | **+11.7%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **63W – 44L (0P)** | **58.9%** | **+14.60u** | **+12.4%** |
 | 🔺 **Dedicated Totals (Since Nov 30)** | **11W – 11L (0P)** | **50.0%** | **-1.10u** | **-4.5%** |
 | 🐶 **+EV Moneylines (Real Odds)** | **1W – 0L (0P)** | **100.0%** | **+1.00u** | **+90.9%** |
 
-*(Audited: 166 games • Outright Winners: 89W–77L [53.6%] • Spread Error: 10.96 pts)*
+*(Audited: 167 games • Outright Winners: 90W–77L [53.9%] • Spread Error: 10.93 pts)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** DAL +8.5 (-108) • +4.2 pts ⭐
-- 💎 **Best Total:** No high-edge totals right now
-- 💰 **Best Moneyline Value:** No positive-EV moneyline mismatches
+- ⭐ **Best Spread:** DET +5.5 (-109) • +2.2 pts ⭐
+- 💎 **Best Total:** BOS/DET OVER 206.5 (-110) • +10.8 pts 💎
+- 💰 **Best Moneyline Value:** MEM (+160) (+23.1% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **SAS @ DAL** *(🔴 LIVE)* | 🛡️ **DAL +8.5** (-108) • `+4.2` ⭐ | — | 👑 SAS (-327) • 64% |
-| **PHI @ ATL** *(🏁 FINAL)* | 🛡️ **ATL +1.5** (-115) • `+3.9` ⭐ | — | 👑 **ATL (-103)** • `+7% EV` ⭐ |
+| **BOS @ DET** *(6:30 PM CT)* | 🛡️ **DET +5.5** (-109) • `+2.2` ⭐ | 🔺 **OVER 206.5** (-110) • `+10.8` 💎 | BOS (-218) • 60% |
+| **MEM @ POR** *(9:00 PM CT)* | 🛡️ **MEM +4.5** (-108) • `+8.2` 💎 | — | 🐶 **MEM (+160)** • `+23% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
 ---
 
-### 📅 Previous Slate Results (2026-12-03)
+### 📅 Previous Slate Results (2026-12-04)
 
 | Matchup | Final Score | Spread | Total | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **WAS @ MIA** | WAS 121 – MIA 125 | ✅ WAS +10.5 | ❌ UNDER 231.5 | ✅ MIA |
-| **CLE @ CHI** | CLE 116 – CHI 104 | — | ✅ UNDER 235.5 | ✅ CLE |
-| **UTA @ POR** | UTA 109 – POR 118 | ✅ UTA +10.5 | ❌ UNDER 225.5 | ✅ POR |
+| **PHI @ ATL** | PHI 98 – ATL 107 | ✅ ATL +1.5 | — | ✅ ATL |
+| **SAS @ DAL** | SAS 129 – DAL 122 | ✅ DAL +8.5 | — | ✅ SAS |
 
 ---
 
@@ -49,8 +48,8 @@
 
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
-| **SAS @ DAL** | DAL: C. Martin (-1.4) |
-| **PHI @ ATL** | PHI: J. Brown (-3.5), D. Wade (-1.1) ; ATL: L. Dort (-1.7) |
+| **BOS @ DET** | DET: C. Cunningham (-4.6) |
+| **MEM @ POR** | POR: D. Lillard (-3.4), R. Williams (-1.4) |
 
 </details>
 
@@ -59,7 +58,7 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SAS @ DAL** | 114.4 - 110.1 | 224.5 | 224.5 | **0.0** | Away +4.3 | SAS -8.5 | `SAS -327 / DAL +263` | 36.5% |
-| **PHI @ ATL** | 111.0 - 113.4 | 224.4 | 225.5 | **Under -1.1** | Home +2.4 | PHI -1.5 | `PHI -115 / ATL -103` | 57.6% |
+| **BOS @ DET** | 110.3 - 107.0 | 217.3 | 206.5 | **Over +10.8** | Away +3.3 | BOS -5.5 | `BOS -218 / DET +181` | 39.6% |
+| **MEM @ POR** | 112.6 - 108.9 | 221.5 | 223.5 | **Under -2.0** | Away +3.7 | POR -4.5 | `MEM +160 / POR -192` | 38.4% |
 
 </details>
