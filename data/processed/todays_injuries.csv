@@ -1,4 +1,5 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,DESCRIPTION
+ATL,Luguentz Dort,OUT,1.7,dort (shoulder) won't return to friday's game against the 76ers.
 ATL,Asa Newell,BAKED IN,0.0,"newell underwent surgery tuesday for a plantar plate tear in his left great toe,"
 ATL,CJ McCollum,BAKED IN,0.0,"mccollum (calf) will miss at least four weeks, per brad rowland of the locked on"
 ATL,Mouhamed Gueye,BAKED IN,0.0,gueye (foot) is ready to begin on-court activities and will be re-evaluated in f
@@ -12,7 +13,8 @@ CHI,Caleb Wilson,BAKED IN,0.0,"wilson (hand) is expected to miss four to six wee
 CLE,Norchad Omier,OUT,0.9,"omier has agreed to a two-way contract with the timberwolves, michael scotto of "
 CLE,Nae'Qwan Tomlin,BAKED IN,0.0,"tomlin was recently re-evaluated, with imaging revealing no significant improvem"
 CLE,Evan Mobley,BAKED IN,0.0,mobley (toe) has been cleared for full basketball activities and is expected to 
-DAL,Tobi Lawal,BAKED IN,0.0,lawal (groin) is questionable for friday's game against san antonio.
+DAL,Marcus Sasser,OUT,0.9,sasser (leg) won't play friday against the spurs.
+DAL,Caleb Martin,OUT,1.4,martin (ankle) has been ruled out for friday's game against the spurs.
 DAL,Tarik Biberovic,BAKED IN,0.0,biberovic (heel) will remain on the inactive list for wednesday's game against t
 DAL,Dereck Lively II,BAKED IN,0.0,lively (foot) has been ruled out for monday's game against boston.
 DAL,Sergio de Larrea,BAKED IN,0.0,de larrea (knee) is out for friday's game against the suns.
@@ -58,9 +60,9 @@ PHI,Jaylen Brown,OUT,3.5,brown (hamstring) is out for friday's game against atla
 PHI,Ariel Hukporti,BAKED IN,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Dejounte Murray,BAKED IN,0.0,"the pelicans traded murray (ankle), a second-round pick and a second-round pick "
 PHX,Mark Williams,BAKED IN,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Robert Williams III,OUT,1.4,williams (illness) has been ruled out for thursday's game against the jazz.
-POR,Yang Hansen,OUT,0.6,hansen (ankle) is listed as out for thursday's game versus utah.
-POR,Damian Lillard,OUT,3.4,lillard (calf) is listed as out for thursday's game against utah.
+POR,Yang Hansen,OUT,0.6,hansen (ankle) is out for saturday's game against the grizzlies.
+POR,Robert Williams III,OUT,1.4,williams (illness) is listed as questionable for saturday's game against the gri
+POR,Damian Lillard,OUT,3.4,lillard (calf) has been ruled out for saturday's game against memphis.
 POR,Vit Krejci,BAKED IN,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 POR,Shaedon Sharpe,BAKED IN,0.0,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
 SAS,Tobias Harris,BAKED IN,0.0,harris was assigned to the g league's austin spurs and recalled thursday.
