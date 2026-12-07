@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 07, 2026** &nbsp;|&nbsp; **Updated:** 11:08 AM CT &nbsp;|&nbsp; **Slate:** 4 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 07, 2026** &nbsp;|&nbsp; **Updated:** 5:34 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -19,18 +19,18 @@
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** NOP +2.5 (-103) • +5.1 pts ⭐
-- 💎 **Best Total:** CHA/TOR OVER 208.5 (-110) • +14.0 pts 💎
-- 💰 **Best Moneyline Value:** NOP (+130) (+14.7% EV)
+- ⭐ **Best Spread:** NOP +2.5 (-105) • +4.0 pts ⭐
+- 💎 **Best Total:** CHA/TOR OVER 207.5 (-106) • +15.0 pts 💎
+- 💰 **Best Moneyline Value:** NOP (+125) (+10.4% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **CHA @ TOR** *(6:30 PM CT)* | 🛡️ **CHA +6.5** (-116) • `+3.2` ⭐ | 🔺 **OVER 208.5** (-110) • `+14.0` 💎 | TOR (-237) • 60% |
-| **GSW @ NOP** *(7:00 PM CT)* | 🛡️ **NOP +2.5** (-103) • `+5.1` ⭐ | 🔻 **UNDER 232.5** (-108) • `-11.9` 💎 | 🐶 **NOP (+130)** • `+15% EV` ⭐ |
-| **MIA @ IND** *(6:00 PM CT)* | 🛡️ **MIA +1.5** (-105) • `+3.3` ⭐ | 🔻 **UNDER 235.5** (-108) • `-9.1` 💎 | 🐶 **MIA (+105)** • `+7% EV` ⭐ |
-| **BKN @ CHI** *(7:00 PM CT)* | — | 🔻 **UNDER 228.5** (-108) • `-4.6` 🔥 | CHI (-161) • 60% |
+| **CHA @ TOR** *(6:30 PM CT)* | 🛡️ **CHA +6.5** (-119) • `+3.2` ⭐ | 🔺 **OVER 207.5** (-106) • `+15.0` 💎 | TOR (-237) • 60% |
+| **GSW @ NOP** *(7:00 PM CT)* | 🛡️ **NOP +2.5** (-105) • `+4.0` ⭐ | 🔻 **UNDER 234.5** (-105) • `-14.4` 💎 | 🐶 **NOP (+125)** • `+10% EV` ⭐ |
+| **MIA @ IND** *(6:00 PM CT)* | — | 🔻 **UNDER 233.5** (-110) • `-9.9` 💎 | 👑 IND (-170) • 64% |
+| **BKN @ CHI** *(7:00 PM CT)* | — | 🔻 **UNDER 227.5** (-114) • `-3.6` 🟡 | 👑 **CHI (-125)** • `+4% EV` |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -57,7 +57,7 @@
 | :--- | :--- |
 | **CHA @ TOR** | No Fresh Lineup Impacts |
 | **GSW @ NOP** | No Fresh Lineup Impacts |
-| **MIA @ IND** | IND: Q. Jackson (-1.8) |
+| **MIA @ IND** | MIA: G. Antetokounmpo (-5.1) ; IND: Q. Jackson (-1.8) |
 | **BKN @ CHI** | BKN: M. Wagner (-1.7) |
 
 </details>
@@ -67,9 +67,9 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **CHA @ TOR** | 109.6 - 112.9 | 222.5 | 208.5 | **Over +14.0** | Home +3.3 | TOR -6.5 | `CHA +196 / TOR -237` | 60.4% |
-| **GSW @ NOP** | 109.0 - 111.6 | 220.6 | 232.5 | **Under -11.9** | Home +2.6 | GSW -2.5 | `GSW -155 / NOP +130` | 58.2% |
-| **MIA @ IND** | 114.1 - 112.3 | 226.4 | 235.5 | **Under -9.1** | Away +1.8 | IND -1.5 | `MIA +105 / IND -125` | 44.3% |
-| **BKN @ CHI** | 110.4 - 113.5 | 223.9 | 228.5 | **Under -4.6** | Home +3.1 | CHI -3.5 | `BKN +136 / CHI -161` | 59.8% |
+| **CHA @ TOR** | 109.6 - 112.9 | 222.5 | 207.5 | **Over +15.0** | Home +3.3 | TOR -6.5 | `CHA +196 / TOR -237` | 60.4% |
+| **GSW @ NOP** | 109.3 - 110.8 | 220.1 | 234.5 | **Under -14.4** | Home +1.5 | GSW -2.5 | `GSW -148 / NOP +125` | 54.8% |
+| **MIA @ IND** | 109.5 - 114.1 | 223.6 | 233.5 | **Under -9.9** | Home +4.6 | IND -4.5 | `MIA +143 / IND -170` | 64.4% |
+| **BKN @ CHI** | 110.4 - 113.5 | 223.9 | 227.5 | **Under -3.6** | Home +3.1 | CHI -1.5 | `BKN +106 / CHI -125` | 59.8% |
 
 </details>
