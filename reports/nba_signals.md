@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 08, 2026** &nbsp;|&nbsp; **Updated:** 3:48 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 08, 2026** &nbsp;|&nbsp; **Updated:** 4:24 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -19,16 +19,16 @@
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** ATL +5.5 (-115) • +5.3 pts ⭐
-- 💎 **Best Total:** SAS/MEM OVER 219.5 (-108) • +6.5 pts 🔥
-- 💰 **Best Moneyline Value:** MEM (+283) (+23.3% EV)
+- ⭐ **Best Spread:** ATL +5.5 (-113) • +5.3 pts ⭐
+- 💎 **Best Total:** SAS/MEM OVER 217.5 (-109) • +6.1 pts 🔥
+- 💰 **Best Moneyline Value:** ATL (+165) (+11.7% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **SAS @ MEM** *(8:30 PM CT)* | 🛡️ **MEM +8.5** (-112) • `+8.3` 💎 | 🔺 **OVER 219.5** (-108) • `+6.5` 🔥 | 🐶 **MEM (+283)** • `+23% EV` ⭐ |
-| **BOS @ ATL** *(6:00 PM CT)* | 🛡️ **ATL +5.5** (-115) • `+5.3` ⭐ | 🔺 **OVER 216.5** (-105) • `+5.1` 🔥 | 🐶 **ATL (+171)** • `+12% EV` ⭐ |
+| **SAS @ MEM** *(8:30 PM CT)* | 🛡️ **MEM +9.5** (-110) • `+7.1` 💎 | 🔺 **OVER 217.5** (-109) • `+6.1` 🔥 | SAS (-395) • 58% |
+| **BOS @ ATL** *(6:00 PM CT)* | 🛡️ **ATL +5.5** (-113) • `+5.3` ⭐ | 🔺 **OVER 217.5** (-107) • `+4.1` 🟡 | 🐶 **ATL (+165)** • `+12% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -50,7 +50,7 @@
 
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
-| **SAS @ MEM** | No Fresh Lineup Impacts |
+| **SAS @ MEM** | SAS: L. Kornet (-1.0) ; MEM: T. Jerome (-3.3) |
 | **BOS @ ATL** | ATL: L. Dort (-1.6) |
 
 </details>
@@ -60,7 +60,7 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SAS @ MEM** | 113.1 - 112.9 | 226.0 | 219.5 | **Over +6.5** | Away +0.2 | SAS -8.5 | `SAS -354 / MEM +283` | 49.4% |
-| **BOS @ ATL** | 110.9 - 110.7 | 221.6 | 216.5 | **Over +5.1** | Away +0.2 | BOS -5.5 | `BOS -205 / ATL +171` | 49.4% |
+| **SAS @ MEM** | 113.0 - 110.6 | 223.6 | 217.5 | **Over +6.1** | Away +2.4 | SAS -9.5 | `SAS -395 / MEM +312` | 42.4% |
+| **BOS @ ATL** | 110.9 - 110.7 | 221.6 | 217.5 | **Over +4.1** | Away +0.2 | BOS -5.5 | `BOS -198 / ATL +165` | 49.4% |
 
 </details>
