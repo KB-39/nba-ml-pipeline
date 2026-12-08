@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 08, 2026** &nbsp;|&nbsp; **Updated:** 2:02 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 08, 2026** &nbsp;|&nbsp; **Updated:** 3:48 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -28,7 +28,7 @@
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **SAS @ MEM** *(8:30 PM CT)* | 🛡️ **MEM +8.5** (-112) • `+8.3` 💎 | 🔺 **OVER 219.5** (-108) • `+6.5` 🔥 | 🐶 **MEM (+283)** • `+23% EV` ⭐ |
-| **BOS @ ATL** *(6:00 PM CT)* | 🛡️ **ATL +5.5** (-115) • `+5.3` ⭐ | 🔺 **OVER 216.5** (-108) • `+5.1` 🔥 | 🐶 **ATL (+165)** • `+12% EV` ⭐ |
+| **BOS @ ATL** *(6:00 PM CT)* | 🛡️ **ATL +5.5** (-115) • `+5.3` ⭐ | 🔺 **OVER 216.5** (-105) • `+5.1` 🔥 | 🐶 **ATL (+171)** • `+12% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -61,6 +61,6 @@
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **SAS @ MEM** | 113.1 - 112.9 | 226.0 | 219.5 | **Over +6.5** | Away +0.2 | SAS -8.5 | `SAS -354 / MEM +283` | 49.4% |
-| **BOS @ ATL** | 110.9 - 110.7 | 221.6 | 216.5 | **Over +5.1** | Away +0.2 | BOS -5.5 | `BOS -197 / ATL +165` | 49.4% |
+| **BOS @ ATL** | 110.9 - 110.7 | 221.6 | 216.5 | **Over +5.1** | Away +0.2 | BOS -5.5 | `BOS -205 / ATL +171` | 49.4% |
 
 </details>
