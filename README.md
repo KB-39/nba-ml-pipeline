@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 08, 2026** &nbsp;|&nbsp; **Updated:** 6:36 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 09, 2026** &nbsp;|&nbsp; **Updated:** 1:30 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **29W – 21L (0P)** | **58.0%** | **+5.88u** | **+10.7%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **71W – 47L (0P)** | **60.2%** | **+19.28u** | **+14.9%** |
-| 🔺 **Dedicated Totals (Since Nov 30)** | **18W – 15L (0P)** | **54.5%** | **+1.63u** | **+4.5%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **3W – 2L (0P)** | **60.0%** | **+3.20u** | **+58.2%** |
+| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **29W – 22L (0P)** | **56.9%** | **+4.75u** | **+8.5%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **71W – 49L (0P)** | **59.2%** | **+17.10u** | **+13.0%** |
+| 🔺 **Dedicated Totals (Since Nov 30)** | **18W – 17L (0P)** | **51.4%** | **-0.51u** | **-1.3%** |
+| 🐶 **+EV Moneylines (Real Odds)** | **3W – 3L (0P)** | **50.0%** | **+2.20u** | **+33.3%** |
 
-*(Audited: 180 games • Outright Winners: 100W–80L [55.6%] • Spread Error: 10.89 pts)*
+*(Audited: 182 games • Outright Winners: 102W–80L [56.0%] • Spread Error: 10.93 pts)*
 
 ---
 
@@ -34,14 +34,12 @@
 
 ---
 
-### 📅 Previous Slate Results (2026-12-07)
+### 📅 Previous Slate Results (2026-12-08)
 
 | Matchup | Final Score | Spread | Total | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **MIA @ IND** | MIA 110 – IND 138 | — | ❌ UNDER 233.5 | ✅ IND |
-| **CHA @ TOR** | CHA 111 – TOR 117 | ✅ CHA +6.5 | ✅ OVER 207.5 | ✅ TOR |
-| **BKN @ CHI** | BKN 118 – CHI 91 | — | ✅ UNDER 227.5 | ❌ CHI |
-| **GSW @ NOP** | GSW 120 – NOP 119 | ✅ NOP +2.5 | ❌ UNDER 234.5 | ❌ NOP |
+| **BOS @ ATL** | BOS 111 – ATL 97 | ❌ ATL +5.5 | ❌ OVER 217.5 | ✅ BOS |
+| **SAS @ MEM** | SAS 109 – MEM 91 | ❌ MEM +9.5 | ❌ OVER 217.5 | ✅ SAS |
 
 ---
 
