@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 11, 2026** &nbsp;|&nbsp; **Updated:** 5:55 AM CT &nbsp;|&nbsp; **Slate:** 1 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 11, 2026** &nbsp;|&nbsp; **Updated:** 3:32 PM CT &nbsp;|&nbsp; **Slate:** 1 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -19,15 +19,15 @@
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** BOS +2.5 (-115) • +4.9 pts ⭐
-- 💎 **Best Total:** SAS/BOS OVER 213.5 (-110) • +13.1 pts 💎
-- 💰 **Best Moneyline Value:** BOS (+114) (+10.9% EV)
+- ⭐ **Best Spread:** BOS +2.5 (-113) • +4.9 pts ⭐
+- 💎 **Best Total:** SAS/BOS OVER 213.5 (-108) • +13.1 pts 💎
+- 💰 **Best Moneyline Value:** BOS (+110) (+10.0% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **SAS @ BOS** *(7:00 PM CT)* | 🛡️ **BOS +2.5** (-115) • `+4.9` ⭐ | 🔺 **OVER 213.5** (-110) • `+13.1` 💎 | 🐶 **BOS (+114)** • `+11% EV` ⭐ |
+| **SAS @ BOS** *(7:00 PM CT)* | 🛡️ **BOS +2.5** (-113) • `+4.9` ⭐ | 🔺 **OVER 213.5** (-108) • `+13.1` 💎 | 🐶 **BOS (+110)** • `+10% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -67,6 +67,6 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SAS @ BOS** | 112.1 - 114.5 | 226.6 | 213.5 | **Over +13.1** | Home +2.4 | SAS -2.5 | `SAS -135 / BOS +114` | 57.6% |
+| **SAS @ BOS** | 112.1 - 114.5 | 226.6 | 213.5 | **Over +13.1** | Home +2.4 | SAS -2.5 | `SAS -130 / BOS +110` | 57.6% |
 
 </details>
