@@ -22,22 +22,23 @@ GSW,Jimmy Butler III,BAKED IN,0.0,butler (knee) has been gradually increasing th
 GSW,Kristaps Porzingis,BAKED IN,0.0,porzingis announced on his social media that he's stepping away from basketball.
 IND,Quenton Jackson,OUT,1.8,"jackson (foot) is expected to miss 10-to-12 weeks, per dustin dopirak of the ind"
 IND,Ben Sheppard,BAKED IN,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
-LAC,Yanic Konan Niederhauser,OUT,0.6,"niederhauser (toe) has been ruled out for thursday's game against the rockets, t"
+LAC,Yanic Konan Niederhauser,BAKED IN,0.0,"niederhauser (toe) has been ruled out for thursday's game against the rockets, t"
 LAC,Bradley Beal,BAKED IN,0.0,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
 LAC,Jordan Miller,BAKED IN,0.0,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
 MEM,Ty Jerome,OUT,3.3,"jerome will miss at least three weeks due to a moderate right hamstring strain, "
-MEM,Jerami Grant,BAKED IN,0.0,grant (calf) has been ruled out for tuesday's game against the spurs.
 MEM,Cameron Boozer,BAKED IN,0.0,"boozer (ankle) will be re-evaluated in four weeks, brett siegel of clutchpoints."
 MEM,GG Jackson,BAKED IN,0.0,jackson underwent a procedure wednesday to repair a broken fifth metatarsal in h
 MEM,Richie Saunders,BAKED IN,0.0,"saunders signed a two-way contract with the grizzlies on saturday, shams charani"
+MIL,Kyle Kuzma,OUT,2.3,kuzma (adductor) is out for saturday's game at memphis.
 MIL,Myles Turner,OUT,1.8,the bucks announced monday that turner sustained a sprained right mcl sprain acc
-MIN,Jaylen Clark,BAKED IN,0.0,clark (hamstring) is out for thursday's game in sacramento.
-MIN,LaMelo Ball,BAKED IN,0.0,ball (ankle) will remain on the inactive list for thursday's game in sacramento.
+MIN,Jaylen Clark,BAKED IN,0.0,clark (hamstring) is listed as questionable for saturday's game against the suns
+MIN,LaMelo Ball,BAKED IN,0.0,"ball (ankle) has been cleared for full-contact, 5-on-5 work, but he will remain "
 MIN,Donte DiVincenzo,BAKED IN,0.0,divincenzo (achilles) was recalled from the g league's iowa wolves by minnesota 
 MIN,Anthony Edwards,BAKED IN,0.0,edwards underwent a successful arthroscopic procedure on his right knee thursday
 NOP,Karlo Matkovic,BAKED IN,0.0,matkovic (achilles) has been ruled out for thursday's game against the nets.
 NOP,Bennedict Mathurin,OUT,0.9,mathurin (foot) is out for thursday's game against the nets.
-NYK,Jordan Clarkson,OUT,0.8,clarkson (foot) has been ruled out for thursday's game against charlotte.
+NYK,Miles McBride,OUT,1.1,"mcbride (groin) is out for saturday's game against miami, stefan bondy of the ne"
+NYK,Jordan Clarkson,OUT,0.8,"clarkson (foot) is out for saturday's game against miami, stefan bondy of the ne"
 OKC,Jaylin Williams,BAKED IN,0.0,williams (back) has been ruled out for thursday's game against the suns.
 OKC,Jalen Williams,BAKED IN,0.0,"williams (ankle) has been ruled out for monday's game against the pacers, accord"
 OKC,Thomas Sorber,BAKED IN,0.0,sorber underwent an arthroscopic knee procedure tuesday to address inflammation 
@@ -47,13 +48,15 @@ ORL,Izaiyah Nelson,BAKED IN,0.0,nelson recently underwent a second surgery on hi
 ORL,Noah Penda,BAKED IN,0.0,penda (hamstring) has been ruled out for sunday's game at cleveland.
 ORL,Jonathan Isaac,BAKED IN,0.0,isaac (knee) has been ruled out for sunday's game against the cavaliers.
 ORL,Paolo Banchero,BAKED IN,0.0,"banchero (ankle) is ""progressing well"" in his recovery and has done some on-cour"
-PHI,Dean Wade,BAKED IN,0.0,"wade (hamstring/illness) completed an on-court workout thursday, noah levick of "
-PHI,Jaylen Brown,BAKED IN,0.0,"brown (hamstring) has been ruled out for thursday's game against the pistons, de"
+PHI,Dean Wade,BAKED IN,0.0,"wade (hamstring/illness) won't play in saturday's game against the magic, kyle n"
+PHI,Jaylen Brown,BAKED IN,0.0,"brown (hamstring) won't play saturday against the magic, kyle neubeck of allphly"
 PHI,Ariel Hukporti,BAKED IN,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHX,Mark Williams,BAKED IN,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Damian Lillard,BAKED IN,0.0,lillard (calf) is out for thursday's game against dallas.
+POR,Jrue Holiday,OUT,2.7,holiday (shoulder) won't play in saturday's game against the hawks.
+POR,Damian Lillard,BAKED IN,0.0,lillard (calf) is doubtful for saturday's game against the hawks.
 POR,Vit Krejci,BAKED IN,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 POR,Shaedon Sharpe,BAKED IN,0.0,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
+SAS,De'Aaron Fox,OUT,2.5,fox won't return to friday's nba cup game against the celtics due to a right ham
 SAS,Luke Kornet,OUT,1.0,kornet (personal) has been ruled out for friday's nba cup championship game agai
 SAS,Tobias Harris,BAKED IN,0.0,harris (calf) has been ruled out for friday's game against boston.
 SAS,Keldon Johnson,OUT,1.7,"johnson will miss at least a few weeks due to a right hamstring strain, shams ch"
@@ -62,7 +65,7 @@ SAC,Zach LaVine,BAKED IN,0.0,lavine (knee) remains sidelined for at least two mo
 SAC,Ben Simmons,BAKED IN,0.0,simmons underwent successful surgery tuesday to repair a torn right achilles ten
 TOR,Kawhi Leonard,BAKED IN,0.0,"leonard (knee) was recalled from the g league's raptors 905 on thursday, vivek j"
 TOR,Trayce Jackson-Davis,OUT,0.7,"jackson-davis (ankle) will miss at least two weeks, blake murphy of sportsnet.ca"
-UTA,Svi Mykhailiuk,OUT,1.5,mykhailiuk (calf) has been ruled out for thursday's game against the lakers.
+UTA,Svi Mykhailiuk,BAKED IN,0.0,mykhailiuk (calf) is listed as questionable for saturday's game against the nugg
 UTA,Jaren Jackson Jr.,BAKED IN,0.0,"jackson (knee) is now participating in portions of practice, according to ben an"
 UTA,Josh Green,OUT,0.9,"green's sprained right ankle is scheduled for re-evaluation in roughly 10 days, "
 WAS,Tristan Vukcevic,BAKED IN,0.0,vukcevic (hip) has been ruled out for thursday's game at miami.
