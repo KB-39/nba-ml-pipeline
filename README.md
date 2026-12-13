@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 11:34 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 3:55 AM CT &nbsp;|&nbsp; **Slate:** 6 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -27,11 +27,11 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **BOS @ BKN** *(2:00 PM CT)* | 🛡️ **BKN +8.5** (-110) • `+4.7` ⭐ | 🔺 **OVER 212.5** (-105) • `+11.1` 💎 | BOS (-324) • 62% |
+| **BOS @ BKN** *(2:00 PM CT)* | 🛡️ **BKN +8.5** (-115) • `+4.7` ⭐ | 🔺 **OVER 212.5** (-105) • `+11.1` 💎 | BOS (-310) • 62% |
 | **LAC @ SAS** *(6:00 PM CT)* | 🛡️ **LAC +6.5** (-105) • `+7.9` 💎 | — | 🐶 **LAC (+196)** • `+21% EV` ⭐ |
-| **TOR @ OKC** *(2:30 PM CT)* | 🛡️ **TOR +4.5** (-110) • `+5.4` ⭐ | 🔺 **OVER 223.5** (-108) • `+5.8` 🔥 | 🐶 **TOR (+154)** • `+14% EV` ⭐ |
-| **NOP @ SAC** *(8:00 PM CT)* | 🛡️ **SAC +4.5** (-115) • `+5.2` ⭐ | 🔻 **UNDER 230.5** (-113) • `-3.0` 🟡 | 🐶 **SAC (+140)** • `+10% EV` ⭐ |
-| **DET @ IND** *(4:00 PM CT)* | — | 🔺 **OVER 218.5** (-105) • `+3.1` 🟡 | IND (-114) • 53% |
+| **TOR @ OKC** *(2:30 PM CT)* | 🛡️ **TOR +4.5** (-110) • `+5.4` ⭐ | 🔺 **OVER 222.5** (-110) • `+6.8` 🔥 | 🐶 **TOR (+160)** • `+14% EV` ⭐ |
+| **NOP @ SAC** *(8:00 PM CT)* | 🛡️ **SAC +4.5** (-115) • `+5.2` ⭐ | 🔻 **UNDER 231.5** (-110) • `-4.0` 🟡 | 🐶 **SAC (+140)** • `+10% EV` ⭐ |
+| **DET @ IND** *(4:00 PM CT)* | — | 🔺 **OVER 218.5** (-110) • `+3.1` 🟡 | IND (-114) • 53% |
 | **HOU @ CHI** *(5:00 PM CT)* | — | — | 👑 HOU (-448) • 78% |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
@@ -72,10 +72,10 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BOS @ BKN** | 113.7 - 109.9 | 223.6 | 212.5 | **Over +11.1** | Away +3.8 | BOS -8.5 | `BOS -324 / BKN +261` | 38.1% |
+| **BOS @ BKN** | 113.7 - 109.9 | 223.6 | 212.5 | **Over +11.1** | Away +3.8 | BOS -8.5 | `BOS -310 / BKN +251` | 38.1% |
 | **LAC @ SAS** | 111.6 - 110.2 | 221.8 | 221.5 | **Over +0.3** | Away +1.4 | SAS -6.5 | `LAC +196 / SAS -237` | 45.5% |
-| **TOR @ OKC** | 115.1 - 114.2 | 229.3 | 223.5 | **Over +5.8** | Away +0.9 | OKC -4.5 | `TOR +154 / OKC -184` | 47.1% |
-| **NOP @ SAC** | 113.4 - 114.1 | 227.5 | 230.5 | **Under -3.0** | Home +0.7 | NOP -4.5 | `NOP -166 / SAC +140` | 52.2% |
+| **TOR @ OKC** | 115.1 - 114.2 | 229.3 | 222.5 | **Over +6.8** | Away +0.9 | OKC -4.5 | `TOR +160 / OKC -191` | 47.1% |
+| **NOP @ SAC** | 113.4 - 114.1 | 227.5 | 231.5 | **Under -4.0** | Home +0.7 | NOP -4.5 | `NOP -166 / SAC +140` | 52.2% |
 | **DET @ IND** | 110.4 - 111.2 | 221.6 | 218.5 | **Over +3.1** | Home +0.8 | IND -1.5 | `DET -104 / IND -114` | 52.6% |
 | **HOU @ CHI** | 119.0 - 109.3 | 228.3 | 226.5 | **Over +1.8** | Away +9.7 | HOU -10.5 | `HOU -448 / CHI +348` | 21.9% |
 
