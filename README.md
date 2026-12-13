@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 11:04 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 11:34 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -11,10 +11,10 @@
 | :--- | :---: | :---: | :---: | :---: |
 | ⭐ **Sweet Spot Spreads (2.0–5.9)** | **34W – 28L (0P)** | **54.8%** | **+3.18u** | **+4.7%** |
 | 🛡️ **All Spreads ATS (Unbroken)** | **79W – 55L (0P)** | **59.0%** | **+18.53u** | **+12.6%** |
-| 🔺 **Dedicated Totals (Since Nov 30)** | **28W – 25L (0P)** | **52.8%** | **+0.61u** | **+1.0%** |
+| 🔺 **Dedicated Totals (Since Nov 30)** | **28W – 26L (0P)** | **51.9%** | **-0.49u** | **-0.8%** |
 | 🐶 **+EV Moneylines (Real Odds)** | **9W – 5L (0P)** | **64.3%** | **+8.41u** | **+54.6%** |
 
-*(Audited: 203 games • Outright Winners: 114W–89L [56.2%] • Spread Error: 11.25 pts)*
+*(Audited: 204 games • Outright Winners: 114W–90L [55.9%] • Spread Error: 11.23 pts)*
 
 ---
 
@@ -49,6 +49,7 @@
 | **NYK @ MIA** | NYK 98 – MIA 104 | — | — | ✅ MIA |
 | **MIN @ PHX** | MIN 131 – PHX 119 | — | ✅ OVER 215.5 | ✅ MIN |
 | **DEN @ UTA** | DEN 137 – UTA 123 | ❌ UTA +5.5 | ❌ UNDER 236.5 | ❌ UTA |
+| **ATL @ POR** | ATL 121 – POR 114 | — | ❌ UNDER 228.5 | ❌ POR |
 
 ---
 
