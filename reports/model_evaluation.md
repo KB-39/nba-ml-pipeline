@@ -2,7 +2,7 @@
 
 **Out-of-Sample Training:** 2024-25 (1021 real games)
 **Out-of-Sample Holdout:** 2025-26 (1032 real games)
-**Production Fit Total:** 2391 real NBA games through yesterday
+**Production Fit Total:** 2398 real NBA games through yesterday
 
 ### Dedicated Game Totals (RMSE)
 - **Naive Baseline:** 15.06 points
@@ -12,4 +12,4 @@
 - **Naive Baseline:** 13.53 points
 - **Spread Model:** 13.00 points
 
-*Learned Alphas -> Spread Home: 303.9, Away: 1.4 | Dedicated Total: 316.2*
+*Learned Alphas -> Spread Home: 303.9, Away: 1.0 | Dedicated Total: 316.2*

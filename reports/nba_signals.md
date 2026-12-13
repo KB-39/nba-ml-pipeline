@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 12, 2026** &nbsp;|&nbsp; **Updated:** 6:11 AM CT &nbsp;|&nbsp; **Slate:** 8 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 11:04 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -9,42 +9,46 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **32W – 26L (0P)** | **55.2%** | **+3.31u** | **+5.2%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **77W – 53L (0P)** | **59.2%** | **+18.66u** | **+13.0%** |
-| 🔺 **Dedicated Totals (Since Nov 30)** | **25W – 23L (0P)** | **52.1%** | **-0.13u** | **-0.2%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **7W – 4L (0P)** | **63.6%** | **+6.92u** | **+57.2%** |
+| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **34W – 28L (0P)** | **54.8%** | **+3.18u** | **+4.7%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **79W – 55L (0P)** | **59.0%** | **+18.53u** | **+12.6%** |
+| 🔺 **Dedicated Totals (Since Nov 30)** | **28W – 25L (0P)** | **52.8%** | **+0.61u** | **+1.0%** |
+| 🐶 **+EV Moneylines (Real Odds)** | **9W – 5L (0P)** | **64.3%** | **+8.41u** | **+54.6%** |
 
-*(Audited: 196 games • Outright Winners: 110W–86L [56.1%] • Spread Error: 11.18 pts)*
+*(Audited: 203 games • Outright Winners: 114W–89L [56.2%] • Spread Error: 11.25 pts)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** UTA +5.5 (-110) • +5.6 pts ⭐
-- 💎 **Best Total:** MIN/PHX OVER 215.5 (-110) • +9.8 pts 💎
-- 💰 **Best Moneyline Value:** UTA (+180) (+14.6% EV)
+- ⭐ **Best Spread:** TOR +4.5 (-110) • +5.4 pts ⭐
+- 💎 **Best Total:** BOS/BKN OVER 212.5 (-105) • +11.1 pts 💎
+- 💰 **Best Moneyline Value:** LAC (+196) (+20.7% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **MIN @ PHX** *(8:00 PM CT)* | — | 🔺 **OVER 215.5** (-110) • `+9.8` 💎 | MIN (-125) • 51% |
-| **ATL @ POR** *(9:00 PM CT)* | — | 🔻 **UNDER 228.5** (-110) • `-8.8` 💎 | POR (-117) • 52% |
-| **GSW @ CLE** *(7:00 PM CT)* | 🛡️ **GSW +2.5** (-102) • `+3.2` ⭐ | 🔻 **UNDER 232.5** (-106) • `-8.6` 💎 | 🐶 **GSW (+124)** • `+8% EV` ⭐ |
-| **ORL @ PHI** *(6:30 PM CT)* | 🛡️ **ORL +2.5** (-102) • `+2.3` ⭐ | 🔺 **OVER 214.5** (-113) • `+6.7` 🔥 | 🐶 **ORL (+125)** • `+5% EV` |
-| **MIL @ MEM** *(4:00 PM CT)* | 🛡️ **MIL +8.5** (-103) • `+4.2` ⭐ | 🔻 **UNDER 226.5** (-112) • `-6.0` 🔥 | 👑 MEM (-386) • 64% |
-| **DEN @ UTA** *(8:30 PM CT)* | 🛡️ **UTA +5.5** (-110) • `+5.6` ⭐ | 🔻 **UNDER 236.5** (-114) • `-5.8` 🔥 | 🐶 **UTA (+180)** • `+15% EV` ⭐ |
-| **NYK @ MIA** *(7:30 PM CT)* | — | — | MIA (-136) • 60% |
-| **CHA @ WAS** *(6:00 PM CT)* | — | — | WAS (-117) • 54% |
+| **BOS @ BKN** *(2:00 PM CT)* | 🛡️ **BKN +8.5** (-110) • `+4.7` ⭐ | 🔺 **OVER 212.5** (-105) • `+11.1` 💎 | BOS (-324) • 62% |
+| **LAC @ SAS** *(6:00 PM CT)* | 🛡️ **LAC +6.5** (-105) • `+7.9` 💎 | — | 🐶 **LAC (+196)** • `+21% EV` ⭐ |
+| **TOR @ OKC** *(2:30 PM CT)* | 🛡️ **TOR +4.5** (-110) • `+5.4` ⭐ | 🔺 **OVER 223.5** (-108) • `+5.8` 🔥 | 🐶 **TOR (+154)** • `+14% EV` ⭐ |
+| **NOP @ SAC** *(8:00 PM CT)* | 🛡️ **SAC +4.5** (-115) • `+5.2` ⭐ | 🔻 **UNDER 230.5** (-113) • `-3.0` 🟡 | 🐶 **SAC (+140)** • `+10% EV` ⭐ |
+| **DET @ IND** *(4:00 PM CT)* | — | 🔺 **OVER 218.5** (-105) • `+3.1` 🟡 | IND (-114) • 53% |
+| **HOU @ CHI** *(5:00 PM CT)* | — | — | 👑 HOU (-448) • 78% |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
 ---
 
-### 📅 Previous Slate Results (2026-12-11)
+### 📅 Previous Slate Results (2026-12-12)
 
 | Matchup | Final Score | Spread | Total | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **SAS @ BOS** | SAS 84 – BOS 94 | ✅ BOS +2.5 | ❌ OVER 213.5 | ✅ BOS |
+| **MIL @ MEM** | MIL 103 – MEM 136 | ❌ MIL +8.5 | ❌ UNDER 226.5 | ✅ MEM |
+| **CHA @ WAS** | CHA 96 – WAS 90 | — | — | ❌ WAS |
+| **ORL @ PHI** | ORL 118 – PHI 100 | ✅ ORL +2.5 | ✅ OVER 214.5 | ❌ PHI |
+| **GSW @ CLE** | GSW 116 – CLE 106 | ✅ GSW +2.5 | ✅ UNDER 232.5 | ✅ GSW |
+| **NYK @ MIA** | NYK 98 – MIA 104 | — | — | ✅ MIA |
+| **MIN @ PHX** | MIN 131 – PHX 119 | — | ✅ OVER 215.5 | ✅ MIN |
+| **DEN @ UTA** | DEN 137 – UTA 123 | ❌ UTA +5.5 | ❌ UNDER 236.5 | ❌ UTA |
 
 ---
 
@@ -53,14 +57,12 @@
 
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
-| **MIN @ PHX** | No Fresh Lineup Impacts |
-| **ATL @ POR** | ATL: L. Dort (-1.6) ; POR: J. Holiday (-2.7) |
-| **GSW @ CLE** | CLE: N. Omier (-1.0) |
-| **ORL @ PHI** | No Fresh Lineup Impacts |
-| **MIL @ MEM** | MIL: K. Kuzma (-2.3), M. Turner (-1.8) ; MEM: T. Jerome (-3.3) |
-| **DEN @ UTA** | No Fresh Lineup Impacts |
-| **NYK @ MIA** | NYK: M. McBride (-1.1) |
-| **CHA @ WAS** | No Fresh Lineup Impacts |
+| **BOS @ BKN** | No Fresh Lineup Impacts |
+| **LAC @ SAS** | SAS: D. Fox (-2.5), K. Johnson (-1.7) |
+| **TOR @ OKC** | No Fresh Lineup Impacts |
+| **NOP @ SAC** | No Fresh Lineup Impacts |
+| **DET @ IND** | DET: P. Reed (-2.0), J. Green (-1.1) ; IND: Q. Jackson (-1.8) |
+| **HOU @ CHI** | CHI: N. Powell (-3.0) |
 
 </details>
 
@@ -69,13 +71,11 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MIN @ PHX** | 112.8 - 112.5 | 225.3 | 215.5 | **Over +9.8** | Away +0.3 | MIN -1.5 | `MIN -125 / PHX +105` | 49.0% |
-| **ATL @ POR** | 109.6 - 110.1 | 219.7 | 228.5 | **Under -8.8** | Home +0.5 | POR -1.5 | `ATL -101 / POR -117` | 51.6% |
-| **GSW @ CLE** | 112.3 - 111.6 | 223.9 | 232.5 | **Under -8.6** | Away +0.7 | CLE -2.5 | `GSW +124 / CLE -147` | 47.8% |
-| **ORL @ PHI** | 110.5 - 110.7 | 221.2 | 214.5 | **Over +6.7** | Home +0.2 | PHI -2.5 | `ORL +125 / PHI -148` | 50.6% |
-| **MIL @ MEM** | 108.1 - 112.4 | 220.5 | 226.5 | **Under -6.0** | Home +4.3 | MEM -8.5 | `MIL +306 / MEM -386` | 63.5% |
-| **DEN @ UTA** | 115.3 - 115.4 | 230.7 | 236.5 | **Under -5.8** | Home +0.1 | DEN -5.5 | `DEN -217 / UTA +180` | 50.3% |
-| **NYK @ MIA** | 111.3 - 114.6 | 225.9 | 223.5 | **Over +2.4** | Home +3.3 | MIA -2.5 | `NYK +115 / MIA -136` | 60.4% |
-| **CHA @ WAS** | 109.4 - 110.8 | 220.2 | 218.5 | **Over +1.7** | Home +1.4 | WAS -1.5 | `CHA -101 / WAS -117` | 54.5% |
+| **BOS @ BKN** | 113.7 - 109.9 | 223.6 | 212.5 | **Over +11.1** | Away +3.8 | BOS -8.5 | `BOS -324 / BKN +261` | 38.1% |
+| **LAC @ SAS** | 111.6 - 110.2 | 221.8 | 221.5 | **Over +0.3** | Away +1.4 | SAS -6.5 | `LAC +196 / SAS -237` | 45.5% |
+| **TOR @ OKC** | 115.1 - 114.2 | 229.3 | 223.5 | **Over +5.8** | Away +0.9 | OKC -4.5 | `TOR +154 / OKC -184` | 47.1% |
+| **NOP @ SAC** | 113.4 - 114.1 | 227.5 | 230.5 | **Under -3.0** | Home +0.7 | NOP -4.5 | `NOP -166 / SAC +140` | 52.2% |
+| **DET @ IND** | 110.4 - 111.2 | 221.6 | 218.5 | **Over +3.1** | Home +0.8 | IND -1.5 | `DET -104 / IND -114` | 52.6% |
+| **HOU @ CHI** | 119.0 - 109.3 | 228.3 | 226.5 | **Over +1.8** | Away +9.7 | HOU -10.5 | `HOU -448 / CHI +348` | 21.9% |
 
 </details>
