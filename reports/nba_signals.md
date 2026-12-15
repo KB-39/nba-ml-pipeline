@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 11:13 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 5:17 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -10,17 +10,17 @@
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
 | ⭐ **Sweet Spot Spreads (2.0–5.9)** | **39W – 33L (0P)** | **54.2%** | **+2.43u** | **+3.1%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **86W – 61L (0P)** | **58.5%** | **+18.66u** | **+11.5%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **86W – 62L (0P)** | **58.1%** | **+17.51u** | **+10.8%** |
 | 🔺 **Dedicated Totals (Since Nov 30)** | **37W – 31L (0P)** | **54.4%** | **+2.98u** | **+4.0%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **11W – 11L (0P)** | **50.0%** | **+4.16u** | **+17.2%** |
+| 🐶 **+EV Moneylines (Real Odds)** | **11W – 12L (0P)** | **47.8%** | **+3.16u** | **+12.5%** |
 
-*(Audited: 220 games • Outright Winners: 120W–100L [54.5%] • Spread Error: 11.26 pts)*
+*(Audited: 221 games • Outright Winners: 120W–101L [54.3%] • Spread Error: 11.25 pts)*
 
 ---
 
 ### ⚡ Today's Top Edges
 - ⭐ **Best Spread:** CLE +4.5 (-105) • +7.5 pts 💎
-- 💎 **Best Total:** DEN/POR UNDER 231.5 (-108) • -6.3 pts 🔥
+- 💎 **Best Total:** DEN/POR UNDER 231.5 (-105) • -6.3 pts 🔥
 - 💰 **Best Moneyline Value:** CLE (+162) (+21.3% EV)
 
 ### 🎯 Today's Action Board
@@ -28,7 +28,7 @@
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **SAS @ CLE** *(7:00 PM CT)* | 🛡️ **CLE +4.5** (-105) • `+7.5` 💎 | — | 🐶 **CLE (+162)** • `+21% EV` ⭐ |
-| **DEN @ POR** *(10:00 PM CT)* | — | 🔻 **UNDER 231.5** (-108) • `-6.3` 🔥 | 👑 **DEN (-121)** • `+4% EV` |
+| **DEN @ POR** *(10:00 PM CT)* | — | 🔻 **UNDER 231.5** (-105) • `-6.3` 🔥 | 👑 **DEN (-121)** • `+4% EV` |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -48,6 +48,7 @@
 | **NYK @ HOU** | NYK 113 – HOU 107 | ✅ NYK +3.5 | ✅ OVER 213.5 | ❌ HOU |
 | **ATL @ PHX** | ATL 106 – PHX 124 | ✅ PHX -1.5 | ❌ UNDER 222.5 | ✅ PHX |
 | **MIN @ UTA** | MIN 119 – UTA 115 | ✅ UTA +5.5 | ✅ OVER 228.5 | ❌ UTA |
+| **NOP @ LAL** | NOP 103 – LAL 111 | ❌ NOP +7.5 | — | ❌ NOP |
 
 ---
 
