@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 5:17 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 8:34 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -20,15 +20,15 @@
 
 ### ⚡ Today's Top Edges
 - ⭐ **Best Spread:** CLE +4.5 (-105) • +7.5 pts 💎
-- 💎 **Best Total:** DEN/POR UNDER 231.5 (-105) • -6.3 pts 🔥
+- 💎 **Best Total:** DEN/POR UNDER 233.5 (-115) • -8.3 pts 💎
 - 💰 **Best Moneyline Value:** CLE (+162) (+21.3% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
+| **DEN @ POR** *(10:00 PM CT)* | — | 🔻 **UNDER 233.5** (-115) • `-8.3` 💎 | DEN (-124) • 59% |
 | **SAS @ CLE** *(7:00 PM CT)* | 🛡️ **CLE +4.5** (-105) • `+7.5` 💎 | — | 🐶 **CLE (+162)** • `+21% EV` ⭐ |
-| **DEN @ POR** *(10:00 PM CT)* | — | 🔻 **UNDER 231.5** (-105) • `-6.3` 🔥 | 👑 **DEN (-121)** • `+4% EV` |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -57,8 +57,8 @@
 
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
-| **SAS @ CLE** | SAS: D. Fox (-1.9), K. Johnson (-1.3) |
 | **DEN @ POR** | POR: J. Holiday (-2.1), D. Lillard (-1.4) |
+| **SAS @ CLE** | SAS: D. Fox (-1.9), K. Johnson (-1.3) |
 
 </details>
 
@@ -67,7 +67,7 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SAS @ CLE** | 110.3 - 113.3 | 223.6 | 225.5 | **Under -1.9** | Home +3.0 | SAS -4.5 | `SAS -194 / CLE +162` | 59.5% |
-| **DEN @ POR** | 114.0 - 111.2 | 225.2 | 231.5 | **Under -6.3** | Away +2.8 | DEN -1.5 | `DEN -121 / POR +102` | 41.1% |
+| **DEN @ POR** | 114.0 - 111.2 | 225.2 | 233.5 | **Under -8.3** | Away +2.8 | DEN -1.5 | `DEN -124 / POR +105` | 41.1% |
+| **SAS @ CLE** | 110.3 - 113.3 | 223.6 | 224.5 | **Under -0.9** | Home +3.0 | SAS -4.5 | `SAS -194 / CLE +162` | 59.5% |
 
 </details>
