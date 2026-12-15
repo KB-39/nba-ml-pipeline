@@ -205,7 +205,7 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
                         'UNDER_ODDS': under_odds
                     }
                     games.append(g_dict)
-                    if pd.isna(home_ml) or pd.isna(away_ml):
+                    if game_state == 'pre' and (pd.isna(home_ml) or pd.isna(away_ml)):
                         needs_pickcenter.append(len(games) - 1)
                         
             if needs_pickcenter:
@@ -235,6 +235,12 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
     return pd.DataFrame(games)
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
+    """
+    v3.0 Precision Ratings:
+    - 25% Season + 45% Last 10G + 30% Last 5G weighting for active roster accuracy
+    - Schedule density (GAMES_7D)
+    - Strict SOS pre-game adjustments
+    """
     today = pd.to_datetime(today_str)
     df = history_df.copy()
     df['GAME_ID'] = df['GAME_ID'].astype(str)
@@ -249,15 +255,18 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     league_eff = curr_26['ORtg'].mean() if not curr_26.empty else df['ORtg'].mean()
     league_pace = curr_26['PACE'].mean() if not curr_26.empty else df['PACE'].mean()
     
-    daily_eff = df.groupby('GAME_DATE')['ORtg'].mean().reset_index().sort_values('GAME_DATE')
+    df_chrono = df.sort_values(by=['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+    daily_eff = df_chrono.groupby('GAME_DATE')['ORtg'].mean().reset_index().sort_values('GAME_DATE')
     daily_eff['LEAGUE_EFF'] = daily_eff['ORtg'].expanding().mean().shift(1).fillna(114.0)
     df = pd.merge(df, daily_eff[['GAME_DATE', 'LEAGUE_EFF']], on='GAME_DATE', how='left')
     
+    # Pass 1: Pre-game raw trailing ratings (25% Season + 45% 10G + 30% 5G)
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
     for col in ['ORtg', 'DRtg']:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
-        r_10g = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(window=config.ROLLING_WINDOW_SIZE, min_periods=1).mean().shift(1))
-        df[f'{col}_TRAIL'] = 0.60 * s_avg + 0.40 * r_10g
+        r_10 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
+        r_5 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
+        df[f'{col}_TRAIL'] = 0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5
         
     opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_TRAIL', 'DRtg_TRAIL']].copy().rename(columns={
         'TEAM_ID': 'OPP_ID_CHECK',
@@ -274,26 +283,32 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     for team_abb, grp in df.groupby('TEAM_ABBREVIATION'):
         grp = grp.sort_values('GAME_DATE', ascending=False)
         curr_grp = grp[grp['SEASON'] == '2026-27']
-        sample = curr_grp if len(curr_grp) >= 3 else grp.head(35)
-        last_10 = sample.head(config.ROLLING_WINDOW_SIZE)
+        sample = curr_grp if len(curr_grp) >= 5 else grp.head(35)
+        last_10 = sample.head(10)
         last_5 = sample.head(5)
         
         last_game_date = grp.iloc[0]['GAME_DATE']
         days_rest = min(max((today - last_game_date).days - 1, 0), 7)
         is_b2b = 1 if days_rest == 0 else 0
         
+        days_ago = (today - grp['GAME_DATE']).dt.days
+        games_7d = float(((days_ago >= 1) & (days_ago <= 7)).sum())
+        
         team_ratings[team_abb] = {
-            'ADJ_ORtg_10G': 0.60 * sample['ADJ_ORtg'].mean() + 0.40 * last_10['ADJ_ORtg'].mean(),
-            'ADJ_DRtg_10G': 0.60 * sample['ADJ_DRtg'].mean() + 0.40 * last_10['ADJ_DRtg'].mean(),
-            'eFG_pct_10G': 0.60 * sample['eFG_pct'].mean() + 0.40 * last_10['eFG_pct'].mean(),
-            'PACE_10G': 0.60 * sample['PACE'].mean() + 0.40 * last_10['PACE'].mean(),
+            # Spread Features (25% Season + 45% 10G + 30% 5G)
+            'ADJ_ORtg_REC': 0.25 * sample['ADJ_ORtg'].mean() + 0.45 * last_10['ADJ_ORtg'].mean() + 0.30 * last_5['ADJ_ORtg'].mean(),
+            'ADJ_DRtg_REC': 0.25 * sample['ADJ_DRtg'].mean() + 0.45 * last_10['ADJ_DRtg'].mean() + 0.30 * last_5['ADJ_DRtg'].mean(),
+            'eFG_pct_REC': 0.25 * sample['eFG_pct'].mean() + 0.45 * last_10['eFG_pct'].mean() + 0.30 * last_5['eFG_pct'].mean(),
+            'PACE_REC': 0.25 * sample['PACE'].mean() + 0.45 * last_10['PACE'].mean() + 0.30 * last_5['PACE'].mean(),
             'IS_B2B': is_b2b,
             'DAYS_REST': days_rest,
-            'ORtg_REC': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
-            'DRtg_REC': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
-            'PACE_REC': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
-            'PTS_REC': 0.50 * last_10['PTS'].mean() + 0.50 * last_5['PTS'].mean(),
-            'OPP_PTS_REC': 0.50 * last_10['OPP_PTS'].mean() + 0.50 * last_5['OPP_PTS'].mean(),
+            'GAMES_7D': games_7d,
+            # Totals Features (50% 10G + 50% 5G)
+            'ADJ_ORtg_TOT': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
+            'ADJ_DRtg_TOT': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
+            'PACE_TOT': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
+            'PTS_TOT': 0.50 * last_10['PTS'].mean() + 0.50 * last_5['PTS'].mean(),
+            'OPP_PTS_TOT': 0.50 * last_10['OPP_PTS'].mean() + 0.50 * last_5['OPP_PTS'].mean(),
             'FG3A_RATE_REC': last_10['FG3A_RATE'].mean(),
             'FT_RATE_REC': last_10['FT_RATE'].mean(),
             'TOV_RATE_REC': last_10['TOV_RATE'].mean()
@@ -324,14 +339,14 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
             weight = weights[fresh_idx] if fresh_idx < len(weights) else 0.30
             total_deduction += (impact * weight)
             fresh_idx += 1
-            if impact >= 1.0:
+            if impact >= 0.8:
                 display_notes.append(f"{short_name} (-{impact:.1f})")
     
     final_deduction = min(round(total_deduction, 1), 8.5)
     return final_deduction, ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting Projections Engine (Calibrated +EV Moneyline Filter)...")
+    print("Starting v3.0 Precision Projections Engine (Direct Spread + Orthogonal Totals + Live Freeze Lock)...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -350,44 +365,61 @@ def generate_projections():
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
+    # Pre-Tip Freeze Lock: Load existing today's rows so LIVE/FINAL games keep their exact pre-game picks & injuries!
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
-    existing_lines = {}
+    locked_rows = {}
     if out_path.exists():
         try:
             old_df = pd.read_csv(out_path)
             if not old_df.empty and str(old_df.iloc[0]['GAME_DATE']) == today_str:
                 for _, r in old_df.iterrows():
-                    if pd.notna(r.get('BOOK_TOTAL')):
-                        existing_lines[r['MATCHUP']] = {
-                            'BOOK_TOTAL': r['BOOK_TOTAL'],
-                            'BOOK_SPREAD_STR': r.get('BOOK_SPREAD_STR', 'N/A'),
-                            'BOOK_HOME_SPREAD': r.get('BOOK_HOME_SPREAD', 0.0),
-                            'BOOK_HOME_ML': r.get('BOOK_HOME_ML', np.nan),
-                            'BOOK_AWAY_ML': r.get('BOOK_AWAY_ML', np.nan),
-                            'HOME_SP_ODDS': r.get('HOME_SP_ODDS', -110.0),
-                            'AWAY_SP_ODDS': r.get('AWAY_SP_ODDS', -110.0),
-                            'OVER_ODDS': r.get('OVER_ODDS', -110.0),
-                            'UNDER_ODDS': r.get('UNDER_ODDS', -110.0)
-                        }
+                    locked_rows[r['MATCHUP']] = r.to_dict()
         except Exception:
             pass
 
-    with open(config.MODELS_DIR / 'model_home.pkl', 'rb') as f:
-        model_home = pickle.load(f)
-    with open(config.MODELS_DIR / 'model_away.pkl', 'rb') as f:
-        model_away = pickle.load(f)
+    with open(config.MODELS_DIR / 'model_spread.pkl', 'rb') as f:
+        model_spread = pickle.load(f)
     with open(config.MODELS_DIR / 'model_total.pkl', 'rb') as f:
         model_total = pickle.load(f)
         
-    matchups = []
+    spread_cols = [
+        'HOME_ADJ_ORtg_REC', 'HOME_ADJ_DRtg_REC', 'HOME_eFG_pct_REC', 'HOME_PACE_REC',
+        'HOME_IS_B2B', 'HOME_DAYS_REST', 'HOME_GAMES_7D',
+        'AWAY_ADJ_ORtg_REC', 'AWAY_ADJ_DRtg_REC', 'AWAY_eFG_pct_REC', 'AWAY_PACE_REC',
+        'AWAY_IS_B2B', 'AWAY_DAYS_REST', 'AWAY_GAMES_7D',
+        'NET_ADJ_EDGE', 'EFG_DIFF', 'REST_DIFF', 'B2B_DIFF', 'FATIGUE_DIFF',
+        'SPREAD_INTERACTION_RAW'
+    ]
+    total_cols = [
+        'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT', 'HOME_PTS_TOT', 'HOME_OPP_PTS_TOT',
+        'HOME_FG3A_RATE_REC', 'HOME_FT_RATE_REC', 'HOME_TOV_RATE_REC',
+        'HOME_IS_B2B', 'HOME_DAYS_REST', 'HOME_GAMES_7D',
+        'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT', 'AWAY_PTS_TOT', 'AWAY_OPP_PTS_TOT',
+        'AWAY_FG3A_RATE_REC', 'AWAY_FT_RATE_REC', 'AWAY_TOV_RATE_REC',
+        'AWAY_IS_B2B', 'AWAY_DAYS_REST', 'AWAY_GAMES_7D',
+        'EXP_PACE_TOT', 'TOT_EFF_PACE_PROJ'
+    ]
+    
+    final_rows = []
+    pre_game_batch = []
+    
     for _, game in todays_games.iterrows():
         home_abb = game['HOME_TEAM']
         away_abb = game['AWAY_TEAM']
         matchup_str = f"{away_abb} @ {home_abb}"
         
-        home_feats = team_ratings.get(home_abb)
-        away_feats = team_ratings.get(away_abb)
-        if not home_feats or not away_feats:
+        # If game has already started/finished AND we have a locked pre-game row, preserve it!
+        if game['GAME_STATE'] in ['in', 'post'] and matchup_str in locked_rows:
+            frozen = locked_rows[matchup_str].copy()
+            frozen['TIP_TIME'] = game['TIP_TIME']
+            frozen['GAME_STATE'] = game['GAME_STATE']
+            frozen['SORT_TS'] = game['SORT_TS']
+            final_rows.append(frozen)
+            continue
+            
+        h = team_ratings.get(home_abb)
+        a = team_ratings.get(away_abb)
+        if not h or not a:
             continue
             
         b_tot = game['BOOK_TOTAL']
@@ -400,30 +432,27 @@ def generate_projections():
         ov_o = game.get('OVER_ODDS', -110.0)
         un_o = game.get('UNDER_ODDS', -110.0)
         
-        if matchup_str in existing_lines:
-            if pd.isna(b_tot):
-                b_tot = existing_lines[matchup_str]['BOOK_TOTAL']
-                b_spd_str = existing_lines[matchup_str]['BOOK_SPREAD_STR']
-                b_spd_val = existing_lines[matchup_str]['BOOK_HOME_SPREAD']
-                h_sp_o = existing_lines[matchup_str].get('HOME_SP_ODDS', -110.0)
-                a_sp_o = existing_lines[matchup_str].get('AWAY_SP_ODDS', -110.0)
-                ov_o = existing_lines[matchup_str].get('OVER_ODDS', -110.0)
-                un_o = existing_lines[matchup_str].get('UNDER_ODDS', -110.0)
-            if pd.isna(h_ml):
-                h_ml = existing_lines[matchup_str].get('BOOK_HOME_ML', np.nan)
-                a_ml = existing_lines[matchup_str].get('BOOK_AWAY_ML', np.nan)
-            
-        exp_pace = (home_feats['PACE_10G'] * away_feats['PACE_10G']) / league_pace
-        home_off_edge = home_feats['ADJ_ORtg_10G'] - away_feats['ADJ_DRtg_10G']
-        away_off_edge = away_feats['ADJ_ORtg_10G'] - home_feats['ADJ_DRtg_10G']
-        home_proj_raw = (exp_pace / 100.0) * (league_eff + home_off_edge)
-        away_proj_raw = (exp_pace / 100.0) * (league_eff + away_off_edge)
+        if matchup_str in locked_rows:
+            prev = locked_rows[matchup_str]
+            if pd.isna(b_tot) and pd.notna(prev.get('BOOK_TOTAL')):
+                b_tot = prev['BOOK_TOTAL']
+                b_spd_str = prev.get('BOOK_SPREAD_STR', 'N/A')
+                b_spd_val = prev.get('BOOK_HOME_SPREAD', 0.0)
+                h_sp_o = prev.get('HOME_SP_ODDS', -110.0)
+                a_sp_o = prev.get('AWAY_SP_ODDS', -110.0)
+                ov_o = prev.get('OVER_ODDS', -110.0)
+                un_o = prev.get('UNDER_ODDS', -110.0)
+            if pd.isna(h_ml) and pd.notna(prev.get('BOOK_HOME_ML')):
+                h_ml = prev.get('BOOK_HOME_ML', np.nan)
+                a_ml = prev.get('BOOK_AWAY_ML', np.nan)
+                
+        exp_pace_sp = (h['PACE_REC'] * a['PACE_REC']) / league_pace
+        h_raw = (exp_pace_sp / 100.0) * (league_eff + (h['ADJ_ORtg_REC'] - a['ADJ_DRtg_REC']))
+        a_raw = (exp_pace_sp / 100.0) * (league_eff + (a['ADJ_ORtg_REC'] - h['ADJ_DRtg_REC']))
         
-        exp_pace_rec = (home_feats['PACE_REC'] * away_feats['PACE_REC']) / league_pace
-        h_eff_rec = league_eff + (home_feats['ORtg_REC'] - league_eff) + (away_feats['DRtg_REC'] - league_eff)
-        a_eff_rec = league_eff + (away_feats['ORtg_REC'] - league_eff) + (home_feats['DRtg_REC'] - league_eff)
-        tot_eff_pace_proj = (exp_pace_rec / 100.0) * (h_eff_rec + a_eff_rec)
-        comb_pts_rec = (home_feats['PTS_REC'] + home_feats['OPP_PTS_REC'] + away_feats['PTS_REC'] + away_feats['OPP_PTS_REC']) / 2.0
+        exp_pace_tot = (h['PACE_TOT'] * a['PACE_TOT']) / league_pace
+        h_eff_tot = league_eff + (h['ADJ_ORtg_TOT'] - league_eff) + (a['ADJ_DRtg_TOT'] - league_eff)
+        a_eff_tot = league_eff + (a['ADJ_ORtg_TOT'] - league_eff) + (h['ADJ_DRtg_TOT'] - league_eff)
         
         m = {
             'GAME_DATE': today_str,
@@ -443,155 +472,99 @@ def generate_projections():
             'AWAY_SP_ODDS': a_sp_o,
             'OVER_ODDS': ov_o,
             'UNDER_ODDS': un_o,
-            'EXP_PACE': exp_pace,
-            'HOME_PROJ_RAW': home_proj_raw,
-            'AWAY_PROJ_RAW': away_proj_raw,
-            'EXP_PACE_REC': exp_pace_rec,
-            'TOT_EFF_PACE_PROJ': tot_eff_pace_proj,
-            'COMB_PTS_REC': comb_pts_rec,
-            'COMB_FG3A_RATE': home_feats['FG3A_RATE_REC'] + away_feats['FG3A_RATE_REC'],
-            'COMB_FT_RATE': home_feats['FT_RATE_REC'] + away_feats['FT_RATE_REC'],
-            'COMB_TOV_RATE': home_feats['TOV_RATE_REC'] + away_feats['TOV_RATE_REC'],
-            'TOTAL_B2B_COUNT': home_feats['IS_B2B'] + away_feats['IS_B2B']
+            'NET_ADJ_EDGE': (h['ADJ_ORtg_REC'] - h['ADJ_DRtg_REC']) - (a['ADJ_ORtg_REC'] - a['ADJ_DRtg_REC']),
+            'EFG_DIFF': h['eFG_pct_REC'] - a['eFG_pct_REC'],
+            'REST_DIFF': h['DAYS_REST'] - a['DAYS_REST'],
+            'B2B_DIFF': h['IS_B2B'] - a['IS_B2B'],
+            'FATIGUE_DIFF': h['GAMES_7D'] - a['GAMES_7D'],
+            'SPREAD_INTERACTION_RAW': h_raw - a_raw,
+            'EXP_PACE_TOT': exp_pace_tot,
+            'TOT_EFF_PACE_PROJ': (exp_pace_tot / 100.0) * (h_eff_tot + a_eff_tot)
         }
-        for k, v in home_feats.items():
+        for k, v in h.items():
             m[f"HOME_{k}"] = v
-        for k, v in away_feats.items():
+        for k, v in a.items():
             m[f"AWAY_{k}"] = v
-        matchups.append(m)
+        pre_game_batch.append(m)
         
-    if not matchups:
+    if pre_game_batch:
+        pred_df = pd.DataFrame(pre_game_batch)
+        raw_spreads = model_spread.predict(pred_df[spread_cols])
+        raw_totals = model_total.predict(pred_df[total_cols])
+        
+        for i, row in pred_df.iterrows():
+            home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
+            away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
+            
+            # 1.25x Spread Injury Shift (1.00 offense loss + 0.25 opponent defensive spillover)
+            adj_spread = raw_spreads[i] - (1.25 * home_deduction) + (1.25 * away_deduction)
+            
+            b_sp = row['BOOK_HOME_SPREAD']
+            if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
+                raw_edge = adj_spread - b_sp
+                if abs(raw_edge) > 9.0:
+                    shrunk_edge = np.sign(raw_edge) * (9.0 + 0.35 * (abs(raw_edge) - 9.0))
+                    final_spread = b_sp + shrunk_edge
+                else:
+                    final_spread = adj_spread
+            else:
+                final_spread = adj_spread
+                
+            proj_tot = raw_totals[i] - 0.55 * (home_deduction + away_deduction)
+            sym_home = round((proj_tot + final_spread) / 2.0, 1)
+            sym_away = round((proj_tot - final_spread) / 2.0, 1)
+            final_sp = round(sym_home - sym_away, 1)
+            final_tot = round(sym_home + sym_away, 1)
+            
+            tot_edge = round(final_tot - float(row['BOOK_TOTAL']), 1) if pd.notna(row['BOOK_TOTAL']) else np.nan
+            sp_edge = round(final_sp - float(b_sp), 1) if (pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']) else np.nan
+            
+            h_prob = round(norm.cdf(final_sp / NBA_SPREAD_SD) * 100, 1)
+            a_prob = round(100.0 - h_prob, 1)
+            
+            h_ml = row.get('BOOK_HOME_ML')
+            a_ml = row.get('BOOK_AWAY_ML')
+            if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
+                h_imp = american_to_implied_prob(h_ml)
+                a_imp = american_to_implied_prob(a_ml)
+                h_e, a_e = h_prob - h_imp, a_prob - a_imp
+                h_str, a_str = f"{h_ml:+.0f}", f"{a_ml:+.0f}"
+                ml_str = f"{row['AWAY_TEAM']} {a_str} / {row['HOME_TEAM']} {h_str}"
+                if h_e >= 4.0 and h_prob >= 48.0:
+                    ml_pick, ml_edge = f"{row['HOME_TEAM']} ({h_str})", round(h_e, 1)
+                elif a_e >= 4.0 and a_prob >= 48.0:
+                    ml_pick, ml_edge = f"{row['AWAY_TEAM']} ({a_str})", round(a_e, 1)
+                else:
+                    ml_pick, ml_edge = "Pass", round(max(h_e, a_e), 1)
+            else:
+                ml_str, ml_pick, ml_edge = "N/A", "N/A", np.nan
+                
+            summary_parts = []
+            if away_notes: summary_parts.append(f"{row['AWAY_TEAM']}: {away_notes}")
+            if home_notes: summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
+            inj_summary = " ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts"
+            
+            final_rows.append({
+                'GAME_DATE': row['GAME_DATE'], 'GAME_ID': row['GAME_ID'], 'MATCHUP': row['MATCHUP'],
+                'TIP_TIME': row['TIP_TIME'], 'GAME_STATE': row['GAME_STATE'], 'SORT_TS': row['SORT_TS'],
+                'HOME_TEAM': row['HOME_TEAM'], 'AWAY_TEAM': row['AWAY_TEAM'],
+                'PROJ_AWAY_PTS': sym_away, 'PROJ_HOME_PTS': sym_home,
+                'PROJ_TOTAL': final_tot, 'BOOK_TOTAL': row['BOOK_TOTAL'], 'TOTAL_EDGE': tot_edge,
+                'PROJ_SPREAD': final_sp, 'BOOK_SPREAD_STR': row['BOOK_SPREAD_STR'], 'SPREAD_EDGE': sp_edge,
+                'BOOK_HOME_SPREAD': b_sp, 'AWAY_WIN_PROB': a_prob, 'HOME_WIN_PROB': h_prob,
+                'BOOK_HOME_ML': h_ml, 'BOOK_AWAY_ML': a_ml, 'BOOK_ML_STR': ml_str,
+                'ML_VALUE_PICK': ml_pick, 'ML_EDGE': ml_edge,
+                'HOME_SP_ODDS': row['HOME_SP_ODDS'], 'AWAY_SP_ODDS': row['AWAY_SP_ODDS'],
+                'OVER_ODDS': row['OVER_ODDS'], 'UNDER_ODDS': row['UNDER_ODDS'],
+                'INJURY_NOTES': inj_summary
+            })
+            
+    if not final_rows:
         return
         
-    pred_df = pd.DataFrame(matchups)
-    spread_cols = [
-        'HOME_ADJ_ORtg_10G', 'HOME_ADJ_DRtg_10G', 'HOME_eFG_pct_10G', 'HOME_PACE_10G',
-        'HOME_IS_B2B', 'HOME_DAYS_REST',
-        'AWAY_ADJ_ORtg_10G', 'AWAY_ADJ_DRtg_10G', 'AWAY_eFG_pct_10G', 'AWAY_PACE_10G',
-        'AWAY_IS_B2B', 'AWAY_DAYS_REST',
-        'EXP_PACE', 'HOME_PROJ_RAW', 'AWAY_PROJ_RAW'
-    ]
-    total_cols = [
-        'HOME_ORtg_REC', 'HOME_DRtg_REC', 'HOME_PACE_REC', 'HOME_PTS_REC', 'HOME_OPP_PTS_REC',
-        'HOME_FG3A_RATE_REC', 'HOME_FT_RATE_REC', 'HOME_TOV_RATE_REC',
-        'AWAY_ORtg_REC', 'AWAY_DRtg_REC', 'AWAY_PACE_REC', 'AWAY_PTS_REC', 'AWAY_OPP_PTS_REC',
-        'AWAY_FG3A_RATE_REC', 'AWAY_FT_RATE_REC', 'AWAY_TOV_RATE_REC',
-        'EXP_PACE_REC', 'TOT_EFF_PACE_PROJ', 'COMB_PTS_REC',
-        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
-        'TOTAL_B2B_COUNT', 'HOME_IS_B2B', 'AWAY_IS_B2B'
-    ]
-    
-    raw_home_pts = model_home.predict(pred_df[spread_cols])
-    raw_away_pts = model_away.predict(pred_df[spread_cols])
-    raw_total_pts = model_total.predict(pred_df[total_cols])
-    
-    final_home_pts, final_away_pts, final_spreads, injury_summaries = [], [], [], []
-    for i, row in pred_df.iterrows():
-        home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
-        away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
-        
-        net_home = raw_home_pts[i] - home_deduction + (away_deduction * 0.25)
-        net_away = raw_away_pts[i] - away_deduction + (home_deduction * 0.25)
-        raw_spread = net_home - net_away
-        
-        b_sp = row['BOOK_HOME_SPREAD']
-        if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
-            raw_edge = raw_spread - b_sp
-            if abs(raw_edge) > 8.0:
-                shrunk_edge = np.sign(raw_edge) * (8.0 + 0.35 * (abs(raw_edge) - 8.0))
-                final_spread = b_sp + shrunk_edge
-            else:
-                final_spread = raw_spread
-        else:
-            final_spread = raw_spread
-            
-        proj_tot = raw_total_pts[i] - 0.55 * (home_deduction + away_deduction)
-        sym_home = round((proj_tot + final_spread) / 2.0, 1)
-        sym_away = round((proj_tot - final_spread) / 2.0, 1)
-        
-        final_home_pts.append(sym_home)
-        final_away_pts.append(sym_away)
-        final_spreads.append(round(sym_home - sym_away, 1))
-        
-        summary_parts = []
-        if away_notes:
-            summary_parts.append(f"{row['AWAY_TEAM']}: {away_notes}")
-        if home_notes:
-            summary_parts.append(f"{row['HOME_TEAM']}: {home_notes}")
-            
-        injury_summaries.append(" ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts")
-        
-    pred_df['PROJ_HOME_PTS'] = final_home_pts
-    pred_df['PROJ_AWAY_PTS'] = final_away_pts
-    pred_df['PROJ_TOTAL'] = (pred_df['PROJ_HOME_PTS'] + pred_df['PROJ_AWAY_PTS']).round(1)
-    pred_df['PROJ_SPREAD'] = final_spreads
-    pred_df['INJURY_NOTES'] = injury_summaries
-    
-    pred_df['TOTAL_EDGE'] = np.where(
-        pred_df['BOOK_TOTAL'].notna(),
-        (pred_df['PROJ_TOTAL'] - pred_df['BOOK_TOTAL']).round(1),
-        np.nan
-    )
-    pred_df['SPREAD_EDGE'] = np.where(
-        pred_df['BOOK_SPREAD_STR'].isin(['N/A', 'nan']),
-        np.nan,
-        (pred_df['PROJ_SPREAD'] - pred_df['BOOK_HOME_SPREAD']).round(1)
-    )
-    
-    pred_df['HOME_WIN_PROB'] = (norm.cdf(pred_df['PROJ_SPREAD'] / NBA_SPREAD_SD) * 100).round(1)
-    pred_df['AWAY_WIN_PROB'] = (100.0 - pred_df['HOME_WIN_PROB']).round(1)
-    
-    ml_picks = []
-    ml_edges = []
-    ml_strings = []
-    for _, r in pred_df.iterrows():
-        h_prob = r['HOME_WIN_PROB']
-        a_prob = r['AWAY_WIN_PROB']
-        h_ml = r.get('BOOK_HOME_ML')
-        a_ml = r.get('BOOK_AWAY_ML')
-        
-        if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
-            h_implied = american_to_implied_prob(h_ml)
-            a_implied = american_to_implied_prob(a_ml)
-            
-            h_edge = h_prob - h_implied
-            a_edge = a_prob - a_implied
-            
-            h_str = f"{h_ml:+.0f}"
-            a_str = f"{a_ml:+.0f}"
-            ml_strings.append(f"{r['AWAY_TEAM']} {a_str} / {r['HOME_TEAM']} {h_str}")
-            
-            # Only tag +EV Moneyline when picked team is a genuine contender (>= 48% win prob) & >= +4.0% EV!
-            if h_edge >= 4.0 and h_prob >= 48.0:
-                ml_picks.append(f"{r['HOME_TEAM']} ({h_str})")
-                ml_edges.append(round(h_edge, 1))
-            elif a_edge >= 4.0 and a_prob >= 48.0:
-                ml_picks.append(f"{r['AWAY_TEAM']} ({a_str})")
-                ml_edges.append(round(a_edge, 1))
-            else:
-                ml_picks.append("Pass")
-                ml_edges.append(round(max(h_edge, a_edge), 1))
-        else:
-            ml_strings.append("N/A")
-            ml_picks.append("N/A")
-            ml_edges.append(np.nan)
-            
-    pred_df['BOOK_ML_STR'] = ml_strings
-    pred_df['ML_VALUE_PICK'] = ml_picks
-    pred_df['ML_EDGE'] = ml_edges
-    
-    output = pred_df[[
-        'GAME_DATE', 'GAME_ID', 'MATCHUP', 'TIP_TIME', 'GAME_STATE', 'SORT_TS',
-        'HOME_TEAM', 'AWAY_TEAM', 'PROJ_AWAY_PTS', 'PROJ_HOME_PTS',
-        'PROJ_TOTAL', 'BOOK_TOTAL', 'TOTAL_EDGE',
-        'PROJ_SPREAD', 'BOOK_SPREAD_STR', 'SPREAD_EDGE',
-        'BOOK_HOME_SPREAD', 'AWAY_WIN_PROB', 'HOME_WIN_PROB',
-        'BOOK_HOME_ML', 'BOOK_AWAY_ML', 'BOOK_ML_STR', 'ML_VALUE_PICK', 'ML_EDGE',
-        'HOME_SP_ODDS', 'AWAY_SP_ODDS', 'OVER_ODDS', 'UNDER_ODDS',
-        'INJURY_NOTES'
-    ]]
+    output = pd.DataFrame(final_rows)
     output.to_csv(out_path, index=False)
-    print(f"Complete odds & clean injuries saved for {len(output)} games.")
+    print(f"v3.0 Precision Projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
