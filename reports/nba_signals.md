@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 10:26 AM CT &nbsp;|&nbsp; **Slate:** 2 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 15, 2026** &nbsp;|&nbsp; **Updated:** 10:35 PM CT &nbsp;|&nbsp; **Slate:** 2 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -10,25 +10,25 @@
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
 | ⭐ **Sweet Spot Spreads (2.0–5.9)** | **39W – 33L (0P)** | **54.2%** | **+2.43u** | **+3.1%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **86W – 62L (0P)** | **58.1%** | **+17.51u** | **+10.8%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **87W – 62L (0P)** | **58.4%** | **+18.51u** | **+11.3%** |
 | 🔺 **Dedicated Totals (Since Nov 30)** | **37W – 31L (0P)** | **54.4%** | **+2.98u** | **+4.0%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **11W – 12L (0P)** | **47.8%** | **+3.16u** | **+12.5%** |
+| 🐶 **+EV Moneylines (Real Odds)** | **11W – 13L (0P)** | **45.8%** | **+2.16u** | **+8.2%** |
 
-*(Audited: 221 games • Outright Winners: 120W–101L [54.3%] • Spread Error: 11.25 pts)*
+*(Audited: 222 games • Outright Winners: 120W–102L [54.1%] • Spread Error: 11.23 pts)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** CLE +4.5 (-105) • +7.5 pts 💎
+- ⭐ **Best Spread:** No high-edge spreads right now
 - 💎 **Best Total:** DEN/POR UNDER 234.5 (-112) • -9.3 pts 💎
-- 💰 **Best Moneyline Value:** CLE (+162) (+21.3% EV)
+- 💰 **Best Moneyline Value:** No positive-EV moneyline mismatches
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **DEN @ POR** *(10:00 PM CT)* | — | 🔻 **UNDER 234.5** (-112) • `-9.3` 💎 | DEN (-129) • 60% |
-| **SAS @ CLE** *(7:00 PM CT)* | 🛡️ **CLE +4.5** (-105) • `+7.5` 💎 | — | 🐶 **CLE (+162)** • `+21% EV` ⭐ |
+| **DEN @ POR** *(🔴 LIVE)* | — | 🔻 **UNDER 234.5** (-112) • `-9.3` 💎 | DEN (-129) • 60% |
+| **SAS @ CLE** *(🏁 FINAL)* | 🛡️ **CLE +4.5** (-105) • `+7.5` 💎 | — | 🐶 **CLE (+162)** • `+21% EV` ⭐ |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
