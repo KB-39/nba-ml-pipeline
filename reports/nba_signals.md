@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 6:08 PM CT &nbsp;|&nbsp; **Slate:** 3 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 7:58 PM CT &nbsp;|&nbsp; **Slate:** 3 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -19,17 +19,17 @@
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** DEN -4.5 (-108) • +3.7 pts ⭐
-- 💎 **Best Total:** ATL/DEN UNDER 234.5 (-110) • -11.1 pts 💎
+- ⭐ **Best Spread:** DEN -3.5 (-116) • +4.7 pts ⭐
+- 💎 **Best Total:** ATL/DEN UNDER 234.5 (-115) • -11.1 pts 💎
 - 💰 **Best Moneyline Value:** IND (+108) (+24.7% EV)
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **ATL @ DEN** *(8:00 PM CT)* | ⚔️ **DEN -4.5** (-108) • `+3.7` ⭐ | 🔻 **UNDER 234.5** (-110) • `-11.1` 💎 | 👑 **DEN (-178)** • `+10% EV` ⭐ |
-| **POR @ IND** *(6:00 PM CT)* | 🛡️ **IND +1.5** (-106) • `+9.1` 💎 | 🔻 **UNDER 227.5** (-112) • `-4.9` 🔥 | 🐶 **IND (+108)** • `+25% EV` ⭐ |
-| **DAL @ PHI** *(6:00 PM CT)* | 🛡️ **DAL +7.5** (-105) • `+3.4` ⭐ | 🔻 **UNDER 226.5** (-113) • `-4.8` 🔥 | 👑 PHI (-308) • 63% |
+| **ATL @ DEN** *(8:00 PM CT)* | ⚔️ **DEN -3.5** (-116) • `+4.7` ⭐ | 🔻 **UNDER 234.5** (-115) • `-11.1` 💎 | 👑 **DEN (-172)** • `+11% EV` ⭐ |
+| **POR @ IND** *(🔴 LIVE)* | 🛡️ **IND +1.5** (-106) • `+9.1` 💎 | 🔻 **UNDER 227.5** (-112) • `-4.9` 🔥 | 🐶 **IND (+108)** • `+25% EV` ⭐ |
+| **DAL @ PHI** *(🔴 LIVE)* | 🛡️ **DAL +7.5** (-105) • `+3.4` ⭐ | 🔻 **UNDER 226.5** (-113) • `-4.8` 🔥 | 👑 PHI (-308) • 63% |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -71,7 +71,7 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ATL @ DEN** | 107.6 - 115.8 | 223.4 | 234.5 | **Under -11.1** | Home +8.2 | DEN -4.5 | `ATL +149 / DEN -178` | 74.4% |
+| **ATL @ DEN** | 107.6 - 115.8 | 223.4 | 234.5 | **Under -11.1** | Home +8.2 | DEN -3.5 | `ATL +145 / DEN -172` | 74.4% |
 | **POR @ IND** | 107.5 - 115.1 | 222.6 | 227.5 | **Under -4.9** | Home +7.6 | POR -1.5 | `POR -127 / IND +108` | 72.8% |
 | **DAL @ PHI** | 108.8 - 112.9 | 221.7 | 226.5 | **Under -4.8** | Home +4.1 | PHI -7.5 | `DAL +250 / PHI -308` | 62.9% |
 
