@@ -8,11 +8,11 @@
 - **Naive Baseline:** 13.71 points
 - **v3.5 Direct Spread Model:** 13.00 points
 
-### Orthogonal Game Totals (RMSE)
+### Asymmetrical Orthogonal Totals (RMSE)
 - **Naive Baseline:** 15.27 points
-- **v3.5 Orthogonal Total Model:** 15.18 points
+- **v3.5 Dedicated Total Model:** 15.17 points
 
 ### Empirical Win Probability Calibration
-- **Out-of-Sample Brier Score:** 0.2282
+- **Out-of-Sample Brier Score:** 0.2286
 
-*Learned Alphas -> Spread: 464.2 | Orthogonal Total: 362.1*
+*Learned Alphas -> Spread: 464.2 | Total: 762.7*
