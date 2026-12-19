@@ -385,6 +385,8 @@ def generate_projections():
         'SPREAD_INTERACTION_RAW'
     ]
     total_cols = [
+        'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT',
+        'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT',
         'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
         'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
         'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
@@ -514,14 +516,12 @@ def generate_projections():
             tot_edge = round(final_tot - float(row['BOOK_TOTAL']), 1) if pd.notna(row['BOOK_TOTAL']) else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if (pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']) else np.nan
             
-            # Use Out-of-Sample Empirical Logistic Probability Calibrator!
             if prob_calibrator is not None:
                 h_prob = round(float(prob_calibrator.predict_proba(pd.DataFrame({'ML_SPREAD': [final_sp]}))[0][1]) * 100.0, 1)
             else:
                 h_prob = round(norm.cdf(final_sp / NBA_SPREAD_SD) * 100, 1)
             a_prob = round(100.0 - h_prob, 1)
             
-            # Bayesian Market-Blended +EV Moneyline Gate (Kills +200/+300 longshot traps!)
             h_ml = row.get('BOOK_HOME_ML')
             a_ml = row.get('BOOK_AWAY_ML')
             if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
@@ -539,7 +539,6 @@ def generate_projections():
                 h_str, a_str = f"{h_ml:+.0f}", f"{a_ml:+.0f}"
                 ml_str = f"{row['AWAY_TEAM']} {a_str} / {row['HOME_TEAM']} {h_str}"
                 
-                # Require Posterior >= 50.0% AND True Bayesian EV >= +2.5%
                 if h_ev >= 2.5 and h_post >= 50.0:
                     ml_pick, ml_edge = f"{row['HOME_TEAM']} ({h_str})", round(h_ev, 1)
                 elif a_ev >= 2.5 and a_post >= 50.0:
