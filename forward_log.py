@@ -27,7 +27,6 @@ def normalize_team(abb: str) -> str:
     return TEAM_ABBR_MAP.get(clean, clean)
 
 def calc_bet_payout(won: bool, american_odds: float) -> float:
-    """Standard unit accounting: Risk to win 1.0u on favorites (-odds); risk 1.0u on dogs (+odds)."""
     odds = float(american_odds) if pd.notna(american_odds) and abs(float(american_odds)) >= 100 else -110.0
     if won:
         return (odds / 100.0) if odds > 0 else 1.00
@@ -83,7 +82,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         a_team = str(row.get('AWAY_TEAM', ''))
         h_team = str(row.get('HOME_TEAM', ''))
         
-    # 1. Straight Up (SU) & Real Moneyline P&L
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
@@ -111,7 +109,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
             ml_val_res = 'WIN' if ml_won else 'LOSS'
             ml_units = round(calc_bet_payout(ml_won, odds), 3)
             
-    # 2. Against The Spread (ATS)
     ats_result = 'N/A'
     spread_tier = 'PASS'
     ats_units = np.nan
@@ -120,10 +117,11 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
         
-        if 2.0 <= abs_edge <= 5.9:
-            spread_tier = 'SWEET_SPOT'
-        elif abs_edge >= 6.0:
-            spread_tier = 'EXTREME_EDGE'
+        # Aligned with 251-game truth: 4.5+ is our true High-Conviction tier!
+        if abs_edge >= 4.5:
+            spread_tier = 'HIGH_CONVICTION'
+        elif abs_edge >= 2.0:
+            spread_tier = 'MODERATE'
         else:
             spread_tier = 'PASS'
             
@@ -146,7 +144,6 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         else:
             ats_result = 'PASS'
             
-    # 3. Totals (O/U)
     ou_result = 'N/A'
     total_direction = 'PASS'
     ou_units = np.nan
@@ -176,7 +173,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
             ou_result = 'PASS'
             
     game_date_str = str(row.get('GAME_DATE', ''))
-    version_tag = 'v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy'
+    version_tag = 'v3.5' if game_date_str >= '2026-12-19' else ('v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy')
     
     return {
         'ACTUAL_AWAY_PTS': away_pts,
