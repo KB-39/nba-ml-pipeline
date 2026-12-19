@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 6:50 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 7:55 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -29,16 +29,16 @@
 | :--- | :--- | :--- | :---: |
 | **OKC @ CHA** *(🔴 LIVE)* | 🛡️ **CHA +3.5** (-107) • `+3.7` ⭐ | 🔺 **OVER 212.5** (-112) • `+10.5` 💎 | 🐶 **CHA (+139)** • `+9% EV` ⭐ |
 | **ORL @ BKN** *(🔴 LIVE)* | 🛡️ **BKN +3.5** (-103) • `+8.8` 💎 | 🔺 **OVER 214.5** (-105) • `+10.0` 💎 | 🐶 **BKN (+148)** • `+26% EV` ⭐ |
-| **LAC @ MIA** *(7:00 PM CT)* | 🛡️ **LAC +9.5** (-107) • `+9.7` 💎 | 🔻 **UNDER 232.5** (-113) • `-9.3` 💎 | 🐶 **LAC (+303)** • `+26% EV` ⭐ |
-| **CHI @ SAS** *(7:00 PM CT)* | 🛡️ **CHI +12.5** (-105) • `+9.7` 💎 | 🔻 **UNDER 225.5** (-112) • `-4.1` 🟡 | SAS (-598) • 59% |
+| **LAC @ MIA** *(🔴 LIVE)* | 🛡️ **LAC +9.5** (-107) • `+9.7` 💎 | 🔻 **UNDER 232.5** (-113) • `-9.3` 💎 | 🐶 **LAC (+303)** • `+26% EV` ⭐ |
+| **CHI @ SAS** *(🔴 LIVE)* | 🛡️ **CHI +12.5** (-105) • `+9.7` 💎 | 🔻 **UNDER 225.5** (-112) • `-4.1` 🟡 | SAS (-598) • 59% |
 | **NYK @ WAS** *(🔴 LIVE)* | 🛡️ **WAS +7.5** (-112) • `+9.5` 💎 | 🔺 **OVER 219.5** (-110) • `+3.3` 🟡 | 🐶 **WAS (+211)** • `+24% EV` ⭐ |
-| **SAC @ NOP** *(7:00 PM CT)* | 🛡️ **SAC +8.5** (-115) • `+4.1` ⭐ | 🔻 **UNDER 232.5** (-108) • `-7.3` 🔥 | 👑 NOP (-308) • 64% |
-| **HOU @ MEM** *(7:00 PM CT)* | 🛡️ **MEM +5.5** (-117) • `+5.9` ⭐ | 🔺 **OVER 223.5** (-108) • `+3.5` 🟡 | 🐶 **MEM (+177)** • `+15% EV` ⭐ |
+| **SAC @ NOP** *(🔴 LIVE)* | 🛡️ **SAC +8.5** (-115) • `+4.1` ⭐ | 🔻 **UNDER 232.5** (-108) • `-7.3` 🔥 | 👑 NOP (-308) • 64% |
+| **HOU @ MEM** *(🔴 LIVE)* | 🛡️ **MEM +5.5** (-117) • `+5.9` ⭐ | 🔺 **OVER 223.5** (-108) • `+3.5` 🟡 | 🐶 **MEM (+177)** • `+15% EV` ⭐ |
 | **UTA @ BOS** *(🔴 LIVE)* | 🛡️ **UTA +12.5** (-108) • `+3.3` ⭐ | 🔺 **OVER 222.5** (-112) • `+2.5` 🟡 | 👑 BOS (-610) • 77% |
 | **GSW @ TOR** *(🔴 LIVE)* | — | 🔻 **UNDER 224.5** (-110) • `-2.5` 🟡 | GSW (-140) • 62% |
-| **PHX @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +7.5** (-106) • `+2.2` ⭐ | — | 👑 PHX (-270) • 66% |
+| **PHX @ MIL** *(🔴 LIVE)* | 🛡️ **MIL +7.5** (-106) • `+2.2` ⭐ | — | 👑 PHX (-270) • 66% |
 | **CLE @ DET** *(🔴 LIVE)* | — | — | CLE (-107) • 51% |
-| **LAL @ MIN** *(7:00 PM CT)* | — | — | MIN (-114) • 51% |
+| **LAL @ MIN** *(🔴 LIVE)* | — | — | MIN (-114) • 51% |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
