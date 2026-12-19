@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 12:43 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 6:50 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
 
 *Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*
 
@@ -19,7 +19,7 @@
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** MEM +5.5 (-117) • +5.2 pts ⭐
+- ⭐ **Best Spread:** MEM +5.5 (-117) • +5.9 pts ⭐
 - 💎 **Best Total:** OKC/CHA OVER 212.5 (-112) • +10.5 pts 💎
 - 💰 **Best Moneyline Value:** BKN (+148) (+26.1% EV)
 
@@ -27,18 +27,18 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **OKC @ CHA** *(6:00 PM CT)* | 🛡️ **CHA +3.5** (-107) • `+3.7` ⭐ | 🔺 **OVER 212.5** (-112) • `+10.5` 💎 | 🐶 **CHA (+139)** • `+9% EV` ⭐ |
-| **CHI @ SAS** *(7:00 PM CT)* | 🛡️ **CHI +13.5** (-117) • `+10.4` 💎 | — | SAS (-597) • 60% |
-| **ORL @ BKN** *(6:30 PM CT)* | 🛡️ **BKN +3.5** (-103) • `+8.8` 💎 | 🔺 **OVER 214.5** (-105) • `+10.0` 💎 | 🐶 **BKN (+148)** • `+26% EV` ⭐ |
-| **NYK @ WAS** *(6:00 PM CT)* | 🛡️ **WAS +7.5** (-112) • `+9.5` 💎 | 🔺 **OVER 219.5** (-110) • `+3.3` 🟡 | 🐶 **WAS (+211)** • `+24% EV` ⭐ |
-| **LAC @ MIA** *(7:00 PM CT)* | 🛡️ **LAC +10.5** (-115) • `+7.8` 💎 | 🔻 **UNDER 229.5** (-108) • `-4.4` 🟡 | MIA (-420) • 59% |
-| **HOU @ MEM** *(7:00 PM CT)* | 🛡️ **MEM +5.5** (-117) • `+5.2` ⭐ | 🔺 **OVER 221.5** (-108) • `+6.0` 🔥 | 🐶 **MEM (+177)** • `+13% EV` ⭐ |
-| **SAC @ NOP** *(7:00 PM CT)* | 🛡️ **SAC +8.5** (-115) • `+4.1` ⭐ | 🔻 **UNDER 230.5** (-110) • `-5.3` 🔥 | 👑 NOP (-308) • 64% |
-| **PHX @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +6.5** (-103) • `+4.3` ⭐ | — | PHX (-238) • 57% |
-| **UTA @ BOS** *(6:30 PM CT)* | 🛡️ **UTA +12.5** (-108) • `+3.3` ⭐ | 🔺 **OVER 222.5** (-112) • `+2.5` 🟡 | 👑 BOS (-610) • 77% |
-| **LAL @ MIN** *(7:00 PM CT)* | 🛡️ **LAL +3.5** (-110) • `+3.3` ⭐ | — | 🐶 **LAL (+134)** • `+7% EV` ⭐ |
-| **GSW @ TOR** *(6:00 PM CT)* | — | 🔻 **UNDER 224.5** (-110) • `-2.5` 🟡 | GSW (-140) • 62% |
-| **CLE @ DET** *(6:30 PM CT)* | — | — | CLE (-107) • 51% |
+| **OKC @ CHA** *(🔴 LIVE)* | 🛡️ **CHA +3.5** (-107) • `+3.7` ⭐ | 🔺 **OVER 212.5** (-112) • `+10.5` 💎 | 🐶 **CHA (+139)** • `+9% EV` ⭐ |
+| **ORL @ BKN** *(🔴 LIVE)* | 🛡️ **BKN +3.5** (-103) • `+8.8` 💎 | 🔺 **OVER 214.5** (-105) • `+10.0` 💎 | 🐶 **BKN (+148)** • `+26% EV` ⭐ |
+| **LAC @ MIA** *(7:00 PM CT)* | 🛡️ **LAC +9.5** (-107) • `+9.7` 💎 | 🔻 **UNDER 232.5** (-113) • `-9.3` 💎 | 🐶 **LAC (+303)** • `+26% EV` ⭐ |
+| **CHI @ SAS** *(7:00 PM CT)* | 🛡️ **CHI +12.5** (-105) • `+9.7` 💎 | 🔻 **UNDER 225.5** (-112) • `-4.1` 🟡 | SAS (-598) • 59% |
+| **NYK @ WAS** *(🔴 LIVE)* | 🛡️ **WAS +7.5** (-112) • `+9.5` 💎 | 🔺 **OVER 219.5** (-110) • `+3.3` 🟡 | 🐶 **WAS (+211)** • `+24% EV` ⭐ |
+| **SAC @ NOP** *(7:00 PM CT)* | 🛡️ **SAC +8.5** (-115) • `+4.1` ⭐ | 🔻 **UNDER 232.5** (-108) • `-7.3` 🔥 | 👑 NOP (-308) • 64% |
+| **HOU @ MEM** *(7:00 PM CT)* | 🛡️ **MEM +5.5** (-117) • `+5.9` ⭐ | 🔺 **OVER 223.5** (-108) • `+3.5` 🟡 | 🐶 **MEM (+177)** • `+15% EV` ⭐ |
+| **UTA @ BOS** *(🔴 LIVE)* | 🛡️ **UTA +12.5** (-108) • `+3.3` ⭐ | 🔺 **OVER 222.5** (-112) • `+2.5` 🟡 | 👑 BOS (-610) • 77% |
+| **GSW @ TOR** *(🔴 LIVE)* | — | 🔻 **UNDER 224.5** (-110) • `-2.5` 🟡 | GSW (-140) • 62% |
+| **PHX @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +7.5** (-106) • `+2.2` ⭐ | — | 👑 PHX (-270) • 66% |
+| **CLE @ DET** *(🔴 LIVE)* | — | — | CLE (-107) • 51% |
+| **LAL @ MIN** *(7:00 PM CT)* | — | — | MIN (-114) • 51% |
 
 > **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass
 
@@ -60,17 +60,17 @@
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
 | **OKC @ CHA** | OKC: A. Caruso (-1.4) ; CHA: C. White (-3.3) |
-| **CHI @ SAS** | SAS: D. Fox (-1.6), K. Johnson (-0.9) |
 | **ORL @ BKN** | ORL: F. Wagner (-3.8) |
+| **LAC @ MIA** | MIA: D. Mitchell (-3.6), A. Wiggins (-1.4) |
+| **CHI @ SAS** | CHI: N. Essengue (-1.0) ; SAS: D. Fox (-1.6), K. Johnson (-0.9) |
 | **NYK @ WAS** | No Fresh Lineup Impacts |
-| **LAC @ MIA** | MIA: A. Wiggins (-1.4) |
-| **HOU @ MEM** | MEM: T. Jerome (-1.6) |
 | **SAC @ NOP** | SAC: K. Murray (-1.6) ; NOP: B. McGowens (-0.8) |
-| **PHX @ MIL** | PHX: C. Gillespie (-2.1) ; MIL: J. Jaquez (-1.7), K. Kuzma (-1.4) |
+| **HOU @ MEM** | MEM: T. Jerome (-1.6) |
 | **UTA @ BOS** | UTA: D. Peterson (-2.5) ; BOS: P. Pritchard (-1.7) |
-| **LAL @ MIN** | MIN: T. Shannon (-1.6) |
 | **GSW @ TOR** | GSW: D. Green (-1.3) ; TOR: S. Barnes (-4.5), C. Murray-Boyles (-1.1) |
+| **PHX @ MIL** | PHX: C. Gillespie (-2.1) ; MIL: T. Herro (-3.2), J. Jaquez (-1.7), N. Ament (-1.0) |
 | **CLE @ DET** | DET: P. Reed (-1.0) |
+| **LAL @ MIN** | MIN: T. Shannon (-1.6) |
 
 </details>
 
@@ -80,16 +80,16 @@
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **OKC @ CHA** | 111.4 - 111.6 | 223.0 | 212.5 | **Over +10.5** | Home +0.2 | OKC -3.5 | `OKC -166 / CHA +139` | 50.6% |
-| **CHI @ SAS** | 109.4 - 112.5 | 221.9 | 223.5 | **Under -1.6** | Home +3.1 | SAS -13.5 | `CHI +443 / SAS -597` | 59.8% |
 | **ORL @ BKN** | 109.6 - 114.9 | 224.5 | 214.5 | **Over +10.0** | Home +5.3 | ORL -3.5 | `ORL -177 / BKN +148` | 66.4% |
+| **LAC @ MIA** | 111.7 - 111.5 | 223.2 | 232.5 | **Under -9.3** | Away +0.2 | MIA -9.5 | `LAC +303 / MIA -382` | 49.4% |
+| **CHI @ SAS** | 109.3 - 112.1 | 221.4 | 225.5 | **Under -4.1** | Home +2.8 | SAS -12.5 | `CHI +444 / SAS -598` | 58.9% |
 | **NYK @ WAS** | 110.4 - 112.4 | 222.8 | 219.5 | **Over +3.3** | Home +2.0 | NYK -7.5 | `NYK -257 / WAS +211` | 56.4% |
-| **LAC @ MIA** | 111.2 - 113.9 | 225.1 | 229.5 | **Under -4.4** | Home +2.7 | MIA -10.5 | `LAC +329 / MIA -420` | 58.6% |
-| **HOU @ MEM** | 113.9 - 113.6 | 227.5 | 221.5 | **Over +6.0** | Away +0.3 | HOU -5.5 | `HOU -213 / MEM +177` | 49.0% |
-| **SAC @ NOP** | 110.4 - 114.8 | 225.2 | 230.5 | **Under -5.3** | Home +4.4 | NOP -8.5 | `SAC +250 / NOP -308` | 63.8% |
-| **PHX @ MIL** | 113.8 - 111.6 | 225.4 | 226.5 | **Under -1.1** | Away +2.2 | PHX -6.5 | `PHX -238 / MIL +196` | 43.0% |
+| **SAC @ NOP** | 110.4 - 114.8 | 225.2 | 232.5 | **Under -7.3** | Home +4.4 | NOP -8.5 | `SAC +250 / NOP -308` | 63.8% |
+| **HOU @ MEM** | 113.3 - 113.7 | 227.0 | 223.5 | **Over +3.5** | Home +0.4 | HOU -5.5 | `HOU -213 / MEM +177` | 51.3% |
 | **UTA @ BOS** | 107.9 - 117.1 | 225.0 | 222.5 | **Over +2.5** | Home +9.2 | BOS -12.5 | `UTA +449 / BOS -610` | 76.9% |
-| **LAL @ MIN** | 113.0 - 113.2 | 226.2 | 224.5 | **Over +1.7** | Home +0.2 | MIN -3.5 | `LAL +134 / MIN -159` | 50.6% |
 | **GSW @ TOR** | 112.9 - 109.1 | 222.0 | 224.5 | **Under -2.5** | Away +3.8 | GSW -2.5 | `GSW -140 / TOR +118` | 38.1% |
+| **PHX @ MIL** | 114.7 - 109.4 | 224.1 | 223.5 | **Over +0.6** | Away +5.3 | PHX -7.5 | `PHX -270 / MIL +221` | 33.6% |
 | **CLE @ DET** | 111.7 - 111.5 | 223.2 | 222.5 | **Over +0.7** | Away +0.2 | DET -1.5 | `CLE -107 / DET -110` | 49.4% |
+| **LAL @ MIN** | 113.0 - 113.2 | 226.2 | 225.5 | **Over +0.7** | Home +0.2 | MIN -1.5 | `LAL -104 / MIN -114` | 50.6% |
 
 </details>
