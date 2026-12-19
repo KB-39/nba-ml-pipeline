@@ -19,6 +19,8 @@ def define_spread_features():
 
 def define_total_features():
     return [
+        'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT',
+        'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT',
         'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
         'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
         'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
@@ -47,13 +49,13 @@ def train_and_evaluate():
     test_df = df[df['SEASON'].isin(config.TEST_SEASONS)].copy()
     
     alphas_sp = np.logspace(0, 4, 40)
-    alphas_tot = np.logspace(0, 3, 35)
+    alphas_tot = np.logspace(0, 3.5, 35)
     
     # 1. Spread Model Evaluation
     eval_spread = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp))
     eval_spread.fit(train_df[spread_feats], train_df['TARGET_SPREAD'])
     
-    # 2. Pruned Orthogonal Totals Evaluation
+    # 2. Asymmetrical Orthogonal Totals Evaluation
     eval_total = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot))
     eval_total.fit(train_df[total_feats], train_df['TARGET_TOTAL_PTS'])
     
@@ -66,9 +68,9 @@ def train_and_evaluate():
     b_spd_rmse = np.sqrt(mean_squared_error(test_df['TARGET_SPREAD'], test_df['BASELINE_SPREAD']))
     m_spd_rmse = np.sqrt(mean_squared_error(test_df['TARGET_SPREAD'], test_df['ML_SPREAD']))
     
-    # 3. Empirical Out-of-Sample Win-Probability Calibrator (Platt Scaling on unseen 2025-26 margins!)
+    # 3. Empirical Symmetric Win-Probability Calibrator (0.0 spread == strict 50.0% win prob)
     y_test_win = (test_df['TARGET_SPREAD'] > 0).astype(int)
-    prob_calibrator = LogisticRegression()
+    prob_calibrator = LogisticRegression(fit_intercept=False)
     prob_calibrator.fit(test_df[['ML_SPREAD']], y_test_win)
     oof_probs = prob_calibrator.predict_proba(test_df[['ML_SPREAD']])[:, 1]
     oof_brier = brier_score_loss(y_test_win, oof_probs)
@@ -95,14 +97,14 @@ def train_and_evaluate():
         f.write("### Direct Point Spread / Margin (RMSE)\n")
         f.write(f"- **Naive Baseline:** {b_spd_rmse:.2f} points\n")
         f.write(f"- **v3.5 Direct Spread Model:** {m_spd_rmse:.2f} points\n\n")
-        f.write("### Orthogonal Game Totals (RMSE)\n")
+        f.write("### Asymmetrical Orthogonal Totals (RMSE)\n")
         f.write(f"- **Naive Baseline:** {b_tot_rmse:.2f} points\n")
-        f.write(f"- **v3.5 Orthogonal Total Model:** {m_tot_rmse:.2f} points\n\n")
+        f.write(f"- **v3.5 Dedicated Total Model:** {m_tot_rmse:.2f} points\n\n")
         f.write("### Empirical Win Probability Calibration\n")
         f.write(f"- **Out-of-Sample Brier Score:** {oof_brier:.4f}\n\n")
-        f.write(f"*Learned Alphas -> Spread: {prod_spread.named_steps['ridgecv'].alpha_:.1f} | Orthogonal Total: {prod_total.named_steps['ridgecv'].alpha_:.1f}*\n")
+        f.write(f"*Learned Alphas -> Spread: {prod_spread.named_steps['ridgecv'].alpha_:.1f} | Total: {prod_total.named_steps['ridgecv'].alpha_:.1f}*\n")
         
-    print(f"v3.5 Models trained ({len(df)} games) | Holdout Spread RMSE: {m_spd_rmse:.2f} | Total RMSE: {m_tot_rmse:.2f} | OOF Brier: {oof_brier:.4f}")
+    print(f"v3.5 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} | Total RMSE: {m_tot_rmse:.2f} | OOF Brier: {oof_brier:.4f}")
 
 if __name__ == "__main__":
     train_and_evaluate()
