@@ -1,4 +1,4 @@
-# NBA v3.0 Precision Model Evaluation
+# NBA v3.5 True Calibration Evaluation
 
 **Out-of-Sample Training:** 2024-25 (1021 real games)
 **Out-of-Sample Holdout:** 2025-26 (1032 real games)
@@ -6,10 +6,13 @@
 
 ### Direct Point Spread / Margin (RMSE)
 - **Naive Baseline:** 13.71 points
-- **v3.0 Direct Spread Model:** 13.00 points
+- **v3.5 Direct Spread Model:** 13.00 points
 
 ### Orthogonal Game Totals (RMSE)
 - **Naive Baseline:** 15.27 points
-- **v3.0 Dedicated Total Model:** 14.97 points
+- **v3.5 Orthogonal Total Model:** 15.18 points
 
-*Learned Alphas -> Direct Spread: 464.2 | Total: 1914.5*
+### Empirical Win Probability Calibration
+- **Out-of-Sample Brier Score:** 0.2282
+
+*Learned Alphas -> Spread: 464.2 | Orthogonal Total: 362.1*
