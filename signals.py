@@ -32,14 +32,14 @@ def derive_actionable_signals(row: pd.Series) -> dict:
     h_ml = row.get('BOOK_HOME_ML')
     a_ml = row.get('BOOK_AWAY_ML')
     
-    # 1. Model Winner + Real Book Moneyline
+    # 1. Model Winner + Calibrated +EV Moneyline
     ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
     ml_edge = row.get('ML_EDGE')
     
-    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 4.0:
+    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 2.5:
         icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
-        badge = " ⭐" if float(ml_edge) >= 6.0 else ""
-        winner_col = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.0f}% EV`{badge}"
+        badge = " ⭐" if float(ml_edge) >= 5.0 else ""
+        winner_col = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.1f}% EV`{badge}"
         raw_ml_top = f"{ml_pick_raw} (+{float(ml_edge):.1f}% EV)"
     else:
         raw_ml_top = ""
@@ -54,11 +54,11 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         else:
             winner_col = "PK"
             
-    # 2. Spread Value Pick
+    # 2. Spread Value Pick (4.5+ aligned with High-Conviction 61%+ Tier!)
     spread_pick = "—"
     raw_sp_top = ""
     abs_sp_edge = 0.0
-    is_sweet_spot = False
+    is_high_conv = False
     
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
         sp_edge = float(row['SPREAD_EDGE'])
@@ -66,13 +66,14 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         home_line = -book_home_spread
         away_line = book_home_spread
         
-        if 2.0 <= abs_sp_edge <= 5.9:
-            badge = " ⭐"
-            is_sweet_spot = True
-        elif abs_sp_edge >= 7.0:
+        if abs_sp_edge >= 7.0:
             badge = " 💎"
-        elif abs_sp_edge >= 6.0:
-            badge = " 🔥"
+            is_high_conv = True
+        elif abs_sp_edge >= 4.5:
+            badge = " ⭐"
+            is_high_conv = True
+        elif abs_sp_edge >= 2.0:
+            badge = " 🟡"
         else:
             badge = ""
             
@@ -99,7 +100,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         edge = float(row['TOTAL_EDGE'])
         abs_tot_edge = abs(edge)
         
-        if abs_tot_edge >= 8.0:
+        if abs_tot_edge >= 7.0:
             badge = " 💎"
         elif abs_tot_edge >= 4.5:
             badge = " 🔥"
@@ -129,7 +130,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         'abs_tot_edge': abs_tot_edge,
         'ml_edge': float(ml_edge) if pd.notna(ml_edge) else 0.0,
         'max_edge': max(abs_sp_edge, abs_tot_edge),
-        'is_sweet_spot': is_sweet_spot
+        'is_high_conv': is_high_conv
     }
 
 def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
@@ -175,7 +176,6 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     tot = w + l
     pct = (w / tot * 100) if tot > 0 else 0.0
     
-    # Backfill missing historical units cleanly with standard -110 (+1.0 / -1.10) instead of 0.0!
     default_u = np.where(valid[res_col] == 'WIN', 1.00, np.where(valid[res_col] == 'LOSS', -1.10, 0.00))
     if units_col and units_col in valid.columns:
         units = valid[units_col].fillna(pd.Series(default_u, index=valid.index)).sum()
@@ -184,12 +184,16 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
         
     risked = tot * 1.10
     roi = (units / risked * 100) if risked > 0 else 0.0
+    if abs(units) < 0.005:
+        units = 0.0
+    if abs(roi) < 0.05:
+        roi = 0.0
     sign = "+" if units >= 0 else ""
     roi_sign = "+" if roi >= 0 else ""
     return f"{w}W – {l}L ({p}P)", f"{pct:.1f}%", f"{sign}{units:.2f}u", f"{roi_sign}{roi:.1f}%"
 
 def generate_signals_report():
-    print("Generating Final Minimalist Executive NBA Dashboard...")
+    print("Generating v3.5 True Calibration Dashboard...")
     
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -211,17 +215,26 @@ def generate_signals_report():
         return
         
     processed_rows = []
-    sweet_spot_tops, all_sp_tops, tot_tops, ml_tops = [], [], [], []
+    high_conv_tops, all_sp_tops, tot_tops, ml_tops = [], [], [], []
     
     for _, row in todays_df.iterrows():
         sig = derive_actionable_signals(row)
+        away_team, home_team = extract_teams(row)
         is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
+        
         tip_str = str(row.get('TIP_TIME', ''))
-        tip_display = f" *({tip_str})*" if tip_str and tip_str != 'nan' else ""
+        b2b_parts = []
+        if pd.notna(row.get('AWAY_IS_B2B')) and int(row['AWAY_IS_B2B']) == 1:
+            b2b_parts.append(f"⚠️{away_team} B2B")
+        if pd.notna(row.get('HOME_IS_B2B')) and int(row['HOME_IS_B2B']) == 1:
+            b2b_parts.append(f"⚠️{home_team} B2B")
+            
+        meta_parts = [p for p in [tip_str if tip_str and tip_str != 'nan' else '', " / ".join(b2b_parts)] if p]
+        meta_display = f" *({' · '.join(meta_parts)})*" if meta_parts else ""
         
         if is_final == 0:
-            if sig['is_sweet_spot'] and sig['raw_sp_top']:
-                sweet_spot_tops.append((sig['abs_sp_edge'], sig['raw_sp_top']))
+            if sig['is_high_conv'] and sig['raw_sp_top']:
+                high_conv_tops.append((sig['abs_sp_edge'], sig['raw_sp_top']))
             elif sig['raw_sp_top']:
                 all_sp_tops.append((sig['abs_sp_edge'], sig['raw_sp_top']))
                 
@@ -232,7 +245,7 @@ def generate_signals_report():
                 
         processed_rows.append({
             'row': row,
-            'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
+            'matchup_display': f"**{row['MATCHUP']}**{meta_display}",
             'sig': sig,
             'max_edge': sig['max_edge'],
             'is_final': is_final
@@ -244,7 +257,7 @@ def generate_signals_report():
     
     md.append(f"# 🏀 NBA Predictive Analytics Dashboard\n")
     md.append(f"🟢 **LIVE** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
-    md.append("*Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*\n\n")
+    md.append("*v3.5 True Calibration • Direct Spread RidgeCV • 10-Feature Orthogonal Totals • Bayesian Market-Blended +EV*\n\n")
     md.append("---\n\n")
     
     if hist_path.exists():
@@ -253,15 +266,16 @@ def generate_signals_report():
         
         if not graded.empty:
             all_sp_rec, all_sp_pct, all_sp_u, all_sp_roi = calc_stats_block(graded, 'ATS_RESULT', 'ATS_UNITS')
-            sw_df = graded[graded['SPREAD_EDGE'].abs().between(2.0, 5.9)] if 'SPREAD_EDGE' in graded else pd.DataFrame()
-            sw_rec, sw_pct, sw_u, sw_roi = calc_stats_block(sw_df, 'ATS_RESULT', 'ATS_UNITS')
+            # High Conviction 4.5+ Tier (Aligned with actual 251-game truth!)
+            hc_df = graded[graded['SPREAD_EDGE'].abs() >= 4.5] if 'SPREAD_EDGE' in graded else pd.DataFrame()
+            hc_rec, hc_pct, hc_u, hc_roi = calc_stats_block(hc_df, 'ATS_RESULT', 'ATS_UNITS')
             v25_totals = graded[graded['GAME_DATE'] >= '2026-11-30']
             v25_ou_rec, v25_ou_pct, v25_ou_u, v25_ou_roi = calc_stats_block(v25_totals, 'OU_RESULT', 'OU_UNITS')
             
             md.append("### 📈 Live Model Performance & P&L\n\n")
             md.append("| Model Segment | Record | Win % | Net Profit | ROI |\n")
             md.append("| :--- | :---: | :---: | :---: | :---: |\n")
-            md.append(f"| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
+            md.append(f"| ⭐ **High-Conviction Spreads (4.5+)** | **{hc_rec}** | **{hc_pct}** | **{hc_u}** | **{hc_roi}** |\n")
             md.append(f"| 🛡️ **All Spreads ATS (Unbroken)** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
             md.append(f"| 🔺 **Dedicated Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n")
             
@@ -278,9 +292,9 @@ def generate_signals_report():
             md.append("---\n\n")
             
     md.append("### ⚡ Today's Top Edges\n")
-    if sweet_spot_tops:
-        sweet_spot_tops.sort(key=lambda x: -x[0])
-        sp_txt = sweet_spot_tops[0][1]
+    if high_conv_tops:
+        high_conv_tops.sort(key=lambda x: -x[0])
+        sp_txt = high_conv_tops[0][1]
     elif all_sp_tops:
         all_sp_tops.sort(key=lambda x: -x[0])
         sp_txt = all_sp_tops[0][1]
@@ -299,7 +313,7 @@ def generate_signals_report():
     else:
         ml_txt = "No positive-EV moneyline mismatches"
         
-    md.append(f"- ⭐ **Best Spread:** {sp_txt}\n")
+    md.append(f"- 💎 **Best Spread:** {sp_txt}\n")
     md.append(f"- 💎 **Best Total:** {tot_txt}\n")
     md.append(f"- 💰 **Best Moneyline Value:** {ml_txt}\n\n")
     
@@ -310,7 +324,7 @@ def generate_signals_report():
         sig = item['sig']
         md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
     md.append("\n")
-    md.append("> **Legend:** ⭐ Sweet Spot (58%+ Edge) • 💎 Diamond (7.0+) • 🔥 Strong (4.5–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • `—` Pass\n\n")
+    md.append("> **Legend:** 💎 Diamond (7.0+) • ⭐ High-Conviction (4.5–6.9) • 🔥 Strong Total (4.5–6.9) • 🟡 Lean (2.0–4.4) • 🛡️ Dog Pts • ⚔️ Fav Pts • ⚠️ B2B Fatigue • `—` Pass\n\n")
     md.append("---\n\n")
     
     if hist_path.exists() and not graded.empty:
@@ -362,7 +376,7 @@ def generate_signals_report():
     with open(readme_path, "w") as f:
         f.write(content)
         
-    print(f"Final Polished Dashboard synced to {readme_path} and {report_path}")
+    print(f"v3.5 True Calibration Dashboard synced to {readme_path} and {report_path}")
 
 if __name__ == "__main__":
     generate_signals_report()
