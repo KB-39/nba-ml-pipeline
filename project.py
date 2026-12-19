@@ -235,12 +235,6 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
     return pd.DataFrame(games)
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
-    """
-    v3.0 Precision Ratings:
-    - 25% Season + 45% Last 10G + 30% Last 5G weighting for active roster accuracy
-    - Schedule density (GAMES_7D)
-    - Strict SOS pre-game adjustments
-    """
     today = pd.to_datetime(today_str)
     df = history_df.copy()
     df['GAME_ID'] = df['GAME_ID'].astype(str)
@@ -260,7 +254,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     daily_eff['LEAGUE_EFF'] = daily_eff['ORtg'].expanding().mean().shift(1).fillna(114.0)
     df = pd.merge(df, daily_eff[['GAME_DATE', 'LEAGUE_EFF']], on='GAME_DATE', how='left')
     
-    # Pass 1: Pre-game raw trailing ratings (25% Season + 45% 10G + 30% 5G)
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
     for col in ['ORtg', 'DRtg']:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
@@ -295,7 +288,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
         games_7d = float(((days_ago >= 1) & (days_ago <= 7)).sum())
         
         team_ratings[team_abb] = {
-            # Spread Features (25% Season + 45% 10G + 30% 5G)
             'ADJ_ORtg_REC': 0.25 * sample['ADJ_ORtg'].mean() + 0.45 * last_10['ADJ_ORtg'].mean() + 0.30 * last_5['ADJ_ORtg'].mean(),
             'ADJ_DRtg_REC': 0.25 * sample['ADJ_DRtg'].mean() + 0.45 * last_10['ADJ_DRtg'].mean() + 0.30 * last_5['ADJ_DRtg'].mean(),
             'eFG_pct_REC': 0.25 * sample['eFG_pct'].mean() + 0.45 * last_10['eFG_pct'].mean() + 0.30 * last_5['eFG_pct'].mean(),
@@ -303,12 +295,9 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
             'IS_B2B': is_b2b,
             'DAYS_REST': days_rest,
             'GAMES_7D': games_7d,
-            # Totals Features (50% 10G + 50% 5G)
             'ADJ_ORtg_TOT': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
             'ADJ_DRtg_TOT': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
             'PACE_TOT': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
-            'PTS_TOT': 0.50 * last_10['PTS'].mean() + 0.50 * last_5['PTS'].mean(),
-            'OPP_PTS_TOT': 0.50 * last_10['OPP_PTS'].mean() + 0.50 * last_5['OPP_PTS'].mean(),
             'FG3A_RATE_REC': last_10['FG3A_RATE'].mean(),
             'FT_RATE_REC': last_10['FT_RATE'].mean(),
             'TOV_RATE_REC': last_10['TOV_RATE'].mean()
@@ -346,7 +335,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
     return final_deduction, ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting v3.0 Precision Projections Engine (Direct Spread + Orthogonal Totals + Live Freeze Lock)...")
+    print("Starting v3.5 True Calibration Projections Engine...")
     
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
@@ -365,7 +354,6 @@ def generate_projections():
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     
-    # Pre-Tip Freeze Lock: Load existing today's rows so LIVE/FINAL games keep their exact pre-game picks & injuries!
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     locked_rows = {}
     if out_path.exists():
@@ -382,6 +370,12 @@ def generate_projections():
     with open(config.MODELS_DIR / 'model_total.pkl', 'rb') as f:
         model_total = pickle.load(f)
         
+    prob_calibrator = None
+    prob_path = config.MODELS_DIR / 'model_win_prob.pkl'
+    if prob_path.exists():
+        with open(prob_path, 'rb') as f:
+            prob_calibrator = pickle.load(f)
+        
     spread_cols = [
         'HOME_ADJ_ORtg_REC', 'HOME_ADJ_DRtg_REC', 'HOME_eFG_pct_REC', 'HOME_PACE_REC',
         'HOME_IS_B2B', 'HOME_DAYS_REST', 'HOME_GAMES_7D',
@@ -391,13 +385,10 @@ def generate_projections():
         'SPREAD_INTERACTION_RAW'
     ]
     total_cols = [
-        'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT', 'HOME_PTS_TOT', 'HOME_OPP_PTS_TOT',
-        'HOME_FG3A_RATE_REC', 'HOME_FT_RATE_REC', 'HOME_TOV_RATE_REC',
-        'HOME_IS_B2B', 'HOME_DAYS_REST', 'HOME_GAMES_7D',
-        'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT', 'AWAY_PTS_TOT', 'AWAY_OPP_PTS_TOT',
-        'AWAY_FG3A_RATE_REC', 'AWAY_FT_RATE_REC', 'AWAY_TOV_RATE_REC',
-        'AWAY_IS_B2B', 'AWAY_DAYS_REST', 'AWAY_GAMES_7D',
-        'EXP_PACE_TOT', 'TOT_EFF_PACE_PROJ'
+        'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
+        'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
+        'COMB_GAMES_7D', 'PACE_MISMATCH'
     ]
     
     final_rows = []
@@ -408,7 +399,6 @@ def generate_projections():
         away_abb = game['AWAY_TEAM']
         matchup_str = f"{away_abb} @ {home_abb}"
         
-        # If game has already started/finished AND we have a locked pre-game row, preserve it!
         if game['GAME_STATE'] in ['in', 'post'] and matchup_str in locked_rows:
             frozen = locked_rows[matchup_str].copy()
             frozen['TIP_TIME'] = game['TIP_TIME']
@@ -479,7 +469,13 @@ def generate_projections():
             'FATIGUE_DIFF': h['GAMES_7D'] - a['GAMES_7D'],
             'SPREAD_INTERACTION_RAW': h_raw - a_raw,
             'EXP_PACE_TOT': exp_pace_tot,
-            'TOT_EFF_PACE_PROJ': (exp_pace_tot / 100.0) * (h_eff_tot + a_eff_tot)
+            'TOT_EFF_PACE_PROJ': (exp_pace_tot / 100.0) * (h_eff_tot + a_eff_tot),
+            'COMB_FG3A_RATE': h['FG3A_RATE_REC'] + a['FG3A_RATE_REC'],
+            'COMB_FT_RATE': h['FT_RATE_REC'] + a['FT_RATE_REC'],
+            'COMB_TOV_RATE': h['TOV_RATE_REC'] + a['TOV_RATE_REC'],
+            'MIN_REST': min(h['DAYS_REST'], a['DAYS_REST']),
+            'COMB_GAMES_7D': h['GAMES_7D'] + a['GAMES_7D'],
+            'PACE_MISMATCH': abs(h['PACE_TOT'] - a['PACE_TOT'])
         }
         for k, v in h.items():
             m[f"HOME_{k}"] = v
@@ -496,7 +492,6 @@ def generate_projections():
             home_deduction, home_notes = calculate_injury_impact(row['HOME_TEAM'], injuries_df)
             away_deduction, away_notes = calculate_injury_impact(row['AWAY_TEAM'], injuries_df)
             
-            # 1.25x Spread Injury Shift (1.00 offense loss + 0.25 opponent defensive spillover)
             adj_spread = raw_spreads[i] - (1.25 * home_deduction) + (1.25 * away_deduction)
             
             b_sp = row['BOOK_HOME_SPREAD']
@@ -519,23 +514,38 @@ def generate_projections():
             tot_edge = round(final_tot - float(row['BOOK_TOTAL']), 1) if pd.notna(row['BOOK_TOTAL']) else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if (pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']) else np.nan
             
-            h_prob = round(norm.cdf(final_sp / NBA_SPREAD_SD) * 100, 1)
+            # Use Out-of-Sample Empirical Logistic Probability Calibrator!
+            if prob_calibrator is not None:
+                h_prob = round(float(prob_calibrator.predict_proba(pd.DataFrame({'ML_SPREAD': [final_sp]}))[0][1]) * 100.0, 1)
+            else:
+                h_prob = round(norm.cdf(final_sp / NBA_SPREAD_SD) * 100, 1)
             a_prob = round(100.0 - h_prob, 1)
             
+            # Bayesian Market-Blended +EV Moneyline Gate (Kills +200/+300 longshot traps!)
             h_ml = row.get('BOOK_HOME_ML')
             a_ml = row.get('BOOK_AWAY_ML')
             if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
                 h_imp = american_to_implied_prob(h_ml)
                 a_imp = american_to_implied_prob(a_ml)
-                h_e, a_e = h_prob - h_imp, a_prob - a_imp
+                imp_sum = h_imp + a_imp
+                h_fair = (h_imp / imp_sum) * 100.0 if imp_sum > 0 else 50.0
+                a_fair = (a_imp / imp_sum) * 100.0 if imp_sum > 0 else 50.0
+                
+                h_post = (0.55 * h_prob) + (0.45 * h_fair)
+                a_post = (0.55 * a_prob) + (0.45 * a_fair)
+                
+                h_ev = h_post - h_imp
+                a_ev = a_post - a_imp
                 h_str, a_str = f"{h_ml:+.0f}", f"{a_ml:+.0f}"
                 ml_str = f"{row['AWAY_TEAM']} {a_str} / {row['HOME_TEAM']} {h_str}"
-                if h_e >= 4.0 and h_prob >= 48.0:
-                    ml_pick, ml_edge = f"{row['HOME_TEAM']} ({h_str})", round(h_e, 1)
-                elif a_e >= 4.0 and a_prob >= 48.0:
-                    ml_pick, ml_edge = f"{row['AWAY_TEAM']} ({a_str})", round(a_e, 1)
+                
+                # Require Posterior >= 50.0% AND True Bayesian EV >= +2.5%
+                if h_ev >= 2.5 and h_post >= 50.0:
+                    ml_pick, ml_edge = f"{row['HOME_TEAM']} ({h_str})", round(h_ev, 1)
+                elif a_ev >= 2.5 and a_post >= 50.0:
+                    ml_pick, ml_edge = f"{row['AWAY_TEAM']} ({a_str})", round(a_ev, 1)
                 else:
-                    ml_pick, ml_edge = "Pass", round(max(h_e, a_e), 1)
+                    ml_pick, ml_edge = "Pass", round(max(h_ev, a_ev), 1)
             else:
                 ml_str, ml_pick, ml_edge = "N/A", "N/A", np.nan
                 
@@ -548,6 +558,7 @@ def generate_projections():
                 'GAME_DATE': row['GAME_DATE'], 'GAME_ID': row['GAME_ID'], 'MATCHUP': row['MATCHUP'],
                 'TIP_TIME': row['TIP_TIME'], 'GAME_STATE': row['GAME_STATE'], 'SORT_TS': row['SORT_TS'],
                 'HOME_TEAM': row['HOME_TEAM'], 'AWAY_TEAM': row['AWAY_TEAM'],
+                'HOME_IS_B2B': int(row['HOME_IS_B2B']), 'AWAY_IS_B2B': int(row['AWAY_IS_B2B']),
                 'PROJ_AWAY_PTS': sym_away, 'PROJ_HOME_PTS': sym_home,
                 'PROJ_TOTAL': final_tot, 'BOOK_TOTAL': row['BOOK_TOTAL'], 'TOTAL_EDGE': tot_edge,
                 'PROJ_SPREAD': final_sp, 'BOOK_SPREAD_STR': row['BOOK_SPREAD_STR'], 'SPREAD_EDGE': sp_edge,
@@ -564,7 +575,7 @@ def generate_projections():
         
     output = pd.DataFrame(final_rows)
     output.to_csv(out_path, index=False)
-    print(f"v3.0 Precision Projections saved for {len(output)} games.")
+    print(f"v3.5 Calibrated Projections saved for {len(output)} games.")
 
 if __name__ == "__main__":
     generate_projections()
