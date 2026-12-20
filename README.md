@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 19, 2026** &nbsp;|&nbsp; **Updated:** 12:11 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 19, 2026** &nbsp;|&nbsp; **Updated:** 7:42 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
 
 *v3.5 True Calibration • Direct Spread RidgeCV • 10-Feature Orthogonal Totals • Bayesian Market-Blended +EV*
 
@@ -9,28 +9,28 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **High-Conviction Spreads (4.5+)** | **69W – 47L (0P)** | **59.5%** | **+17.21u** | **+13.5%** |
-| 🛡️ **All Spreads ATS (Unbroken)** | **101W – 70L (0P)** | **59.1%** | **+23.83u** | **+12.7%** |
-| 🔺 **Dedicated Totals (Since Nov 30)** | **49W – 39L (0P)** | **55.7%** | **+6.19u** | **+6.4%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **15W – 21L (0P)** | **41.7%** | **-1.49u** | **-3.8%** |
+| ⭐ **High-Conviction Spreads (4.5+)** | **69W – 48L (0P)** | **59.0%** | **+16.15u** | **+12.5%** |
+| 🛡️ **All Spreads ATS (Unbroken)** | **101W – 71L (0P)** | **58.7%** | **+22.77u** | **+12.0%** |
+| 🔺 **Dedicated Totals (Since Nov 30)** | **50W – 39L (0P)** | **56.2%** | **+7.19u** | **+7.3%** |
+| 🐶 **+EV Moneylines (Real Odds)** | **15W – 22L (0P)** | **40.5%** | **-2.49u** | **-6.1%** |
 
-*(Audited: 251 games • Outright Winners: 133W–118L [53.0%] • Spread Error: 11.16 pts)*
+*(Audited: 252 games • Outright Winners: 133W–119L [52.8%] • Spread Error: 11.19 pts)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- 💎 **Best Spread:** CHA +4.5 (-106) • +10.4 pts 💎
-- 💎 **Best Total:** POR/CHA OVER 211.5 (-112) • +8.4 pts 💎
-- 💰 **Best Moneyline Value:** CHA (+155) (+15.8% EV)
+- 💎 **Best Spread:** CHI +6.5 (-110) • +6.9 pts ⭐
+- 💎 **Best Total:** LAL/DEN UNDER 232.5 (-112) • -5.8 pts 🔥
+- 💰 **Best Moneyline Value:** No positive-EV moneyline mismatches
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **POR @ CHA** *(5:00 PM CT · ⚠️CHA B2B)* | 🛡️ **CHA +4.5** (-106) • `+10.4` 💎 | 🔺 **OVER 211.5** (-112) • `+8.4` 💎 | 🐶 **CHA (+155)** • `+15.8% EV` ⭐ |
-| **CHI @ DAL** *(7:00 PM CT · ⚠️CHI B2B)* | 🛡️ **CHI +6.5** (-110) • `+6.9` ⭐ | — | CHI (+196) • 51% |
-| **LAL @ DEN** *(8:00 PM CT · ⚠️LAL B2B)* | 🛡️ **LAL +5.5** (-106) • `+6.4` ⭐ | 🔻 **UNDER 233.5** (-110) • `-3.6` 🟡 | LAL (+179) • 53% |
-| **ORL @ ATL** *(6:00 PM CT · ⚠️ORL B2B)* | 🛡️ **ORL +4.5** (-110) • `+3.7` 🟡 | 🔺 **OVER 216.5** (-107) • `+4.7` 🔥 | ATL (-184) • 53% |
+| **CHI @ DAL** *(🔴 LIVE · ⚠️CHI B2B)* | 🛡️ **CHI +6.5** (-110) • `+6.9` ⭐ | — | CHI (+196) • 51% |
+| **LAL @ DEN** *(8:00 PM CT · ⚠️LAL B2B)* | — | 🔻 **UNDER 232.5** (-112) • `-5.8` 🔥 | 👑 DEN (-264) • 71% |
+| **ORL @ ATL** *(🔴 LIVE · ⚠️ORL B2B)* | 🛡️ **ORL +4.5** (-110) • `+3.7` 🟡 | 🔺 **OVER 216.5** (-107) • `+4.7` 🔥 | ATL (-184) • 53% |
+| **POR @ CHA** *(🏁 FINAL · ⚠️CHA B2B)* | 🛡️ **CHA +4.5** (-106) • `+10.4` 💎 | 🔺 **OVER 211.5** (-112) • `+8.4` 💎 | 🐶 **CHA (+155)** • `+15.8% EV` ⭐ |
 
 > **Legend:** 💎 Diamond (7.0+) • ⭐ High-Conviction (4.5–6.9) • 🔥 Strong Total (4.5–6.9) • 🟡 Lean (2.0–4.4) • 🛡️ Dog Pts • ⚔️ Fav Pts • ⚠️ B2B Fatigue • `—` Pass
 
@@ -60,10 +60,10 @@
 
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
-| **POR @ CHA** | POR: J. Holiday (-1.5), D. Lillard (-1.1) |
 | **CHI @ DAL** | DAL: K. Irving (-2.5), P. Washington (-1.5) |
-| **LAL @ DEN** | DEN: T. Brazile (-1.0) |
+| **LAL @ DEN** | LAL: L. Doncic (-4.8), M. Thybulle (-1.1) ; DEN: T. Brazile (-1.0) |
 | **ORL @ ATL** | ORL: F. Wagner (-3.2) ; ATL: J. Johnson (-3.0) |
+| **POR @ CHA** | POR: J. Holiday (-1.5), D. Lillard (-1.1) |
 
 </details>
 
@@ -72,9 +72,9 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **POR @ CHA** | 107.0 - 112.9 | 219.9 | 211.5 | **Over +8.4** | Home +5.9 | POR -4.5 | `POR -185 / CHA +155` | 69.3% |
 | **CHI @ DAL** | 113.1 - 112.7 | 225.8 | 227.5 | **Under -1.7** | Away +0.4 | DAL -6.5 | `CHI +196 / DAL -237` | 48.6% |
-| **LAL @ DEN** | 115.4 - 114.5 | 229.9 | 233.5 | **Under -3.6** | Away +0.9 | DEN -5.5 | `LAL +179 / DEN -215` | 46.9% |
+| **LAL @ DEN** | 110.1 - 116.6 | 226.7 | 232.5 | **Under -5.8** | Home +6.5 | DEN -7.5 | `LAL +217 / DEN -264` | 71.0% |
 | **ORL @ ATL** | 110.2 - 111.0 | 221.2 | 216.5 | **Over +4.7** | Home +0.8 | ATL -4.5 | `ORL +154 / ATL -184` | 52.8% |
+| **POR @ CHA** | 107.0 - 112.9 | 219.9 | 211.5 | **Over +8.4** | Home +5.9 | POR -4.5 | `POR -185 / CHA +155` | 69.3% |
 
 </details>
