@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 9:27 AM CT &nbsp;|&nbsp; **Slate:** 10 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 12:13 PM CT &nbsp;|&nbsp; **Slate:** 10 Games
 
 *v3.5 True Calibration • Direct Spread RidgeCV • 10-Feature Orthogonal Totals • Bayesian Market-Blended +EV*
 
@@ -19,24 +19,24 @@
 ---
 
 ### ⚡ Today's Top Edges
-- 💎 **Best Spread:** NOP +10.5 (-117) • +11.0 pts 💎
-- 💎 **Best Total:** DET/BOS OVER 213.5 (-112) • +10.2 pts 💎
+- 💎 **Best Spread:** NOP +10.5 (-112) • +11.0 pts 💎
+- 💎 **Best Total:** UTA/CLE UNDER 237.5 (-115) • -10.2 pts 💎
 - 💰 **Best Moneyline Value:** No positive-EV moneyline mismatches
 
 ### 🎯 Today's Action Board
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **SAS @ NOP** *(6:00 PM CT)* | 🛡️ **NOP +10.5** (-117) • `+11.0` 💎 | — | NOP (+329) • 52% |
-| **DET @ BOS** *(7:00 PM CT)* | — | 🔺 **OVER 213.5** (-112) • `+10.2` 💎 | 👑 BOS (-296) • 75% |
-| **UTA @ CLE** *(5:00 PM CT)* | — | 🔻 **UNDER 236.5** (-108) • `-9.2` 💎 | 👑 CLE (-286) • 73% |
-| **SAC @ MIA** *(5:00 PM CT)* | 🛡️ **SAC +13.5** (-105) • `+7.4` 💎 | 🔻 **UNDER 232.5** (-109) • `-6.4` 🔥 | 👑 MIA (-660) • 70% |
-| **IND @ LAC** *(9:00 PM CT)* | 🛡️ **LAC +5.5** (-116) • `+6.6` ⭐ | — | LAC (+168) • 54% |
-| **PHX @ MEM** *(3:00 PM CT)* | 🛡️ **PHX +5.5** (-118) • `+3.0` 🟡 | 🔺 **OVER 220.5** (-115) • `+6.2` 🔥 | MEM (-191) • 58% |
-| **GSW @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +4.5** (-107) • `+2.3` 🟡 | 🔻 **UNDER 232.5** (-112) • `-5.9` 🔥 | GSW (-188) • 58% |
-| **HOU @ TOR** *(2:30 PM CT)* | 🛡️ **TOR +8.5** (-115) • `+4.1` 🟡 | 🔺 **OVER 223.5** (-107) • `+2.7` 🟡 | 👑 HOU (-303) • 65% |
-| **WAS @ BKN** *(2:00 PM CT)* | — | — | BKN (-148) • 56% |
-| **OKC @ ATL** *(6:00 PM CT · ⚠️ATL B2B)* | — | — | OKC (-112) • 55% |
+| **SAS @ NOP** *(6:00 PM CT)* | 🛡️ **NOP +10.5** (-112) • `+11.0` 💎 | — | NOP (+340) • 52% |
+| **UTA @ CLE** *(5:00 PM CT)* | — | 🔻 **UNDER 237.5** (-115) • `-10.2` 💎 | 👑 CLE (-287) • 73% |
+| **DET @ BOS** *(7:00 PM CT)* | — | 🔺 **OVER 214.5** (-107) • `+9.2` 💎 | 👑 BOS (-335) • 75% |
+| **SAC @ MIA** *(5:00 PM CT)* | 🛡️ **SAC +13.5** (-105) • `+7.4` 💎 | 🔻 **UNDER 232.5** (-113) • `-6.4` 🔥 | 👑 MIA (-700) • 70% |
+| **IND @ LAC** *(9:00 PM CT)* | 🛡️ **LAC +5.5** (-112) • `+6.6` ⭐ | — | LAC (+168) • 54% |
+| **GSW @ MIL** *(7:00 PM CT)* | — | 🔻 **UNDER 232.5** (-115) • `-6.4` 🔥 | GSW (-155) • 61% |
+| **PHX @ MEM** *(3:00 PM CT)* | 🛡️ **PHX +5.5** (-113) • `+3.0` 🟡 | 🔺 **OVER 220.5** (-115) • `+6.2` 🔥 | MEM (-191) • 58% |
+| **HOU @ TOR** *(2:30 PM CT)* | 🛡️ **TOR +8.5** (-109) • `+4.1` 🟡 | 🔺 **OVER 223.5** (-107) • `+2.7` 🟡 | 👑 HOU (-303) • 65% |
+| **OKC @ ATL** *(6:00 PM CT · ⚠️ATL B2B)* | — | 🔻 **UNDER 227.5** (-110) • `-3.8` 🟡 | OKC (-118) • 55% |
+| **WAS @ BKN** *(2:00 PM CT)* | — | — | BKN (-135) • 56% |
 
 > **Legend:** 💎 Diamond (7.0+) • ⭐ High-Conviction (4.5–6.9) • 🔥 Strong Total (4.5–6.9) • 🟡 Lean (2.0–4.4) • 🛡️ Dog Pts • ⚔️ Fav Pts • ⚠️ B2B Fatigue • `—` Pass
 
@@ -59,15 +59,15 @@
 | Matchup | Active Sidelined Impact |
 | :--- | :--- |
 | **SAS @ NOP** | SAS: D. Fox (-1.3) |
-| **DET @ BOS** | No Fresh Lineup Impacts |
 | **UTA @ CLE** | UTA: D. Peterson (-2.2) |
+| **DET @ BOS** | No Fresh Lineup Impacts |
 | **SAC @ MIA** | SAC: K. Murray (-1.4) |
 | **IND @ LAC** | IND: T. Haliburton (-1.7) |
+| **GSW @ MIL** | MIL: J. Jaquez (-1.4), N. Ament (-0.9) |
 | **PHX @ MEM** | PHX: C. Gillespie (-1.9) ; MEM: T. Jerome (-1.3) |
-| **GSW @ MIL** | MIL: J. Jaquez (-1.4) |
 | **HOU @ TOR** | TOR: S. Barnes (-3.9) |
-| **WAS @ BKN** | No Fresh Lineup Impacts |
 | **OKC @ ATL** | OKC: A. Caruso (-1.3) ; ATL: J. Johnson (-2.5) |
+| **WAS @ BKN** | No Fresh Lineup Impacts |
 
 </details>
 
@@ -76,15 +76,15 @@
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SAS @ NOP** | 111.7 - 112.2 | 223.9 | 225.5 | **Under -1.6** | Home +0.5 | SAS -10.5 | `SAS -420 / NOP +329` | 51.7% |
-| **DET @ BOS** | 107.8 - 115.9 | 223.7 | 213.5 | **Over +10.2** | Home +8.1 | BOS -8.5 | `DET +241 / BOS -296` | 75.3% |
-| **UTA @ CLE** | 110.1 - 117.2 | 227.3 | 236.5 | **Under -9.2** | Home +7.1 | CLE -7.5 | `UTA +233 / CLE -286` | 72.7% |
-| **SAC @ MIA** | 110.0 - 116.1 | 226.1 | 232.5 | **Under -6.4** | Home +6.1 | MIA -13.5 | `SAC +480 / MIA -660` | 69.9% |
-| **IND @ LAC** | 112.4 - 113.5 | 225.9 | 224.5 | **Over +1.4** | Home +1.1 | IND -5.5 | `IND -202 / LAC +168` | 53.8% |
+| **SAS @ NOP** | 111.7 - 112.2 | 223.9 | 225.5 | **Under -1.6** | Home +0.5 | SAS -10.5 | `SAS -436 / NOP +340` | 51.7% |
+| **UTA @ CLE** | 110.1 - 117.2 | 227.3 | 237.5 | **Under -10.2** | Home +7.1 | CLE -7.5 | `UTA +234 / CLE -287` | 72.7% |
+| **DET @ BOS** | 107.8 - 115.9 | 223.7 | 214.5 | **Over +9.2** | Home +8.1 | BOS -8.5 | `DET +269 / BOS -335` | 75.3% |
+| **SAC @ MIA** | 110.0 - 116.1 | 226.1 | 232.5 | **Under -6.4** | Home +6.1 | MIA -13.5 | `SAC +504 / MIA -700` | 69.9% |
+| **IND @ LAC** | 112.4 - 113.5 | 225.9 | 223.5 | **Over +2.4** | Home +1.1 | IND -5.5 | `IND -202 / LAC +168` | 53.8% |
+| **GSW @ MIL** | 114.7 - 111.4 | 226.1 | 232.5 | **Under -6.4** | Away +3.3 | GSW -3.5 | `GSW -155 / MIL +131` | 38.8% |
 | **PHX @ MEM** | 112.1 - 114.6 | 226.7 | 220.5 | **Over +6.2** | Home +2.5 | MEM -5.5 | `PHX +160 / MEM -191` | 58.5% |
-| **GSW @ MIL** | 114.4 - 112.2 | 226.6 | 232.5 | **Under -5.9** | Away +2.2 | GSW -4.5 | `GSW -188 / MIL +157` | 42.5% |
 | **HOU @ TOR** | 115.3 - 110.9 | 226.2 | 223.5 | **Over +2.7** | Away +4.4 | HOU -8.5 | `HOU -303 / TOR +246` | 35.3% |
-| **WAS @ BKN** | 110.8 - 112.5 | 223.3 | 224.5 | **Under -1.2** | Home +1.7 | BKN -3.5 | `WAS +125 / BKN -148` | 55.8% |
-| **OKC @ ATL** | 112.6 - 111.1 | 223.7 | 224.5 | **Under -0.8** | Away +1.5 | OKC -1.5 | `OKC -112 / ATL -106` | 44.8% |
+| **OKC @ ATL** | 112.6 - 111.1 | 223.7 | 227.5 | **Under -3.8** | Away +1.5 | OKC -1.5 | `OKC -118 / ATL +100` | 44.8% |
+| **WAS @ BKN** | 110.8 - 112.5 | 223.3 | 222.5 | **Over +0.8** | Home +1.7 | BKN -2.5 | `WAS +114 / BKN -135` | 55.8% |
 
 </details>
