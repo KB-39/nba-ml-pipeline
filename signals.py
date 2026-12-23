@@ -2,10 +2,49 @@ import pandas as pd
 import numpy as np
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from pathlib import Path
 import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
 TIMEZONE_CT = ZoneInfo("America/Chicago")
+
+BUNDLE_FILES = [
+    "config.py",
+    ".github/workflows/nba_pipeline.yml",
+    "dataset.py",
+    "features.py",
+    "model.py",
+    "injuries.py",
+    "project.py",
+    "forward_log.py",
+    "signals.py"
+]
+
+def generate_code_bundle():
+    """
+    Automatically bundles all 9 production files into a single CODE_BUNDLE.md file
+    so the entire repository can be copied in one tap on mobile for AI audits!
+    """
+    bundle_path = config.BASE_DIR / "CODE_BUNDLE.md"
+    now_str = datetime.now(TIMEZONE_CT).strftime('%Y-%m-%d %I:%M %p CT')
+    
+    parts = [
+        f"# 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE\n",
+        f"**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** {now_str}\n\n",
+        "This file bundles all active production code for line-by-line audits, calibration verification, and chat migrations.\n\n",
+        "---\n\n"
+    ]
+    
+    for rel_name in BUNDLE_FILES:
+        file_path = config.BASE_DIR / rel_name
+        if file_path.exists():
+            content = file_path.read_text(encoding='utf-8')
+            ext = file_path.suffix.lstrip('.')
+            lang = "yaml" if ext in ['yml', 'yaml'] else ("python" if ext == 'py' else "")
+            parts.append(f"## FILE: `{rel_name}`\n\n```{lang}\n{content.strip()}\n```\n\n---\n\n")
+            
+    bundle_path.write_text("".join(parts), encoding='utf-8')
+    print(f"Codebase Bundle generated at {bundle_path}")
 
 def extract_teams(row: pd.Series) -> tuple[str, str]:
     matchup_str = str(row.get('MATCHUP', ''))
@@ -61,7 +100,6 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         winner_col += k_ml_tag
         if not raw_ml_top: raw_ml_top = f"Kalshi {k_ml_str}"
         
-    # Also surface Polymarket ML price compactly if synced
     pm_ml = str(row.get('POLY_ML_STR', '—'))
     if pm_ml not in ['—', 'nan', 'None', '']:
         winner_col += f"<br>↳ *Poly: {pm_ml}*"
@@ -230,7 +268,7 @@ def generate_signals_report():
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     
     now_et, now_ct = datetime.now(TIMEZONE_ET), datetime.now(TIMEZONE_CT)
-    today_str, today_iso = now_et.strftime('%A, %B %d, %Y'), now_et.strftime('%Y-%m-%d')
+    today_str, today_iso = now_et.strftime('%A, %B %d, %Y')
     core_sync_ct = now_ct.strftime('%I:%M %p').lstrip('0') + ' CT'
     if not todays_path.exists(): return
     todays_df = pd.read_csv(todays_path)
@@ -317,6 +355,9 @@ def generate_signals_report():
     report_path.write_text(content)
     readme_path.write_text(content)
     print(f"Dual-Exchange Dashboard synced to {readme_path}")
+    
+    # AUTO-GENERATE CODEBASE BUNDLE FOR 1-TAP MOBILE TRANSFERS
+    generate_code_bundle()
 
 if __name__ == "__main__":
     generate_signals_report()
