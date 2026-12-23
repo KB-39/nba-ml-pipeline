@@ -2,6 +2,10 @@ import pandas as pd
 import numpy as np
 import config
 
+PRIOR_WEIGHT = 30.0
+PRIOR_EFF = 114.0
+PRIOR_PACE = 99.5
+
 def compute_games_7d(dates_series: pd.Series) -> pd.Series:
     dates = pd.to_datetime(dates_series).values.astype('datetime64[D]')
     counts = np.zeros(len(dates), dtype=float)
@@ -10,33 +14,58 @@ def compute_games_7d(dates_series: pd.Series) -> pd.Series:
         counts[i] = np.sum((diff >= 1) & (diff <= 7))
     return pd.Series(counts, index=dates_series.index)
 
+def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
+    """Computes strictly pre-date, game-weighted within-season LEAGUE_EFF and LEAGUE_PACE."""
+    daily = (
+        df.groupby(['SEASON', 'GAME_DATE'], as_index=False)
+        .agg(
+            ortg_sum=('ORtg', 'sum'),
+            ortg_cnt=('ORtg', 'count'),
+            pace_sum=('PACE', 'sum'),
+            pace_cnt=('PACE', 'count'),
+        )
+        .sort_values(['SEASON', 'GAME_DATE'])
+        .reset_index(drop=True)
+    )
+    daily['cum_ortg_sum'] = daily.groupby('SEASON')['ortg_sum'].cumsum()
+    daily['cum_ortg_cnt'] = daily.groupby('SEASON')['ortg_cnt'].cumsum()
+    daily['cum_pace_sum'] = daily.groupby('SEASON')['pace_sum'].cumsum()
+    daily['cum_pace_cnt'] = daily.groupby('SEASON')['pace_cnt'].cumsum()
+
+    daily['prev_ortg_sum'] = daily.groupby('SEASON')['cum_ortg_sum'].shift(1).fillna(0.0)
+    daily['prev_ortg_cnt'] = daily.groupby('SEASON')['cum_ortg_cnt'].shift(1).fillna(0.0)
+    daily['prev_pace_sum'] = daily.groupby('SEASON')['cum_pace_sum'].shift(1).fillna(0.0)
+    daily['prev_pace_cnt'] = daily.groupby('SEASON')['cum_pace_cnt'].shift(1).fillna(0.0)
+
+    daily['LEAGUE_EFF'] = (PRIOR_WEIGHT * PRIOR_EFF + daily['prev_ortg_sum']) / (PRIOR_WEIGHT + daily['prev_ortg_cnt'])
+    daily['LEAGUE_PACE'] = (PRIOR_WEIGHT * PRIOR_PACE + daily['prev_pace_sum']) / (PRIOR_WEIGHT + daily['prev_pace_cnt'])
+
+    return pd.merge(
+        df,
+        daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF', 'LEAGUE_PACE']],
+        on=['SEASON', 'GAME_DATE'],
+        how='left'
+    )
+
 def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     print("Computing v3.5 Spread SOS & Orthogonal Totals features...")
     df['GAME_ID'] = df['GAME_ID'].astype(str)
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
-    
+
     df['GAMES_7D'] = df.groupby(['SEASON', 'TEAM_ID'])['GAME_DATE'].transform(compute_games_7d)
     df['FG3A_RATE'] = df['FG3A'] / df['FGA'].replace(0, np.nan)
     df['FT_RATE'] = df['FTA'] / df['FGA'].replace(0, np.nan)
     df['TOV_RATE'] = df['TOV'] / df['POSS'].replace(0, np.nan)
-    
-    df_chrono = df.sort_values(by=['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
-    daily_eff = df_chrono.groupby('GAME_DATE')['ORtg'].mean().reset_index().sort_values('GAME_DATE')
-    daily_eff['LEAGUE_EFF'] = daily_eff['ORtg'].expanding().mean().shift(1).fillna(114.0)
-    
-    daily_pace = df_chrono.groupby('GAME_DATE')['PACE'].mean().reset_index().sort_values('GAME_DATE')
-    daily_pace['LEAGUE_PACE'] = daily_pace['PACE'].expanding().mean().shift(1).fillna(99.5)
-    
-    df = pd.merge(df, daily_eff[['GAME_DATE', 'LEAGUE_EFF']], on='GAME_DATE', how='left')
-    df = pd.merge(df, daily_pace[['GAME_DATE', 'LEAGUE_PACE']], on='GAME_DATE', how='left')
-    
-    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
+
+    df = add_within_season_league_baselines(df)
+
+    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
     for col in ['ORtg', 'DRtg']:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
         r_10 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
         r_5 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
         df[f'{col}_10G'] = (0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5)
-        
+
     opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_10G', 'DRtg_10G']].copy().rename(columns={
         'TEAM_ID': 'OPP_ID_CHECK',
         'ORtg_10G': 'OPP_ORtg_TRAIL',
@@ -44,29 +73,29 @@ def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     })
     merged = pd.merge(df, opp_trail, on='GAME_ID', how='inner')
     df = merged[merged['TEAM_ID'] != merged['OPP_ID_CHECK']].drop(columns=['OPP_ID_CHECK']).reset_index(drop=True)
-    
+
     df['ADJ_ORtg'] = df['ORtg'] + (df['LEAGUE_EFF'] - df['OPP_DRtg_TRAIL'].fillna(df['LEAGUE_EFF']))
     df['ADJ_DRtg'] = df['DRtg'] + (df['LEAGUE_EFF'] - df['OPP_ORtg_TRAIL'].fillna(df['LEAGUE_EFF']))
-    
-    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
+
+    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
     for col in ['ADJ_ORtg', 'ADJ_DRtg', 'eFG_pct', 'PACE']:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
         r_10 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
         r_5 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
         df[f'{col}_REC'] = (0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5).round(4)
-        
+
     for col, out_name in [('ADJ_ORtg', 'ADJ_ORtg_TOT'), ('ADJ_DRtg', 'ADJ_DRtg_TOT'), ('PACE', 'PACE_TOT')]:
         r_10 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
         r_5 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
         df[out_name] = (0.50 * r_10 + 0.50 * r_5).round(2)
-        
+
     for col in ['FG3A_RATE', 'FT_RATE', 'TOV_RATE']:
         df[f'{col}_REC'] = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(
             lambda x: x.rolling(10, min_periods=1).mean().shift(1)
         ).round(4)
-        
+
     df['PACE_10G'] = df.groupby(['SEASON', 'TEAM_ID'])['PACE'].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
-    
+
     req_cols = [
         'ADJ_ORtg_REC', 'ADJ_DRtg_REC', 'eFG_pct_REC', 'PACE_REC',
         'ADJ_ORtg_TOT', 'ADJ_DRtg_TOT', 'PACE_TOT',
@@ -79,43 +108,45 @@ def build_matchup_dataset(df: pd.DataFrame) -> pd.DataFrame:
     print("Building matchup dataset with 10 strictly orthogonal Totals features...")
     home_df = df[df['HOME_GAME'] == 1].copy()
     away_df = df[df['HOME_GAME'] == 0].copy()
-    
+
     merge_keys = ['GAME_ID', 'GAME_DATE', 'SEASON', 'LEAGUE_EFF', 'LEAGUE_PACE']
     home_cols = {c: f"HOME_{c}" for c in home_df.columns if c not in merge_keys}
     away_cols = {c: f"AWAY_{c}" for c in away_df.columns if c not in merge_keys}
-    
+
     home_df = home_df.rename(columns=home_cols)
     away_df = away_df.rename(columns=away_cols)
     matchup_df = pd.merge(home_df, away_df, on=merge_keys)
-    
+
     # 1. Direct Spread Differentials
     matchup_df['NET_ADJ_EDGE'] = (matchup_df['HOME_ADJ_ORtg_REC'] - matchup_df['HOME_ADJ_DRtg_REC']) - (matchup_df['AWAY_ADJ_ORtg_REC'] - matchup_df['AWAY_ADJ_DRtg_REC'])
     matchup_df['EFG_DIFF'] = matchup_df['HOME_eFG_pct_REC'] - matchup_df['AWAY_eFG_pct_REC']
     matchup_df['REST_DIFF'] = matchup_df['HOME_DAYS_REST'] - matchup_df['AWAY_DAYS_REST']
     matchup_df['B2B_DIFF'] = matchup_df['HOME_IS_B2B'] - matchup_df['AWAY_IS_B2B']
     matchup_df['FATIGUE_DIFF'] = matchup_df['HOME_GAMES_7D'] - matchup_df['AWAY_GAMES_7D']
-    
+
     exp_pace_sp = (matchup_df['HOME_PACE_REC'] * matchup_df['AWAY_PACE_REC']) / matchup_df['LEAGUE_PACE']
-    h_raw = (exp_pace_sp / 100.0) * (matchup_df['LEAGUE_EFF'] + (matchup_df['HOME_ADJ_ORtg_REC'] - matchup_df['AWAY_ADJ_DRtg_REC']))
-    a_raw = (exp_pace_sp / 100.0) * (matchup_df['LEAGUE_EFF'] + (matchup_df['AWAY_ADJ_ORtg_REC'] - matchup_df['HOME_ADJ_DRtg_REC']))
+    h_eff_sp = matchup_df['LEAGUE_EFF'] + (matchup_df['HOME_ADJ_ORtg_REC'] - matchup_df['LEAGUE_EFF']) + (matchup_df['AWAY_ADJ_DRtg_REC'] - matchup_df['LEAGUE_EFF'])
+    a_eff_sp = matchup_df['LEAGUE_EFF'] + (matchup_df['AWAY_ADJ_ORtg_REC'] - matchup_df['LEAGUE_EFF']) + (matchup_df['HOME_ADJ_DRtg_REC'] - matchup_df['LEAGUE_EFF'])
+    h_raw = (exp_pace_sp / 100.0) * h_eff_sp
+    a_raw = (exp_pace_sp / 100.0) * a_eff_sp
     matchup_df['SPREAD_INTERACTION_RAW'] = h_raw - a_raw
-    
-    # 2. 10 Strictly Orthogonal Totals Features (eliminates alpha=1914.5 collinearity crush!)
+
+    # 2. 10 Strictly Orthogonal Totals Features
     matchup_df['EXP_PACE_TOT'] = (matchup_df['HOME_PACE_TOT'] * matchup_df['AWAY_PACE_TOT']) / matchup_df['LEAGUE_PACE']
     h_eff_tot = matchup_df['LEAGUE_EFF'] + (matchup_df['HOME_ADJ_ORtg_TOT'] - matchup_df['LEAGUE_EFF']) + (matchup_df['AWAY_ADJ_DRtg_TOT'] - matchup_df['LEAGUE_EFF'])
     a_eff_tot = matchup_df['LEAGUE_EFF'] + (matchup_df['AWAY_ADJ_ORtg_TOT'] - matchup_df['LEAGUE_EFF']) + (matchup_df['HOME_ADJ_DRtg_TOT'] - matchup_df['LEAGUE_EFF'])
     matchup_df['TOT_EFF_PACE_PROJ'] = (matchup_df['EXP_PACE_TOT'] / 100.0) * (h_eff_tot + a_eff_tot)
-    
+
     matchup_df['COMB_FG3A_RATE'] = matchup_df['HOME_FG3A_RATE_REC'] + matchup_df['AWAY_FG3A_RATE_REC']
     matchup_df['COMB_FT_RATE'] = matchup_df['HOME_FT_RATE_REC'] + matchup_df['AWAY_FT_RATE_REC']
     matchup_df['COMB_TOV_RATE'] = matchup_df['HOME_TOV_RATE_REC'] + matchup_df['AWAY_TOV_RATE_REC']
     matchup_df['MIN_REST'] = np.minimum(matchup_df['HOME_DAYS_REST'], matchup_df['AWAY_DAYS_REST'])
     matchup_df['COMB_GAMES_7D'] = matchup_df['HOME_GAMES_7D'] + matchup_df['AWAY_GAMES_7D']
     matchup_df['PACE_MISMATCH'] = np.abs(matchup_df['HOME_PACE_TOT'] - matchup_df['AWAY_PACE_TOT'])
-    
+
     matchup_df['TARGET_TOTAL_PTS'] = matchup_df['HOME_PTS'] + matchup_df['AWAY_PTS']
     matchup_df['TARGET_SPREAD'] = matchup_df['HOME_PTS'] - matchup_df['AWAY_PTS']
-    
+
     cols_to_drop = [
         'HOME_HOME_GAME', 'AWAY_HOME_GAME', 'HOME_MATCHUP', 'AWAY_MATCHUP',
         'HOME_PREV_GAME_DATE', 'AWAY_PREV_GAME_DATE'
@@ -127,14 +158,14 @@ def main():
     input_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     if not input_path.exists():
         return
-        
+
     df = pd.read_csv(input_path)
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
-    
+
     df_featured = calculate_sos_and_rolling_features(df)
     matchup_df = build_matchup_dataset(df_featured)
-    matchup_df = matchup_df.sort_values(by='GAME_DATE').reset_index(drop=True)
-    
+    matchup_df = matchup_df.sort_values(by=['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+
     output_path = config.PROCESSED_DATA_DIR / "nba_features.csv"
     matchup_df.to_csv(output_path, index=False)
     print(f"v3.5 Orthogonal features saved ({len(matchup_df)} real matchups).")
