@@ -37,21 +37,28 @@ def fetch_espn_final_scores(date_str: str) -> dict:
     clean_date = date_str.replace('-', '')
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={clean_date}"
     scores = {}
-    
+
     try:
         r = requests.get(url, timeout=10)
         if r.status_code == 200:
             events = r.json().get('events', [])
             for ev in events:
-                status_desc = ev.get('status', {}).get('type', {}).get('description', '')
-                if status_desc.lower() in ['final', 'final/ot', 'final/2ot']:
-                    comp = ev['competitions'][0]
-                    home_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'home')
-                    away_raw = next(c for c in comp['competitors'] if c['homeAway'] == 'away')
-                    
-                    home_abb = normalize_team(home_raw['team'].get('abbreviation'))
-                    away_abb = normalize_team(away_raw['team'].get('abbreviation'))
-                    
+                status_type = ev.get('status', {}).get('type', {})
+                status_desc = str(status_type.get('description', '')).lower()
+                if status_desc.startswith('final'):
+                    comps = ev.get('competitions', [])
+                    if not comps:
+                        continue
+                    comp = comps[0]
+                    competitors = comp.get('competitors', [])
+                    home_raw = next((c for c in competitors if c.get('homeAway') == 'home'), None)
+                    away_raw = next((c for c in competitors if c.get('homeAway') == 'away'), None)
+                    if not home_raw or not away_raw:
+                        continue
+
+                    home_abb = normalize_team(home_raw.get('team', {}).get('abbreviation'))
+                    away_abb = normalize_team(away_raw.get('team', {}).get('abbreviation'))
+
                     try:
                         home_pts = float(home_raw.get('score', 0))
                         away_pts = float(away_raw.get('score', 0))
@@ -66,7 +73,7 @@ def fetch_espn_final_scores(date_str: str) -> dict:
                         continue
     except Exception as e:
         print(f"Notice fetching actual scores for {date_str}: {e}")
-        
+
     return scores
 
 def grade_matchup(row: pd.Series, actual: dict) -> dict:
@@ -74,26 +81,26 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     away_pts = actual['AWAY_PTS']
     act_total = actual['TOTAL']
     act_margin = actual['MARGIN']
-    
+
     matchup_str = str(row.get('MATCHUP', ''))
     if ' @ ' in matchup_str:
         a_team, h_team = [p.strip() for p in matchup_str.split(' @ ')[:2]]
     else:
         a_team = str(row.get('AWAY_TEAM', ''))
         h_team = str(row.get('HOME_TEAM', ''))
-        
+
     model_picked_home = row['PROJ_SPREAD'] > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
     picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
-    
+
     if act_margin == 0:
         su_result = 'PUSH'
     elif model_picked_home == home_won:
         su_result = 'WIN'
     else:
         su_result = 'LOSS'
-        
+
     ml_val_res = 'N/A'
     ml_units = np.nan
     ml_pick_str = str(row.get('ML_VALUE_PICK', 'Pass'))
@@ -104,11 +111,11 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         else:
             ml_won = not home_won
             odds = row.get('BOOK_AWAY_ML')
-            
+
         if pd.notna(odds) and abs(float(odds)) >= 100:
             ml_val_res = 'WIN' if ml_won else 'LOSS'
             ml_units = round(calc_bet_payout(ml_won, odds), 3)
-            
+
     ats_result = 'N/A'
     spread_tier = 'PASS'
     ats_units = np.nan
@@ -116,7 +123,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         sp_edge = float(row['SPREAD_EDGE'])
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
-        
+
         # Aligned with 251-game truth: 4.5+ is our true High-Conviction tier!
         if abs_edge >= 4.5:
             spread_tier = 'HIGH_CONVICTION'
@@ -124,7 +131,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
             spread_tier = 'MODERATE'
         else:
             spread_tier = 'PASS'
-            
+
         if sp_edge >= 2.0:
             odds = row.get('HOME_SP_ODDS', -110.0)
             if cover_margin > 0:
@@ -143,14 +150,14 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ats_result, ats_units = 'PUSH', 0.0
         else:
             ats_result = 'PASS'
-            
+
     ou_result = 'N/A'
     total_direction = 'PASS'
     ou_units = np.nan
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
-        
+
         if tot_edge >= 2.5:
             total_direction = 'OVER'
             odds = row.get('OVER_ODDS', -110.0)
@@ -171,10 +178,10 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'PUSH', 0.0
         else:
             ou_result = 'PASS'
-            
+
     game_date_str = str(row.get('GAME_DATE', ''))
     version_tag = 'v3.5' if game_date_str >= '2026-12-19' else ('v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy')
-    
+
     return {
         'ACTUAL_AWAY_PTS': away_pts,
         'ACTUAL_HOME_PTS': home_pts,
@@ -199,32 +206,32 @@ def update_historical_log():
     print("Updating & Live-Grading Historical Log...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
-    
+
     if not todays_path.exists():
         return
-        
+
     todays_df = pd.read_csv(todays_path)
-    
+
     if hist_path.exists():
         hist_df = pd.read_csv(hist_path)
     else:
         hist_df = pd.DataFrame()
-        
+
     for col in todays_df.columns:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
         if todays_df[col].dtype == object:
             hist_df[col] = hist_df[col].astype(object)
-            
+
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
         hist_df['KEY'] = hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP']
-        
+
         new_rows = []
         updated_count = 0
         for _, row in todays_df.iterrows():
             key = str(row['GAME_DATE']) + "_" + str(row['MATCHUP'])
             match_idx = hist_df.index[hist_df['KEY'] == key].tolist()
-            
+
             if not match_idx:
                 new_rows.append(row.to_dict())
             else:
@@ -235,23 +242,23 @@ def update_historical_log():
                     for col in todays_df.columns:
                         hist_df.at[idx, col] = row[col]
                     updated_count += 1
-                    
+
         hist_df = hist_df.drop(columns=['KEY'])
         if new_rows:
             hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
     else:
         hist_df = todays_df.copy()
-        
+
     for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ML_VALUE_RESULT', 'ENGINE_VERSION']:
         if col not in hist_df.columns:
             hist_df[col] = None
         hist_df[col] = hist_df[col].astype(object)
-        
-    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD', 
+
+    for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD',
                 'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
-            
+
     ungraded = hist_df[hist_df['ACTUAL_TOTAL'].isna()]
     if not ungraded.empty:
         unique_dates = ungraded['GAME_DATE'].unique()
@@ -265,7 +272,7 @@ def update_historical_log():
                     grades = grade_matchup(hist_df.loc[idx], scores_dict[matchup])
                     for k, v in grades.items():
                         hist_df.at[idx, k] = v
-                        
+
     hist_df.to_csv(hist_path, index=False)
     print("Historical telemetry log synced and graded.")
 
