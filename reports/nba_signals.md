@@ -1,7 +1,7 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 3:28 PM CT &nbsp;|&nbsp; **Slate:** 15 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 3:59 PM CT &nbsp;|&nbsp; **Slate:** 15 Games
 
-*v3.5 True Calibration • Live Kalshi & Polymarket Pricing • Pace Confirm Gate • 4-Wave Pre-Tip Sync*
+*Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*
 
 ---
 
@@ -9,41 +9,35 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **High-Conviction Spreads (4.5+)** | **74W – 55L (0P)** | **57.4%** | **+13.35u** | **+9.4%** |
+| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **55W – 39L (0P)** | **58.5%** | **+11.79u** | **+11.4%** |
 | 🛡️ **All Spreads ATS (Unbroken)** | **111W – 80L (0P)** | **58.1%** | **+22.80u** | **+10.9%** |
 | 🔺 **Dedicated Totals (Since Nov 30)** | **62W – 45L (0P)** | **57.9%** | **+12.52u** | **+10.6%** |
-| 🐶 **+EV Moneylines (Real Odds)** | **18W – 23L (0P)** | **43.9%** | **-0.63u** | **-1.4%** |
 
-*(Audited: 278 games • Outright Winners: 149W–129L [53.6%] • Spread Error: 11.13 pts)*
+*(Audited: 278 games &nbsp;•&nbsp; Spread Error: 11.13 pts &nbsp;•&nbsp; Total Error: 14.96 pts)*
 
 ---
 
-### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** BKN +11.5 (-113) • +11.4 pts 💎 · Kalshi BUY BKN +11.5 @ 52¢ (+18.6¢)
-- 💎 **Best Total:** CHA/ORL OVER 208.5 (-115) • +12.9 pts 💎 · Kalshi BUY O209.5 @ 49¢ (+18.9¢)
-- 💰 **Best Moneyline Value:** LAL (-166) (+3.1% EV)
-
 ### 🎯 Today's Action Board
 
-| Matchup (CT) | Spread Play (Juice / Kalshi) | Total Play (Juice / Kalshi) | Winner & Exchanges |
+| Matchup (CT) | Spread Value Play | Total Value Play | Model Winner |
 | :--- | :--- | :--- | :---: |
 | **CHA @ ORL** *(6:00 PM CT)* | 🛡️ **CHA +3.5** (-104) • `+3.1` 🟡<br>↳ 🟢 *Kalshi: BUY CHA +3.5 @ 50¢ (+4.7¢)* | 🔺 **OVER 208.5** (-115) • `+12.9` 💎<br>↳ 🟢 *Kalshi: BUY O209.5 @ 49¢ (+18.9¢)* | ORL (-166) • 51% |
-| **SAS @ BKN** *(6:30 PM CT)* | 🛡️ **BKN +11.5** (-113) • `+11.4` 💎<br>↳ 🟢 *Kalshi: BUY BKN +11.5 @ 52¢ (+18.6¢)* | 🔺 **OVER 215.5** (-109) • `+6.0` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 48¢ (+8.8¢)* | SAS (-515) • 50%<br>↳ *Poly: SAS 47¢ / BKN 53¢* |
-| **CLE @ WAS** *(6:00 PM CT · ⚠️WAS B2B)* | 🛡️ **WAS +9.5** (-116) • `+9.2` 💎<br>↳ 🟢 *Kalshi: BUY WAS +9.5 @ 53¢ (+13.6¢)* | — | CLE (-336) • 51%<br>↳ *Poly: CLE 56¢ / WAS 44¢* |
-| **CHI @ MIA** *(6:30 PM CT)* | 🛡️ **CHI +8.5** (-105) • `+3.5` 🟡<br>↳ 🟢 *Kalshi: BUY CHI +8.5 @ 49¢ (+6.5¢)* | 🔻 **UNDER 235.5** (-105) • `-8.1` 💎<br>↳ 🟢 *Kalshi: BUY U236.5 @ 52¢ (+11.6¢)* | 👑 MIA (-345) • 67%<br>↳ *Poly: CHI 46¢ / MIA 55¢* |
-| **POR @ BOS** *(6:30 PM CT)* | ⚔️ **BOS -10.5** (-104) • `+2.3` 🟡<br>↳ 🟢 *Kalshi: BUY BOS -10.5 @ 48¢ (+5.0¢)* | 🔺 **OVER 215.5** (-114) • `+7.7` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 53¢ (+6.7¢)* | 👑 BOS (-463) • 85%<br>↳ 🟡 *Kalshi: LIMIT BOS @ 80¢ (+3.2¢)*<br>↳ *Poly: POR 50¢ / BOS 50¢* |
-| **MIN @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +11.5** (-110) • `+7.7` 💎<br>↳ 🟢 *Kalshi: BUY MIL +11.5 @ 51¢ (+12.8¢)* | — | 👑 MIN (-491) • 63%<br>↳ *Poly: MIN 50¢ / MIL 50¢* |
-| **DAL @ SAC** *(9:00 PM CT · ⚠️DAL B2B)* | 🛡️ **SAC +7.5** (-105) • `+6.5` ⭐<br>↳ 🟢 *Kalshi: BUY SAC +7.5 @ 53¢ (+8.5¢)* | — | DAL (-297) • 53%<br>↳ *Poly: DAL 48¢ / SAC 52¢* |
-| **GSW @ LAC** *(9:30 PM CT · ⚠️GSW B2B)* | 🛡️ **LAC +4.5** (-113) • `+2.6` 🟡<br>↳ 🟢 *Kalshi: BUY LAC +4.5 @ 50¢ (+3.6¢)* | 🔻 **UNDER 229.5** (-113) • `-5.4` 🔥<br>↳ 🟢 *Kalshi: BUY U229.5 @ 52¢ (+5.5¢)* | GSW (-174) • 56%<br>↳ *Poly: GSW 61¢ / LAC 39¢* |
-| **DEN @ LAL** *(9:00 PM CT)* | ⚔️ **LAL -3.5** (-111) • `+2.7` 🟡<br>↳ 🟡 *Kalshi: LIMIT LAL -3.5 @ 50¢ (+5.6¢)* | 🔻 **UNDER 234.5** (-112) • `-5.3` 🔥<br>↳ 🟢 *Kalshi: BUY U234.5 @ 51¢ (+6.3¢)* | 👑 **LAL (-166)** • `+3.1% EV`<br>↳ 🟢 *Kalshi: BUY LAL @ 60¢ (+3.7¢)*<br>↳ *Poly: DEN 46¢ / LAL 55¢* |
-| **IND @ PHX** *(8:00 PM CT)* | 🛡️ **IND +1.5** (-103) • `+2.8` 🟡<br>↳ 🟢 *Kalshi: BUY IND +1.5 @ 49¢ (+5.0¢)* | 🔺 **OVER 223.5** (-108) • `+4.4` 🟡<br>↳ 🟢 *Kalshi: BUY O224.5 @ 47¢ (+7.1¢)* | 🐶 **IND (+109)** • `+2.8% EV`<br>↳ 🟡 *Kalshi: LIMIT IND @ 46¢ (+4.9¢)*<br>↳ *Poly: IND 48¢ / PHX 52¢* |
-| **TOR @ MEM** *(7:00 PM CT · ⚠️TOR B2B)* | 🟡 *Kalshi: LIMIT TOR +6.5 @ 49¢ (+3.3¢)* | 🔺 **OVER 218.5** (-112) • `+3.9` 🟡<br>↳ 🟢 *Kalshi: BUY O219.5 @ 48¢ (+5.3¢)* | 👑 MEM (-251) • 68%<br>↳ *Poly: TOR 46¢ / MEM 55¢* |
-| **HOU @ PHI** *(6:30 PM CT)* | — | 🔻 **UNDER 224.5** (-106) • `-3.4` 🟡 | 👑 HOU (-218) • 66%<br>↳ *Poly: HOU 50¢ / PHI 50¢* |
-| **DET @ ATL** *(6:00 PM CT · ⚠️DET B2B)* | 🛡️ **DET +2.5** (-115) • `+3.3` 🟡<br>↳ 🟢 *Kalshi: BUY DET +2.5 @ 51¢ (+4.1¢)* | 🔺 **OVER 219.5** (-107) • `+2.5` 🟡<br>↳ 🟡 *Kalshi: LIMIT O219.5 @ 49¢ (+5.3¢)* | DET (+112) • 53%<br>↳ *Poly: DET 48¢ / ATL 52¢* |
-| **UTA @ NYK** *(6:30 PM CT)* | 🛡️ **UTA +6.5** (-116) • `+3.3` 🟡<br>↳ 🟡 *Kalshi: LIMIT UTA +6.5 @ 51¢ (+5.8¢)* | — | NYK (-242) • 61%<br>↳ *Poly: UTA 44¢ / NYK 56¢* |
-| **OKC @ NOP** *(7:00 PM CT · ⚠️OKC B2B)* | 🟡 *Kalshi: LIMIT OKC -2.5 @ 49¢ (+4.5¢)* | — | 👑 **OKC (-134)** • `+2.7% EV`<br>↳ 🟡 *Kalshi: LIMIT OKC @ 56¢ (+4.7¢)*<br>↳ *Poly: OKC 52¢ / NOP 48¢* |
+| **SAS @ BKN** *(6:30 PM CT)* | 🛡️ **BKN +11.5** (-113) • `+11.4` 💎<br>↳ 🟢 *Kalshi: BUY BKN +11.5 @ 52¢ (+18.6¢)* | 🔺 **OVER 215.5** (-109) • `+6.0` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 48¢ (+8.8¢)* | SAS (-515) • 50%<br>↳ *Poly: SAS 46¢ / BKN 54¢* |
+| **CLE @ WAS** *(6:00 PM CT)* | 🛡️ **WAS +9.5** (-116) • `+9.2` 💎<br>↳ 🟢 *Kalshi: BUY WAS +9.5 @ 53¢ (+13.6¢)* | — | CLE (-336) • 51%<br>↳ *Poly: CLE 56¢ / WAS 44¢* |
+| **CHI @ MIA** *(6:30 PM CT)* | 🛡️ **CHI +8.5** (-105) • `+3.5` 🟡<br>↳ 🟢 *Kalshi: BUY CHI +8.5 @ 49¢ (+6.5¢)* | 🔻 **UNDER 236.5** (-115) • `-9.1` 💎<br>↳ 🟢 *Kalshi: BUY U236.5 @ 52¢ (+11.6¢)* | 👑 MIA (-345) • 67%<br>↳ *Poly: CHI 50¢ / MIA 50¢* |
+| **POR @ BOS** *(6:30 PM CT)* | ⚔️ **BOS -10.5** (-104) • `+2.3` 🟡<br>↳ 🟢 *Kalshi: BUY BOS -10.5 @ 48¢ (+5.0¢)* | 🔺 **OVER 215.5** (-114) • `+7.7` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 53¢ (+6.7¢)* | 👑 BOS (-463) • 85%<br>↳ 🟡 *Kalshi: LIMIT BOS @ 80¢ (+3.2¢)*<br>↳ *Poly: POR 49¢ / BOS 51¢* |
+| **MIN @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +11.5** (-110) • `+7.7` 💎<br>↳ 🟢 *Kalshi: BUY MIL +11.5 @ 51¢ (+12.8¢)* | — | 👑 MIN (-491) • 63%<br>↳ *Poly: MIN 56¢ / MIL 44¢* |
+| **DEN @ LAL** *(9:00 PM CT)* | ⚔️ **LAL -3.5** (-111) • `+2.7` 🟡<br>↳ 🟡 *Kalshi: LIMIT LAL -3.5 @ 50¢ (+5.6¢)* | 🔻 **UNDER 234.5** (-112) • `-5.3` 🔥<br>↳ 🟢 *Kalshi: BUY U234.5 @ 52¢ (+5.3¢)* | 👑 **LAL (-166)** • `+3.1% EV`<br>↳ 🟢 *Kalshi: BUY LAL @ 60¢ (+3.7¢)*<br>↳ *Poly: DEN 48¢ / LAL 52¢* |
+| **DAL @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +6.5** (-103) • `+4.7` ⭐<br>↳ 🟢 *Kalshi: BUY SAC +6.5 @ 47¢ (+10.9¢)* | — | DAL (-270) • 56%<br>↳ *Poly: DAL 48¢ / SAC 52¢* |
+| **IND @ PHX** *(8:00 PM CT)* | 🛡️ **IND +1.5** (-107) • `+2.8` 🟡<br>↳ 🟢 *Kalshi: BUY IND +1.5 @ 49¢ (+5.0¢)* | 🔺 **OVER 223.5** (-108) • `+4.4` 🟡<br>↳ 🟢 *Kalshi: BUY O224.5 @ 48¢ (+6.1¢)* | IND (+105) • 54%<br>↳ 🟡 *Kalshi: LIMIT IND @ 46¢ (+4.9¢)*<br>↳ *Poly: IND 46¢ / PHX 55¢* |
+| **GSW @ LAC** *(9:30 PM CT)* | 🛡️ **LAC +4.5** (-113) • `+2.6` 🟡<br>↳ 🟢 *Kalshi: BUY LAC +4.5 @ 50¢ (+3.6¢)* | 🔻 **UNDER 228.5** (-106) • `-4.4` 🟡<br>↳ 🟢 *Kalshi: BUY U229.5 @ 52¢ (+5.5¢)* | GSW (-174) • 56%<br>↳ *Poly: GSW 51¢ / LAC 49¢* |
+| **TOR @ MEM** *(7:00 PM CT)* | —<br>↳ 🟡 *Kalshi: LIMIT TOR +6.5 @ 49¢ (+3.3¢)* | 🔺 **OVER 218.5** (-108) • `+3.9` 🟡<br>↳ 🟢 *Kalshi: BUY O219.5 @ 48¢ (+5.3¢)* | 👑 MEM (-251) • 68%<br>↳ *Poly: TOR 48¢ / MEM 52¢* |
+| **HOU @ PHI** *(6:30 PM CT)* | — | 🔻 **UNDER 224.5** (-106) • `-3.4` 🟡 | 👑 HOU (-218) • 66%<br>↳ *Poly: HOU 44¢ / PHI 56¢* |
+| **DET @ ATL** *(6:00 PM CT)* | 🛡️ **DET +2.5** (-115) • `+3.3` 🟡<br>↳ 🟢 *Kalshi: BUY DET +2.5 @ 51¢ (+4.1¢)* | 🔺 **OVER 219.5** (-107) • `+2.5` 🟡<br>↳ 🟡 *Kalshi: LIMIT O219.5 @ 49¢ (+5.3¢)* | DET (+112) • 53%<br>↳ *Poly: DET 48¢ / ATL 52¢* |
+| **UTA @ NYK** *(6:30 PM CT)* | 🛡️ **UTA +6.5** (-116) • `+3.3` 🟡<br>↳ 🟡 *Kalshi: LIMIT UTA +6.5 @ 51¢ (+5.8¢)* | — | NYK (-242) • 61%<br>↳ *Poly: UTA 50¢ / NYK 50¢* |
+| **OKC @ NOP** *(7:00 PM CT)* | —<br>↳ 🟡 *Kalshi: LIMIT OKC -2.5 @ 49¢ (+4.5¢)* | — | 👑 OKC (-140) • 64%<br>↳ 🟡 *Kalshi: LIMIT OKC @ 56¢ (+4.7¢)*<br>↳ *Poly: OKC 52¢ / NOP 48¢* |
 
-> **Key:** 🟢 BUY (Taker, net of fee) • 🟡 LIMIT (Maker, $0 fee) • Poly (Polymarket ¢) • ⚠️Shootout • 💎 (7.0+) • ⭐ (4.5–6.9) • ⚠️ B2B • `—` Pass
+> **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass
 
 ---
 
@@ -68,10 +62,10 @@
 | **CHI @ MIA** | CHI: J. Smith (-1.9) |
 | **POR @ BOS** | POR: J. Morant (-2.5) |
 | **MIN @ MIL** | MIN: T. Shannon (-1.3) ; MIL: T. Herro (-2.2), J. Jaquez (-0.9) |
-| **DAL @ SAC** | DAL: K. Irving (-1.7), P. Washington (-1.2) ; SAC: K. Murray (-1.0) |
-| **GSW @ LAC** | GSW: D. Melton (-1.0), D. Green (-0.9) ; LAC: K. Wagler (-1.7), I. Jackson (-1.1) |
 | **DEN @ LAL** | DEN: T. Brazile (-0.8) |
+| **DAL @ SAC** | DAL: K. Irving (-1.7), P. Washington (-1.2) ; SAC: K. Murray (-1.0) |
 | **IND @ PHX** | IND: T. Haliburton (-1.2) ; PHX: D. Brooks (-2.4), C. Gillespie (-1.3) |
+| **GSW @ LAC** | GSW: D. Melton (-1.0), D. Green (-0.9) ; LAC: K. Wagler (-1.7), I. Jackson (-1.1) |
 | **TOR @ MEM** | TOR: S. Barnes (-2.8) ; MEM: T. Jerome (-1.0) |
 | **HOU @ PHI** | HOU: J. Smith (-2.5) ; PHI: L. James (-3.3), J. Embiid (-2.7) |
 | **DET @ ATL** | ATL: J. Johnson (-2.1) |
@@ -81,89 +75,24 @@
 </details>
 
 <details>
-<summary><b>🔬 Full Model Math, Raw Pace Check & Exchange Quotes</b></summary>
+<summary><b>🔬 Full Math, Projections & Real Book Odds</b></summary>
 
-| Matchup | Score | Mod Tot | Raw Pace | Book Tot | Check | Mod Sprd | Book Sprd | Kalshi & Poly Quotes |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **CHA @ ORL** | 110.5-110.9 | 221.4 | 200.7 | 208.5 | MILD | H+0.4 | ORL -3.5 | K-ML: CHA 40¢ / ORL 61¢ · K-SP: BUY CHA +3.5 @ 50¢ (+4.7¢) · K-T: BUY O209.5 @ 49¢ (+18.9¢) · Poly: — / — |
-| **SAS @ BKN** | 110.8-110.7 | 221.5 | 203.7 | 215.5 | MILD | A+0.1 | SAS -11.5 | K-ML: SAS 82¢ / BKN 19¢ · K-SP: BUY BKN +11.5 @ 52¢ (+18.6¢) · K-T: BUY O216.5 @ 48¢ (+8.8¢) · Poly: SAS 47¢ / BKN 53¢ / O/U 215.5: 50¢/50¢ |
-| **CLE @ WAS** | 113.6-113.3 | 226.9 | 220.2 | 225.5 | MILD | A+0.3 | CLE -9.5 | K-ML: CLE 75¢ / WAS 26¢ · K-SP: BUY WAS +9.5 @ 53¢ (+13.6¢) · K-T: Ask 49¢ (O226.5) · Poly: CLE 56¢ / WAS 44¢ / O/U 225.5: 52¢/48¢ |
-| **CHI @ MIA** | 111.2-116.2 | 227.4 | 232.1 | 235.5 | CONFIRMED | H+5.0 | MIA -8.5 | K-ML: CHI 25¢ / MIA 76¢ · K-SP: BUY CHI +8.5 @ 49¢ (+6.5¢) · K-T: BUY U236.5 @ 52¢ (+11.6¢) · Poly: CHI 46¢ / MIA 55¢ / O/U 236.5: 48¢/52¢ |
-| **POR @ BOS** | 105.2-118.0 | 223.2 | 219.4 | 215.5 | CONFIRMED | H+12.8 | BOS -10.5 | K-ML: LIMIT BOS @ 80¢ (+3.2¢) · K-SP: BUY BOS -10.5 @ 48¢ (+5.0¢) · K-T: BUY O216.5 @ 53¢ (+6.7¢) · Poly: POR 50¢ / BOS 50¢ / O/U 216.5: 50¢/50¢ |
-| **MIN @ MIL** | 114.5-110.7 | 225.2 | 231.2 | 227.5 | MILD | A+3.8 | MIN -11.5 | K-ML: MIN 82¢ / MIL 19¢ · K-SP: BUY MIL +11.5 @ 51¢ (+12.8¢) · K-T: Ask 52¢ (U227.5) · Poly: MIN 50¢ / MIL 50¢ / O/U 227.5: 48¢/52¢ |
-| **DAL @ SAC** | 114.5-113.5 | 228.0 | 225.8 | 228.5 | MILD | A+1.0 | DAL -7.5 | K-ML: DAL 71¢ / SAC 30¢ · K-SP: BUY SAC +7.5 @ 53¢ (+8.5¢) · K-T: Ask 47¢ (O229.5) · Poly: DAL 48¢ / SAC 52¢ / O/U 227.5: 52¢/48¢ |
-| **GSW @ LAC** | 113.0-111.1 | 224.1 | 226.7 | 229.5 | CONFIRMED | A+1.9 | GSW -4.5 | K-ML: GSW 63¢ / LAC 39¢ · K-SP: BUY LAC +4.5 @ 50¢ (+3.6¢) · K-T: BUY U229.5 @ 52¢ (+5.5¢) · Poly: GSW 61¢ / LAC 39¢ / O/U 229.5: 48¢/52¢ |
-| **DEN @ LAL** | 111.5-117.7 | 229.2 | 230.9 | 234.5 | CONFIRMED | H+6.2 | LAL -3.5 | K-ML: BUY LAL @ 60¢ (+3.7¢) · K-SP: LIMIT LAL -3.5 @ 50¢ (+5.6¢) · K-T: BUY U234.5 @ 51¢ (+6.3¢) · Poly: DEN 46¢ / LAL 55¢ / O/U 234.5: 50¢/50¢ |
-| **IND @ PHX** | 114.6-113.3 | 227.9 | 224.6 | 223.5 | CONFIRMED | A+1.3 | PHX -1.5 | K-ML: LIMIT IND @ 46¢ (+4.9¢) · K-SP: BUY IND +1.5 @ 49¢ (+5.0¢) · K-T: BUY O224.5 @ 47¢ (+7.1¢) · Poly: IND 48¢ / PHX 52¢ / O/U 223.5: 48¢/52¢ |
-| **TOR @ MEM** | 108.5-113.9 | 222.4 | 203.3 | 218.5 | MILD | H+5.4 | MEM -6.5 | K-ML: TOR 32¢ / MEM 69¢ · K-SP: LIMIT TOR +6.5 @ 49¢ (+3.3¢) · K-T: BUY O219.5 @ 48¢ (+5.3¢) · Poly: TOR 46¢ / MEM 55¢ / O/U 218.5: 50¢/50¢ |
-| **HOU @ PHI** | 112.9-108.2 | 221.1 | 203.7 | 224.5 | CONFIRMED | A+4.7 | HOU -5.5 | K-ML: HOU 66¢ / PHI 35¢ · K-SP: Ask 50¢ (PHI +5.5) · K-T: — · Poly: HOU 50¢ / PHI 50¢ / O/U 224.5: 52¢/48¢ |
-| **DET @ ATL** | 111.4-110.6 | 222.0 | 211.4 | 219.5 | MILD | A+0.8 | ATL -2.5 | K-ML: DET 44¢ / ATL 57¢ · K-SP: BUY DET +2.5 @ 51¢ (+4.1¢) · K-T: LIMIT O219.5 @ 49¢ (+5.3¢) · Poly: DET 48¢ / ATL 52¢ / O/U 219.5: 50¢/50¢ |
-| **UTA @ NYK** | 109.9-113.1 | 223.0 | 227.2 | 224.5 | MILD | H+3.2 | NYK -6.5 | K-ML: UTA 31¢ / NYK 70¢ · K-SP: LIMIT UTA +6.5 @ 51¢ (+5.8¢) · K-T: Ask 54¢ (U225.5) · Poly: UTA 44¢ / NYK 56¢ / O/U 224.5: 50¢/50¢ |
-| **OKC @ NOP** | 114.7-110.5 | 225.2 | 224.0 | 226.5 | MILD | A+4.2 | OKC -2.5 | K-ML: LIMIT OKC @ 56¢ (+4.7¢) · K-SP: LIMIT OKC -2.5 @ 49¢ (+4.5¢) · K-T: Ask 54¢ (U227.5) · Poly: OKC 52¢ / NOP 48¢ / O/U 226.5: 48¢/52¢ |
-
-</details>
-
-<details>
-<summary><b>🧪 Calibration, Model Eval & Diagnostics (All-in-One Audit)</b></summary>
-
-### 1. Offline Holdout Evaluation (`model_evaluation.md`)
-
-```markdown
-# NBA v3.5 True Calibration Evaluation
-
-**Out-of-Sample Training:** 2024-25 (1021 real games)
-**Out-of-Sample Holdout:** 2025-26 (1032 real games)
-**Production Fit Total:** 2471 real NBA games through yesterday
-
-### Direct Point Spread / Margin (RMSE)
-- **Naive Baseline:** 13.71 points
-- **v3.5 Direct Spread Model:** 13.00 points
-
-### Asymmetrical Orthogonal Totals (RMSE)
-- **Naive Baseline:** 15.27 points
-- **v3.5 Dedicated Total Model:** 15.17 points
-
-### Empirical Win Probability Calibration
-- **Out-of-Sample Brier Score:** 0.2286
-
-*Learned Alphas -> Spread: 464.2 | Total: 601.7*
-```
-
-### 2. Today's Distribution & Compression Check
-
-| Metric | Min / Mean / Max *(SD)* |
-| :--- | :---: |
-| Model Total | 221.1 / **224.6** / 229.2 *(SD 2.75)* |
-| Raw Pace×Eff Total | 200.7 / **219.0** / 232.1 *(SD 11.34)* |
-| Book Total | 208.5 / **223.8** / 235.5 *(SD 7.32)* |
-| Model Spread | -4.7 / **1.0** / 12.8 *(SD 4.73)* |
-| Book Home Spread | -11.5 / **-0.6** / 10.5 *(SD 7.38)* |
-
-### 3. Stratified Live Calibration Buckets
-
-| Bucket | Record | Win % | Profit (ROI) |
-| :--- | :---: | :---: | :---: |
-| Spread Edge 2.0–4.4 | 37W – 25L (0P) | 59.7% | +9.45u (+13.9%) |
-| Spread Edge 4.5–6.9 | 30W – 23L (0P) | 56.6% | +4.33u (+7.4%) |
-| Spread Edge 7.0+ | 44W – 32L (0P) | 57.9% | +9.02u (+10.8%) |
-| Spread Side: Dog (+) | 103W – 73L (0P) | 58.5% | +22.53u (+11.6%) |
-| Spread Side: Fav (−) | 8W – 7L (0P) | 53.3% | +0.27u (+1.6%) |
-| Totals v2.5+: OVER | 34W – 22L (0P) | 60.7% | +9.81u (+15.9%) |
-| Totals v2.5+: UNDER | 28W – 23L (0P) | 54.9% | +2.71u (+4.8%) |
-| Totals Line ≤217.5 | 21W – 14L (0P) | 60.0% | +5.63u (+14.6%) |
-| Totals Line 218–229.5 | 25W – 18L (0P) | 58.1% | +5.19u (+11.0%) |
-| Totals Line ≥230.0 | 16W – 13L (0P) | 55.2% | +1.70u (+5.3%) |
-| ML Pre-v3.5 (< Dec 19) | 15W – 21L (0P) | 41.7% | -1.49u (-3.8%) |
-| ML v3.5+ Bayesian (≥ Dec 19) | 3W – 2L (0P) | 60.0% | +0.86u (+15.6%) |
-| ATS Backing B2B Team | 4W – 7L (0P) | 36.4% | -3.67u (-30.3%) |
-| ATS Fading B2B Team | 1W – 0L (0P) | 100.0% | +1.00u (+90.9%) |
-
-### 4. Pipeline & Data Integrity Health
-
-- **Team Game Logs:** `5062` rows · `434` real 2026–27 games · Latest: `2026-12-22` · Mean ORtg: `116.9` · Mean Pace: `96.4`
-- **Player Box Logs (2026–27):** `9518` rows · `501` players · Latest: `2026-12-22`
-- **Forward Log Integrity:** `351` total rows · `278` graded · `15` pending today · `58` stale past ungraded
-- **Prediction Markets Sync:** Kalshi `15/15` games (`19` BUY · `8` LIMIT) · Polymarket `14/15` ML
-- **Live Errors (MAE):** Spread `11.13` pts · Total `14.96` pts
+| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CHA @ ORL** | 110.5 - 110.9 | 221.4 | 208.5 | **Over +12.9** | Home +0.4 | ORL -3.5 | `CHA +140 / ORL -166` | 51.4% |
+| **SAS @ BKN** | 110.8 - 110.7 | 221.5 | 215.5 | **Over +6.0** | Away +0.1 | SAS -11.5 | `SAS -515 / BKN +392` | 49.7% |
+| **CLE @ WAS** | 113.6 - 113.3 | 226.9 | 225.5 | **Over +1.4** | Away +0.3 | CLE -9.5 | `CLE -336 / WAS +270` | 49.0% |
+| **CHI @ MIA** | 111.2 - 116.2 | 227.4 | 236.5 | **Under -9.1** | Home +5.0 | MIA -8.5 | `CHI +276 / MIA -345` | 66.6% |
+| **POR @ BOS** | 105.2 - 118.0 | 223.2 | 215.5 | **Over +7.7** | Home +12.8 | BOS -10.5 | `POR +358 / BOS -463` | 85.4% |
+| **MIN @ MIL** | 114.5 - 110.7 | 225.2 | 227.5 | **Under -2.3** | Away +3.8 | MIN -11.5 | `MIN -491 / MIL +376` | 37.2% |
+| **DEN @ LAL** | 111.5 - 117.7 | 229.2 | 234.5 | **Under -5.3** | Home +6.2 | LAL -3.5 | `DEN +139 / LAL -166` | 70.2% |
+| **DAL @ SAC** | 114.8 - 113.0 | 227.8 | 227.5 | **Over +0.3** | Away +1.8 | DAL -6.5 | `DAL -270 / SAC +221` | 43.8% |
+| **IND @ PHX** | 114.6 - 113.3 | 227.9 | 223.5 | **Over +4.4** | Away +1.3 | PHX -1.5 | `IND +105 / PHX -124` | 45.5% |
+| **GSW @ LAC** | 113.0 - 111.1 | 224.1 | 228.5 | **Under -4.4** | Away +1.9 | GSW -4.5 | `GSW -174 / LAC +146` | 43.5% |
+| **TOR @ MEM** | 108.5 - 113.9 | 222.4 | 218.5 | **Over +3.9** | Home +5.4 | MEM -6.5 | `TOR +207 / MEM -251` | 67.8% |
+| **HOU @ PHI** | 112.9 - 108.2 | 221.1 | 224.5 | **Under -3.4** | Away +4.7 | HOU -5.5 | `HOU -218 / PHI +181` | 34.3% |
+| **DET @ ATL** | 111.4 - 110.6 | 222.0 | 219.5 | **Over +2.5** | Away +0.8 | ATL -2.5 | `DET +112 / ATL -133` | 47.2% |
+| **UTA @ NYK** | 109.9 - 113.1 | 223.0 | 224.5 | **Under -1.5** | Home +3.2 | NYK -6.5 | `UTA +200 / NYK -242` | 60.9% |
+| **OKC @ NOP** | 114.7 - 110.5 | 225.2 | 226.5 | **Under -1.3** | Away +4.2 | OKC -2.5 | `OKC -140 / NOP +118` | 35.9% |
 
 </details>
