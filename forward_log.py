@@ -119,12 +119,12 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     ats_result = 'N/A'
     spread_tier = 'PASS'
     ats_units = np.nan
+    spread_clv = np.nan
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
         sp_edge = float(row['SPREAD_EDGE'])
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
 
-        # Aligned with 251-game truth: 4.5+ is our true High-Conviction tier!
         if abs_edge >= 4.5:
             spread_tier = 'HIGH_CONVICTION'
         elif abs_edge >= 2.0:
@@ -140,6 +140,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ats_result, ats_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                spread_clv = round(float(row['CLOSE_SPREAD']) - float(row['OPEN_SPREAD']), 2)
         elif sp_edge <= -2.0:
             odds = row.get('AWAY_SP_ODDS', -110.0)
             if cover_margin < 0:
@@ -148,12 +150,15 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ats_result, ats_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                spread_clv = round(float(row['OPEN_SPREAD']) - float(row['CLOSE_SPREAD']), 2)
         else:
             ats_result = 'PASS'
 
     ou_result = 'N/A'
     total_direction = 'PASS'
     ou_units = np.nan
+    total_clv = np.nan
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
@@ -167,6 +172,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ou_result, ou_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_TOTAL')) and pd.notna(row.get('CLOSE_TOTAL')):
+                total_clv = round(float(row['CLOSE_TOTAL']) - float(row['OPEN_TOTAL']), 2)
         elif tot_edge <= -2.5:
             total_direction = 'UNDER'
             odds = row.get('UNDER_ODDS', -110.0)
@@ -176,6 +183,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ou_result, ou_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_TOTAL')) and pd.notna(row.get('CLOSE_TOTAL')):
+                total_clv = round(float(row['OPEN_TOTAL']) - float(row['CLOSE_TOTAL']), 2)
         else:
             ou_result = 'PASS'
 
@@ -194,13 +203,107 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'ATS_RESULT': ats_result,
         'SPREAD_TIER': spread_tier,
         'ATS_UNITS': ats_units,
+        'SPREAD_CLV': spread_clv,
         'OU_RESULT': ou_result,
         'TOTAL_DIRECTION': total_direction,
         'OU_UNITS': ou_units,
+        'TOTAL_CLV': total_clv,
         'ML_VALUE_RESULT': ml_val_res,
         'ML_UNITS': ml_units,
         'ENGINE_VERSION': version_tag
     }
+
+def summarize_bucket(df_sub: pd.DataFrame, res_col: str, units_col: str, mae_col: str) -> tuple[str, str, str, str, str]:
+    if df_sub.empty:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    valid = df_sub[df_sub[res_col].isin(['WIN', 'LOSS', 'PUSH'])].copy()
+    w = int((valid[res_col] == 'WIN').sum())
+    l = int((valid[res_col] == 'LOSS').sum())
+    p = int((valid[res_col] == 'PUSH').sum())
+    tot = w + l
+    if tot == 0 and p == 0:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    default_u = np.where(valid[res_col] == 'WIN', 1.00, np.where(valid[res_col] == 'LOSS', -1.10, 0.00))
+    units = float(valid[units_col].fillna(pd.Series(default_u, index=valid.index)).sum()) if units_col in valid.columns else float(default_u.sum())
+    risked = tot * 1.10
+    roi = (units / risked * 100.0) if risked > 0 else 0.0
+    mae = float(valid[mae_col].mean()) if mae_col in valid.columns and not valid[mae_col].isna().all() else np.nan
+    mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
+    return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if units >= 0 else ''}{units:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
+
+def write_edge_audit_report(hist_df: pd.DataFrame):
+    audit_path = config.REPORTS_DIR / "edge_audit.md"
+    graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()].copy() if ('ACTUAL_TOTAL' in hist_df.columns and not hist_df.empty) else pd.DataFrame()
+    if graded.empty:
+        return
+
+    graded['ABS_SP_EDGE'] = graded['SPREAD_EDGE'].abs() if 'SPREAD_EDGE' in graded.columns else np.nan
+    graded['ABS_TOT_EDGE'] = graded['TOTAL_EDGE'].abs() if 'TOTAL_EDGE' in graded.columns else np.nan
+    v25_df = graded[graded['GAME_DATE'].astype(str) >= V25_START_DATE].copy()
+
+    lines = [
+        "# 🔬 Edge-Bucket & CLV Quantitative Audit\n\n",
+        f"**Total Audited Games:** {len(graded)} | **Since Nov 30 (v2.5+):** {len(v25_df)}\n\n",
+        "### 1. Spreads ATS by Edge Magnitude (All-Time)\n\n",
+        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ]
+    sp_buckets = [
+        ("2.0 – 3.9 pts", (2.0, 3.999)),
+        ("4.0 – 5.9 pts", (4.0, 5.999)),
+        ("6.0 – 7.9 pts", (6.0, 7.999)),
+        ("8.0+ pts", (8.0, 999.0)),
+        ("Sweet Spot (2.0 – 5.9)", (2.0, 5.999)),
+        ("All Actionable (2.0+)", (2.0, 999.0)),
+    ]
+    for lbl, (lo, hi) in sp_buckets:
+        sub = graded[graded['ABS_SP_EDGE'].between(lo, hi)]
+        rec, pct, u, roi, mae = summarize_bucket(sub, 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    lines.extend([
+        "\n### 2. Totals O/U by Edge Magnitude (Since Nov 30 / v2.5+)\n\n",
+        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
+    tot_buckets = [
+        ("2.5 – 4.4 pts", (2.5, 4.499)),
+        ("4.5 – 6.9 pts", (4.5, 6.999)),
+        ("7.0+ pts", (7.0, 999.0)),
+        ("All Actionable (2.5+)", (2.5, 999.0)),
+    ]
+    for lbl, (lo, hi) in tot_buckets:
+        sub = v25_df[v25_df['ABS_TOT_EDGE'].between(lo, hi)]
+        rec, pct, u, roi, mae = summarize_bucket(sub, 'OU_RESULT', 'OU_UNITS', 'TOTAL_MAE')
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    lines.extend([
+        "\n### 3. Splits & Moneyline Value\n\n",
+        "| Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
+    if 'PICKED_DOG' in graded.columns:
+        dogs = graded[graded['PICKED_DOG'] == 1]
+        favs = graded[graded['PICKED_DOG'] == 0]
+        for lbl, sub in [("ATS Underdogs", dogs), ("ATS Favorites", favs)]:
+            rec, pct, u, roi, mae = summarize_bucket(sub, 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+            lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+    ml_rec, ml_pct, ml_u, ml_roi, ml_mae = summarize_bucket(graded, 'ML_VALUE_RESULT', 'ML_UNITS', 'SPREAD_MAE')
+    lines.append(f"| ML Value Picks | {ml_rec} | {ml_pct} | {ml_u} | {ml_roi} | {ml_mae} |\n")
+
+    lines.append("\n### 4. Closing Line Value (CLV) Telemetry\n\n")
+    sp_clv = graded['SPREAD_CLV'].dropna() if 'SPREAD_CLV' in graded.columns else pd.Series(dtype=float)
+    tot_clv = graded['TOTAL_CLV'].dropna() if 'TOTAL_CLV' in graded.columns else pd.Series(dtype=float)
+    if not sp_clv.empty or not tot_clv.empty:
+        if not sp_clv.empty:
+            lines.append(f"- **Spread CLV ({len(sp_clv)} games):** Avg `{sp_clv.mean():+.2f} pts` | Beat Close Rate `{(sp_clv > 0).mean() * 100:.1f}%`\n")
+        if not tot_clv.empty:
+            lines.append(f"- **Total CLV ({len(tot_clv)} games):** Avg `{tot_clv.mean():+.2f} pts` | Beat Close Rate `{(tot_clv > 0).mean() * 100:.1f}%`\n")
+    else:
+        lines.append("- *CLV tracking initialized; accumulates automatically starting with today's multi-run slate.*\n")
+
+    with open(audit_path, "w", encoding="utf-8") as f:
+        f.writelines(lines)
 
 def update_historical_log():
     print("Updating & Live-Grading Historical Log...")
@@ -220,20 +323,30 @@ def update_historical_log():
     for col in todays_df.columns:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
-        if todays_df[col].dtype == object:
+        if not pd.api.types.is_numeric_dtype(todays_df[col]):
             hist_df[col] = hist_df[col].astype(object)
+
+    for clv_col in ['OPEN_SPREAD', 'CLOSE_SPREAD', 'OPEN_TOTAL', 'CLOSE_TOTAL', 'SPREAD_CLV', 'TOTAL_CLV']:
+        if clv_col not in hist_df.columns:
+            hist_df[clv_col] = np.nan
 
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
         hist_df['KEY'] = hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP']
 
         new_rows = []
-        updated_count = 0
         for _, row in todays_df.iterrows():
             key = str(row['GAME_DATE']) + "_" + str(row['MATCHUP'])
             match_idx = hist_df.index[hist_df['KEY'] == key].tolist()
+            has_sp = pd.notna(row.get('BOOK_HOME_SPREAD')) and str(row.get('BOOK_SPREAD_STR', 'N/A')) not in ['N/A', 'nan', 'None']
+            has_tot = pd.notna(row.get('BOOK_TOTAL'))
 
             if not match_idx:
-                new_rows.append(row.to_dict())
+                r_dict = row.to_dict()
+                r_dict['OPEN_SPREAD'] = float(row['BOOK_HOME_SPREAD']) if has_sp else np.nan
+                r_dict['CLOSE_SPREAD'] = float(row['BOOK_HOME_SPREAD']) if has_sp else np.nan
+                r_dict['OPEN_TOTAL'] = float(row['BOOK_TOTAL']) if has_tot else np.nan
+                r_dict['CLOSE_TOTAL'] = float(row['BOOK_TOTAL']) if has_tot else np.nan
+                new_rows.append(r_dict)
             else:
                 idx = match_idx[0]
                 is_ungraded = pd.isna(hist_df.at[idx, 'ACTUAL_TOTAL'])
@@ -241,13 +354,25 @@ def update_historical_log():
                 if is_ungraded and is_pre_game:
                     for col in todays_df.columns:
                         hist_df.at[idx, col] = row[col]
-                    updated_count += 1
+                    if has_sp:
+                        if pd.isna(hist_df.at[idx, 'OPEN_SPREAD']):
+                            hist_df.at[idx, 'OPEN_SPREAD'] = float(row['BOOK_HOME_SPREAD'])
+                        hist_df.at[idx, 'CLOSE_SPREAD'] = float(row['BOOK_HOME_SPREAD'])
+                    if has_tot:
+                        if pd.isna(hist_df.at[idx, 'OPEN_TOTAL']):
+                            hist_df.at[idx, 'OPEN_TOTAL'] = float(row['BOOK_TOTAL'])
+                        hist_df.at[idx, 'CLOSE_TOTAL'] = float(row['BOOK_TOTAL'])
 
         hist_df = hist_df.drop(columns=['KEY'])
         if new_rows:
             hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
     else:
         hist_df = todays_df.copy()
+        valid_sp = hist_df['BOOK_SPREAD_STR'].astype(str).isin(['N/A', 'nan', 'None'])
+        hist_df['OPEN_SPREAD'] = np.where(~valid_sp, hist_df['BOOK_HOME_SPREAD'], np.nan)
+        hist_df['CLOSE_SPREAD'] = hist_df['OPEN_SPREAD']
+        hist_df['OPEN_TOTAL'] = hist_df['BOOK_TOTAL']
+        hist_df['CLOSE_TOTAL'] = hist_df['BOOK_TOTAL']
 
     for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ML_VALUE_RESULT', 'ENGINE_VERSION']:
         if col not in hist_df.columns:
@@ -255,7 +380,8 @@ def update_historical_log():
         hist_df[col] = hist_df[col].astype(object)
 
     for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD',
-                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS']:
+                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS',
+                'SPREAD_CLV', 'TOTAL_CLV']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
 
@@ -274,7 +400,8 @@ def update_historical_log():
                         hist_df.at[idx, k] = v
 
     hist_df.to_csv(hist_path, index=False)
-    print("Historical telemetry log synced and graded.")
+    write_edge_audit_report(hist_df)
+    print("Historical telemetry log synced, graded, and edge_audit.md updated.")
 
 if __name__ == "__main__":
     update_historical_log()
