@@ -1,66 +1,42 @@
-# 🧪 Phase 2 Walk-Forward Backtest & Shrinkage Audit
+# 🧪 Phase 2 Walk-Forward Backtest & 1-by-1 Ablation
 
-## 1. Real Historical Line Audit (Fav/Dog & Policy Simulations)
-
-### Favorites vs. Underdogs ATS by Edge Bucket
-
-| Segment | Record | Win % | Net Units | ROI |
-| :--- | :---: | :---: | :---: | :---: |
-| FAV (2.0–3.9) | 22W–14L | 61.1% | +6.70u | +16.9% |
-| FAV (4.0–5.9) | 14W–9L | 60.9% | +3.99u | +15.8% |
-| FAV (6.0–7.9) | 9W–5L | 64.3% | +3.51u | +22.8% |
-| FAV (8.0+) | 18W–5L | 78.3% | +12.51u | +49.4% |
-| FAV (All 2.0+) | 63W–33L | 65.6% | +26.71u | +25.3% |
-| DOG (2.0–3.9) | 8W–4L | 66.7% | +3.44u | +26.1% |
-| DOG (4.0–5.9) | 6W–8L | 42.9% | -2.94u | -19.1% |
-| DOG (6.0–7.9) | 9W–11L | 45.0% | -3.15u | -14.3% |
-| DOG (8.0+) | 13W–14L | 48.1% | -2.26u | -7.6% |
-| DOG (All 2.0+) | 36W–37L | 49.3% | -4.91u | -6.1% |
+## 1. Real Historical Line Audit (Counterfactuals & ML Splits)
 
 ### Favorites vs. Underdogs by Book Line Magnitude
 
 | Book Spread | Fav ATS | Dog ATS |
 | :--- | :---: | :---: |
-| Small (0.5–3.5) | 12W–7L | 63.2% | +4.15u | +19.9% | 22W–16L | 57.9% | +4.33u | +10.4% |
-| Medium (4.0–7.5) | 17W–9L | 65.4% | +7.15u | +25.0% | 11W–14L | 44.0% | -4.53u | -16.5% |
-| Large (8.0+) | 34W–17L | 66.7% | +15.41u | +27.5% | 3W–7L | 30.0% | -4.71u | -42.8% |
+| Small (0.5–3.5) | 12W–7L • 63.2% • +4.30u • +20.6% | 22W–16L • 57.9% • +4.40u • +10.5% |
+| Medium (4.0–7.5) | 20W–13L • 60.6% • +5.70u • +15.7% | 12W–17L • 41.4% • -6.70u • -21.0% |
+| Large (8.0+) | 42W–19L • 68.9% • +21.10u • +31.4% | 3W–7L • 30.0% • -4.70u • -42.7% |
 
-### Totals Over vs. Under (Since Nov 30)
+### ML Value Picks Breakdown (Fav vs. Dog & EV Bucket)
 
-| Segment | Record | Win % | Net Units | ROI |
+| ML Segment | Record | Win % | Net Units | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| OVER 2.5–4.4 | 6W–5L | 54.5% | +0.56u | +4.6% |
-| OVER 4.5+ | 28W–16L | 63.6% | +10.35u | +21.4% |
-| UNDER 2.5–4.4 | 7W–7L | 50.0% | -0.67u | -4.4% |
-| UNDER 4.5+ | 21W–15L | 58.3% | +4.48u | +11.3% |
+| ML Favorite Picks (-Odds) | 7W–5L | 58.3% | -0.13u | -1.0% |
+| ML Underdog Picks (+Odds) | 11W–18L | 37.9% | -0.50u | -1.6% |
+| ML Edge 2.5% – 3.9% | 0W–1L | 0.0% | -1.18u | -107.3% |
+| ML Edge 4.0%+ | 18W–22L | 45.0% | +0.55u | +1.2% |
+| All ML Value Picks | 18W–23L | 43.9% | -0.63u | -1.4% |
 
-### Policy Counterfactuals (Real Historical Lines)
+### Policy Counterfactuals (All-History Real Lines)
 
 | Policy | Record | Win % | Net Units | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| Current Spreads (All 2.0+) | 99W–71L | 58.2% | +20.70u | +11.1% |
-| Asymmetric Spreads (Fav 2.0+ or Dog 6.0+) | 85W–59L | 59.0% | +20.20u | +12.8% |
-| Favorites Only (Fav 2.0+) | 63W–33L | 65.6% | +26.71u | +25.3% |
-| Current Totals (All 2.5+, Nov 30+) | 62W–43L | 59.0% | +14.72u | +12.7% |
-| Strict Totals (4.5+, Nov 30+) | 49W–31L | 61.3% | +14.83u | +16.9% |
+| v3.5 Spreads (All 2.0+) | 111W–80L | 58.1% | +23.00u | +10.9% |
+| v4.0 Clean Spreads (Favs + Small Dogs <4.0) | 36W–25L | 59.0% | +8.50u | +12.7% |
+| Filtered +4.0+ Dogs Only | 75W–55L | 57.7% | +14.50u | +10.1% |
+| v3.5 Totals (2.5+, Nov 30+) | 62W–43L | 59.0% | +14.72u | +12.7% |
+| v4.0 Strict Totals (4.5+, Nov 30+) | 49W–31L | 61.3% | +14.83u | +16.9% |
 
-## 2. Out-of-Sample Walk-Forward Model Bake-Off
+## 2. 1-by-1 Totals & Winsorization Ablation Bake-Off
 
-| Experiment | 2025-26 Spread RMSE | 2026-27 Spread RMSE | 2026-27 De-Shrunk | 2025-26 Total RMSE | 2026-27 Total RMSE | OOF Slope |
+| Experiment | 25-26 SP RMSE | 26-27 SP RMSE | 25-26 TOT RMSE | 26-27 TOT RMSE (All) | 26-27 TOT (Nov 15+) | TOT Alpha |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| v3.5 Baseline | 12.995 | 15.035 | 15.056 | 15.270 | 21.335 | 0.864 |
-| + Winsorized Outliers | 12.993 | 15.034 | 15.057 | 15.275 | 21.318 | 0.870 |
-| + Def Four Factors & Splits | 12.983 | 15.187 | 15.141 | 15.469 | 19.703 | 0.809 |
-| + Winsorized + Four Factors + Splits | 12.971 | 15.180 | 15.147 | 15.473 | 19.679 | 0.845 |
-| + Lower Alpha Grid + Phase 2 | 12.978 | 15.173 | 15.136 | 15.473 | 19.679 | 0.823 |
-
-### 3. Ridge Spread Magnitude Calibration Check (2025-26 OOF)
-
-*Baseline Learned Spread Alpha: `289.4` | OOF Regression: `Actual = +0.65 + 0.864 * ML_SPREAD`*
-
-| |ML_SPREAD| Bucket | Count | Mean |Pred| | Mean |Actual| (Signed Align) |
-| :--- | :---: | :---: | :---: |
-| 0 – 3 pts | 456 | 1.52 | 0.93 |
-| 3 – 6 pts | 378 | 4.35 | 5.13 |
-| 6 – 9 pts | 157 | 7.31 | 6.13 |
-| 9+ pts | 41 | 10.76 | 11.27 |
+| v3.5 Baseline | 12.995 | 15.035 | 15.270 | 21.335 | 21.427 | 474.8 |
+| + Winsorized Outliers | 12.993 | 15.034 | 15.275 | 21.318 | 21.428 | 474.8 |
+| + Win + COMB_OREB_PCT | 12.993 | 15.034 | 15.314 | 19.893 | 19.103 | 474.8 |
+| + Win + COMB_OPP_EFG_ALLOWED | 12.993 | 15.034 | 15.401 | 21.113 | 21.321 | 474.8 |
+| + Win + REST_ADV (Totals) | 12.993 | 15.034 | 15.310 | 21.286 | 21.395 | 474.8 |
+| + Win + All 3 Totals FF/Rest | 12.993 | 15.034 | 15.473 | 19.679 | 18.946 | 601.7 |
