@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 04:52 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:02 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1088,6 +1088,12 @@ import config
 DEFAULT_SPREAD_SD = 13.5
 DEFAULT_TOTAL_SD = 18.5
 
+MIN_TOTAL_EDGE = 4.5
+MIN_SPREAD_EDGE = 2.0
+BIG_DOG_CUTOFF = 4.0
+MIN_ML_EV = 4.0
+MIN_ML_PROB = 55.0
+
 KALSHI_API = "https://api.elections.kalshi.com/trade-api/v2/markets"
 KALSHI_SERIES_API = "https://api.elections.kalshi.com/trade-api/v2/series"
 POLY_API = "https://gamma-api.polymarket.com/events"
@@ -1495,7 +1501,6 @@ def build_polymarket_book_map(today_str: str) -> dict:
                 s_type = str(m.get('sportsMarketType', '')).lower()
                 o0_l, o1_l = str(outcomes[0]).lower(), str(outcomes[1]).lower()
 
-                # 1. Full-Game Totals
                 if s_type == 'totals' or 'o/u' in q_l or ('over' in o0_l and 'under' in o1_l) or ('under' in o0_l and 'over' in o1_l):
                     st_m = re.search(r'(\d{3}\.?\d*)', q)
                     st_val = float(st_m.group(1)) if st_m else (float(m['line']) if m.get('line') else np.nan)
@@ -1513,7 +1518,6 @@ def build_polymarket_book_map(today_str: str) -> dict:
                                 'mid_b': p1 if under_idx == 1 else p0,
                                 'taker_rate': taker_rate
                             })
-                # 2. Full-Game Spreads
                 elif s_type == 'spreads' or 'spread' in q_l:
                     parsed_sp = parse_polymarket_spread_market(q, group_title, outcomes, m.get('line'))
                     if parsed_sp:
@@ -1526,7 +1530,6 @@ def build_polymarket_book_map(today_str: str) -> dict:
                             'mid_a': p0, 'mid_b': p1,
                             'taker_rate': taker_rate
                         })
-                # 3. Full-Game Moneyline
                 elif (s_type == 'moneyline' or s_type == '') and 'more markets' not in q_l:
                     ta, tb = match_team_name(outcomes[0]), match_team_name(outcomes[1])
                     if ta and tb and ta != tb:
@@ -1842,7 +1845,7 @@ def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tup
     return round(max_q, 1), ", ".join(notes)
 
 def generate_projections():
-    print("Starting Projections Engine (Empirical SD + Kalshi Fees + Polymarket CLOB + Kelly Sizing)...")
+    print("Starting Projections Engine (4.5+ Totals | +4.0 Dog Filter | Kalshi/Poly CLOB | Kelly)...")
     spread_sd, total_sd = load_empirical_sds()
     print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
 
@@ -1997,24 +2000,36 @@ def generate_projections():
             fair_sp = (float(b_sp) + 0.65 * (final_sp - float(b_sp))) if has_book_sp else (final_sp * 0.65)
             fair_tot = (float(b_tot) + 0.65 * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
+            # +4.0+ Underdog Guardrail: Favorites (all 2.0+) and Small Dogs (0.5-3.5) hit 63.6% (+21.3% ROI); +4.0+ Dogs hit 38.5% (-26.9% ROI)
+            is_big_dog = False
+            if pd.notna(sp_edge) and has_book_sp:
+                if sp_edge >= MIN_SPREAD_EDGE and float(b_sp) <= -BIG_DOG_CUTOFF:
+                    is_big_dog = True
+                elif sp_edge <= -MIN_SPREAD_EDGE and float(b_sp) >= BIG_DOG_CUTOFF:
+                    is_big_dog = True
+
             max_q_risk = max(home_q_risk, away_q_risk)
-            max_abs_edge = max(abs(sp_edge) if pd.notna(sp_edge) else 0.0, abs(tot_edge) if pd.notna(tot_edge) else 0.0)
+            max_abs_edge = max(
+                (abs(sp_edge) if (pd.notna(sp_edge) and not is_big_dog) else 0.0),
+                (abs(tot_edge) if pd.notna(tot_edge) else 0.0)
+            )
             q_lock = bool(max_q_risk >= 2.5 and (max_q_risk >= 3.5 or (max_abs_edge > 0 and max_q_risk >= 0.60 * max_abs_edge)))
 
             spread_kelly_u = 0.0
             spread_sb_ev = np.nan
-            if pd.notna(sp_edge) and abs(sp_edge) >= 2.0:
+            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and not is_big_dog:
                 p_home_cov = float(norm.cdf((fair_sp - float(b_sp)) / spread_sd))
-                if sp_edge >= 2.0:
+                if sp_edge >= MIN_SPREAD_EDGE:
                     spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(p_home_cov, row['HOME_SP_ODDS'])
                 else:
                     spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_home_cov, row['AWAY_SP_ODDS'])
 
+            # 4.5+ Totals Floor: 2.5-4.4 lost -7.8% ROI; 4.5+ hits 61.3% (+16.9% ROI)
             tot_kelly_u = 0.0
             tot_sb_ev = np.nan
-            if pd.notna(tot_edge) and abs(tot_edge) >= 2.5:
+            if pd.notna(tot_edge) and abs(tot_edge) >= MIN_TOTAL_EDGE:
                 p_over_bk = float(norm.cdf((fair_tot - float(b_tot)) / total_sd))
-                if tot_edge >= 2.5:
+                if tot_edge >= MIN_TOTAL_EDGE:
                     tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(p_over_bk, row['OVER_ODDS'])
                 else:
                     tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_over_bk, row['UNDER_ODDS'])
@@ -2022,10 +2037,10 @@ def generate_projections():
             raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded)
             if has_book_tot and pd.notna(tot_edge):
                 raw_tot_e = raw_tot_proj - float(b_tot)
-                if tot_edge < -2.5 and float(b_tot) >= 233.0 and raw_tot_e >= -2.5:
+                if tot_edge <= -MIN_TOTAL_EDGE and float(b_tot) >= 233.0 and raw_tot_e >= -2.5:
                     pace_confirm = "SHOOTOUT_WARN"
                     tot_kelly_u = 0.0
-                elif (tot_edge >= 2.5 and raw_tot_e >= 0.0) or (tot_edge <= -2.5 and raw_tot_e <= 0.0):
+                elif (tot_edge >= MIN_TOTAL_EDGE and raw_tot_e >= 0.0) or (tot_edge <= -MIN_TOTAL_EDGE and raw_tot_e <= 0.0):
                     pace_confirm = "CONFIRMED"
                 else:
                     pace_confirm = "MILD"
@@ -2048,10 +2063,10 @@ def generate_projections():
                 a_post = 0.55 * a_prob + 0.45 * ((a_imp / imp_sum) * 100.0)
                 h_ev, a_ev = h_post - h_imp, a_post - a_imp
                 ml_str = f"{away_abb} {a_ml:+.0f} / {home_abb} {h_ml:+.0f}"
-                if h_ev >= 2.5 and h_post >= 50.0:
+                if h_ev >= MIN_ML_EV and h_post >= MIN_ML_PROB:
                     ml_pick, ml_edge = f"{home_abb} ({h_ml:+.0f})", round(h_ev, 1)
                     ml_sb_ev_pct, ml_kelly_u = calc_sportsbook_ev_and_kelly(h_post / 100.0, h_ml)
-                elif a_ev >= 2.5 and a_post >= 50.0:
+                elif a_ev >= MIN_ML_EV and a_post >= MIN_ML_PROB:
                     ml_pick, ml_edge = f"{away_abb} ({a_ml:+.0f})", round(a_ev, 1)
                     ml_sb_ev_pct, ml_kelly_u = calc_sportsbook_ev_and_kelly(a_post / 100.0, a_ml)
                 else:
@@ -2111,7 +2126,7 @@ def generate_projections():
             ml_mkt = kalshi_book['ml'].get(pair, {})
             if home_abb in ml_mkt:
                 yb, ya, nb, na = ml_mkt[home_abb]
-                ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=0.50, use_bayes=True)
+                ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
                 k_matched += 1
                 k_ml_act, k_ml_ev, k_ml_ev_pct = ev_ml['action'], ev_ml['net_ev_c'], ev_ml['ev_pct']
                 if ev_ml['action'] == 'BUY':
@@ -2137,7 +2152,7 @@ def generate_projections():
                 else:
                     yb, ya, nb, na = pm_ml['bb'], pm_ml['ba'], pm_ml['ab'], pm_ml['aa']
                 if pm_ml['has_clob']:
-                    ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=0.50, use_bayes=True)
+                    ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
                     pm_ml_act, pm_ml_ev, pm_ml_ev_pct = ev_pm_ml['action'], ev_pm_ml['net_ev_c'], ev_pm_ml['ev_pct']
                     if ev_pm_ml['action'] == 'BUY':
                         pm_ml_str = f"BUY {ev_pm_ml['side']} @ {ev_pm_ml['ask_c']:.0f}¢ (+{ev_pm_ml['net_ev_c']:.1f}¢ • {ev_pm_ml['kelly_u']:.1f}u)"
@@ -2190,15 +2205,15 @@ def generate_projections():
 
             # --- BEST VENUE ROUTING ---
             side_candidates = []
-            if pd.notna(spread_sb_ev) and spread_sb_ev > 0:
+            if pd.notna(spread_sb_ev) and spread_sb_ev > 0 and not is_big_dog:
                 side_candidates.append(('Book Spread', spread_sb_ev))
             if pd.notna(ml_sb_ev_pct) and ml_sb_ev_pct > 0:
                 side_candidates.append(('Book ML', ml_sb_ev_pct))
-            if k_sp_act in ['BUY', 'LIMIT'] and k_sp_ev_pct > 0:
+            if k_sp_act in ['BUY', 'LIMIT'] and k_sp_ev_pct > 0 and not (is_big_dog and '+' in k_sp_str):
                 side_candidates.append((f'Kalshi SP ({k_sp_act})', k_sp_ev_pct))
             if k_ml_act in ['BUY', 'LIMIT'] and k_ml_ev_pct > 0:
                 side_candidates.append((f'Kalshi ML ({k_ml_act})', k_ml_ev_pct))
-            if pm_sp_act in ['BUY', 'LIMIT'] and pm_sp_ev_pct > 0:
+            if pm_sp_act in ['BUY', 'LIMIT'] and pm_sp_ev_pct > 0 and not (is_big_dog and '+' in pm_sp_str):
                 side_candidates.append((f'Poly SP ({pm_sp_act})', pm_sp_ev_pct))
             if pm_ml_act in ['BUY', 'LIMIT'] and pm_ml_ev_pct > 0:
                 side_candidates.append((f'Poly ML ({pm_ml_act})', pm_ml_ev_pct))
@@ -2244,6 +2259,7 @@ def generate_projections():
                 'ML_VALUE_PICK': ml_pick, 'ML_EDGE': ml_edge,
                 'HOME_SP_ODDS': row['HOME_SP_ODDS'], 'AWAY_SP_ODDS': row['AWAY_SP_ODDS'],
                 'OVER_ODDS': row['OVER_ODDS'], 'UNDER_ODDS': row['UNDER_ODDS'],
+                'DOG_FILTERED': int(is_big_dog),
                 'SPREAD_KELLY_U': spread_kelly_u, 'TOT_KELLY_U': tot_kelly_u, 'ML_KELLY_U': ml_kelly_u,
                 'BEST_SIDE_PLAY': best_side_play, 'BEST_TOT_PLAY': best_tot_play,
                 'Q_RISK_PTS': max_q_risk, 'Q_LOCK': int(q_lock),
@@ -2264,7 +2280,7 @@ def generate_projections():
     output.to_csv(out_path, index=False)
     print(
         f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | "
-        f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
+        f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | Dog4+ Skipped: {int(output['DOG_FILTERED'].sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
     )
 
 if __name__ == "__main__":
@@ -3093,4 +3109,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 95130b000e57cdf2 -->
+<!-- BUNDLE_HASH: 0b2dfc0e628f0635 -->
