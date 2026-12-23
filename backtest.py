@@ -139,6 +139,22 @@ def build_candidate_features(raw_df: pd.DataFrame, winsorize: bool = False) -> p
     m['TARGET_SPREAD'] = m['HOME_PTS'] - m['AWAY_PTS']
     return m.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
+def build_season_diagnostics(raw_df: pd.DataFrame, df_m: pd.DataFrame) -> list[str]:
+    lines = ["## 1. Cross-Season Scale Diagnostics (Solving the -9.38 Bias)\n\n"]
+    lines.append("| Season | Games | Mean Game Total | Mean ORtg | Mean PACE | Mean OREB | Mean TOV | Mean OREB% | Mean TOT_PROJ |\n")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+    for s in sorted(df_m['SEASON'].unique()):
+        r_s = raw_df[raw_df['SEASON'] == s]
+        m_s = df_m[df_m['SEASON'] == s]
+        lines.append(
+            f"| {s} | {len(m_s)} | {m_s['TARGET_TOTAL_PTS'].mean():.2f} | "
+            f"{r_s['ORtg'].mean():.2f} | {r_s['PACE'].mean():.2f} | "
+            f"{r_s['OREB'].mean():.2f} | {r_s['TOV'].mean():.2f} | "
+            f"{m_s['COMB_OREB_PCT'].mean():.3f} | {m_s['TOT_EFF_PACE_PROJ'].mean():.2f} |\n"
+        )
+    lines.append("\n")
+    return lines
+
 def summarize_hist_cols(df_sub: pd.DataFrame, res_col: str, units_col: str) -> tuple[str, str, str, str]:
     if df_sub.empty:
         return "0W–0L", "0.0%", "+0.00u", "0.0%"
@@ -171,7 +187,7 @@ def summarize_cf_spreads(df_sub: pd.DataFrame) -> tuple[str, str, str, str]:
     return f"{w}W–{l}L", f"{w / tot * 100:.1f}%", f"{'+' if u >= 0 else ''}{u:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%"
 
 def run_historical_policy_audit(hist_path) -> list[str]:
-    lines = ["## 1. Real Historical Line Audit (Counterfactuals & ML Splits)\n\n"]
+    lines = ["## 2. Real Historical Line Audit\n\n"]
     if not hist_path.exists():
         return lines + ["- *No historical_projections.csv found.*\n\n"]
     h = pd.read_csv(hist_path)
@@ -187,35 +203,9 @@ def run_historical_policy_audit(hist_path) -> list[str]:
         'FAV',
         np.where(((g['PROJ_SPREAD'] > 0) & (g['BOOK_HOME_SPREAD'] < 0)) | ((g['PROJ_SPREAD'] < 0) & (g['BOOK_HOME_SPREAD'] > 0)), 'DOG', 'PK')
     )
-    g['IS_SU_FLIP_4'] = (
-        (g['ABS_SP_EDGE'] >= 2.0) &
-        (g['BOOK_LINE_MAG'] >= 4.0) &
-        (g['SIDE_ROLE'] == 'DOG')
-    )
-
-    lines.append("### Same-SU Winner vs. SU-Flip by Book Line Magnitude\n\n")
-    lines.append("| Book Spread | Same-SU Winner ATS | SU-Flip ATS |\n| :--- | :---: | :---: |\n")
-    for lbl, (lo, hi) in [("Small (0.5–3.5)", (0.5, 3.9)), ("Medium (4.0–7.5)", (4.0, 7.9)), ("Large (8.0+)", (8.0, 99.0))]:
-        f_s = " • ".join(summarize_cf_spreads(g[(g['SIDE_ROLE'] == 'FAV') & (g['BOOK_LINE_MAG'].between(lo, hi))]))
-        d_s = " • ".join(summarize_cf_spreads(g[(g['SIDE_ROLE'] == 'DOG') & (g['BOOK_LINE_MAG'].between(lo, hi))]))
-        lines.append(f"| {lbl} | {f_s} | {d_s} |\n")
-
-    lines.append("\n### ML Value Picks Breakdown (Fav vs. Dog & EV Bucket)\n\n")
-    lines.append("| ML Segment | Record | Win % | Net Units | ROI |\n| :--- | :---: | :---: | :---: | :---: |\n")
-    ml_g = g[g['ML_VALUE_RESULT'].isin(['WIN', 'LOSS'])].copy()
-    ml_g['ML_IS_DOG'] = ml_g['ML_VALUE_PICK'].astype(str).str.contains(r'\+')
-    for lbl, sub in [
-        ("ML Favorite Picks (-Odds)", ml_g[~ml_g['ML_IS_DOG']]),
-        ("ML Underdog Picks (+Odds)", ml_g[ml_g['ML_IS_DOG']]),
-        ("ML Edge 2.5% – 3.9%", ml_g[ml_g['ML_EDGE'].between(2.5, 3.999)]),
-        ("ML Edge 4.0%+", ml_g[ml_g['ML_EDGE'] >= 4.0]),
-        ("All ML Value Picks", ml_g),
-    ]:
-        rec, pct, u, roi = summarize_hist_cols(sub, 'ML_VALUE_RESULT', 'ML_UNITS')
-        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} |\n")
-
+    g['IS_SU_FLIP_4'] = (g['ABS_SP_EDGE'] >= 2.0) & (g['BOOK_LINE_MAG'] >= 4.0) & (g['SIDE_ROLE'] == 'DOG')
     v25 = g[g['GAME_DATE'].astype(str) >= V25_START_DATE]
-    lines.append("\n### Policy Counterfactuals (All-History Real Lines)\n\n")
+
     lines.append("| Policy | Record | Win % | Net Units | ROI |\n| :--- | :---: | :---: | :---: | :---: |\n")
     for p_name, stats in [
         ("v3.5 Spreads (All 2.0+)", summarize_cf_spreads(g[g['ABS_SP_EDGE'] >= 2.0])),
@@ -232,8 +222,7 @@ def eval_walkforward(df_m: pd.DataFrame, spread_feats: list[str], total_feats: l
     tr1 = df_m[df_m['SEASON'].isin(['2024-25'])]
     te1 = df_m[df_m['SEASON'].isin(['2025-26'])]
     tr2 = df_m[df_m['SEASON'].isin(['2024-25', '2025-26'])]
-    te2 = df_m[df_m['SEASON'].isin(['2026-27'])]
-    te2_mid = te2[te2['GAME_DATE'] >= '2026-11-15']
+    te2 = df_m[df_m['SEASON'].isin(['2026-27'])].copy()
 
     m_sp1 = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)).fit(tr1[spread_feats], tr1['TARGET_SPREAD'])
     p_sp1 = m_sp1.predict(te1[spread_feats])
@@ -244,16 +233,33 @@ def eval_walkforward(df_m: pd.DataFrame, spread_feats: list[str], total_feats: l
     p_sp2 = m_sp2.predict(te2[spread_feats])
     m_tot2 = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot)).fit(tr2[total_feats], tr2['TARGET_TOTAL_PTS'])
     p_tot2 = m_tot2.predict(te2[total_feats])
-    p_tot2_mid = m_tot2.predict(te2_mid[total_feats]) if not te2_mid.empty else np.array([])
+
+    # True Weekly Expanding Production Walk-Forward across 2026-27
+    te2['WEEK'] = te2['GAME_DATE'].dt.to_period('W')
+    wk_sp_preds, wk_sp_y = [], []
+    wk_tot_preds, wk_tot_y = [], []
+    for wk in sorted(te2['WEEK'].unique()):
+        cur_te = te2[te2['WEEK'] == wk]
+        cur_tr = pd.concat([tr2, te2[te2['WEEK'] < wk]], ignore_index=True)
+        w_sp = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)).fit(cur_tr[spread_feats], cur_tr['TARGET_SPREAD'])
+        w_tot = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot)).fit(cur_tr[total_feats], cur_tr['TARGET_TOTAL_PTS'])
+        wk_sp_preds.extend(w_sp.predict(cur_te[spread_feats]))
+        wk_sp_y.extend(cur_te['TARGET_SPREAD'].values)
+        wk_tot_preds.extend(w_tot.predict(cur_te[total_feats]))
+        wk_tot_y.extend(cur_te['TARGET_TOTAL_PTS'].values)
+
+    wk_sp_rmse = float(np.sqrt(mean_squared_error(wk_sp_y, wk_sp_preds)))
+    wk_tot_rmse = float(np.sqrt(mean_squared_error(wk_tot_y, wk_tot_preds)))
+    wk_tot_bias = float(np.mean(np.array(wk_tot_y) - np.array(wk_tot_preds)))
 
     return {
         'sp_rmse_25': float(np.sqrt(mean_squared_error(te1['TARGET_SPREAD'], p_sp1))),
-        'sp_rmse_26': float(np.sqrt(mean_squared_error(te2['TARGET_SPREAD'], p_sp2))),
+        'sp_rmse_26_frozen': float(np.sqrt(mean_squared_error(te2['TARGET_SPREAD'], p_sp2))),
+        'sp_rmse_26_wk': wk_sp_rmse,
         'tot_rmse_25': float(np.sqrt(mean_squared_error(te1['TARGET_TOTAL_PTS'], p_tot1))),
-        'tot_rmse_26': float(np.sqrt(mean_squared_error(te2['TARGET_TOTAL_PTS'], p_tot2))),
-        'tot_rmse_26_mid': float(np.sqrt(mean_squared_error(te2_mid['TARGET_TOTAL_PTS'], p_tot2_mid))) if not te2_mid.empty else np.nan,
-        'tot_bias_26': float(np.mean(te2['TARGET_TOTAL_PTS'] - p_tot2)),
-        'alpha_tot_26': float(m_tot2.named_steps['ridgecv'].alpha_),
+        'tot_rmse_26_frozen': float(np.sqrt(mean_squared_error(te2['TARGET_TOTAL_PTS'], p_tot2))),
+        'tot_rmse_26_wk': wk_tot_rmse,
+        'tot_bias_26_wk': wk_tot_bias,
     }
 
 def main():
@@ -261,10 +267,9 @@ def main():
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
     out_path = config.REPORTS_DIR / "backtest_report.md"
 
-    lines = ["# 🧪 Phase 2 Walk-Forward Backtest & 1-by-1 Ablation\n\n"]
-    lines.extend(run_historical_policy_audit(hist_path))
-
+    lines = ["# 🧪 Phase 2 Walk-Forward & Season Diagnostics\n\n"]
     if not base_path.exists():
+        lines.extend(run_historical_policy_audit(hist_path))
         with open(out_path, "w", encoding="utf-8") as f:
             f.writelines(lines)
         return
@@ -272,6 +277,9 @@ def main():
     raw_df = pd.read_csv(base_path)
     df_std = build_candidate_features(raw_df, winsorize=False)
     df_win = build_candidate_features(raw_df, winsorize=True)
+
+    lines.extend(build_season_diagnostics(raw_df, df_std))
+    lines.extend(run_historical_policy_audit(hist_path))
 
     base_sp = [
         'HOME_ADJ_ORtg_REC', 'HOME_ADJ_DRtg_REC', 'HOME_eFG_pct_REC', 'HOME_PACE_REC',
@@ -300,20 +308,20 @@ def main():
         ("+ Win + All 3 Totals FF/Rest", df_win, base_sp, base_tot + ['COMB_OREB_PCT', 'COMB_OPP_EFG_ALLOWED', 'HOME_REST_ADV', 'AWAY_REST_ADV']),
     ]
 
-    lines.append("## 2. 1-by-1 Totals & Winsorization Ablation Bake-Off\n\n")
-    lines.append("| Experiment | 25-26 SP RMSE | 26-27 SP RMSE | 25-26 TOT RMSE | 26-27 TOT (All) | 26-27 TOT (Nov 15+) | 26-27 Bias | TOT Alpha |\n")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+    lines.append("## 3. Frozen vs. Production Weekly-Expanding Walk-Forward\n\n")
+    lines.append("| Experiment | 25-26 SP | 26-27 SP (Wk) | 25-26 TOT | 26-27 TOT (Frozen) | 26-27 TOT (Wk) | 26-27 Wk Bias |\n")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n")
 
     for name, dset, sp_f, tot_f in experiments:
         res = eval_walkforward(dset, sp_f, tot_f, alphas_sp, alphas_tot)
         lines.append(
-            f"| {name} | {res['sp_rmse_25']:.3f} | {res['sp_rmse_26']:.3f} | "
-            f"{res['tot_rmse_25']:.3f} | {res['tot_rmse_26']:.3f} | {res['tot_rmse_26_mid']:.3f} | {res['tot_bias_26']:+.2f} | {res['alpha_tot_26']:.1f} |\n"
+            f"| {name} | {res['sp_rmse_25']:.3f} | {res['sp_rmse_26_wk']:.3f} | "
+            f"{res['tot_rmse_25']:.3f} | {res['tot_rmse_26_frozen']:.3f} | {res['tot_rmse_26_wk']:.3f} | {res['tot_bias_26_wk']:+.2f} |\n"
         )
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.writelines(lines)
-    print(f"Walk-forward 1-by-1 backtest report generated at {out_path}")
+    print(f"Season diagnostics & weekly walk-forward backtest written to {out_path}")
 
 if __name__ == "__main__":
     main()
