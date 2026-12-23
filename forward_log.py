@@ -10,7 +10,7 @@ V25_START_DATE = "2026-11-30"
 V40_START_DATE = "2026-12-23"
 
 MIN_SPREAD_EDGE = 2.0
-BIG_DOG_CUTOFF = 4.0
+SU_FLIP_LINE_CUTOFF = 4.0
 MIN_TOTAL_EDGE = 4.5
 
 TEAM_ABBR_MAP = {
@@ -94,7 +94,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         a_team = str(row.get('AWAY_TEAM', ''))
         h_team = str(row.get('HOME_TEAM', ''))
 
-    model_picked_home = row['PROJ_SPREAD'] > 0
+    proj_spread = float(row['PROJ_SPREAD'])
+    model_picked_home = proj_spread > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
     picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
@@ -130,13 +131,14 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
 
-        is_big_dog = (
-            (sp_edge >= MIN_SPREAD_EDGE and book_home_spread <= -BIG_DOG_CUTOFF) or
-            (sp_edge <= -MIN_SPREAD_EDGE and book_home_spread >= BIG_DOG_CUTOFF)
+        is_su_flip_big = (
+            (abs_edge >= MIN_SPREAD_EDGE) and
+            (abs(book_home_spread) >= SU_FLIP_LINE_CUTOFF) and
+            ((book_home_spread > 0 and proj_spread < 0) or (book_home_spread < 0 and proj_spread > 0))
         )
 
-        if is_big_dog:
-            spread_tier = 'DOG4_SKIP'
+        if is_su_flip_big:
+            spread_tier = 'SU_FLIP_SKIP'
             ats_result = 'PASS'
         else:
             if abs_edge >= 4.5:
@@ -288,9 +290,10 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         'FAV',
         np.where(((graded['PROJ_SPREAD'] > 0) & (graded['BOOK_HOME_SPREAD'] < 0)) | ((graded['PROJ_SPREAD'] < 0) & (graded['BOOK_HOME_SPREAD'] > 0)), 'DOG', 'PK')
     )
-    graded['IS_BIG_DOG'] = (
-        ((graded['SPREAD_EDGE'] >= MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] <= -BIG_DOG_CUTOFF)) |
-        ((graded['SPREAD_EDGE'] <= -MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] >= BIG_DOG_CUTOFF))
+    graded['IS_SU_FLIP_4'] = (
+        (graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) &
+        (graded['BOOK_HOME_SPREAD'].abs() >= SU_FLIP_LINE_CUTOFF) &
+        (((graded['BOOK_HOME_SPREAD'] > 0) & (graded['PROJ_SPREAD'] < 0)) | ((graded['BOOK_HOME_SPREAD'] < 0) & (graded['PROJ_SPREAD'] > 0)))
     )
     v25_df = graded[graded['GAME_DATE'].astype(str) >= V25_START_DATE].copy()
 
@@ -301,16 +304,16 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         "| Strategy Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ]
-    clean_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (~graded['IS_BIG_DOG'])]
-    big_dogs = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['IS_BIG_DOG'])]
-    fav_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'FAV')]
-    small_dog_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'DOG') & (~graded['IS_BIG_DOG'])]
+    clean_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (~graded['IS_SU_FLIP_4'])]
+    su_flip_4 = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['IS_SU_FLIP_4'])]
+    same_su = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'FAV')]
+    small_flip = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'DOG') & (~graded['IS_SU_FLIP_4'])]
 
     for lbl, sub in [
-        ("Clean Spreads (Favs + Small Dogs <4.0)", clean_sp),
-        ("ATS Favorites (All 2.0+)", fav_sp),
-        ("ATS Small Dogs (+0.5 to +3.5)", small_dog_sp),
-        ("Filtered Watchlist (+4.0+ Dogs)", big_dogs),
+        ("v4.0 Clean Spreads (Same-SU OR <4.0 Line)", clean_sp),
+        ("Same SU Winner (incl. Cover Dogs)", same_su),
+        ("Small Line (<4.0) SU-Flip", small_flip),
+        ("Filtered Watchlist (SU-Flip on 4.0+ Line)", su_flip_4),
     ]:
         rec, pct, u, roi, mae = summarize_counterfactual_spreads(sub)
         lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
