@@ -2,7 +2,6 @@ import pandas as pd
 import numpy as np
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from scipy.stats import norm
 from pathlib import Path
 import config
 
@@ -81,22 +80,40 @@ def derive_actionable_signals(row: pd.Series) -> dict:
     k_ml_act, k_ml_str = str(row.get('KALSHI_ML_ACT', 'PASS')), str(row.get('KALSHI_ML_STR', '—'))
     pace_confirm = str(row.get('PACE_CONFIRM', 'N/A'))
     
-    if proj_spread > 0:
-        icon = "👑 " if home_prob >= 62.0 else ""
-        winner_col = f"{icon}{home_team} ({home_prob:.0f}%)"
-    elif proj_spread < 0:
-        icon = "👑 " if away_prob >= 62.0 else ""
-        winner_col = f"{icon}{away_team} ({away_prob:.0f}%)"
+    # 1. Model Winner + Real Book Moneyline
+    ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
+    ml_edge = row.get('ML_EDGE')
+    
+    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= 2.5:
+        icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
+        badge = " ⭐" if float(ml_edge) >= 5.0 else ""
+        winner_col = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.1f}% EV`{badge}"
     else:
-        winner_col = "PK"
+        if proj_spread > 0:
+            ml_txt = f" ({h_ml:+.0f})" if pd.notna(h_ml) and abs(float(h_ml)) >= 100 else ""
+            icon = "👑 " if home_prob >= 62.0 else ""
+            winner_col = f"{icon}{home_team}{ml_txt} • {home_prob:.0f}%"
+        elif proj_spread < 0:
+            ml_txt = f" ({a_ml:+.0f})" if pd.notna(a_ml) and abs(float(a_ml)) >= 100 else ""
+            icon = "👑 " if away_prob >= 62.0 else ""
+            winner_col = f"{icon}{away_team}{ml_txt} • {away_prob:.0f}%"
+        else:
+            winner_col = "PK"
+            
+    k_ml_tag = format_kalshi_line(k_ml_act, k_ml_str)
+    if k_ml_tag:
+        winner_col += k_ml_tag
         
+    pm_ml = str(row.get('POLY_ML_STR', '—'))
+    if pm_ml not in ['—', 'nan', 'None', '']:
+        winner_col += f"<br>↳ *Poly: {pm_ml}*"
+        
+    # 2. Spread Value Pick
     spread_pick, abs_sp_edge = "—", 0.0
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
         sp_edge = float(row['SPREAD_EDGE'])
         abs_sp_edge = abs(sp_edge)
         home_line, away_line = -book_home_spread, book_home_spread
-        
-        cover_pct = min(max(norm.cdf((abs_sp_edge * 0.65) / NBA_SPREAD_SD) * 100, 51.0), 67.5)
         
         if abs_sp_edge >= 7.0: badge = " 💎"
         elif abs_sp_edge >= 4.5: badge = " ⭐"
@@ -115,6 +132,11 @@ def derive_actionable_signals(row: pd.Series) -> dict:
             icon = "🛡️ " if away_line > 0 else "⚔️ "
             spread_pick = f"{icon}**{away_team} {line_str}** ({a_odds_str}) • `+{abs_sp_edge:.1f}`{badge}"
             
+        k_sp_tag = format_kalshi_line(k_sp_act, k_sp_str)
+        if k_sp_tag:
+            spread_pick += k_sp_tag
+            
+    # 3. Total Value Pick
     tot_pick, abs_tot_edge = "—", 0.0
     is_shootout_warn = (pace_confirm == 'SHOOTOUT_WARN')
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
@@ -136,9 +158,16 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         elif edge <= -2.5:
             tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({u_odds_str}) • `{edge:.1f}`{badge}"
             
+        k_tot_tag = format_kalshi_line(k_tot_act, k_tot_str)
+        if k_tot_tag and not is_shootout_warn:
+            tot_pick += k_tot_tag
+            
     return {
-        'winner_col': winner_col, 'spread_pick': spread_pick, 'tot_pick': tot_pick,
-        'abs_sp_edge': abs_sp_edge, 'abs_tot_edge': abs_tot_edge,
+        'winner_col': winner_col,
+        'spread_pick': spread_pick,
+        'tot_pick': tot_pick,
+        'abs_sp_edge': abs_sp_edge,
+        'abs_tot_edge': abs_tot_edge,
         'max_edge': max(abs_sp_edge, abs_tot_edge)
     }
 
@@ -187,81 +216,6 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if abs(roi) < 0.05: roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
 
-def fmt_dist(series: pd.Series) -> str:
-    s = pd.to_numeric(series, errors='coerce').dropna()
-    return "N/A" if len(s) < 2 else f"{s.min():.1f} / **{s.mean():.1f}** / {s.max():.1f} *(SD {s.std():.2f})*"
-
-def build_calibration_drawer(todays_df: pd.DataFrame, hist_df: pd.DataFrame, graded: pd.DataFrame, today_iso: str) -> str:
-    lines = ["<details>\n<summary><b>🧪 Calibration, Model Eval & Diagnostics (All-in-One Audit)</b></summary>\n\n"]
-    eval_path = config.REPORTS_DIR / "model_evaluation.md"
-    if eval_path.exists():
-        lines.append(f"### 1. Offline Holdout Evaluation (`model_evaluation.md`)\n\n```markdown\n{eval_path.read_text().strip()}\n```\n\n")
-        
-    lines.append("### 2. Today's Distribution & Compression Check\n\n| Metric | Min / Mean / Max *(SD)* |\n| :--- | :---: |\n")
-    lines.append(f"| Model Total | {fmt_dist(todays_df['PROJ_TOTAL'])} |\n")
-    if 'TOT_EFF_PACE_PROJ' in todays_df.columns:
-        lines.append(f"| Raw Pace×Eff Total | {fmt_dist(todays_df['TOT_EFF_PACE_PROJ'])} |\n")
-    lines.append(f"| Book Total | {fmt_dist(todays_df['BOOK_TOTAL'])} |\n")
-    lines.append(f"| Model Spread | {fmt_dist(todays_df['PROJ_SPREAD'])} |\n")
-    lines.append(f"| Book Home Spread | {fmt_dist(todays_df['BOOK_HOME_SPREAD'])} |\n\n")
-    
-    if not graded.empty:
-        lines.append("### 3. Stratified Live Calibration Buckets\n\n| Bucket | Record | Win % | Profit (ROI) |\n| :--- | :---: | :---: | :---: |\n")
-        if 'SPREAD_EDGE' in graded.columns:
-            sa = graded['SPREAD_EDGE'].abs()
-            for lbl, m in [("Spread Edge 2.0–4.4", sa.between(2.0, 4.49)), ("Spread Edge 4.5–6.9", sa.between(4.5, 6.99)), ("Spread Edge 7.0+", sa >= 7.0)]:
-                r, p, u, roi = calc_stats_block(graded[m], 'ATS_RESULT', 'ATS_UNITS')
-                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
-            ph, bhs = graded['SPREAD_EDGE'] > 0, pd.to_numeric(graded['BOOK_HOME_SPREAD'], errors='coerce')
-            for lbl, m in [("Spread Side: Dog (+)", (ph & (bhs < 0)) | (~ph & (bhs > 0))), ("Spread Side: Fav (−)", (ph & (bhs > 0)) | (~ph & (bhs < 0)))]:
-                r, p, u, roi = calc_stats_block(graded[m], 'ATS_RESULT', 'ATS_UNITS')
-                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
-        v25_tot = graded[graded['GAME_DATE'] >= '2026-11-30'].copy()
-        if not v25_tot.empty and 'TOTAL_EDGE' in v25_tot.columns:
-            bt, te = pd.to_numeric(v25_tot['BOOK_TOTAL'], errors='coerce'), pd.to_numeric(v25_tot['TOTAL_EDGE'], errors='coerce')
-            for lbl, m in [("Totals v2.5+: OVER", te >= 2.5), ("Totals v2.5+: UNDER", te <= -2.5), ("Totals Line ≤217.5", bt <= 217.5), ("Totals Line 218–229.5", bt.between(218.0, 229.5)), ("Totals Line ≥230.0", bt >= 230.0)]:
-                r, p, u, roi = calc_stats_block(v25_tot[m], 'OU_RESULT', 'OU_UNITS')
-                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
-        if 'ML_VALUE_RESULT' in graded.columns:
-            ml_g = graded[graded['ML_VALUE_RESULT'].isin(['WIN', 'LOSS'])]
-            if not ml_g.empty:
-                for lbl, m in [("ML Pre-v3.5 (< Dec 19)", ml_g['GAME_DATE'] < '2026-12-19'), ("ML v3.5+ Bayesian (≥ Dec 19)", ml_g['GAME_DATE'] >= '2026-12-19')]:
-                    r, p, u, roi = calc_stats_block(ml_g[m], 'ML_VALUE_RESULT', 'ML_UNITS')
-                    lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
-        if 'HOME_IS_B2B' in graded.columns and 'AWAY_IS_B2B' in graded.columns and 'SPREAD_EDGE' in graded.columns:
-            hb, ab = pd.to_numeric(graded['HOME_IS_B2B'], errors='coerce'), pd.to_numeric(graded['AWAY_IS_B2B'], errors='coerce')
-            has_b = hb.notna() & ab.notna()
-            if has_b.any():
-                bs = graded[has_b]
-                ph = bs['SPREAD_EDGE'] > 0
-                for lbl, m in [("ATS Backing B2B Team", (ph & (hb[has_b]==1)) | (~ph & (ab[has_b]==1))), ("ATS Fading B2B Team", (ph & (ab[has_b]==1) & (hb[has_b]==0)) | (~ph & (hb[has_b]==1) & (ab[has_b]==0)))]:
-                    r, p, u, roi = calc_stats_block(bs[m], 'ATS_RESULT', 'ATS_UNITS')
-                    lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
-        lines.append("\n")
-        
-    lines.append("### 4. Pipeline & Data Integrity Health\n\n")
-    bp = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
-    if bp.exists():
-        bdf = pd.read_csv(bp)
-        b26 = bdf[bdf['SEASON'] == '2026-27']
-        lines.append(f"- **Team Game Logs:** `{len(bdf)}` rows · `{len(b26)//2}` real 2026–27 games · Latest: `{b26['GAME_DATE'].max() if not b26.empty else 'N/A'}` · Mean ORtg: `{b26['ORtg'].mean():.1f}` · Mean Pace: `{b26['PACE'].mean():.1f}`\n")
-    pp = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
-    if pp.exists():
-        pdf = pd.read_csv(pp)
-        lines.append(f"- **Player Box Logs (2026–27):** `{len(pdf)}` rows · `{pdf['PLAYER_NAME'].nunique()}` players · Latest: `{pdf['GAME_DATE'].max()}`\n")
-    if not hist_df.empty:
-        lines.append(f"- **Forward Log Integrity:** `{len(hist_df)}` total rows · `{len(graded)}` graded · `{len(hist_df[(hist_df['ACTUAL_TOTAL'].isna()) & (hist_df['GAME_DATE'] >= today_iso)])}` pending today · `{len(hist_df[(hist_df['ACTUAL_TOTAL'].isna()) & (hist_df['GAME_DATE'] < today_iso)])}` stale past ungraded\n")
-    if 'KALSHI_MATCHED' in todays_df.columns:
-        kg = int((todays_df['KALSHI_MATCHED'] > 0).sum())
-        kb = int((todays_df.get('KALSHI_SP_ACT','')=='BUY').sum() + (todays_df.get('KALSHI_TOT_ACT','')=='BUY').sum() + (todays_df.get('KALSHI_ML_ACT','')=='BUY').sum())
-        kl = int((todays_df.get('KALSHI_SP_ACT','')=='LIMIT').sum() + (todays_df.get('KALSHI_TOT_ACT','')=='LIMIT').sum() + (todays_df.get('KALSHI_ML_ACT','')=='LIMIT').sum())
-        pm_cnt = int((todays_df.get('POLY_ML_STR','—').astype(str) != '—').sum()) if 'POLY_ML_STR' in todays_df.columns else 0
-        lines.append(f"- **Prediction Markets Sync:** Kalshi `{kg}/{len(todays_df)}` games (`{kb}` BUY · `{kl}` LIMIT) · Polymarket `{pm_cnt}/{len(todays_df)}` ML\n")
-    if not graded.empty:
-        lines.append(f"- **Live Errors (MAE):** Spread `{graded['SPREAD_MAE'].mean():.2f}` pts · Total `{graded['TOTAL_MAE'].mean():.2f}` pts\n")
-    lines.append("\n</details>\n")
-    return "".join(lines)
-
 def generate_signals_report():
     generate_code_bundle()
     
@@ -304,7 +258,7 @@ def generate_signals_report():
     md = []
     md.append(f"# 🏀 NBA Predictive Analytics Dashboard\n")
     md.append(f"🟢 **LIVE** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
-    md.append("*Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*\n\n")
+    md.append("*Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*\n\n")
     md.append("---\n\n")
     
     if not graded.empty:
@@ -324,11 +278,11 @@ def generate_signals_report():
         md.append("---\n\n")
         
     md.append("### 🎯 Today's Action Board\n\n")
-    md.append("| Matchup (CT) | Spread Value Play | Total Value Play | Moneyline Value | Model Winner |\n")
-    md.append("| :--- | :--- | :--- | :--- | :---: |\n")
+    md.append("| Matchup (CT) | Spread Value Play | Total Value Play | Model Winner |\n")
+    md.append("| :--- | :--- | :--- | :---: |\n")
     for item in processed_rows:
         sig = item['sig']
-        md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['ml_pick']} | {sig['winner_col']} |\n")
+        md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
     md.append("\n")
     md.append("> **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass\n\n---\n\n")
     
