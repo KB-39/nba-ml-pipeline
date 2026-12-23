@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from scipy.stats import norm
 from pathlib import Path
 import config
 
@@ -186,8 +187,82 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if abs(roi) < 0.05: roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
 
+def fmt_dist(series: pd.Series) -> str:
+    s = pd.to_numeric(series, errors='coerce').dropna()
+    return "N/A" if len(s) < 2 else f"{s.min():.1f} / **{s.mean():.1f}** / {s.max():.1f} *(SD {s.std():.2f})*"
+
+def build_calibration_drawer(todays_df: pd.DataFrame, hist_df: pd.DataFrame, graded: pd.DataFrame, today_iso: str) -> str:
+    lines = ["<details>\n<summary><b>🧪 Calibration, Model Eval & Diagnostics (All-in-One Audit)</b></summary>\n\n"]
+    eval_path = config.REPORTS_DIR / "model_evaluation.md"
+    if eval_path.exists():
+        lines.append(f"### 1. Offline Holdout Evaluation (`model_evaluation.md`)\n\n```markdown\n{eval_path.read_text().strip()}\n```\n\n")
+        
+    lines.append("### 2. Today's Distribution & Compression Check\n\n| Metric | Min / Mean / Max *(SD)* |\n| :--- | :---: |\n")
+    lines.append(f"| Model Total | {fmt_dist(todays_df['PROJ_TOTAL'])} |\n")
+    if 'TOT_EFF_PACE_PROJ' in todays_df.columns:
+        lines.append(f"| Raw Pace×Eff Total | {fmt_dist(todays_df['TOT_EFF_PACE_PROJ'])} |\n")
+    lines.append(f"| Book Total | {fmt_dist(todays_df['BOOK_TOTAL'])} |\n")
+    lines.append(f"| Model Spread | {fmt_dist(todays_df['PROJ_SPREAD'])} |\n")
+    lines.append(f"| Book Home Spread | {fmt_dist(todays_df['BOOK_HOME_SPREAD'])} |\n\n")
+    
+    if not graded.empty:
+        lines.append("### 3. Stratified Live Calibration Buckets\n\n| Bucket | Record | Win % | Profit (ROI) |\n| :--- | :---: | :---: | :---: |\n")
+        if 'SPREAD_EDGE' in graded.columns:
+            sa = graded['SPREAD_EDGE'].abs()
+            for lbl, m in [("Spread Edge 2.0–4.4", sa.between(2.0, 4.49)), ("Spread Edge 4.5–6.9", sa.between(4.5, 6.99)), ("Spread Edge 7.0+", sa >= 7.0)]:
+                r, p, u, roi = calc_stats_block(graded[m], 'ATS_RESULT', 'ATS_UNITS')
+                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
+            ph, bhs = graded['SPREAD_EDGE'] > 0, pd.to_numeric(graded['BOOK_HOME_SPREAD'], errors='coerce')
+            for lbl, m in [("Spread Side: Dog (+)", (ph & (bhs < 0)) | (~ph & (bhs > 0))), ("Spread Side: Fav (−)", (ph & (bhs > 0)) | (~ph & (bhs < 0)))]:
+                r, p, u, roi = calc_stats_block(graded[m], 'ATS_RESULT', 'ATS_UNITS')
+                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
+        v25_tot = graded[graded['GAME_DATE'] >= '2026-11-30'].copy()
+        if not v25_tot.empty and 'TOTAL_EDGE' in v25_tot.columns:
+            bt, te = pd.to_numeric(v25_tot['BOOK_TOTAL'], errors='coerce'), pd.to_numeric(v25_tot['TOTAL_EDGE'], errors='coerce')
+            for lbl, m in [("Totals v2.5+: OVER", te >= 2.5), ("Totals v2.5+: UNDER", te <= -2.5), ("Totals Line ≤217.5", bt <= 217.5), ("Totals Line 218–229.5", bt.between(218.0, 229.5)), ("Totals Line ≥230.0", bt >= 230.0)]:
+                r, p, u, roi = calc_stats_block(v25_tot[m], 'OU_RESULT', 'OU_UNITS')
+                lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
+        if 'ML_VALUE_RESULT' in graded.columns:
+            ml_g = graded[graded['ML_VALUE_RESULT'].isin(['WIN', 'LOSS'])]
+            if not ml_g.empty:
+                for lbl, m in [("ML Pre-v3.5 (< Dec 19)", ml_g['GAME_DATE'] < '2026-12-19'), ("ML v3.5+ Bayesian (≥ Dec 19)", ml_g['GAME_DATE'] >= '2026-12-19')]:
+                    r, p, u, roi = calc_stats_block(ml_g[m], 'ML_VALUE_RESULT', 'ML_UNITS')
+                    lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
+        if 'HOME_IS_B2B' in graded.columns and 'AWAY_IS_B2B' in graded.columns and 'SPREAD_EDGE' in graded.columns:
+            hb, ab = pd.to_numeric(graded['HOME_IS_B2B'], errors='coerce'), pd.to_numeric(graded['AWAY_IS_B2B'], errors='coerce')
+            has_b = hb.notna() & ab.notna()
+            if has_b.any():
+                bs = graded[has_b]
+                ph = bs['SPREAD_EDGE'] > 0
+                for lbl, m in [("ATS Backing B2B Team", (ph & (hb[has_b]==1)) | (~ph & (ab[has_b]==1))), ("ATS Fading B2B Team", (ph & (ab[has_b]==1) & (hb[has_b]==0)) | (~ph & (hb[has_b]==1) & (ab[has_b]==0)))]:
+                    r, p, u, roi = calc_stats_block(bs[m], 'ATS_RESULT', 'ATS_UNITS')
+                    lines.append(f"| {lbl} | {r} | {p} | {u} ({roi}) |\n")
+        lines.append("\n")
+        
+    lines.append("### 4. Pipeline & Data Integrity Health\n\n")
+    bp = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
+    if bp.exists():
+        bdf = pd.read_csv(bp)
+        b26 = bdf[bdf['SEASON'] == '2026-27']
+        lines.append(f"- **Team Game Logs:** `{len(bdf)}` rows · `{len(b26)//2}` real 2026–27 games · Latest: `{b26['GAME_DATE'].max() if not b26.empty else 'N/A'}` · Mean ORtg: `{b26['ORtg'].mean():.1f}` · Mean Pace: `{b26['PACE'].mean():.1f}`\n")
+    pp = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
+    if pp.exists():
+        pdf = pd.read_csv(pp)
+        lines.append(f"- **Player Box Logs (2026–27):** `{len(pdf)}` rows · `{pdf['PLAYER_NAME'].nunique()}` players · Latest: `{pdf['GAME_DATE'].max()}`\n")
+    if not hist_df.empty:
+        lines.append(f"- **Forward Log Integrity:** `{len(hist_df)}` total rows · `{len(graded)}` graded · `{len(hist_df[(hist_df['ACTUAL_TOTAL'].isna()) & (hist_df['GAME_DATE'] >= today_iso)])}` pending today · `{len(hist_df[(hist_df['ACTUAL_TOTAL'].isna()) & (hist_df['GAME_DATE'] < today_iso)])}` stale past ungraded\n")
+    if 'KALSHI_MATCHED' in todays_df.columns:
+        kg = int((todays_df['KALSHI_MATCHED'] > 0).sum())
+        kb = int((todays_df.get('KALSHI_SP_ACT','')=='BUY').sum() + (todays_df.get('KALSHI_TOT_ACT','')=='BUY').sum() + (todays_df.get('KALSHI_ML_ACT','')=='BUY').sum())
+        kl = int((todays_df.get('KALSHI_SP_ACT','')=='LIMIT').sum() + (todays_df.get('KALSHI_TOT_ACT','')=='LIMIT').sum() + (todays_df.get('KALSHI_ML_ACT','')=='LIMIT').sum())
+        pm_cnt = int((todays_df.get('POLY_ML_STR','—').astype(str) != '—').sum()) if 'POLY_ML_STR' in todays_df.columns else 0
+        lines.append(f"- **Prediction Markets Sync:** Kalshi `{kg}/{len(todays_df)}` games (`{kb}` BUY · `{kl}` LIMIT) · Polymarket `{pm_cnt}/{len(todays_df)}` ML\n")
+    if not graded.empty:
+        lines.append(f"- **Live Errors (MAE):** Spread `{graded['SPREAD_MAE'].mean():.2f}` pts · Total `{graded['TOTAL_MAE'].mean():.2f}` pts\n")
+    lines.append("\n</details>\n")
+    return "".join(lines)
+
 def generate_signals_report():
-    # FIRST: Generate the standalone CODE_BUNDLE.md so it always exists before git add!
     generate_code_bundle()
     
     print("Generating Clean Modern NBA Dashboard...")
@@ -229,7 +304,7 @@ def generate_signals_report():
     md = []
     md.append(f"# 🏀 NBA Predictive Analytics Dashboard\n")
     md.append(f"🟢 **LIVE** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
-    md.append("*Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*\n\n")
+    md.append("*Real 2026–27 Box Scores • Anchored RidgeCV • Strength-of-Schedule (SOS) • Empirical Player Impact*\n\n")
     md.append("---\n\n")
     
     if not graded.empty:
@@ -249,13 +324,13 @@ def generate_signals_report():
         md.append("---\n\n")
         
     md.append("### 🎯 Today's Action Board\n\n")
-    md.append("| Matchup (CT) | Spread Value Play | Total Value Play | Model Winner |\n")
-    md.append("| :--- | :--- | :--- | :---: |\n")
+    md.append("| Matchup (CT) | Spread Value Play | Total Value Play | Moneyline Value | Model Winner |\n")
+    md.append("| :--- | :--- | :--- | :--- | :---: |\n")
     for item in processed_rows:
         sig = item['sig']
-        md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
+        md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['ml_pick']} | {sig['winner_col']} |\n")
     md.append("\n")
-    md.append("> **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond Edge (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass\n\n---\n\n")
+    md.append("> **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass\n\n---\n\n")
     
     if hist_path.exists() and not graded.empty:
         past_graded = graded[graded['GAME_DATE'] < today_iso]
@@ -280,7 +355,7 @@ def generate_signals_report():
         md.append(f"| **{item['row']['MATCHUP']}** | {notes} |\n")
     md.append("\n</details>\n\n")
     
-    md.append("<details>\n<summary><b>🔬 Full Math, Projections & Market Lines Table</b></summary>\n\n")
+    md.append("<details>\n<summary><b>🔬 Full Math, Projections & Real Book Odds</b></summary>\n\n")
     md.append("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |\n")
     md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
     for item in processed_rows:
@@ -306,7 +381,7 @@ def generate_signals_report():
     with open(readme_path, "w", encoding='utf-8') as f:
         f.write(content)
         
-    print(f"Clean Dashboard & Code Bundle synced to {readme_path} and {report_path}")
+    print(f"Clean Dashboard synced to {readme_path} and {report_path}")
 
 if __name__ == "__main__":
     generate_signals_report()
