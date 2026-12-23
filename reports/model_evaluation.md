@@ -6,13 +6,13 @@
 
 ### Direct Point Spread / Margin (RMSE)
 - **Naive Baseline:** 13.71 points
-- **v3.5 Direct Spread Model:** 13.00 points
+- **v3.5 Direct Spread Model:** 12.99 points
 
 ### Asymmetrical Orthogonal Totals (RMSE)
 - **Naive Baseline:** 15.27 points
-- **v3.5 Dedicated Total Model:** 15.17 points
+- **v3.5 Dedicated Total Model:** 15.27 points
 
 ### Empirical Win Probability Calibration
-- **Out-of-Sample Brier Score:** 0.2286
+- **Out-of-Sample Brier Score:** 0.2284
 
-*Learned Alphas -> Spread: 464.2 | Total: 601.7*
+*Learned Alphas -> Spread: 366.5 | Total: 601.7*
