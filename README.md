@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 4:40 PM CT &nbsp;|&nbsp; **Slate:** 15 Games
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 4:42 PM CT &nbsp;|&nbsp; **Slate:** 15 Games
 
 *Empirical Ridge Regression • 60% Season Baseline Anchor • Opponent Strength-of-Schedule (SOS) • Real-Time Line Auditing*
 
@@ -21,21 +21,21 @@
 
 | Matchup (CT) | Spread Value Play | Total Value Play | Model Winner |
 | :--- | :--- | :--- | :---: |
-| **CHA @ ORL** *(6:00 PM CT)* | 🛡️ **CHA +3.5** (-104) • `+3.1` 🟡<br>↳ 🟢 *Kalshi: BUY CHA +3.5 @ 49¢ (+5.7¢)* | 🔺 **OVER 209.5** (-105) • `+11.5` 💎<br>↳ 🟢 *Kalshi: BUY O209.5 @ 49¢ (+18.3¢)* | ORL (-166) • 51%<br>↳ *Poly: CHA 42¢ / ORL 58¢* |
-| **SAS @ BKN** *(6:30 PM CT)* | 🛡️ **BKN +11.5** (-113) • `+11.4` 💎<br>↳ 🟢 *Kalshi: BUY BKN +11.5 @ 52¢ (+18.6¢)* | 🔺 **OVER 215.5** (-109) • `+6.0` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 48¢ (+8.8¢)* | SAS (-492) • 50%<br>↳ *Poly: SAS 46¢ / BKN 54¢* |
-| **CLE @ WAS** *(6:00 PM CT)* | 🛡️ **WAS +9.5** (-116) • `+9.1` 💎<br>↳ 🟢 *Kalshi: BUY WAS +9.5 @ 52¢ (+14.4¢)* | — | CLE (-336) • 51%<br>↳ *Poly: CLE 56¢ / WAS 44¢* |
-| **POR @ BOS** *(6:30 PM CT)* | ⚔️ **BOS -10.5** (-104) • `+2.3` 🟡<br>↳ 🟢 *Kalshi: BUY BOS -10.5 @ 48¢ (+5.0¢)* | 🔺 **OVER 215.5** (-114) • `+7.9` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 53¢ (+7.0¢)* | 👑 BOS (-463) • 85%<br>↳ 🟡 *Kalshi: LIMIT BOS @ 79¢ (+3.6¢)*<br>↳ *Poly: POR 50¢ / BOS 50¢* |
-| **CHI @ MIA** *(6:30 PM CT)* | 🛡️ **CHI +8.5** (-105) • `+3.7` 🟡<br>↳ 🟢 *Kalshi: BUY CHI +8.5 @ 49¢ (+6.9¢)* | 🔻 **UNDER 235.5** (-106) • `-7.9` ⚠️Shootout | 👑 MIA (-345) • 66%<br>↳ *Poly: CHI 52¢ / MIA 48¢* |
-| **MIN @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +11.5** (-110) • `+7.5` 💎<br>↳ 🟢 *Kalshi: BUY MIL +11.5 @ 50¢ (+13.4¢)* | 🔻 **UNDER 227.5** (-115) • `-2.5` 🟡<br>↳ 🟡 *Kalshi: LIMIT U227.5 @ 51¢ (+3.3¢)* | 👑 MIN (-517) • 63%<br>↳ *Poly: MIN 48¢ / MIL 52¢* |
-| **DAL @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +6.5** (-103) • `+4.6` ⭐<br>↳ 🟢 *Kalshi: BUY SAC +6.5 @ 47¢ (+10.7¢)* | — | DAL (-270) • 56%<br>↳ *Poly: DAL 51¢ / SAC 49¢* |
-| **DEN @ LAL** *(9:00 PM CT)* | ⚔️ **LAL -3.5** (-111) • `+2.7` 🟡<br>↳ 🟡 *Kalshi: LIMIT LAL -3.5 @ 50¢ (+5.6¢)* | 🔻 **UNDER 233.5** (-106) • `-4.3` ⚠️Shootout | 👑 **LAL (-166)** • `+3.0% EV`<br>↳ 🟢 *Kalshi: BUY LAL @ 60¢ (+3.6¢)*<br>↳ *Poly: DEN 45¢ / LAL 55¢* |
-| **GSW @ LAC** *(9:30 PM CT)* | 🛡️ **LAC +4.5** (-113) • `+2.7` 🟡<br>↳ 🟢 *Kalshi: BUY LAC +4.5 @ 50¢ (+3.8¢)* | 🔻 **UNDER 228.5** (-106) • `-4.3` 🟡<br>↳ 🟢 *Kalshi: BUY U229.5 @ 52¢ (+5.3¢)* | GSW (-174) • 56%<br>↳ *Poly: GSW 54¢ / LAC 46¢* |
-| **IND @ PHX** *(8:00 PM CT)* | 🛡️ **IND +1.5** (-107) • `+2.9` 🟡<br>↳ 🟢 *Kalshi: BUY IND +1.5 @ 50¢ (+4.2¢)* | 🔺 **OVER 223.5** (-108) • `+4.1` 🟡<br>↳ 🟢 *Kalshi: BUY O224.5 @ 47¢ (+6.6¢)* | IND (+105) • 55%<br>↳ 🟡 *Kalshi: LIMIT IND @ 46¢ (+5.1¢)*<br>↳ *Poly: IND 46¢ / PHX 54¢* |
-| **HOU @ PHI** *(6:30 PM CT)* | — | 🔻 **UNDER 224.5** (-106) • `-3.9` 🟡 | 👑 HOU (-218) • 66%<br>↳ *Poly: HOU 44¢ / PHI 56¢* |
-| **TOR @ MEM** *(7:00 PM CT)* | —<br>↳ 🟡 *Kalshi: LIMIT TOR +6.5 @ 49¢ (+3.1¢)* | 🔺 **OVER 218.5** (-108) • `+3.6` 🟡<br>↳ 🟢 *Kalshi: BUY O219.5 @ 48¢ (+4.7¢)* | 👑 MEM (-251) • 68%<br>↳ *Poly: TOR 52¢ / MEM 48¢* |
-| **UTA @ NYK** *(6:30 PM CT)* | 🛡️ **UTA +6.5** (-116) • `+3.4` 🟡<br>↳ 🟢 *Kalshi: BUY UTA +6.5 @ 45¢ (+10.3¢)* | —<br>↳ 🟡 *Kalshi: LIMIT U225.5 @ 49¢ (+5.1¢)* | NYK (-242) • 60%<br>↳ *Poly: UTA 54¢ / NYK 46¢* |
-| **DET @ ATL** *(6:00 PM CT)* | 🛡️ **DET +2.5** (-115) • `+3.2` 🟡<br>↳ 🟢 *Kalshi: BUY DET +2.5 @ 51¢ (+3.9¢)* | —<br>↳ 🟡 *Kalshi: LIMIT O219.5 @ 50¢ (+4.1¢)* | DET (+112) • 52%<br>↳ *Poly: DET 46¢ / ATL 55¢* |
-| **OKC @ NOP** *(7:00 PM CT)* | —<br>↳ 🟡 *Kalshi: LIMIT OKC -2.5 @ 49¢ (+4.7¢)* | — | 👑 OKC (-140) • 64%<br>↳ 🟡 *Kalshi: LIMIT OKC @ 56¢ (+4.8¢)*<br>↳ *Poly: OKC 52¢ / NOP 48¢* |
+| **CHA @ ORL** *(6:00 PM CT)* | 🛡️ **CHA +3.5** (-104) • `+3.1` 🟡<br>↳ 🟢 *Kalshi: BUY CHA +3.5 @ 49¢ (+5.2¢ • 1.6u)* | 🔺 **OVER 209.5** (-105) • `+11.5` 💎<br>↳ 🟢 *Kalshi: BUY O209.5 @ 49¢ (+16.4¢ • 2.0u)* | ORL (-166) • 51%<br>↳ *Poly: CHA 40¢ / ORL 61¢* |
+| **SAS @ BKN** *(6:30 PM CT)* | 🛡️ **BKN +11.5** (-113) • `+11.4` 💎<br>↳ 🟢 *Kalshi: BUY BKN +11.5 @ 52¢ (+17.2¢ • 2.0u)* | 🔺 **OVER 215.5** (-109) • `+6.0` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 48¢ (+7.1¢ • 2.0u)* | SAS (-492) • 50%<br>↳ *Poly: SAS 82¢ / BKN 19¢* |
+| **CLE @ WAS** *(6:00 PM CT)* | 🛡️ **WAS +9.5** (-116) • `+9.1` 💎<br>↳ 🟢 *Kalshi: BUY WAS +9.5 @ 52¢ (+13.3¢ • 2.0u)* | — | CLE (-336) • 51%<br>↳ *Poly: CLE 75¢ / WAS 26¢* |
+| **POR @ BOS** *(6:30 PM CT)* | ⚔️ **BOS -10.5** (-104) • `+2.3` 🟡<br>↳ 🟢 *Kalshi: BUY BOS -10.5 @ 48¢ (+4.7¢ • 1.4u)* | 🔺 **OVER 215.5** (-114) • `+7.9` 🔥<br>↳ 🟢 *Kalshi: BUY O216.5 @ 53¢ (+5.0¢ • 1.6u)* | 👑 BOS (-463) • 85%<br>↳ 🟡 *Kalshi: LIMIT BOS @ 79¢ (+3.3¢ • 2.0u)*<br>↳ *Poly: LIMIT BOS @ 79¢ (+3.6¢ • 2.0u)* |
+| **CHI @ MIA** *(6:30 PM CT)* | 🛡️ **CHI +8.5** (-105) • `+3.7` 🟡<br>↳ 🟢 *Kalshi: BUY CHI +8.5 @ 49¢ (+6.4¢ • 1.9u)* | 🔻 **UNDER 235.5** (-106) • `-7.9` ⚠️Shootout | 👑 MIA (-345) • 66%<br>↳ *Poly: CHI 26¢ / MIA 75¢* |
+| **MIN @ MIL** *(7:00 PM CT)* | 🛡️ **MIL +11.5** (-110) • `+7.5` 💎<br>↳ 🟢 *Kalshi: BUY MIL +11.5 @ 50¢ (+12.5¢ • 2.0u)* | 🔻 **UNDER 227.5** (-115) • `-2.5` 🟡<br>↳ 🟡 *Kalshi: LIMIT U227.5 @ 50¢ (+3.4¢ • 1.0u)* | 👑 MIN (-517) • 63%<br>↳ *Poly: MIN 82¢ / MIL 19¢* |
+| **DAL @ SAC** *(9:00 PM CT)* | 🛡️ **SAC +6.5** (-103) • `+4.6` ⭐<br>↳ 🟢 *Kalshi: BUY SAC +6.5 @ 47¢ (+10.1¢ • 2.0u)* | — | DAL (-270) • 56%<br>↳ *Poly: DAL 71¢ / SAC 30¢* |
+| **DEN @ LAL** *(9:00 PM CT)* | ⚔️ **LAL -3.5** (-111) • `+2.7` 🟡<br>↳ 🟡 *Kalshi: LIMIT LAL -3.5 @ 50¢ (+4.8¢ • 1.4u)* | 🔻 **UNDER 233.5** (-106) • `-4.3` ⚠️Shootout | 👑 **LAL (-166)** • `+3.0% EV`<br>↳ 🟢 *Kalshi: BUY LAL @ 60¢ (+3.6¢ • 1.4u)*<br>↳ *Poly: BUY LAL @ 60¢ (+4.1¢ • 1.6u)* |
+| **GSW @ LAC** *(9:30 PM CT)* | 🛡️ **LAC +4.5** (-113) • `+2.7` 🟡<br>↳ 🟡 *Kalshi: LIMIT LAC +4.5 @ 49¢ (+5.8¢ • 1.7u)* | 🔻 **UNDER 228.5** (-106) • `-4.3` 🟡<br>↳ 🟢 *Kalshi: BUY U229.5 @ 52¢ (+5.2¢ • 1.7u)* | GSW (-174) • 56%<br>↳ *Poly: GSW 63¢ / LAC 38¢* |
+| **IND @ PHX** *(8:00 PM CT)* | 🛡️ **IND +1.5** (-107) • `+2.9` 🟡<br>↳ 🟢 *Kalshi: BUY IND +1.5 @ 50¢ (+3.8¢ • 1.2u)* | 🔺 **OVER 223.5** (-108) • `+4.1` 🟡<br>↳ 🟢 *Kalshi: BUY O224.5 @ 47¢ (+5.2¢ • 1.5u)* | IND (+105) • 55%<br>↳ 🟡 *Kalshi: LIMIT IND @ 46¢ (+4.6¢ • 1.3u)*<br>↳ *Poly: LIMIT IND @ 47¢ (+4.5¢ • 1.3u)* |
+| **HOU @ PHI** *(6:30 PM CT)* | — | 🔻 **UNDER 224.5** (-106) • `-3.9` 🟡<br>↳ 🟢 *Kalshi: BUY U225.5 @ 50¢ (+6.6¢ • 2.0u)* | 👑 HOU (-218) • 66%<br>↳ *Poly: HOU 66¢ / PHI 35¢* |
+| **TOR @ MEM** *(7:00 PM CT)* | — | 🔺 **OVER 218.5** (-108) • `+3.6` 🟡<br>↳ 🟡 *Kalshi: LIMIT O219.5 @ 47¢ (+5.7¢ • 1.6u)* | 👑 MEM (-251) • 68%<br>↳ *Poly: TOR 32¢ / MEM 69¢* |
+| **UTA @ NYK** *(6:30 PM CT)* | 🛡️ **UTA +6.5** (-116) • `+3.4` 🟡<br>↳ 🟢 *Kalshi: BUY UTA +6.5 @ 45¢ (+9.8¢ • 2.0u)* | —<br>↳ 🟢 *Kalshi: BUY U225.5 @ 48¢ (+4.8¢ • 1.4u)* | NYK (-242) • 60%<br>↳ *Poly: UTA 27¢ / NYK 74¢* |
+| **DET @ ATL** *(6:00 PM CT)* | 🛡️ **DET +2.5** (-115) • `+3.2` 🟡<br>↳ 🟡 *Kalshi: LIMIT DET +2.5 @ 50¢ (+5.7¢ • 1.7u)* | —<br>↳ 🟡 *Kalshi: LIMIT O219.5 @ 50¢ (+3.3¢ • 1.0u)* | DET (+112) • 52%<br>↳ *Poly: DET 44¢ / ATL 57¢* |
+| **OKC @ NOP** *(7:00 PM CT)* | —<br>↳ 🟡 *Kalshi: LIMIT OKC -2.5 @ 49¢ (+4.0¢ • 1.2u)* | — | 👑 OKC (-140) • 64%<br>↳ 🟡 *Kalshi: LIMIT OKC @ 56¢ (+4.4¢ • 1.5u)*<br>↳ *Poly: LIMIT OKC @ 56¢ (+4.8¢ • 1.6u)* |
 
 > **Key:** ⭐ Sweet Spot (High Win Rate) &nbsp;•&nbsp; 💎 Diamond (7.0+) &nbsp;•&nbsp; 🔥 Strong Edge (4.5–6.9) &nbsp;•&nbsp; 🛡️ Taking Pts &nbsp;•&nbsp; ⚔️ Laying Pts &nbsp;•&nbsp; 🔺 Over &nbsp;•&nbsp; 🔻 Under &nbsp;•&nbsp; `—` Pass
 

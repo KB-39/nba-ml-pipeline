@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 04:40 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 04:42 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1070,12 +1070,22 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from scipy.stats import norm
 import config
 
-NBA_SPREAD_SD = 12.5
-NBA_TOTAL_SD = 15.0
+DEFAULT_SPREAD_SD = 13.5
+DEFAULT_TOTAL_SD = 18.5
+
 KALSHI_API = "https://api.elections.kalshi.com/trade-api/v2/markets"
+KALSHI_SERIES_API = "https://api.elections.kalshi.com/trade-api/v2/series"
 POLY_API = "https://gamma-api.polymarket.com/events"
-KALSHI_TAKER_RATE = 0.07
-POLY_TAKER_RATE = 0.05  # Global sports taker coefficient (US retail app is 0.11; Maker is $0!)
+POLY_CLOB_BOOKS_API = "https://clob.polymarket.com/books"
+
+KALSHI_TAKER_BASE = 0.07
+KALSHI_MAKER_BASE = 0.0175
+POLY_TAKER_RATE = 0.05
+POLY_MAKER_RATE = 0.0
+
+KELLY_FRACTION = 0.15
+MAX_BET_UNITS = 2.0
+MIN_POLY_NOTIONAL = 2.0
 
 PRIOR_WEIGHT = 30.0
 PRIOR_EFF = 114.0
@@ -1116,6 +1126,19 @@ SORTED_TEAM_PATTERNS = [
 ]
 
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
+
+def load_empirical_sds() -> tuple[float, float]:
+    stats_path = config.MODELS_DIR / "calibration_stats.json"
+    if stats_path.exists():
+        try:
+            with open(stats_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            sp_sd = float(data.get("prod_spread_sd") or data.get("eval_spread_sd") or DEFAULT_SPREAD_SD)
+            tot_sd = float(data.get("prod_total_sd") or data.get("eval_total_sd") or DEFAULT_TOTAL_SD)
+            return max(sp_sd, 8.0), max(tot_sd, 10.0)
+        except Exception:
+            pass
+    return DEFAULT_SPREAD_SD, DEFAULT_TOTAL_SD
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -1162,6 +1185,30 @@ def parse_valid_american_odds(val) -> float:
         pass
     return np.nan
 
+def american_to_decimal_profit(odds: float) -> float:
+    o = float(odds) if (pd.notna(odds) and abs(float(odds)) >= 100.0) else -110.0
+    return (o / 100.0) if o > 0 else (100.0 / abs(o))
+
+def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple[float, float]:
+    """Returns (EV % on risk, 0.15x Fractional Kelly units capped at MAX_BET_UNITS)."""
+    p = min(max(float(win_prob), 0.01), 0.99)
+    b = american_to_decimal_profit(american_odds)
+    ev_on_risk = p * (1.0 + b) - 1.0
+    if ev_on_risk <= 0.0:
+        return round(ev_on_risk * 100.0, 2), 0.0
+    full_kelly = ev_on_risk / b
+    units = min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
+    return round(ev_on_risk * 100.0, 2), units
+
+def calc_binary_kelly_units(win_prob: float, all_in_cost: float) -> float:
+    if pd.isna(all_in_cost) or all_in_cost <= 0.01 or all_in_cost >= 0.99:
+        return 0.0
+    p = min(max(float(win_prob), 0.01), 0.99)
+    if p <= all_in_cost:
+        return 0.0
+    full_kelly = (p - all_in_cost) / (1.0 - all_in_cost)
+    return min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
+
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
     if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
         return 0.0, "PK"
@@ -1206,6 +1253,29 @@ def safe_px(val) -> float:
     except Exception:
         return np.nan
 
+def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> tuple[float, float]:
+    """Queries Kalshi /series/{ticker} for exact taker and maker quadratic fee rates."""
+    taker_rate = KALSHI_TAKER_BASE
+    maker_rate = KALSHI_MAKER_BASE
+    try:
+        r = session.get(f"{KALSHI_SERIES_API}/{series_ticker}", timeout=5)
+        if r.status_code == 200:
+            s_obj = r.json().get('series', {}) or {}
+            fee_type = str(s_obj.get('fee_type', 'quadratic_with_maker_fees')).lower()
+            mult = float(s_obj.get('fee_multiplier', 1.0) or 1.0)
+            if fee_type == 'flat':
+                return 0.0, 0.0
+            taker_rate = KALSHI_TAKER_BASE * mult
+            if 'combo_maker' in fee_type:
+                maker_rate = 0.035 * mult
+            elif 'maker' in fee_type:
+                maker_rate = KALSHI_MAKER_BASE * mult
+            else:
+                maker_rate = 0.0
+    except Exception:
+        pass
+    return taker_rate, maker_rate
+
 def fetch_kalshi_series(session: requests.Session, series_ticker: str, date_code: str) -> list:
     matched, cursor = [], None
     for _ in range(6):
@@ -1232,8 +1302,9 @@ def build_kalshi_book_map(today_str: str) -> dict:
     date_code = datetime.strptime(today_str, '%Y-%m-%d').strftime('%y%b%d').upper()
     session = requests.Session()
     session.headers.update({'User-Agent': 'Mozilla/5.0'})
-    book = {'ml': {}, 'spread': {}, 'total': {}}
+    book = {'ml': {}, 'spread': {}, 'total': {}, 'fees': {}}
     for key, series in [('ml', 'KXNBAGAME'), ('spread', 'KXNBASPREAD'), ('total', 'KXNBATOTAL')]:
+        book['fees'][key] = fetch_kalshi_series_fees(session, series)
         for m in fetch_kalshi_series(session, series, date_code):
             ev_t, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
             parts = ev_t.split('-')
@@ -1269,11 +1340,105 @@ def build_kalshi_book_map(today_str: str) -> dict:
     print(f"Kalshi ({date_code}): {len(book['ml'])} ML | {len(book['spread'])} SP | {len(book['total'])} TOT")
     return book
 
+def parse_json_list_field(val) -> list:
+    if isinstance(val, list):
+        return val
+    if isinstance(val, str):
+        try:
+            parsed = json.loads(val)
+            return parsed if isinstance(parsed, list) else []
+        except Exception:
+            return []
+    return []
+
+def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str]) -> dict:
+    """Batch-fetches Polymarket live CLOB order books and extracts validated top-of-book prices."""
+    quotes = {}
+    unique_ids = [str(t) for t in dict.fromkeys(token_ids) if t]
+    for i in range(0, len(unique_ids), 80):
+        chunk = unique_ids[i:i + 80]
+        payload = [{'token_id': tid} for tid in chunk]
+        try:
+            r = session.post(POLY_CLOB_BOOKS_API, json=payload, timeout=8)
+            if r.status_code != 200:
+                continue
+            books = r.json()
+            if not isinstance(books, list):
+                continue
+            for ob in books:
+                tid = str(ob.get('asset_id', ''))
+                if not tid:
+                    continue
+                valid_bids = []
+                for b in ob.get('bids', []) or []:
+                    px = safe_px(b.get('price'))
+                    sz = float(b.get('size', 0) or 0)
+                    if pd.notna(px) and px > 0 and sz > 0 and (px * sz) >= MIN_POLY_NOTIONAL:
+                        valid_bids.append(px)
+                valid_asks = []
+                for a in ob.get('asks', []) or []:
+                    px = safe_px(a.get('price'))
+                    sz = float(a.get('size', 0) or 0)
+                    if pd.notna(px) and px > 0 and sz > 0 and (px * sz) >= MIN_POLY_NOTIONAL:
+                        valid_asks.append(px)
+                best_bid = max(valid_bids) if valid_bids else np.nan
+                best_ask = min(valid_asks) if valid_asks else np.nan
+                quotes[tid] = (best_bid, best_ask)
+        except Exception:
+            continue
+    return quotes
+
+def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, line_field) -> tuple[str, float, str, float] | None:
+    if len(outcomes) != 2:
+        return None
+    o0, o1 = str(outcomes[0]), str(outcomes[1])
+    t0, t1 = match_team_name(o0), match_team_name(o1)
+    if not t0 or not t1 or t0 == t1:
+        return None
+
+    m0 = re.search(r'([+-]\d+\.?\d*)', o0)
+    m1 = re.search(r'([+-]\d+\.?\d*)', o1)
+    if m0 and m1:
+        try:
+            h0, h1 = float(m0.group(1)), float(m1.group(1))
+            if abs(h0 + h1) < 0.05:
+                return t0, h0, t1, h1
+        except ValueError:
+            pass
+
+    for src in (group_title, q):
+        src_l = str(src).lower()
+        for pat, abb in SORTED_TEAM_PATTERNS:
+            for tm_m in pat.finditer(src_l):
+                tail = src_l[tm_m.end():tm_m.end() + 18]
+                num_m = re.search(r'^\s*[:\(]?\s*([+-]\d+\.?\d*)', tail)
+                if num_m:
+                    try:
+                        hcap = float(num_m.group(1))
+                        if abb == t0:
+                            return t0, hcap, t1, -hcap
+                        if abb == t1:
+                            return t0, -hcap, t1, hcap
+                    except ValueError:
+                        continue
+
+    try:
+        if line_field is not None:
+            lf = float(line_field)
+            if lf != 0.0:
+                return t0, lf, t1, -lf
+    except Exception:
+        pass
+    return None
+
 def build_polymarket_book_map(today_str: str) -> dict:
-    """Fetches live open full-game NBA markets from Polymarket Gamma public API."""
+    """Fetches open NBA full-game markets from Gamma + executable CLOB order books."""
     book = {'ml': {}, 'spread': {}, 'total': {}}
     session = requests.Session()
     session.headers.update({'User-Agent': 'Mozilla/5.0'})
+    pending_markets = []
+    token_ids = []
+
     try:
         r = session.get(POLY_API, params={'tag_slug': 'nba', 'active': 'true', 'closed': 'false', 'limit': 100}, timeout=8)
         if r.status_code != 200:
@@ -1282,61 +1447,140 @@ def build_polymarket_book_map(today_str: str) -> dict:
         for ev in events:
             slug = str(ev.get('slug', '')).lower()
             title = str(ev.get('title', ''))
-            # Only keep today's games by checking slug date or startDate/endDate
             if today_str not in slug and today_str not in str(ev.get('startDate', '')) and today_str not in str(ev.get('endDate', '')):
                 continue
             for m in ev.get('markets', []):
+                if m.get('closed') is True or m.get('acceptingOrders') is False:
+                    continue
                 q = str(m.get('question', '') or m.get('groupItemTitle', ''))
+                group_title = str(m.get('groupItemTitle', ''))
                 q_l = q.lower()
                 if any(ex in q_l for ex in POLY_SUBMARKET_EXCLUDES):
                     continue
-                outcomes = m.get('outcomes')
-                prices = m.get('outcomePrices')
-                if isinstance(outcomes, str):
-                    try:
-                        outcomes = json.loads(outcomes)
-                    except Exception:
-                        continue
-                if isinstance(prices, str):
-                    try:
-                        prices = json.loads(prices)
-                    except Exception:
-                        continue
-                if not outcomes or not prices or len(outcomes) != 2 or len(prices) != 2:
+
+                outcomes = parse_json_list_field(m.get('outcomes'))
+                prices = parse_json_list_field(m.get('outcomePrices'))
+                if len(outcomes) != 2 or len(prices) != 2:
                     continue
                 p0, p1 = safe_px(prices[0]), safe_px(prices[1])
                 if pd.isna(p0) or pd.isna(p1):
                     continue
 
+                ver = str(m.get('version', 'v1')).lower()
+                tids = parse_json_list_field(m.get('positionIds') if ver == 'v2' else m.get('clobTokenIds'))
+                if len(tids) != 2:
+                    tids = parse_json_list_field(m.get('clobTokenIds')) or parse_json_list_field(m.get('positionIds'))
+                tid0 = str(tids[0]) if len(tids) == 2 else ''
+                tid1 = str(tids[1]) if len(tids) == 2 else ''
+                if tid0 and tid1:
+                    token_ids.extend([tid0, tid1])
+
+                fees_enabled = m.get('feesEnabled', True)
+                taker_rate = POLY_TAKER_RATE if fees_enabled is not False else 0.0
+                s_type = str(m.get('sportsMarketType', '')).lower()
                 o0_l, o1_l = str(outcomes[0]).lower(), str(outcomes[1]).lower()
-                # Full-Game Total Market
-                if 'o/u' in q_l or ('over' in o0_l and 'under' in o1_l) or ('under' in o0_l and 'over' in o1_l):
+
+                # 1. Full-Game Totals
+                if s_type == 'totals' or 'o/u' in q_l or ('over' in o0_l and 'under' in o1_l) or ('under' in o0_l and 'over' in o1_l):
                     st_m = re.search(r'(\d{3}\.?\d*)', q)
-                    if st_m:
-                        st = float(st_m.group(1))
+                    st_val = float(st_m.group(1)) if st_m else (float(m['line']) if m.get('line') else np.nan)
+                    if pd.notna(st_val) and st_val > 140.0:
                         t_abbs = extract_teams_from_text(title)
                         if len(t_abbs) == 2:
                             key_p = tuple(sorted(t_abbs))
-                            book['total'].setdefault(key_p, []).append({
-                                'strike': st,
-                                'p_over': p0 if 'over' in o0_l else p1,
-                                'p_under': p1 if 'under' in o1_l else p0
+                            over_idx = 0 if 'over' in o0_l else 1
+                            under_idx = 1 - over_idx
+                            pending_markets.append({
+                                'kind': 'total', 'key': key_p, 'strike': st_val,
+                                'tid_a': tids[over_idx] if len(tids) == 2 else '',
+                                'tid_b': tids[under_idx] if len(tids) == 2 else '',
+                                'mid_a': p0 if over_idx == 0 else p1,
+                                'mid_b': p1 if under_idx == 1 else p0,
+                                'taker_rate': taker_rate
                             })
-                # Full-Game Moneyline Market
-                elif 'spread' not in q_l and 'more markets' not in q_l:
-                    t0, t1 = match_team_name(outcomes[0]), match_team_name(outcomes[1])
-                    if t0 and t1 and t0 != t1:
-                        key_p = tuple(sorted([t0, t1]))
-                        book['ml'][key_p] = {t0: p0, t1: p1}
-        print(f"Polymarket ({today_str}): {len(book['ml'])} ML | {len(book['total'])} TOT")
+                # 2. Full-Game Spreads
+                elif s_type == 'spreads' or 'spread' in q_l:
+                    parsed_sp = parse_polymarket_spread_market(q, group_title, outcomes, m.get('line'))
+                    if parsed_sp:
+                        ta, ha, tb, hb = parsed_sp
+                        key_p = tuple(sorted([ta, tb]))
+                        pending_markets.append({
+                            'kind': 'spread', 'key': key_p,
+                            'team_a': ta, 'hcap_a': ha, 'team_b': tb, 'hcap_b': hb,
+                            'tid_a': tid0, 'tid_b': tid1,
+                            'mid_a': p0, 'mid_b': p1,
+                            'taker_rate': taker_rate
+                        })
+                # 3. Full-Game Moneyline
+                elif (s_type == 'moneyline' or s_type == '') and 'more markets' not in q_l:
+                    ta, tb = match_team_name(outcomes[0]), match_team_name(outcomes[1])
+                    if ta and tb and ta != tb:
+                        key_p = tuple(sorted([ta, tb]))
+                        pending_markets.append({
+                            'kind': 'ml', 'key': key_p,
+                            'team_a': ta, 'team_b': tb,
+                            'tid_a': tid0, 'tid_b': tid1,
+                            'mid_a': p0, 'mid_b': p1,
+                            'taker_rate': taker_rate
+                        })
+
+        clob_quotes = fetch_polymarket_clob_books(session, token_ids) if token_ids else {}
+
+        for pm in pending_markets:
+            bid_a, ask_a = clob_quotes.get(pm['tid_a'], (np.nan, np.nan))
+            bid_b, ask_b = clob_quotes.get(pm['tid_b'], (np.nan, np.nan))
+
+            if pd.isna(ask_a) and pd.notna(bid_b):
+                ask_a = round(1.0 - bid_b, 4)
+            if pd.isna(ask_b) and pd.notna(bid_a):
+                ask_b = round(1.0 - bid_a, 4)
+            if pd.isna(bid_a) and pd.notna(ask_b):
+                bid_a = round(1.0 - ask_b, 4)
+            if pd.isna(bid_b) and pd.notna(ask_a):
+                bid_b = round(1.0 - ask_a, 4)
+
+            if pm['kind'] == 'total':
+                book['total'].setdefault(pm['key'], []).append({
+                    'strike': pm['strike'],
+                    'ob': bid_a, 'oa': ask_a, 'ub': bid_b, 'ua': ask_b,
+                    'p_over': pm['mid_a'], 'p_under': pm['mid_b'],
+                    'taker_rate': pm['taker_rate'], 'has_clob': pd.notna(ask_a) and pd.notna(ask_b)
+                })
+            elif pm['kind'] == 'spread':
+                book['spread'].setdefault(pm['key'], []).append({
+                    'team_a': pm['team_a'], 'hcap_a': pm['hcap_a'],
+                    'team_b': pm['team_b'], 'hcap_b': pm['hcap_b'],
+                    'ab': bid_a, 'aa': ask_a, 'bb': bid_b, 'ba': ask_b,
+                    'taker_rate': pm['taker_rate'], 'has_clob': pd.notna(ask_a) and pd.notna(ask_b)
+                })
+            elif pm['kind'] == 'ml':
+                book['ml'][pm['key']] = {
+                    'team_a': pm['team_a'], 'team_b': pm['team_b'],
+                    'ab': bid_a, 'aa': ask_a, 'bb': bid_b, 'ba': ask_b,
+                    'mids': {pm['team_a']: pm['mid_a'], pm['team_b']: pm['mid_b']},
+                    'taker_rate': pm['taker_rate'], 'has_clob': pd.notna(ask_a) and pd.notna(ask_b)
+                }
+
+        print(f"Polymarket ({today_str}): {len(book['ml'])} ML | {len(book['spread'])} SP | {len(book['total'])} TOT (CLOB books: {len(clob_quotes)})")
     except Exception as e:
         print(f"Polymarket sync notice: {e}")
     return book
 
-def eval_kalshi_pair(model_p: float, yb: float, ya: float, nb: float, na: float, label_yes: str, label_no: str, min_post_p: float = 0.0, use_bayes: bool = False) -> dict:
-    best = {'action': 'PASS', 'side': '', 'ask_c': np.nan, 'bid_c': np.nan, 'fee_c': np.nan, 'net_ev_c': -99.0, 'limit_c': np.nan}
-    for side_lbl, p_raw, bid, ask in [(label_yes, model_p, yb, ya), (label_no, 1.0 - model_p, nb, na)]:
-        # Guard against illiquid extreme penny contracts (<18c or >85c)
+def eval_binary_book(
+    model_p_yes: float,
+    yb: float, ya: float, nb: float, na: float,
+    label_yes: str, label_no: str,
+    taker_rate: float, maker_rate: float,
+    min_post_p: float = 0.0,
+    use_bayes: bool = False
+) -> dict:
+    """Unified fee-aware evaluator for Kalshi and Polymarket binary CLOB markets."""
+    best = {
+        'action': 'PASS', 'side': '', 'ask_c': np.nan, 'bid_c': np.nan,
+        'fee_c': np.nan, 'net_ev_c': -99.0, 'ev_pct': -99.0,
+        'limit_c': np.nan, 'kelly_u': 0.0
+    }
+    for side_lbl, p_raw, bid, ask in [(label_yes, model_p_yes, yb, ya), (label_no, 1.0 - model_p_yes, nb, na)]:
         if pd.isna(ask) or ask < 0.18 or ask > 0.85:
             continue
         has_real_bid = pd.notna(bid) and bid >= 0.15
@@ -1346,33 +1590,44 @@ def eval_kalshi_pair(model_p: float, yb: float, ya: float, nb: float, na: float,
         p = (0.55 * p_raw + 0.45 * mid) if use_bayes else p_raw
         if p < min_post_p:
             continue
-        taker_fee = KALSHI_TAKER_RATE * ask * (1.0 - ask)
-        taker_ev = p - ask - taker_fee
+
+        taker_fee = taker_rate * ask * (1.0 - ask)
+        taker_cost = ask + taker_fee
+        taker_ev = p - taker_cost
 
         limit_px = np.nan
+        maker_fee = 0.0
         maker_ev = -99.0
         if has_real_bid and spread <= 0.12:
             limit_px = round(bid_eff + 0.01, 2) if spread >= 0.02 else round(bid_eff, 2)
             if spread >= 0.02:
                 limit_px = min(limit_px, round(ask - 0.01, 2))
-            maker_ev = p - limit_px
+            maker_fee = maker_rate * limit_px * (1.0 - limit_px)
+            maker_ev = p - limit_px - maker_fee
 
         if has_real_bid and taker_ev >= 0.035 and spread <= 0.03:
-            action, ev_use = 'BUY', taker_ev
+            action, ev_use, fee_use, cost_use = 'BUY', taker_ev, taker_fee, taker_cost
         elif pd.notna(limit_px) and maker_ev >= 0.030:
-            action, ev_use = 'LIMIT', maker_ev
+            action, ev_use, fee_use, cost_use = 'LIMIT', maker_ev, maker_fee, limit_px + maker_fee
         else:
             action = 'PASS'
-            ev_use = max(taker_ev, maker_ev) if pd.notna(limit_px) else taker_ev
+            if pd.notna(limit_px) and maker_ev > taker_ev:
+                ev_use, fee_use, cost_use = maker_ev, maker_fee, limit_px + maker_fee
+            else:
+                ev_use, fee_use, cost_use = taker_ev, taker_fee, taker_cost
 
         if ev_use > (best['net_ev_c'] / 100.0):
+            ev_pct = (ev_use / cost_use * 100.0) if cost_use > 0 else 0.0
+            kelly_u = calc_binary_kelly_units(p, cost_use) if action in ['BUY', 'LIMIT'] else 0.0
             best = {
                 'action': action, 'side': side_lbl,
                 'ask_c': round(ask * 100, 1),
                 'bid_c': round(bid_eff * 100, 1) if has_real_bid else np.nan,
-                'fee_c': round(taker_fee * 100, 2),
+                'fee_c': round(fee_use * 100, 2),
                 'net_ev_c': round(ev_use * 100, 1),
-                'limit_c': round(limit_px * 100, 1) if pd.notna(limit_px) else np.nan
+                'ev_pct': round(ev_pct, 1),
+                'limit_c': round(limit_px * 100, 1) if pd.notna(limit_px) else np.nan,
+                'kelly_u': kelly_u
             }
     return best
 
@@ -1467,7 +1722,6 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
     return pd.DataFrame(games)
 
 def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
-    """Matches features.py strictly pre-date, game-weighted within-season LEAGUE_EFF."""
     daily = (
         df.groupby(['SEASON', 'GAME_DATE'], as_index=False)
         .agg(ortg_sum=('ORtg', 'sum'), ortg_cnt=('ORtg', 'count'))
@@ -1492,7 +1746,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['FT_RATE'] = df['FTA'] / df['FGA'].replace(0, np.nan)
     df['TOV_RATE'] = df['TOV'] / df['POSS'].replace(0, np.nan)
 
-    # Current-season baselines for today's slate with 30-game empirical Bayes prior
     curr_26 = df[df['SEASON'] == '2026-27']
     base_slice = curr_26 if not curr_26.empty else df
     league_eff = (PRIOR_WEIGHT * PRIOR_EFF + base_slice['ORtg'].sum()) / (PRIOR_WEIGHT + base_slice['ORtg'].count())
@@ -1559,8 +1812,25 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
                 display_notes.append(f"{format_player_short_name(row['PLAYER_NAME'])} (-{impact:.1f})")
     return min(round(total_deduction, 1), 8.5), ", ".join(display_notes)
 
+def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    if injuries_df.empty or 'Q_RISK' not in injuries_df.columns:
+        return 0.0, ""
+    q_df = injuries_df[
+        (injuries_df['TEAM_ABBREVIATION'] == team_abb) &
+        (injuries_df['STATUS'] == 'QUESTIONABLE') &
+        (injuries_df['Q_RISK'].fillna(0.0) >= 1.5)
+    ].sort_values(by='Q_RISK', ascending=False)
+    if q_df.empty:
+        return 0.0, ""
+    max_q = float(q_df.iloc[0]['Q_RISK'])
+    notes = [f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{float(r['Q_RISK']):.1f})" for _, r in q_df.iterrows()]
+    return round(max_q, 1), ", ".join(notes)
+
 def generate_projections():
-    print("Starting Projections Engine (Kalshi + Polymarket Dual Live Sync)...")
+    print("Starting Projections Engine (Empirical SD + Kalshi Fees + Polymarket CLOB + Kelly Sizing)...")
+    spread_sd, total_sd = load_empirical_sds()
+    print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
+
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     todays_games = get_todays_games(today_str)
     if todays_games.empty:
@@ -1613,6 +1883,10 @@ def generate_projections():
         'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
         'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST', 'COMB_GAMES_7D', 'PACE_MISMATCH'
     ]
+
+    k_ml_taker, k_ml_maker = kalshi_book['fees'].get('ml', (KALSHI_TAKER_BASE, KALSHI_MAKER_BASE))
+    k_sp_taker, k_sp_maker = kalshi_book['fees'].get('spread', (KALSHI_TAKER_BASE, KALSHI_MAKER_BASE))
+    k_tot_taker, k_tot_maker = kalshi_book['fees'].get('total', (KALSHI_TAKER_BASE, KALSHI_MAKER_BASE))
 
     final_rows, pre_game_batch = [], []
     for _, game in todays_games.iterrows():
@@ -1684,12 +1958,15 @@ def generate_projections():
             home_abb, away_abb = row['HOME_TEAM'], row['AWAY_TEAM']
             home_ded, home_notes = calculate_injury_impact(home_abb, injuries_df)
             away_ded, away_notes = calculate_injury_impact(away_abb, injuries_df)
+            home_q_risk, home_q_notes = calculate_questionable_risk(home_abb, injuries_df)
+            away_q_risk, away_q_notes = calculate_questionable_risk(away_abb, injuries_df)
 
             adj_spread = raw_spreads[i] - (1.25 * home_ded) + (1.25 * away_ded)
             b_sp = row['BOOK_HOME_SPREAD']
-            if pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']:
-                raw_edge = adj_spread - b_sp
-                final_spread = b_sp + np.sign(raw_edge) * (9.0 + 0.35 * (abs(raw_edge) - 9.0)) if abs(raw_edge) > 9.0 else adj_spread
+            has_book_sp = pd.notna(b_sp) and str(row['BOOK_SPREAD_STR']) not in ['N/A', 'nan', 'None']
+            if has_book_sp:
+                raw_edge = adj_spread - float(b_sp)
+                final_spread = float(b_sp) + np.sign(raw_edge) * (9.0 + 0.35 * (abs(raw_edge) - 9.0)) if abs(raw_edge) > 9.0 else adj_spread
             else:
                 final_spread = adj_spread
 
@@ -1698,14 +1975,41 @@ def generate_projections():
             final_sp, final_tot = round(sym_home - sym_away, 1), round(sym_home + sym_away, 1)
 
             b_tot = row['BOOK_TOTAL']
-            tot_edge = round(final_tot - float(b_tot), 1) if pd.notna(b_tot) else np.nan
-            sp_edge = round(final_sp - float(b_sp), 1) if (pd.notna(b_sp) and row['BOOK_SPREAD_STR'] not in ['N/A', 'nan']) else np.nan
+            has_book_tot = pd.notna(b_tot)
+            tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
+            sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
+
+            fair_sp = (float(b_sp) + 0.65 * (final_sp - float(b_sp))) if has_book_sp else (final_sp * 0.65)
+            fair_tot = (float(b_tot) + 0.65 * (final_tot - float(b_tot))) if has_book_tot else final_tot
+
+            max_q_risk = max(home_q_risk, away_q_risk)
+            max_abs_edge = max(abs(sp_edge) if pd.notna(sp_edge) else 0.0, abs(tot_edge) if pd.notna(tot_edge) else 0.0)
+            q_lock = bool(max_q_risk >= 2.5 and (max_q_risk >= 3.5 or (max_abs_edge > 0 and max_q_risk >= 0.60 * max_abs_edge)))
+
+            spread_kelly_u = 0.0
+            spread_sb_ev = np.nan
+            if pd.notna(sp_edge) and abs(sp_edge) >= 2.0:
+                p_home_cov = float(norm.cdf((fair_sp - float(b_sp)) / spread_sd))
+                if sp_edge >= 2.0:
+                    spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(p_home_cov, row['HOME_SP_ODDS'])
+                else:
+                    spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_home_cov, row['AWAY_SP_ODDS'])
+
+            tot_kelly_u = 0.0
+            tot_sb_ev = np.nan
+            if pd.notna(tot_edge) and abs(tot_edge) >= 2.5:
+                p_over_bk = float(norm.cdf((fair_tot - float(b_tot)) / total_sd))
+                if tot_edge >= 2.5:
+                    tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(p_over_bk, row['OVER_ODDS'])
+                else:
+                    tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_over_bk, row['UNDER_ODDS'])
 
             raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded)
-            if pd.notna(b_tot) and pd.notna(tot_edge):
+            if has_book_tot and pd.notna(tot_edge):
                 raw_tot_e = raw_tot_proj - float(b_tot)
                 if tot_edge < -2.5 and float(b_tot) >= 233.0 and raw_tot_e >= -2.5:
                     pace_confirm = "SHOOTOUT_WARN"
+                    tot_kelly_u = 0.0
                 elif (tot_edge >= 2.5 and raw_tot_e >= 0.0) or (tot_edge <= -2.5 and raw_tot_e <= 0.0):
                     pace_confirm = "CONFIRMED"
                 else:
@@ -1716,10 +2020,12 @@ def generate_projections():
             if prob_calibrator is not None:
                 h_prob = round(float(prob_calibrator.predict_proba(pd.DataFrame({'ML_SPREAD': [final_sp]}))[0][1]) * 100.0, 1)
             else:
-                h_prob = round(norm.cdf(final_sp / NBA_SPREAD_SD) * 100, 1)
+                h_prob = round(norm.cdf(final_sp / spread_sd) * 100, 1)
             a_prob = round(100.0 - h_prob, 1)
 
             h_ml, a_ml = row.get('BOOK_HOME_ML'), row.get('BOOK_AWAY_ML')
+            ml_kelly_u = 0.0
+            ml_sb_ev_pct = np.nan
             if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
                 h_imp, a_imp = american_to_implied_prob(h_ml), american_to_implied_prob(a_ml)
                 imp_sum = h_imp + a_imp
@@ -1729,8 +2035,10 @@ def generate_projections():
                 ml_str = f"{away_abb} {a_ml:+.0f} / {home_abb} {h_ml:+.0f}"
                 if h_ev >= 2.5 and h_post >= 50.0:
                     ml_pick, ml_edge = f"{home_abb} ({h_ml:+.0f})", round(h_ev, 1)
+                    ml_sb_ev_pct, ml_kelly_u = calc_sportsbook_ev_and_kelly(h_post / 100.0, h_ml)
                 elif a_ev >= 2.5 and a_post >= 50.0:
                     ml_pick, ml_edge = f"{away_abb} ({a_ml:+.0f})", round(a_ev, 1)
+                    ml_sb_ev_pct, ml_kelly_u = calc_sportsbook_ev_and_kelly(a_post / 100.0, a_ml)
                 else:
                     ml_pick, ml_edge = "Pass", round(max(h_ev, a_ev), 1)
             else:
@@ -1741,84 +2049,171 @@ def generate_projections():
             k_sp_str = k_tot_str = k_ml_str = "—"
             k_sp_act = k_tot_act = k_ml_act = "PASS"
             k_sp_ev = k_tot_ev = k_ml_ev = np.nan
+            k_sp_ev_pct = k_tot_ev_pct = k_ml_ev_pct = -99.0
             k_matched = 0
 
             sp_mkts = kalshi_book['spread'].get(pair, [])
             if sp_mkts:
-                fav_team = home_abb if (pd.notna(b_sp) and float(b_sp) > 0) else (away_abb if (pd.notna(b_sp) and float(b_sp) < 0) else None)
+                fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
                 fav_mkts = [x for x in sp_mkts if x['team'] == fav_team] if fav_team else sp_mkts
                 if not fav_mkts:
                     fav_mkts = sp_mkts
-                target_s = abs(float(b_sp)) if pd.notna(b_sp) and b_sp != 0 else 4.5
+                target_s = abs(float(b_sp)) if has_book_sp and b_sp != 0 else 4.5
                 best_m = min(fav_mkts, key=lambda x: abs(x['strike'] - target_s))
                 tm, st = best_m['team'], best_m['strike']
                 if tm == home_abb:
-                    p_yes = norm.cdf(((final_sp - st) * 0.65) / NBA_SPREAD_SD)
+                    p_yes = float(norm.cdf((fair_sp - st) / spread_sd))
                     lbl_y, lbl_n = f"{home_abb} -{st:.1f}", f"{away_abb} +{st:.1f}"
                 else:
-                    p_yes = norm.cdf(((-final_sp - st) * 0.65) / NBA_SPREAD_SD)
+                    p_yes = float(norm.cdf((-fair_sp - st) / spread_sd))
                     lbl_y, lbl_n = f"{away_abb} -{st:.1f}", f"{home_abb} +{st:.1f}"
-                ev_r = eval_kalshi_pair(p_yes, best_m['yb'], best_m['ya'], best_m['nb'], best_m['na'], lbl_y, lbl_n)
+                ev_r = eval_binary_book(p_yes, best_m['yb'], best_m['ya'], best_m['nb'], best_m['na'], lbl_y, lbl_n, k_sp_taker, k_sp_maker)
                 k_matched += 1
-                k_sp_act, k_sp_ev = ev_r['action'], ev_r['net_ev_c']
+                k_sp_act, k_sp_ev, k_sp_ev_pct = ev_r['action'], ev_r['net_ev_c'], ev_r['ev_pct']
                 if ev_r['action'] == 'BUY':
-                    k_sp_str = f"BUY {ev_r['side']} @ {ev_r['ask_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢)"
+                    k_sp_str = f"BUY {ev_r['side']} @ {ev_r['ask_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢ • {ev_r['kelly_u']:.1f}u)"
                 elif ev_r['action'] == 'LIMIT':
-                    k_sp_str = f"LIMIT {ev_r['side']} @ {ev_r['limit_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢)"
+                    k_sp_str = f"LIMIT {ev_r['side']} @ {ev_r['limit_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢ • {ev_r['kelly_u']:.1f}u)"
                 else:
                     k_sp_str = f"Ask {ev_r['ask_c']:.0f}¢ ({ev_r['side']})" if pd.notna(ev_r['ask_c']) else "—"
 
             tot_mkts = kalshi_book['total'].get(pair, [])
             if tot_mkts:
-                target_t = float(b_tot) if pd.notna(b_tot) else float(final_tot)
+                target_t = float(b_tot) if has_book_tot else float(final_tot)
                 best_t = min(tot_mkts, key=lambda x: abs(x['strike'] - target_t))
                 st = best_t['strike']
-                p_over = norm.cdf(((final_tot - st) * 0.65) / NBA_TOTAL_SD)
-                ev_t = eval_kalshi_pair(p_over, best_t['yb'], best_t['ya'], best_t['nb'], best_t['na'], f"O{st:.1f}", f"U{st:.1f}")
+                p_over = float(norm.cdf((fair_tot - st) / total_sd))
+                ev_t = eval_binary_book(p_over, best_t['yb'], best_t['ya'], best_t['nb'], best_t['na'], f"O{st:.1f}", f"U{st:.1f}", k_tot_taker, k_tot_maker)
                 k_matched += 1
-                k_tot_act, k_tot_ev = ev_t['action'], ev_t['net_ev_c']
+                k_tot_act, k_tot_ev, k_tot_ev_pct = ev_t['action'], ev_t['net_ev_c'], ev_t['ev_pct']
                 if ev_t['action'] == 'BUY':
-                    k_tot_str = f"BUY {ev_t['side']} @ {ev_t['ask_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢)"
+                    k_tot_str = f"BUY {ev_t['side']} @ {ev_t['ask_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢ • {ev_t['kelly_u']:.1f}u)"
                 elif ev_t['action'] == 'LIMIT':
-                    k_tot_str = f"LIMIT {ev_t['side']} @ {ev_t['limit_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢)"
+                    k_tot_str = f"LIMIT {ev_t['side']} @ {ev_t['limit_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢ • {ev_t['kelly_u']:.1f}u)"
                 else:
                     k_tot_str = f"Ask {ev_t['ask_c']:.0f}¢ ({ev_t['side']})" if pd.notna(ev_t['ask_c']) else "—"
 
             ml_mkt = kalshi_book['ml'].get(pair, {})
             if home_abb in ml_mkt:
                 yb, ya, nb, na = ml_mkt[home_abb]
-                ev_ml = eval_kalshi_pair(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, min_post_p=0.50, use_bayes=True)
+                ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=0.50, use_bayes=True)
                 k_matched += 1
-                k_ml_act, k_ml_ev = ev_ml['action'], ev_ml['net_ev_c']
+                k_ml_act, k_ml_ev, k_ml_ev_pct = ev_ml['action'], ev_ml['net_ev_c'], ev_ml['ev_pct']
                 if ev_ml['action'] == 'BUY':
-                    k_ml_str = f"BUY {ev_ml['side']} @ {ev_ml['ask_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢)"
+                    k_ml_str = f"BUY {ev_ml['side']} @ {ev_ml['ask_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢ • {ev_ml['kelly_u']:.1f}u)"
                 elif ev_ml['action'] == 'LIMIT':
-                    k_ml_str = f"LIMIT {ev_ml['side']} @ {ev_ml['limit_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢)"
+                    k_ml_str = f"LIMIT {ev_ml['side']} @ {ev_ml['limit_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢ • {ev_ml['kelly_u']:.1f}u)"
                 else:
                     h_ac = round(ya * 100) if pd.notna(ya) else 0
                     a_ac = round(na * 100) if pd.notna(na) else 0
                     k_ml_str = f"{away_abb} {a_ac}¢ / {home_abb} {h_ac}¢"
 
-            # --- POLYMARKET LIVE SYNC ---
+            # --- POLYMARKET CLOB LIVE SYNC ---
             p_key = tuple(sorted([away_abb, home_abb]))
-            pm_ml_str = "—"
-            pm_ml = poly_book['ml'].get(p_key, {})
-            if away_abb in pm_ml and home_abb in pm_ml:
-                pm_a, pm_h = pm_ml[away_abb], pm_ml[home_abb]
-                pm_ml_str = f"{away_abb} {round(pm_a*100)}¢ / {home_abb} {round(pm_h*100)}¢"
+            pm_ml_str = pm_sp_str = pm_tot_str = "—"
+            pm_ml_act = pm_sp_act = pm_tot_act = "PASS"
+            pm_ml_ev = pm_sp_ev = pm_tot_ev = np.nan
+            pm_ml_ev_pct = pm_sp_ev_pct = pm_tot_ev_pct = -99.0
 
-            pm_tot_str = "—"
+            pm_ml = poly_book['ml'].get(p_key)
+            if pm_ml:
+                if pm_ml['team_a'] == home_abb:
+                    yb, ya, nb, na = pm_ml['ab'], pm_ml['aa'], pm_ml['bb'], pm_ml['ba']
+                else:
+                    yb, ya, nb, na = pm_ml['bb'], pm_ml['ba'], pm_ml['ab'], pm_ml['aa']
+                if pm_ml['has_clob']:
+                    ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=0.50, use_bayes=True)
+                    pm_ml_act, pm_ml_ev, pm_ml_ev_pct = ev_pm_ml['action'], ev_pm_ml['net_ev_c'], ev_pm_ml['ev_pct']
+                    if ev_pm_ml['action'] == 'BUY':
+                        pm_ml_str = f"BUY {ev_pm_ml['side']} @ {ev_pm_ml['ask_c']:.0f}¢ (+{ev_pm_ml['net_ev_c']:.1f}¢ • {ev_pm_ml['kelly_u']:.1f}u)"
+                    elif ev_pm_ml['action'] == 'LIMIT':
+                        pm_ml_str = f"LIMIT {ev_pm_ml['side']} @ {ev_pm_ml['limit_c']:.0f}¢ (+{ev_pm_ml['net_ev_c']:.1f}¢ • {ev_pm_ml['kelly_u']:.1f}u)"
+                    else:
+                        h_ac = round(ya * 100) if pd.notna(ya) else round(pm_ml['mids'].get(home_abb, 0) * 100)
+                        a_ac = round(na * 100) if pd.notna(na) else round(pm_ml['mids'].get(away_abb, 0) * 100)
+                        pm_ml_str = f"{away_abb} {a_ac}¢ / {home_abb} {h_ac}¢"
+                else:
+                    mids = pm_ml['mids']
+                    if away_abb in mids and home_abb in mids:
+                        pm_ml_str = f"{away_abb} {round(mids[away_abb]*100)}¢ / {home_abb} {round(mids[home_abb]*100)}¢"
+
+            pm_sps = [x for x in poly_book['spread'].get(p_key, []) if x['has_clob']]
+            if pm_sps:
+                target_s = abs(float(b_sp)) if has_book_sp and b_sp != 0 else 4.5
+                best_ps = min(pm_sps, key=lambda x: abs(abs(x['hcap_a']) - target_s))
+                ta, ha = best_ps['team_a'], best_ps['hcap_a']
+                tb, hb = best_ps['team_b'], best_ps['hcap_b']
+                p_cov_a = float(norm.cdf(((fair_sp if ta == home_abb else -fair_sp) + ha) / spread_sd))
+                lbl_a = f"{ta} {ha:+.1f}"
+                lbl_b = f"{tb} {hb:+.1f}"
+                ev_pm_sp = eval_binary_book(p_cov_a, best_ps['ab'], best_ps['aa'], best_ps['bb'], best_ps['ba'], lbl_a, lbl_b, best_ps['taker_rate'], POLY_MAKER_RATE)
+                pm_sp_act, pm_sp_ev, pm_sp_ev_pct = ev_pm_sp['action'], ev_pm_sp['net_ev_c'], ev_pm_sp['ev_pct']
+                if ev_pm_sp['action'] == 'BUY':
+                    pm_sp_str = f"BUY {ev_pm_sp['side']} @ {ev_pm_sp['ask_c']:.0f}¢ (+{ev_pm_sp['net_ev_c']:.1f}¢ • {ev_pm_sp['kelly_u']:.1f}u)"
+                elif ev_pm_sp['action'] == 'LIMIT':
+                    pm_sp_str = f"LIMIT {ev_pm_sp['side']} @ {ev_pm_sp['limit_c']:.0f}¢ (+{ev_pm_sp['net_ev_c']:.1f}¢ • {ev_pm_sp['kelly_u']:.1f}u)"
+                else:
+                    pm_sp_str = f"Ask {ev_pm_sp['ask_c']:.0f}¢ ({ev_pm_sp['side']})" if pd.notna(ev_pm_sp['ask_c']) else "—"
+
             pm_tots = poly_book['total'].get(p_key, [])
             if pm_tots:
-                target_t = float(b_tot) if pd.notna(b_tot) else float(final_tot)
+                target_t = float(b_tot) if has_book_tot else float(final_tot)
                 bt_pm = min(pm_tots, key=lambda x: abs(x['strike'] - target_t))
-                pm_tot_str = f"O/U {bt_pm['strike']:.1f}: {round(bt_pm['p_over']*100)}¢/{round(bt_pm['p_under']*100)}¢"
+                st = bt_pm['strike']
+                if bt_pm['has_clob']:
+                    p_over_pm = float(norm.cdf((fair_tot - st) / total_sd))
+                    ev_pm_tot = eval_binary_book(p_over_pm, bt_pm['ob'], bt_pm['oa'], bt_pm['ub'], bt_pm['ua'], f"O{st:.1f}", f"U{st:.1f}", bt_pm['taker_rate'], POLY_MAKER_RATE)
+                    pm_tot_act, pm_tot_ev, pm_tot_ev_pct = ev_pm_tot['action'], ev_pm_tot['net_ev_c'], ev_pm_tot['ev_pct']
+                    if ev_pm_tot['action'] == 'BUY':
+                        pm_tot_str = f"BUY {ev_pm_tot['side']} @ {ev_pm_tot['ask_c']:.0f}¢ (+{ev_pm_tot['net_ev_c']:.1f}¢ • {ev_pm_tot['kelly_u']:.1f}u)"
+                    elif ev_pm_tot['action'] == 'LIMIT':
+                        pm_tot_str = f"LIMIT {ev_pm_tot['side']} @ {ev_pm_tot['limit_c']:.0f}¢ (+{ev_pm_tot['net_ev_c']:.1f}¢ • {ev_pm_tot['kelly_u']:.1f}u)"
+                    else:
+                        pm_tot_str = f"O/U {st:.1f}: {round(bt_pm['oa']*100)}¢/{round(bt_pm['ua']*100)}¢"
+                else:
+                    pm_tot_str = f"O/U {st:.1f}: {round(bt_pm['p_over']*100)}¢/{round(bt_pm['p_under']*100)}¢"
+
+            # --- BEST VENUE ROUTING ---
+            side_candidates = []
+            if pd.notna(spread_sb_ev) and spread_sb_ev > 0:
+                side_candidates.append(('Book Spread', spread_sb_ev))
+            if pd.notna(ml_sb_ev_pct) and ml_sb_ev_pct > 0:
+                side_candidates.append(('Book ML', ml_sb_ev_pct))
+            if k_sp_act in ['BUY', 'LIMIT'] and k_sp_ev_pct > 0:
+                side_candidates.append((f'Kalshi SP ({k_sp_act})', k_sp_ev_pct))
+            if k_ml_act in ['BUY', 'LIMIT'] and k_ml_ev_pct > 0:
+                side_candidates.append((f'Kalshi ML ({k_ml_act})', k_ml_ev_pct))
+            if pm_sp_act in ['BUY', 'LIMIT'] and pm_sp_ev_pct > 0:
+                side_candidates.append((f'Poly SP ({pm_sp_act})', pm_sp_ev_pct))
+            if pm_ml_act in ['BUY', 'LIMIT'] and pm_ml_ev_pct > 0:
+                side_candidates.append((f'Poly ML ({pm_ml_act})', pm_ml_ev_pct))
+            best_side_play = max(side_candidates, key=lambda x: x[1])[0] if side_candidates else "PASS"
+
+            tot_candidates = []
+            if pace_confirm != 'SHOOTOUT_WARN':
+                if pd.notna(tot_sb_ev) and tot_sb_ev > 0:
+                    tot_candidates.append(('Book Total', tot_sb_ev))
+                if k_tot_act in ['BUY', 'LIMIT'] and k_tot_ev_pct > 0:
+                    tot_candidates.append((f'Kalshi TOT ({k_tot_act})', k_tot_ev_pct))
+                if pm_tot_act in ['BUY', 'LIMIT'] and pm_tot_ev_pct > 0:
+                    tot_candidates.append((f'Poly TOT ({pm_tot_act})', pm_tot_ev_pct))
+            best_tot_play = max(tot_candidates, key=lambda x: x[1])[0] if tot_candidates else "PASS"
+
+            if q_lock:
+                spread_kelly_u = 0.0
+                tot_kelly_u = 0.0
+                ml_kelly_u = 0.0
 
             summary_parts = []
             if away_notes:
                 summary_parts.append(f"{away_abb}: {away_notes}")
             if home_notes:
                 summary_parts.append(f"{home_abb}: {home_notes}")
+            q_parts = []
+            if away_q_notes:
+                q_parts.append(f"{away_abb}: {away_q_notes}")
+            if home_q_notes:
+                q_parts.append(f"{home_abb}: {home_q_notes}")
 
             final_rows.append({
                 'GAME_DATE': row['GAME_DATE'], 'GAME_ID': row['GAME_ID'], 'MATCHUP': row['MATCHUP'],
@@ -1834,11 +2229,17 @@ def generate_projections():
                 'ML_VALUE_PICK': ml_pick, 'ML_EDGE': ml_edge,
                 'HOME_SP_ODDS': row['HOME_SP_ODDS'], 'AWAY_SP_ODDS': row['AWAY_SP_ODDS'],
                 'OVER_ODDS': row['OVER_ODDS'], 'UNDER_ODDS': row['UNDER_ODDS'],
+                'SPREAD_KELLY_U': spread_kelly_u, 'TOT_KELLY_U': tot_kelly_u, 'ML_KELLY_U': ml_kelly_u,
+                'BEST_SIDE_PLAY': best_side_play, 'BEST_TOT_PLAY': best_tot_play,
+                'Q_RISK_PTS': max_q_risk, 'Q_LOCK': int(q_lock),
+                'Q_NOTES': " ; ".join(q_parts) if q_parts else "",
                 'KALSHI_SP_STR': k_sp_str, 'KALSHI_SP_ACT': k_sp_act, 'KALSHI_SP_EV': k_sp_ev,
                 'KALSHI_TOT_STR': k_tot_str, 'KALSHI_TOT_ACT': k_tot_act, 'KALSHI_TOT_EV': k_tot_ev,
                 'KALSHI_ML_STR': k_ml_str, 'KALSHI_ML_ACT': k_ml_act, 'KALSHI_ML_EV': k_ml_ev,
                 'KALSHI_MATCHED': k_matched,
-                'POLY_ML_STR': pm_ml_str, 'POLY_TOT_STR': pm_tot_str,
+                'POLY_ML_STR': pm_ml_str, 'POLY_ML_ACT': pm_ml_act, 'POLY_ML_EV': pm_ml_ev,
+                'POLY_SP_STR': pm_sp_str, 'POLY_SP_ACT': pm_sp_act, 'POLY_SP_EV': pm_sp_ev,
+                'POLY_TOT_STR': pm_tot_str, 'POLY_TOT_ACT': pm_tot_act, 'POLY_TOT_EV': pm_tot_ev,
                 'INJURY_NOTES': " ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts"
             })
 
@@ -1846,7 +2247,10 @@ def generate_projections():
         return
     output = pd.DataFrame(final_rows)
     output.to_csv(out_path, index=False)
-    print(f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | Poly ML: {int((output['POLY_ML_STR']!='—').sum())}).")
+    print(
+        f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | "
+        f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
+    )
 
 if __name__ == "__main__":
     generate_projections()
@@ -1978,12 +2382,12 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
     ats_result = 'N/A'
     spread_tier = 'PASS'
     ats_units = np.nan
+    spread_clv = np.nan
     if pd.notna(row.get('BOOK_HOME_SPREAD')) and pd.notna(row.get('SPREAD_EDGE')):
         sp_edge = float(row['SPREAD_EDGE'])
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
 
-        # Aligned with 251-game truth: 4.5+ is our true High-Conviction tier!
         if abs_edge >= 4.5:
             spread_tier = 'HIGH_CONVICTION'
         elif abs_edge >= 2.0:
@@ -1999,6 +2403,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ats_result, ats_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                spread_clv = round(float(row['CLOSE_SPREAD']) - float(row['OPEN_SPREAD']), 2)
         elif sp_edge <= -2.0:
             odds = row.get('AWAY_SP_ODDS', -110.0)
             if cover_margin < 0:
@@ -2007,12 +2413,15 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ats_result, ats_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                spread_clv = round(float(row['OPEN_SPREAD']) - float(row['CLOSE_SPREAD']), 2)
         else:
             ats_result = 'PASS'
 
     ou_result = 'N/A'
     total_direction = 'PASS'
     ou_units = np.nan
+    total_clv = np.nan
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
@@ -2026,6 +2435,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ou_result, ou_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_TOTAL')) and pd.notna(row.get('CLOSE_TOTAL')):
+                total_clv = round(float(row['CLOSE_TOTAL']) - float(row['OPEN_TOTAL']), 2)
         elif tot_edge <= -2.5:
             total_direction = 'UNDER'
             odds = row.get('UNDER_ODDS', -110.0)
@@ -2035,6 +2446,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
             else:
                 ou_result, ou_units = 'PUSH', 0.0
+            if pd.notna(row.get('OPEN_TOTAL')) and pd.notna(row.get('CLOSE_TOTAL')):
+                total_clv = round(float(row['OPEN_TOTAL']) - float(row['CLOSE_TOTAL']), 2)
         else:
             ou_result = 'PASS'
 
@@ -2053,13 +2466,107 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'ATS_RESULT': ats_result,
         'SPREAD_TIER': spread_tier,
         'ATS_UNITS': ats_units,
+        'SPREAD_CLV': spread_clv,
         'OU_RESULT': ou_result,
         'TOTAL_DIRECTION': total_direction,
         'OU_UNITS': ou_units,
+        'TOTAL_CLV': total_clv,
         'ML_VALUE_RESULT': ml_val_res,
         'ML_UNITS': ml_units,
         'ENGINE_VERSION': version_tag
     }
+
+def summarize_bucket(df_sub: pd.DataFrame, res_col: str, units_col: str, mae_col: str) -> tuple[str, str, str, str, str]:
+    if df_sub.empty:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    valid = df_sub[df_sub[res_col].isin(['WIN', 'LOSS', 'PUSH'])].copy()
+    w = int((valid[res_col] == 'WIN').sum())
+    l = int((valid[res_col] == 'LOSS').sum())
+    p = int((valid[res_col] == 'PUSH').sum())
+    tot = w + l
+    if tot == 0 and p == 0:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    default_u = np.where(valid[res_col] == 'WIN', 1.00, np.where(valid[res_col] == 'LOSS', -1.10, 0.00))
+    units = float(valid[units_col].fillna(pd.Series(default_u, index=valid.index)).sum()) if units_col in valid.columns else float(default_u.sum())
+    risked = tot * 1.10
+    roi = (units / risked * 100.0) if risked > 0 else 0.0
+    mae = float(valid[mae_col].mean()) if mae_col in valid.columns and not valid[mae_col].isna().all() else np.nan
+    mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
+    return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if units >= 0 else ''}{units:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
+
+def write_edge_audit_report(hist_df: pd.DataFrame):
+    audit_path = config.REPORTS_DIR / "edge_audit.md"
+    graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()].copy() if ('ACTUAL_TOTAL' in hist_df.columns and not hist_df.empty) else pd.DataFrame()
+    if graded.empty:
+        return
+
+    graded['ABS_SP_EDGE'] = graded['SPREAD_EDGE'].abs() if 'SPREAD_EDGE' in graded.columns else np.nan
+    graded['ABS_TOT_EDGE'] = graded['TOTAL_EDGE'].abs() if 'TOTAL_EDGE' in graded.columns else np.nan
+    v25_df = graded[graded['GAME_DATE'].astype(str) >= V25_START_DATE].copy()
+
+    lines = [
+        "# 🔬 Edge-Bucket & CLV Quantitative Audit\n\n",
+        f"**Total Audited Games:** {len(graded)} | **Since Nov 30 (v2.5+):** {len(v25_df)}\n\n",
+        "### 1. Spreads ATS by Edge Magnitude (All-Time)\n\n",
+        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ]
+    sp_buckets = [
+        ("2.0 – 3.9 pts", (2.0, 3.999)),
+        ("4.0 – 5.9 pts", (4.0, 5.999)),
+        ("6.0 – 7.9 pts", (6.0, 7.999)),
+        ("8.0+ pts", (8.0, 999.0)),
+        ("Sweet Spot (2.0 – 5.9)", (2.0, 5.999)),
+        ("All Actionable (2.0+)", (2.0, 999.0)),
+    ]
+    for lbl, (lo, hi) in sp_buckets:
+        sub = graded[graded['ABS_SP_EDGE'].between(lo, hi)]
+        rec, pct, u, roi, mae = summarize_bucket(sub, 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    lines.extend([
+        "\n### 2. Totals O/U by Edge Magnitude (Since Nov 30 / v2.5+)\n\n",
+        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
+    tot_buckets = [
+        ("2.5 – 4.4 pts", (2.5, 4.499)),
+        ("4.5 – 6.9 pts", (4.5, 6.999)),
+        ("7.0+ pts", (7.0, 999.0)),
+        ("All Actionable (2.5+)", (2.5, 999.0)),
+    ]
+    for lbl, (lo, hi) in tot_buckets:
+        sub = v25_df[v25_df['ABS_TOT_EDGE'].between(lo, hi)]
+        rec, pct, u, roi, mae = summarize_bucket(sub, 'OU_RESULT', 'OU_UNITS', 'TOTAL_MAE')
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    lines.extend([
+        "\n### 3. Splits & Moneyline Value\n\n",
+        "| Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
+    if 'PICKED_DOG' in graded.columns:
+        dogs = graded[graded['PICKED_DOG'] == 1]
+        favs = graded[graded['PICKED_DOG'] == 0]
+        for lbl, sub in [("ATS Underdogs", dogs), ("ATS Favorites", favs)]:
+            rec, pct, u, roi, mae = summarize_bucket(sub, 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+            lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+    ml_rec, ml_pct, ml_u, ml_roi, ml_mae = summarize_bucket(graded, 'ML_VALUE_RESULT', 'ML_UNITS', 'SPREAD_MAE')
+    lines.append(f"| ML Value Picks | {ml_rec} | {ml_pct} | {ml_u} | {ml_roi} | {ml_mae} |\n")
+
+    lines.append("\n### 4. Closing Line Value (CLV) Telemetry\n\n")
+    sp_clv = graded['SPREAD_CLV'].dropna() if 'SPREAD_CLV' in graded.columns else pd.Series(dtype=float)
+    tot_clv = graded['TOTAL_CLV'].dropna() if 'TOTAL_CLV' in graded.columns else pd.Series(dtype=float)
+    if not sp_clv.empty or not tot_clv.empty:
+        if not sp_clv.empty:
+            lines.append(f"- **Spread CLV ({len(sp_clv)} games):** Avg `{sp_clv.mean():+.2f} pts` | Beat Close Rate `{(sp_clv > 0).mean() * 100:.1f}%`\n")
+        if not tot_clv.empty:
+            lines.append(f"- **Total CLV ({len(tot_clv)} games):** Avg `{tot_clv.mean():+.2f} pts` | Beat Close Rate `{(tot_clv > 0).mean() * 100:.1f}%`\n")
+    else:
+        lines.append("- *CLV tracking initialized; accumulates automatically starting with today's multi-run slate.*\n")
+
+    with open(audit_path, "w", encoding="utf-8") as f:
+        f.writelines(lines)
 
 def update_historical_log():
     print("Updating & Live-Grading Historical Log...")
@@ -2079,20 +2586,30 @@ def update_historical_log():
     for col in todays_df.columns:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
-        if todays_df[col].dtype == object:
+        if not pd.api.types.is_numeric_dtype(todays_df[col]):
             hist_df[col] = hist_df[col].astype(object)
+
+    for clv_col in ['OPEN_SPREAD', 'CLOSE_SPREAD', 'OPEN_TOTAL', 'CLOSE_TOTAL', 'SPREAD_CLV', 'TOTAL_CLV']:
+        if clv_col not in hist_df.columns:
+            hist_df[clv_col] = np.nan
 
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
         hist_df['KEY'] = hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP']
 
         new_rows = []
-        updated_count = 0
         for _, row in todays_df.iterrows():
             key = str(row['GAME_DATE']) + "_" + str(row['MATCHUP'])
             match_idx = hist_df.index[hist_df['KEY'] == key].tolist()
+            has_sp = pd.notna(row.get('BOOK_HOME_SPREAD')) and str(row.get('BOOK_SPREAD_STR', 'N/A')) not in ['N/A', 'nan', 'None']
+            has_tot = pd.notna(row.get('BOOK_TOTAL'))
 
             if not match_idx:
-                new_rows.append(row.to_dict())
+                r_dict = row.to_dict()
+                r_dict['OPEN_SPREAD'] = float(row['BOOK_HOME_SPREAD']) if has_sp else np.nan
+                r_dict['CLOSE_SPREAD'] = float(row['BOOK_HOME_SPREAD']) if has_sp else np.nan
+                r_dict['OPEN_TOTAL'] = float(row['BOOK_TOTAL']) if has_tot else np.nan
+                r_dict['CLOSE_TOTAL'] = float(row['BOOK_TOTAL']) if has_tot else np.nan
+                new_rows.append(r_dict)
             else:
                 idx = match_idx[0]
                 is_ungraded = pd.isna(hist_df.at[idx, 'ACTUAL_TOTAL'])
@@ -2100,13 +2617,25 @@ def update_historical_log():
                 if is_ungraded and is_pre_game:
                     for col in todays_df.columns:
                         hist_df.at[idx, col] = row[col]
-                    updated_count += 1
+                    if has_sp:
+                        if pd.isna(hist_df.at[idx, 'OPEN_SPREAD']):
+                            hist_df.at[idx, 'OPEN_SPREAD'] = float(row['BOOK_HOME_SPREAD'])
+                        hist_df.at[idx, 'CLOSE_SPREAD'] = float(row['BOOK_HOME_SPREAD'])
+                    if has_tot:
+                        if pd.isna(hist_df.at[idx, 'OPEN_TOTAL']):
+                            hist_df.at[idx, 'OPEN_TOTAL'] = float(row['BOOK_TOTAL'])
+                        hist_df.at[idx, 'CLOSE_TOTAL'] = float(row['BOOK_TOTAL'])
 
         hist_df = hist_df.drop(columns=['KEY'])
         if new_rows:
             hist_df = pd.concat([hist_df, pd.DataFrame(new_rows)], ignore_index=True)
     else:
         hist_df = todays_df.copy()
+        valid_sp = hist_df['BOOK_SPREAD_STR'].astype(str).isin(['N/A', 'nan', 'None'])
+        hist_df['OPEN_SPREAD'] = np.where(~valid_sp, hist_df['BOOK_HOME_SPREAD'], np.nan)
+        hist_df['CLOSE_SPREAD'] = hist_df['OPEN_SPREAD']
+        hist_df['OPEN_TOTAL'] = hist_df['BOOK_TOTAL']
+        hist_df['CLOSE_TOTAL'] = hist_df['BOOK_TOTAL']
 
     for col in ['SU_RESULT', 'ATS_RESULT', 'OU_RESULT', 'SPREAD_TIER', 'TOTAL_DIRECTION', 'ML_VALUE_RESULT', 'ENGINE_VERSION']:
         if col not in hist_df.columns:
@@ -2114,7 +2643,8 @@ def update_historical_log():
         hist_df[col] = hist_df[col].astype(object)
 
     for col in ['ACTUAL_AWAY_PTS', 'ACTUAL_HOME_PTS', 'ACTUAL_TOTAL', 'ACTUAL_SPREAD',
-                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS']:
+                'TOTAL_MAE', 'SPREAD_MAE', 'PICKED_DOG', 'ATS_UNITS', 'OU_UNITS', 'ML_UNITS',
+                'SPREAD_CLV', 'TOTAL_CLV']:
         if col not in hist_df.columns:
             hist_df[col] = np.nan
 
@@ -2133,7 +2663,8 @@ def update_historical_log():
                         hist_df.at[idx, k] = v
 
     hist_df.to_csv(hist_path, index=False)
-    print("Historical telemetry log synced and graded.")
+    write_edge_audit_report(hist_df)
+    print("Historical telemetry log synced, graded, and edge_audit.md updated.")
 
 if __name__ == "__main__":
     update_historical_log()
