@@ -7,6 +7,11 @@ import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
 V25_START_DATE = "2026-11-30"
+V40_START_DATE = "2026-12-23"
+
+MIN_SPREAD_EDGE = 2.0
+BIG_DOG_CUTOFF = 4.0
+MIN_TOTAL_EDGE = 4.5
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
@@ -125,35 +130,44 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
 
-        if abs_edge >= 4.5:
-            spread_tier = 'HIGH_CONVICTION'
-        elif abs_edge >= 2.0:
-            spread_tier = 'MODERATE'
-        else:
-            spread_tier = 'PASS'
+        is_big_dog = (
+            (sp_edge >= MIN_SPREAD_EDGE and book_home_spread <= -BIG_DOG_CUTOFF) or
+            (sp_edge <= -MIN_SPREAD_EDGE and book_home_spread >= BIG_DOG_CUTOFF)
+        )
 
-        if sp_edge >= 2.0:
-            odds = row.get('HOME_SP_ODDS', -110.0)
-            if cover_margin > 0:
-                ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
-            elif cover_margin < 0:
-                ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
-            else:
-                ats_result, ats_units = 'PUSH', 0.0
-            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
-                spread_clv = round(float(row['CLOSE_SPREAD']) - float(row['OPEN_SPREAD']), 2)
-        elif sp_edge <= -2.0:
-            odds = row.get('AWAY_SP_ODDS', -110.0)
-            if cover_margin < 0:
-                ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
-            elif cover_margin > 0:
-                ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
-            else:
-                ats_result, ats_units = 'PUSH', 0.0
-            if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
-                spread_clv = round(float(row['OPEN_SPREAD']) - float(row['CLOSE_SPREAD']), 2)
-        else:
+        if is_big_dog:
+            spread_tier = 'DOG4_SKIP'
             ats_result = 'PASS'
+        else:
+            if abs_edge >= 4.5:
+                spread_tier = 'HIGH_CONVICTION'
+            elif abs_edge >= MIN_SPREAD_EDGE:
+                spread_tier = 'MODERATE'
+            else:
+                spread_tier = 'PASS'
+
+            if sp_edge >= MIN_SPREAD_EDGE:
+                odds = row.get('HOME_SP_ODDS', -110.0)
+                if cover_margin > 0:
+                    ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
+                elif cover_margin < 0:
+                    ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
+                else:
+                    ats_result, ats_units = 'PUSH', 0.0
+                if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                    spread_clv = round(float(row['CLOSE_SPREAD']) - float(row['OPEN_SPREAD']), 2)
+            elif sp_edge <= -MIN_SPREAD_EDGE:
+                odds = row.get('AWAY_SP_ODDS', -110.0)
+                if cover_margin < 0:
+                    ats_result, ats_units = 'WIN', round(calc_bet_payout(True, odds), 3)
+                elif cover_margin > 0:
+                    ats_result, ats_units = 'LOSS', round(calc_bet_payout(False, odds), 3)
+                else:
+                    ats_result, ats_units = 'PUSH', 0.0
+                if pd.notna(row.get('OPEN_SPREAD')) and pd.notna(row.get('CLOSE_SPREAD')):
+                    spread_clv = round(float(row['OPEN_SPREAD']) - float(row['CLOSE_SPREAD']), 2)
+            else:
+                ats_result = 'PASS'
 
     ou_result = 'N/A'
     total_direction = 'PASS'
@@ -163,7 +177,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         book_tot = float(row['BOOK_TOTAL'])
         tot_edge = float(row['TOTAL_EDGE'])
 
-        if tot_edge >= 2.5:
+        if tot_edge >= MIN_TOTAL_EDGE:
             total_direction = 'OVER'
             odds = row.get('OVER_ODDS', -110.0)
             if act_total > book_tot:
@@ -174,7 +188,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
                 ou_result, ou_units = 'PUSH', 0.0
             if pd.notna(row.get('OPEN_TOTAL')) and pd.notna(row.get('CLOSE_TOTAL')):
                 total_clv = round(float(row['CLOSE_TOTAL']) - float(row['OPEN_TOTAL']), 2)
-        elif tot_edge <= -2.5:
+        elif tot_edge <= -MIN_TOTAL_EDGE:
             total_direction = 'UNDER'
             odds = row.get('UNDER_ODDS', -110.0)
             if act_total < book_tot:
@@ -189,7 +203,14 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
             ou_result = 'PASS'
 
     game_date_str = str(row.get('GAME_DATE', ''))
-    version_tag = 'v3.5' if game_date_str >= '2026-12-19' else ('v2.5' if game_date_str >= V25_START_DATE else 'v1.0_legacy')
+    if game_date_str >= V40_START_DATE:
+        version_tag = 'v4.0'
+    elif game_date_str >= '2026-12-19':
+        version_tag = 'v3.5'
+    elif game_date_str >= V25_START_DATE:
+        version_tag = 'v2.5'
+    else:
+        version_tag = 'v1.0_legacy'
 
     return {
         'ACTUAL_AWAY_PTS': away_pts,
@@ -231,6 +252,29 @@ def summarize_bucket(df_sub: pd.DataFrame, res_col: str, units_col: str, mae_col
     mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
     return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if units >= 0 else ''}{units:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
 
+def summarize_counterfactual_spreads(df_sub: pd.DataFrame) -> tuple[str, str, str, str, str]:
+    if df_sub.empty:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    valid = df_sub[df_sub['SPREAD_EDGE'].abs() >= MIN_SPREAD_EDGE].copy()
+    valid = valid[valid['ACTUAL_SPREAD'].notna() & valid['BOOK_HOME_SPREAD'].notna()].copy()
+    if valid.empty:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    cm = valid['ACTUAL_SPREAD'] - valid['BOOK_HOME_SPREAD']
+    pick_home = valid['SPREAD_EDGE'] >= MIN_SPREAD_EDGE
+    won = np.where(pick_home, cm > 0, cm < 0)
+    lost = np.where(pick_home, cm < 0, cm > 0)
+    w = int(won.sum())
+    l = int(lost.sum())
+    p = int((cm == 0).sum())
+    tot = w + l
+    if tot == 0 and p == 0:
+        return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
+    u = float(w * 1.00 - l * 1.10)
+    roi = (u / (tot * 1.10) * 100.0) if tot > 0 else 0.0
+    mae = float(valid['SPREAD_MAE'].mean()) if 'SPREAD_MAE' in valid.columns else np.nan
+    mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
+    return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if u >= 0 else ''}{u:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
+
 def write_edge_audit_report(hist_df: pd.DataFrame):
     audit_path = config.REPORTS_DIR / "edge_audit.md"
     graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()].copy() if ('ACTUAL_TOTAL' in hist_df.columns and not hist_df.empty) else pd.DataFrame()
@@ -239,22 +283,59 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
 
     graded['ABS_SP_EDGE'] = graded['SPREAD_EDGE'].abs() if 'SPREAD_EDGE' in graded.columns else np.nan
     graded['ABS_TOT_EDGE'] = graded['TOTAL_EDGE'].abs() if 'TOTAL_EDGE' in graded.columns else np.nan
+    graded['SIDE_ROLE'] = np.where(
+        ((graded['PROJ_SPREAD'] > 0) & (graded['BOOK_HOME_SPREAD'] > 0)) | ((graded['PROJ_SPREAD'] < 0) & (graded['BOOK_HOME_SPREAD'] < 0)),
+        'FAV',
+        np.where(((graded['PROJ_SPREAD'] > 0) & (graded['BOOK_HOME_SPREAD'] < 0)) | ((graded['PROJ_SPREAD'] < 0) & (graded['BOOK_HOME_SPREAD'] > 0)), 'DOG', 'PK')
+    )
+    graded['IS_BIG_DOG'] = (
+        ((graded['SPREAD_EDGE'] >= MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] <= -BIG_DOG_CUTOFF)) |
+        ((graded['SPREAD_EDGE'] <= -MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] >= BIG_DOG_CUTOFF))
+    )
     v25_df = graded[graded['GAME_DATE'].astype(str) >= V25_START_DATE].copy()
 
     lines = [
         "# 🔬 Edge-Bucket & CLV Quantitative Audit\n\n",
         f"**Total Audited Games:** {len(graded)} | **Since Nov 30 (v2.5+):** {len(v25_df)}\n\n",
-        "### 1. Spreads ATS by Edge Magnitude (All-Time)\n\n",
-        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "### 1. Clean Strategy vs. Filtered Watchlist (Counterfactual All-History)\n\n",
+        "| Strategy Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ]
+    clean_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (~graded['IS_BIG_DOG'])]
+    big_dogs = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['IS_BIG_DOG'])]
+    fav_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'FAV')]
+    small_dog_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'DOG') & (~graded['IS_BIG_DOG'])]
+
+    for lbl, sub in [
+        ("Clean Spreads (Favs + Small Dogs <4.0)", clean_sp),
+        ("ATS Favorites (All 2.0+)", fav_sp),
+        ("ATS Small Dogs (+0.5 to +3.5)", small_dog_sp),
+        ("Filtered Watchlist (+4.0+ Dogs)", big_dogs),
+    ]:
+        rec, pct, u, roi, mae = summarize_counterfactual_spreads(sub)
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    tot_45 = v25_df[v25_df['ABS_TOT_EDGE'] >= MIN_TOTAL_EDGE]
+    tot_small = v25_df[v25_df['ABS_TOT_EDGE'].between(2.5, 4.499)]
+    for lbl, sub in [
+        ("Strict Totals (4.5+, Nov 30+)", tot_45),
+        ("Filtered Totals Watch (2.5–4.4, Nov 30+)", tot_small),
+    ]:
+        rec, pct, u, roi, mae = summarize_bucket(sub, 'OU_RESULT', 'OU_UNITS', 'TOTAL_MAE')
+        lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
+
+    lines.extend([
+        "\n### 2. Live Ledger Spreads ATS by Edge Magnitude\n\n",
+        "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
     sp_buckets = [
         ("2.0 – 3.9 pts", (2.0, 3.999)),
         ("4.0 – 5.9 pts", (4.0, 5.999)),
         ("6.0 – 7.9 pts", (6.0, 7.999)),
         ("8.0+ pts", (8.0, 999.0)),
         ("Sweet Spot (2.0 – 5.9)", (2.0, 5.999)),
-        ("All Actionable (2.0+)", (2.0, 999.0)),
+        ("All Actionable (Live Ledger)", (2.0, 999.0)),
     ]
     for lbl, (lo, hi) in sp_buckets:
         sub = graded[graded['ABS_SP_EDGE'].between(lo, hi)]
@@ -262,7 +343,7 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
 
     lines.extend([
-        "\n### 2. Totals O/U by Edge Magnitude (Since Nov 30 / v2.5+)\n\n",
+        "\n### 3. Totals O/U by Edge Magnitude (Since Nov 30 / v2.5+)\n\n",
         "| Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ])
@@ -270,7 +351,7 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         ("2.5 – 4.4 pts", (2.5, 4.499)),
         ("4.5 – 6.9 pts", (4.5, 6.999)),
         ("7.0+ pts", (7.0, 999.0)),
-        ("All Actionable (2.5+)", (2.5, 999.0)),
+        ("All Actionable (Live Ledger)", (2.5, 999.0)),
     ]
     for lbl, (lo, hi) in tot_buckets:
         sub = v25_df[v25_df['ABS_TOT_EDGE'].between(lo, hi)]
@@ -278,20 +359,13 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
 
     lines.extend([
-        "\n### 3. Splits & Moneyline Value\n\n",
+        "\n### 4. Moneyline Value & Closing Line Value (CLV)\n\n",
         "| Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ])
-    if 'PICKED_DOG' in graded.columns:
-        dogs = graded[graded['PICKED_DOG'] == 1]
-        favs = graded[graded['PICKED_DOG'] == 0]
-        for lbl, sub in [("ATS Underdogs", dogs), ("ATS Favorites", favs)]:
-            rec, pct, u, roi, mae = summarize_bucket(sub, 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
-            lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
     ml_rec, ml_pct, ml_u, ml_roi, ml_mae = summarize_bucket(graded, 'ML_VALUE_RESULT', 'ML_UNITS', 'SPREAD_MAE')
-    lines.append(f"| ML Value Picks | {ml_rec} | {ml_pct} | {ml_u} | {ml_roi} | {ml_mae} |\n")
+    lines.append(f"| ML Value Picks | {ml_rec} | {ml_pct} | {ml_u} | {ml_roi} | {ml_mae} |\n\n")
 
-    lines.append("\n### 4. Closing Line Value (CLV) Telemetry\n\n")
     sp_clv = graded['SPREAD_CLV'].dropna() if 'SPREAD_CLV' in graded.columns else pd.Series(dtype=float)
     tot_clv = graded['TOTAL_CLV'].dropna() if 'TOTAL_CLV' in graded.columns else pd.Series(dtype=float)
     if not sp_clv.empty or not tot_clv.empty:
@@ -300,7 +374,7 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         if not tot_clv.empty:
             lines.append(f"- **Total CLV ({len(tot_clv)} games):** Avg `{tot_clv.mean():+.2f} pts` | Beat Close Rate `{(tot_clv > 0).mean() * 100:.1f}%`\n")
     else:
-        lines.append("- *CLV tracking initialized; accumulates automatically starting with today's multi-run slate.*\n")
+        lines.append("- *CLV tracking initialized; accumulates automatically across multi-run slates.*\n")
 
     with open(audit_path, "w", encoding="utf-8") as f:
         f.writelines(lines)
