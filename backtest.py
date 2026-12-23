@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import RidgeCV, LinearRegression
+from sklearn.linear_model import RidgeCV
 from sklearn.metrics import mean_squared_error
 import config
 
@@ -130,7 +130,6 @@ def build_candidate_features(raw_df: pd.DataFrame, winsorize: bool = False) -> p
     m['COMB_GAMES_7D'] = m['HOME_GAMES_7D'] + m['AWAY_GAMES_7D']
     m['PACE_MISMATCH'] = np.abs(m['HOME_PACE_TOT'] - m['AWAY_PACE_TOT'])
 
-    # Individual Phase 2 Totals Candidates
     m['COMB_OREB_PCT'] = m['HOME_OREB_PCT_REC'] + m['AWAY_OREB_PCT_REC']
     m['COMB_OPP_EFG_ALLOWED'] = m['HOME_OPP_EFG_ALLOWED_REC'] + m['AWAY_OPP_EFG_ALLOWED_REC']
     m['HOME_REST_ADV'] = ((m['HOME_IS_B2B'] == 0) & (m['AWAY_IS_B2B'] == 1)).astype(float)
@@ -188,13 +187,14 @@ def run_historical_policy_audit(hist_path) -> list[str]:
         'FAV',
         np.where(((g['PROJ_SPREAD'] > 0) & (g['BOOK_HOME_SPREAD'] < 0)) | ((g['PROJ_SPREAD'] < 0) & (g['BOOK_HOME_SPREAD'] > 0)), 'DOG', 'PK')
     )
-    g['IS_BIG_DOG'] = (
-        ((g['SPREAD_EDGE'] >= 2.0) & (g['BOOK_HOME_SPREAD'] <= -4.0)) |
-        ((g['SPREAD_EDGE'] <= -2.0) & (g['BOOK_HOME_SPREAD'] >= 4.0))
+    g['IS_SU_FLIP_4'] = (
+        (g['ABS_SP_EDGE'] >= 2.0) &
+        (g['BOOK_LINE_MAG'] >= 4.0) &
+        (g['SIDE_ROLE'] == 'DOG')
     )
 
-    lines.append("### Favorites vs. Underdogs by Book Line Magnitude\n\n")
-    lines.append("| Book Spread | Fav ATS | Dog ATS |\n| :--- | :---: | :---: |\n")
+    lines.append("### Same-SU Winner vs. SU-Flip by Book Line Magnitude\n\n")
+    lines.append("| Book Spread | Same-SU Winner ATS | SU-Flip ATS |\n| :--- | :---: | :---: |\n")
     for lbl, (lo, hi) in [("Small (0.5–3.5)", (0.5, 3.9)), ("Medium (4.0–7.5)", (4.0, 7.9)), ("Large (8.0+)", (8.0, 99.0))]:
         f_s = " • ".join(summarize_cf_spreads(g[(g['SIDE_ROLE'] == 'FAV') & (g['BOOK_LINE_MAG'].between(lo, hi))]))
         d_s = " • ".join(summarize_cf_spreads(g[(g['SIDE_ROLE'] == 'DOG') & (g['BOOK_LINE_MAG'].between(lo, hi))]))
@@ -219,8 +219,8 @@ def run_historical_policy_audit(hist_path) -> list[str]:
     lines.append("| Policy | Record | Win % | Net Units | ROI |\n| :--- | :---: | :---: | :---: | :---: |\n")
     for p_name, stats in [
         ("v3.5 Spreads (All 2.0+)", summarize_cf_spreads(g[g['ABS_SP_EDGE'] >= 2.0])),
-        ("v4.0 Clean Spreads (Favs + Small Dogs <4.0)", summarize_cf_spreads(g[(g['ABS_SP_EDGE'] >= 2.0) & (~g['IS_BIG_DOG'])])),
-        ("Filtered +4.0+ Dogs Only", summarize_cf_spreads(g[(g['ABS_SP_EDGE'] >= 2.0) & (g['IS_BIG_DOG'])])),
+        ("v4.0 Clean Spreads (Same-SU OR <4.0 Line)", summarize_cf_spreads(g[(g['ABS_SP_EDGE'] >= 2.0) & (~g['IS_SU_FLIP_4'])])),
+        ("Filtered Watchlist (SU-Flip on 4.0+ Line)", summarize_cf_spreads(g[(g['ABS_SP_EDGE'] >= 2.0) & (g['IS_SU_FLIP_4'])])),
         ("v3.5 Totals (2.5+, Nov 30+)", summarize_hist_cols(v25[v25['ABS_TOT_EDGE'] >= 2.5], 'OU_RESULT', 'OU_UNITS')),
         ("v4.0 Strict Totals (4.5+, Nov 30+)", summarize_hist_cols(v25[v25['ABS_TOT_EDGE'] >= 4.5], 'OU_RESULT', 'OU_UNITS')),
     ]:
@@ -252,6 +252,7 @@ def eval_walkforward(df_m: pd.DataFrame, spread_feats: list[str], total_feats: l
         'tot_rmse_25': float(np.sqrt(mean_squared_error(te1['TARGET_TOTAL_PTS'], p_tot1))),
         'tot_rmse_26': float(np.sqrt(mean_squared_error(te2['TARGET_TOTAL_PTS'], p_tot2))),
         'tot_rmse_26_mid': float(np.sqrt(mean_squared_error(te2_mid['TARGET_TOTAL_PTS'], p_tot2_mid))) if not te2_mid.empty else np.nan,
+        'tot_bias_26': float(np.mean(te2['TARGET_TOTAL_PTS'] - p_tot2)),
         'alpha_tot_26': float(m_tot2.named_steps['ridgecv'].alpha_),
     }
 
@@ -300,14 +301,14 @@ def main():
     ]
 
     lines.append("## 2. 1-by-1 Totals & Winsorization Ablation Bake-Off\n\n")
-    lines.append("| Experiment | 25-26 SP RMSE | 26-27 SP RMSE | 25-26 TOT RMSE | 26-27 TOT RMSE (All) | 26-27 TOT (Nov 15+) | TOT Alpha |\n")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+    lines.append("| Experiment | 25-26 SP RMSE | 26-27 SP RMSE | 25-26 TOT RMSE | 26-27 TOT (All) | 26-27 TOT (Nov 15+) | 26-27 Bias | TOT Alpha |\n")
+    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
 
     for name, dset, sp_f, tot_f in experiments:
         res = eval_walkforward(dset, sp_f, tot_f, alphas_sp, alphas_tot)
         lines.append(
             f"| {name} | {res['sp_rmse_25']:.3f} | {res['sp_rmse_26']:.3f} | "
-            f"{res['tot_rmse_25']:.3f} | {res['tot_rmse_26']:.3f} | {res['tot_rmse_26_mid']:.3f} | {res['alpha_tot_26']:.1f} |\n"
+            f"{res['tot_rmse_25']:.3f} | {res['tot_rmse_26']:.3f} | {res['tot_rmse_26_mid']:.3f} | {res['tot_bias_26']:+.2f} | {res['alpha_tot_26']:.1f} |\n"
         )
 
     with open(out_path, "w", encoding="utf-8") as f:
