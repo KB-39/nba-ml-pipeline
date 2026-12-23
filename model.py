@@ -4,6 +4,7 @@ import pickle
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import RidgeCV, LogisticRegression
+from sklearn.model_selection import cross_val_predict
 from sklearn.metrics import mean_squared_error, brier_score_loss
 import config
 
@@ -39,55 +40,73 @@ def train_and_evaluate():
     input_path = config.PROCESSED_DATA_DIR / "nba_features.csv"
     if not input_path.exists():
         return
-        
+
     df = pd.read_csv(input_path)
     spread_feats = define_spread_features()
     total_feats = define_total_features()
     df = df.dropna(subset=list(set(spread_feats + total_feats))).reset_index(drop=True)
-    
+
     train_df = df[df['SEASON'].isin(config.TRAIN_SEASONS)].copy()
     test_df = df[df['SEASON'].isin(config.TEST_SEASONS)].copy()
-    
+
     alphas_sp = np.logspace(0, 4, 40)
     alphas_tot = np.logspace(0, 3.5, 35)
-    
+
     # 1. Spread Model Evaluation
     eval_spread = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp))
     eval_spread.fit(train_df[spread_feats], train_df['TARGET_SPREAD'])
-    
+
     # 2. Asymmetrical Orthogonal Totals Evaluation
     eval_total = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot))
     eval_total.fit(train_df[total_feats], train_df['TARGET_TOTAL_PTS'])
-    
+
     test_df = calculate_naive_baseline(test_df)
     test_df['ML_SPREAD'] = eval_spread.predict(test_df[spread_feats])
     test_df['ML_TOTAL'] = eval_total.predict(test_df[total_feats])
-    
+
     b_tot_rmse = np.sqrt(mean_squared_error(test_df['TARGET_TOTAL_PTS'], test_df['BASELINE_TOTAL']))
     m_tot_rmse = np.sqrt(mean_squared_error(test_df['TARGET_TOTAL_PTS'], test_df['ML_TOTAL']))
     b_spd_rmse = np.sqrt(mean_squared_error(test_df['TARGET_SPREAD'], test_df['BASELINE_SPREAD']))
     m_spd_rmse = np.sqrt(mean_squared_error(test_df['TARGET_SPREAD'], test_df['ML_SPREAD']))
-    
-    # 3. Empirical Symmetric Win-Probability Calibrator (0.0 spread == strict 50.0% win prob)
+
+    # 3. Strictly Out-of-Sample Brier Evaluation (calibrated on train_df 5-fold OOF spreads, scored on test_df)
+    oof_train_spread = cross_val_predict(
+        make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)),
+        train_df[spread_feats],
+        train_df['TARGET_SPREAD'],
+        cv=5
+    )
+    y_train_win = (train_df['TARGET_SPREAD'] > 0).astype(int)
+    eval_calibrator = LogisticRegression(fit_intercept=False)
+    eval_calibrator.fit(pd.DataFrame({'ML_SPREAD': oof_train_spread}), y_train_win)
+
     y_test_win = (test_df['TARGET_SPREAD'] > 0).astype(int)
-    prob_calibrator = LogisticRegression(fit_intercept=False)
-    prob_calibrator.fit(test_df[['ML_SPREAD']], y_test_win)
-    oof_probs = prob_calibrator.predict_proba(test_df[['ML_SPREAD']])[:, 1]
+    oof_probs = eval_calibrator.predict_proba(test_df[['ML_SPREAD']])[:, 1]
     oof_brier = brier_score_loss(y_test_win, oof_probs)
-    
-    # 4. Production Fit on ALL Real Completed Games
+
+    # 4. Production Fit on ALL Real Completed Games + OOF Calibrator Matched to Production Scale
     prod_spread = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp))
     prod_total = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot))
     prod_spread.fit(df[spread_feats], df['TARGET_SPREAD'])
     prod_total.fit(df[total_feats], df['TARGET_TOTAL_PTS'])
-    
+
+    oof_prod_spread = cross_val_predict(
+        make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)),
+        df[spread_feats],
+        df['TARGET_SPREAD'],
+        cv=5
+    )
+    y_all_win = (df['TARGET_SPREAD'] > 0).astype(int)
+    prob_calibrator = LogisticRegression(fit_intercept=False)
+    prob_calibrator.fit(pd.DataFrame({'ML_SPREAD': oof_prod_spread}), y_all_win)
+
     with open(config.MODELS_DIR / 'model_spread.pkl', 'wb') as f:
         pickle.dump(prod_spread, f)
     with open(config.MODELS_DIR / 'model_total.pkl', 'wb') as f:
         pickle.dump(prod_total, f)
     with open(config.MODELS_DIR / 'model_win_prob.pkl', 'wb') as f:
         pickle.dump(prob_calibrator, f)
-        
+
     report_path = config.REPORTS_DIR / "model_evaluation.md"
     with open(report_path, "w") as f:
         f.write("# NBA v3.5 True Calibration Evaluation\n\n")
@@ -103,7 +122,7 @@ def train_and_evaluate():
         f.write("### Empirical Win Probability Calibration\n")
         f.write(f"- **Out-of-Sample Brier Score:** {oof_brier:.4f}\n\n")
         f.write(f"*Learned Alphas -> Spread: {prod_spread.named_steps['ridgecv'].alpha_:.1f} | Total: {prod_total.named_steps['ridgecv'].alpha_:.1f}*\n")
-        
+
     print(f"v3.5 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} | Total RMSE: {m_tot_rmse:.2f} | OOF Brier: {oof_brier:.4f}")
 
 if __name__ == "__main__":
