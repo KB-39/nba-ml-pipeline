@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 04:37 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 04:40 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -845,6 +845,7 @@ CHRONIC_KEYWORDS = [
 ]
 
 OUT_STATUS_PATTERN = re.compile(r'\b(out|injured reserve|ir|susp|suspended)\b')
+Q_STATUS_PATTERN = re.compile(r'\b(questionable|day-to-day)\b')
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -953,7 +954,8 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
 
     is_out = bool(OUT_STATUS_PATTERN.search(status_raw))
     is_doubtful = 'doubtful' in status_raw
-    if not (is_out or is_doubtful):
+    is_questionable = bool(Q_STATUS_PATTERN.search(status_raw))
+    if not (is_out or is_doubtful or is_questionable):
         return
 
     is_chronic_keyword = any(kw in desc for kw in CHRONIC_KEYWORDS)
@@ -963,6 +965,7 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
     if p_info is None:
         p_info = norm_team_stats.get((normalize_player_name(name), team_abb))
 
+    q_risk = 0.0
     if p_info is None or is_chronic_keyword:
         final_impact = 0.0
         tag = "BAKED IN"
@@ -971,6 +974,10 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
         if wt < 0.08:
             final_impact = 0.0
             tag = "BAKED IN"
+        elif is_questionable and not (is_out or is_doubtful):
+            final_impact = 0.0
+            q_risk = round(p_info['impact'] * wt, 1)
+            tag = "QUESTIONABLE"
         else:
             doubt_mult = 0.70 if is_doubtful else 1.0
             final_impact = round(p_info['impact'] * wt * doubt_mult, 1)
@@ -981,6 +988,7 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
         'PLAYER_NAME': name,
         'STATUS': tag,
         'POINT_IMPACT': final_impact,
+        'Q_RISK': q_risk,
         'DESCRIPTION': desc[:80]
     })
 
@@ -1001,7 +1009,7 @@ def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: d
     return team_records
 
 def fetch_live_injuries():
-    print("Fetching active NBA injury reports (v3.0 Continuous Presence Engine)...")
+    print("Fetching active NBA injury reports (v3.0 Continuous Presence Engine + Q-Watchlist)...")
     today_dt = datetime.now(TIMEZONE_ET)
     team_stats, norm_team_stats = build_continuous_player_profiles(today_dt)
 
@@ -1025,13 +1033,14 @@ def fetch_live_injuries():
 
     df = pd.DataFrame(records)
     if df.empty:
-        return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'DESCRIPTION'])
+        return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'Q_RISK', 'DESCRIPTION'])
 
     df = df.drop_duplicates(subset=['TEAM_ABBREVIATION', 'PLAYER_NAME'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'PLAYER_NAME']).reset_index(drop=True)
     active_deductions = len(df[df['POINT_IMPACT'] > 0])
-    ghosts = len(df[df['POINT_IMPACT'] == 0])
-    print(f"v3.0 Presence Engine: {active_deductions} active weighted injuries | {ghosts} baked-in absences.")
+    q_watchlist = len(df[(df['STATUS'] == 'QUESTIONABLE') & (df['Q_RISK'] >= 1.5)])
+    ghosts = len(df[df['STATUS'] == 'BAKED IN'])
+    print(f"v3.0 Presence Engine: {active_deductions} active weighted injuries | {q_watchlist} Q-stars | {ghosts} baked-in absences.")
     return df
 
 def main():
