@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:11 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:32 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1090,7 +1090,7 @@ DEFAULT_TOTAL_SD = 18.5
 
 MIN_TOTAL_EDGE = 4.5
 MIN_SPREAD_EDGE = 2.0
-BIG_DOG_CUTOFF = 4.0
+SU_FLIP_LINE_CUTOFF = 4.0
 MIN_ML_EV = 4.0
 MIN_ML_PROB = 55.0
 
@@ -1845,7 +1845,7 @@ def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tup
     return round(max_q, 1), ", ".join(notes)
 
 def generate_projections():
-    print("Starting Projections Engine (4.5+ Totals | +4.0 Dog Filter | Kalshi/Poly CLOB | Kelly)...")
+    print("Starting Projections Engine (4.5+ Totals | SU-Flip 4+ Filter | Kalshi/Poly CLOB | Kelly)...")
     spread_sd, total_sd = load_empirical_sds()
     print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
 
@@ -2000,31 +2000,33 @@ def generate_projections():
             fair_sp = (float(b_sp) + 0.65 * (final_sp - float(b_sp))) if has_book_sp else (final_sp * 0.65)
             fair_tot = (float(b_tot) + 0.65 * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
-            # +4.0+ Underdog Guardrail: Favorites (all 2.0+) and Small Dogs (0.5-3.5) hit 63.6% (+21.3% ROI); +4.0+ Dogs hit 38.5% (-26.9% ROI)
-            is_big_dog = False
-            if pd.notna(sp_edge) and has_book_sp:
-                if sp_edge >= MIN_SPREAD_EDGE and float(b_sp) <= -BIG_DOG_CUTOFF:
-                    is_big_dog = True
-                elif sp_edge <= -MIN_SPREAD_EDGE and float(b_sp) >= BIG_DOG_CUTOFF:
-                    is_big_dog = True
+            # SU-Flip 4.0+ Filter:
+            # - Same SU Winner (including taking +4.0+ ATS with favorite projected to win by less) -> 65.5% (+25.0% ROI)
+            # - SU-Flip on Small Line (<4.0) -> 57.9% (+10.5% ROI)
+            # - SU-Flip predicting outright upset against a 4.0+ Vegas favorite -> 38.5% (-26.8% ROI) -> SKIP!
+            is_su_flip_big = False
+            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and has_book_sp:
+                b_sp_f = float(b_sp)
+                if abs(b_sp_f) >= SU_FLIP_LINE_CUTOFF:
+                    if (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0):
+                        is_su_flip_big = True
 
             max_q_risk = max(home_q_risk, away_q_risk)
             max_abs_edge = max(
-                (abs(sp_edge) if (pd.notna(sp_edge) and not is_big_dog) else 0.0),
+                (abs(sp_edge) if (pd.notna(sp_edge) and not is_su_flip_big) else 0.0),
                 (abs(tot_edge) if pd.notna(tot_edge) else 0.0)
             )
             q_lock = bool(max_q_risk >= 2.5 and (max_q_risk >= 3.5 or (max_abs_edge > 0 and max_q_risk >= 0.60 * max_abs_edge)))
 
             spread_kelly_u = 0.0
             spread_sb_ev = np.nan
-            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and not is_big_dog:
+            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and not is_su_flip_big:
                 p_home_cov = float(norm.cdf((fair_sp - float(b_sp)) / spread_sd))
                 if sp_edge >= MIN_SPREAD_EDGE:
                     spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(p_home_cov, row['HOME_SP_ODDS'])
                 else:
                     spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_home_cov, row['AWAY_SP_ODDS'])
 
-            # 4.5+ Totals Floor: 2.5-4.4 lost -7.8% ROI; 4.5+ hits 61.3% (+16.9% ROI)
             tot_kelly_u = 0.0
             tot_sb_ev = np.nan
             if pd.notna(tot_edge) and abs(tot_edge) >= MIN_TOTAL_EDGE:
@@ -2205,15 +2207,15 @@ def generate_projections():
 
             # --- BEST VENUE ROUTING ---
             side_candidates = []
-            if pd.notna(spread_sb_ev) and spread_sb_ev > 0 and not is_big_dog:
+            if pd.notna(spread_sb_ev) and spread_sb_ev > 0 and not is_su_flip_big:
                 side_candidates.append(('Book Spread', spread_sb_ev))
             if pd.notna(ml_sb_ev_pct) and ml_sb_ev_pct > 0:
                 side_candidates.append(('Book ML', ml_sb_ev_pct))
-            if k_sp_act in ['BUY', 'LIMIT'] and k_sp_ev_pct > 0 and not (is_big_dog and '+' in k_sp_str):
+            if k_sp_act in ['BUY', 'LIMIT'] and k_sp_ev_pct > 0 and not is_su_flip_big:
                 side_candidates.append((f'Kalshi SP ({k_sp_act})', k_sp_ev_pct))
             if k_ml_act in ['BUY', 'LIMIT'] and k_ml_ev_pct > 0:
                 side_candidates.append((f'Kalshi ML ({k_ml_act})', k_ml_ev_pct))
-            if pm_sp_act in ['BUY', 'LIMIT'] and pm_sp_ev_pct > 0 and not (is_big_dog and '+' in pm_sp_str):
+            if pm_sp_act in ['BUY', 'LIMIT'] and pm_sp_ev_pct > 0 and not is_su_flip_big:
                 side_candidates.append((f'Poly SP ({pm_sp_act})', pm_sp_ev_pct))
             if pm_ml_act in ['BUY', 'LIMIT'] and pm_ml_ev_pct > 0:
                 side_candidates.append((f'Poly ML ({pm_ml_act})', pm_ml_ev_pct))
@@ -2259,7 +2261,7 @@ def generate_projections():
                 'ML_VALUE_PICK': ml_pick, 'ML_EDGE': ml_edge,
                 'HOME_SP_ODDS': row['HOME_SP_ODDS'], 'AWAY_SP_ODDS': row['AWAY_SP_ODDS'],
                 'OVER_ODDS': row['OVER_ODDS'], 'UNDER_ODDS': row['UNDER_ODDS'],
-                'DOG_FILTERED': int(is_big_dog),
+                'DOG_FILTERED': int(is_su_flip_big),
                 'SPREAD_KELLY_U': spread_kelly_u, 'TOT_KELLY_U': tot_kelly_u, 'ML_KELLY_U': ml_kelly_u,
                 'BEST_SIDE_PLAY': best_side_play, 'BEST_TOT_PLAY': best_tot_play,
                 'Q_RISK_PTS': max_q_risk, 'Q_LOCK': int(q_lock),
@@ -2280,7 +2282,7 @@ def generate_projections():
     output.to_csv(out_path, index=False)
     print(
         f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | "
-        f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | Dog4+ Skipped: {int(output['DOG_FILTERED'].sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
+        f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | SU-Flip 4+ Skipped: {int(output['DOG_FILTERED'].sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
     )
 
 if __name__ == "__main__":
@@ -3518,4 +3520,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 029cf3cd9210919a -->
+<!-- BUNDLE_HASH: e759decfb655c280 -->
