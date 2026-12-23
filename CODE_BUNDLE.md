@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:32 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:52 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -2306,7 +2306,7 @@ V25_START_DATE = "2026-11-30"
 V40_START_DATE = "2026-12-23"
 
 MIN_SPREAD_EDGE = 2.0
-BIG_DOG_CUTOFF = 4.0
+SU_FLIP_LINE_CUTOFF = 4.0
 MIN_TOTAL_EDGE = 4.5
 
 TEAM_ABBR_MAP = {
@@ -2390,7 +2390,8 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         a_team = str(row.get('AWAY_TEAM', ''))
         h_team = str(row.get('HOME_TEAM', ''))
 
-    model_picked_home = row['PROJ_SPREAD'] > 0
+    proj_spread = float(row['PROJ_SPREAD'])
+    model_picked_home = proj_spread > 0
     home_won = act_margin > 0
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
     picked_dog = (model_picked_home and book_home_spread < 0) or (not model_picked_home and book_home_spread > 0)
@@ -2426,13 +2427,14 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         abs_edge = abs(sp_edge)
         cover_margin = act_margin - book_home_spread
 
-        is_big_dog = (
-            (sp_edge >= MIN_SPREAD_EDGE and book_home_spread <= -BIG_DOG_CUTOFF) or
-            (sp_edge <= -MIN_SPREAD_EDGE and book_home_spread >= BIG_DOG_CUTOFF)
+        is_su_flip_big = (
+            (abs_edge >= MIN_SPREAD_EDGE) and
+            (abs(book_home_spread) >= SU_FLIP_LINE_CUTOFF) and
+            ((book_home_spread > 0 and proj_spread < 0) or (book_home_spread < 0 and proj_spread > 0))
         )
 
-        if is_big_dog:
-            spread_tier = 'DOG4_SKIP'
+        if is_su_flip_big:
+            spread_tier = 'SU_FLIP_SKIP'
             ats_result = 'PASS'
         else:
             if abs_edge >= 4.5:
@@ -2584,9 +2586,10 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         'FAV',
         np.where(((graded['PROJ_SPREAD'] > 0) & (graded['BOOK_HOME_SPREAD'] < 0)) | ((graded['PROJ_SPREAD'] < 0) & (graded['BOOK_HOME_SPREAD'] > 0)), 'DOG', 'PK')
     )
-    graded['IS_BIG_DOG'] = (
-        ((graded['SPREAD_EDGE'] >= MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] <= -BIG_DOG_CUTOFF)) |
-        ((graded['SPREAD_EDGE'] <= -MIN_SPREAD_EDGE) & (graded['BOOK_HOME_SPREAD'] >= BIG_DOG_CUTOFF))
+    graded['IS_SU_FLIP_4'] = (
+        (graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) &
+        (graded['BOOK_HOME_SPREAD'].abs() >= SU_FLIP_LINE_CUTOFF) &
+        (((graded['BOOK_HOME_SPREAD'] > 0) & (graded['PROJ_SPREAD'] < 0)) | ((graded['BOOK_HOME_SPREAD'] < 0) & (graded['PROJ_SPREAD'] > 0)))
     )
     v25_df = graded[graded['GAME_DATE'].astype(str) >= V25_START_DATE].copy()
 
@@ -2597,16 +2600,16 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         "| Strategy Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ]
-    clean_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (~graded['IS_BIG_DOG'])]
-    big_dogs = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['IS_BIG_DOG'])]
-    fav_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'FAV')]
-    small_dog_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'DOG') & (~graded['IS_BIG_DOG'])]
+    clean_sp = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (~graded['IS_SU_FLIP_4'])]
+    su_flip_4 = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['IS_SU_FLIP_4'])]
+    same_su = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'FAV')]
+    small_flip = graded[(graded['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE) & (graded['SIDE_ROLE'] == 'DOG') & (~graded['IS_SU_FLIP_4'])]
 
     for lbl, sub in [
-        ("Clean Spreads (Favs + Small Dogs <4.0)", clean_sp),
-        ("ATS Favorites (All 2.0+)", fav_sp),
-        ("ATS Small Dogs (+0.5 to +3.5)", small_dog_sp),
-        ("Filtered Watchlist (+4.0+ Dogs)", big_dogs),
+        ("v4.0 Clean Spreads (Same-SU OR <4.0 Line)", clean_sp),
+        ("Same SU Winner (incl. Cover Dogs)", same_su),
+        ("Small Line (<4.0) SU-Flip", small_flip),
+        ("Filtered Watchlist (SU-Flip on 4.0+ Line)", su_flip_4),
     ]:
         rec, pct, u, roi, mae = summarize_counterfactual_spreads(sub)
         lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
@@ -3212,7 +3215,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
 
     pace_confirm = str(row.get('PACE_CONFIRM', 'N/A'))
     q_lock = int(row.get('Q_LOCK', 0)) == 1 if pd.notna(row.get('Q_LOCK')) else False
-    dog_filtered = int(row.get('DOG_FILTERED', 0)) == 1 if pd.notna(row.get('DOG_FILTERED')) else False
+    su_flip_filtered = int(row.get('DOG_FILTERED', 0)) == 1 if pd.notna(row.get('DOG_FILTERED')) else False
     q_tag = " ⏳WAIT(Q)" if q_lock else ""
     best_side = str(row.get('BEST_SIDE_PLAY', 'PASS'))
     best_tot = str(row.get('BEST_TOT_PLAY', 'PASS'))
@@ -3245,7 +3248,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
     elif pm_ml_str not in ['—', 'nan', 'None', '']:
         winner_col += f"<br>↳ *Poly: {pm_ml_str}*"
 
-    # 2. Spread Value Pick (Favs 2.0+ & Small Dogs <4.0; +4.0+ Dogs Filtered)
+    # 2. Spread Value Pick (Same-SU Winner OR <4.0 Line; SU-Flips on 4.0+ Lines Filtered)
     spread_pick, abs_sp_edge = "—", 0.0
     sp_u = float(row.get('SPREAD_KELLY_U', 0.0)) if pd.notna(row.get('SPREAD_KELLY_U')) else 0.0
     if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
@@ -3253,8 +3256,8 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         raw_abs_sp = abs(sp_edge)
         home_line, away_line = -book_home_spread, book_home_spread
 
-        if dog_filtered:
-            spread_pick = "— *(Dog4+ Skip)*"
+        if su_flip_filtered:
+            spread_pick = "— *(SU-Flip 4+ Skip)*"
             abs_sp_edge = 0.0
         else:
             abs_sp_edge = raw_abs_sp if raw_abs_sp >= MIN_SPREAD_EDGE else 0.0
@@ -3280,12 +3283,12 @@ def derive_actionable_signals(row: pd.Series) -> dict:
                 icon = "🛡️ " if away_line > 0 else "⚔️ "
                 spread_pick = f"{icon}**{away_team} {line_str}** ({a_odds_str}) • `+{raw_abs_sp:.1f}`{u_txt}{badge}{q_tag}"
 
-        k_sp_tag = "" if (dog_filtered and '+' in k_sp_str) else format_venue_line("Kalshi", k_sp_act, k_sp_str, "🟢", "🟡")
-        p_sp_tag = "" if (dog_filtered and '+' in pm_sp_str) else format_venue_line("Poly", pm_sp_act, pm_sp_str, "🟣", "🔵")
+        k_sp_tag = "" if su_flip_filtered else format_venue_line("Kalshi", k_sp_act, k_sp_str, "🟢", "🟡")
+        p_sp_tag = "" if su_flip_filtered else format_venue_line("Poly", pm_sp_act, pm_sp_str, "🟣", "🔵")
         if spread_pick == "—" and (k_sp_tag or p_sp_tag):
             spread_pick = "Book Pass"
         spread_pick += k_sp_tag + p_sp_tag
-        if best_side not in ['PASS', 'Book Spread', 'nan', 'None'] and spread_pick != "—" and "Dog4+ Skip" not in spread_pick:
+        if best_side not in ['PASS', 'Book Spread', 'nan', 'None'] and spread_pick != "—" and not su_flip_filtered:
             spread_pick += f"<br>↳ ★ *Best Side: {best_side}*"
 
     # 3. Total Value Pick (Strict 4.5+ Edge Floor)
@@ -3427,7 +3430,7 @@ def generate_signals_report():
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
     md.append(f"🟢 **LIVE v4.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
-    md.append("*Empirical Ridge • Favs & Small Dogs (<4.0) • 4.5+ Totals • Real-Fee Kalshi/Polymarket CLOB • 0.15x Kelly*\n\n")
+    md.append("*Empirical Ridge • Same-SU & <4.0 Line Spreads • 4.5+ Totals • Real-Fee Kalshi/Poly CLOB • 0.15x Kelly*\n\n")
     md.append("---\n\n")
 
     if not graded.empty:
@@ -3520,4 +3523,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: e759decfb655c280 -->
+<!-- BUNDLE_HASH: 8c06562315844b33 -->
