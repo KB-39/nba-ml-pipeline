@@ -1,10 +1,10 @@
 {
   "eval_spread_sd": 12.999,
   "eval_total_sd": 15.052,
-  "prod_spread_sd": 13.395,
-  "prod_total_sd": 16.811,
+  "prod_spread_sd": 13.45,
+  "prod_total_sd": 16.88,
   "eval_spread_mae": 10.311,
   "eval_total_mae": 12.281,
   "oof_brier": 0.22843,
-  "n_prod_games": 2475
+  "n_prod_games": 2490
 }

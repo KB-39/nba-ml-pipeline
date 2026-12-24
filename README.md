@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.0** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 9:29 PM CT &nbsp;|&nbsp; **Slate:** 15 Games
+🟢 **LIVE v4.0** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 12:22 AM CT &nbsp;|&nbsp; **Slate:** 15 Games
 
 *Empirical Ridge • Same-SU & <4.0 Line Spreads • 4.5+ Totals • Real-Fee Kalshi/Poly CLOB • 0.15x Kelly*
 
@@ -9,11 +9,11 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **57W – 39L (0P)** | **59.4%** | **+13.84u** | **+13.1%** |
-| 🛡️ **All Spreads ATS (Live Ledger)** | **114W – 79L (0P)** | **59.1%** | **+26.95u** | **+12.7%** |
+| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **59W – 40L (0P)** | **59.6%** | **+14.73u** | **+13.5%** |
+| 🛡️ **All Spreads ATS (Live Ledger)** | **117W – 80L (0P)** | **59.4%** | **+28.84u** | **+13.3%** |
 | 🔺 **Dedicated Totals (Since Nov 30)** | **63W – 46L (0P)** | **57.8%** | **+12.39u** | **+10.3%** |
 
-*(Audited: 287 games &nbsp;•&nbsp; Spread MAE: 11.29 pts &nbsp;•&nbsp; Total MAE: 15.03 pts &nbsp;•&nbsp; [Edge & CLV Audit](reports/edge_audit.md) &nbsp;•&nbsp; [Phase 2 Backtest](reports/backtest_report.md))*
+*(Audited: 293 games &nbsp;•&nbsp; Spread MAE: 11.41 pts &nbsp;•&nbsp; Total MAE: 15.06 pts &nbsp;•&nbsp; [Edge & CLV Audit](reports/edge_audit.md) &nbsp;•&nbsp; [Phase 2 Backtest](reports/backtest_report.md))*
 
 ---
 
@@ -41,13 +41,25 @@
 
 ---
 
-### 📅 Previous Slate Results (2026-12-22)
+### 📅 Previous Slate Results (2026-12-23)
 
 | Matchup | Final Score | Spread | Total | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **TOR @ WAS** | TOR 102 – WAS 109 | ✅ WAS -1.5 | — | ✅ WAS |
-| **DET @ OKC** | DET 127 – OKC 117 | ❌ OKC -1.5 | ✅ OVER 218.5 | ❌ OKC |
-| **DAL @ GSW** | DAL 128 – GSW 118 | — | — | ✅ DAL |
+| **DET @ ATL** | DET 102 – ATL 129 | — | — | ✅ ATL |
+| **CHA @ ORL** | CHA 129 – ORL 114 | ✅ CHA +3.5 | ✅ OVER 208.5 | ❌ ORL |
+| **CLE @ WAS** | CLE 125 – WAS 112 | ❌ WAS +10.5 | — | ✅ CLE |
+| **POR @ BOS** | POR 104 – BOS 107 | — | ❌ OVER 216.5 | ✅ BOS |
+| **SAS @ BKN** | SAS 94 – BKN 90 | ✅ BKN +11.5 | ❌ OVER 216.5 | ✅ SAS |
+| **CHI @ MIA** | CHI 143 – MIA 110 | ✅ CHI +8.5 | ❌ UNDER 236.5 | ❌ MIA |
+| **UTA @ NYK** | UTA 127 – NYK 114 | ✅ UTA +8.5 | — | ❌ NYK |
+| **HOU @ PHI** | HOU 124 – PHI 97 | ❌ PHI +5.5 | — | ✅ HOU |
+| **TOR @ MEM** | TOR 104 – MEM 141 | ✅ MEM -6.5 | — | ✅ MEM |
+| **MIN @ MIL** | MIN 104 – MIL 96 | ✅ MIL +11.5 | — | ✅ MIN |
+| **OKC @ NOP** | OKC 108 – NOP 98 | — | — | ✅ OKC |
+| **IND @ PHX** | IND 111 – PHX 82 | — | — | ✅ IND |
+| **DEN @ LAL** | DEN 132 – LAL 110 | ❌ LAL -3.5 | — | ❌ LAL |
+| **DAL @ SAC** | DAL 117 – SAC 111 | ✅ SAC +7.5 | — | ✅ DAL |
+| **GSW @ LAC** | GSW 109 – LAC 114 | — | — | ❌ GSW |
 
 ---
 
