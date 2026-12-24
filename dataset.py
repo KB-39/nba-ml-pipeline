@@ -177,10 +177,14 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
                 t_abb = normalize_team(p_team.get('team', {}).get('abbreviation', ''))
                 for stat_block in p_team.get('statistics', []):
                     labels = [str(l).upper() for l in stat_block.get('labels', [])]
-                    min_idx = labels.index('MIN') if 'MIN' in labels else 0
-                    pts_idx = labels.index('PTS') if 'PTS' in labels else None
-                    ast_idx = labels.index('AST') if 'AST' in labels else None
-                    reb_idx = labels.index('REB') if 'REB' in labels else None
+                    idx_map = {lbl: i for i, lbl in enumerate(labels)}
+                    min_idx = idx_map.get('MIN', 0)
+
+                    def get_stat(arr, *keys):
+                        for k in keys:
+                            if k in idx_map and len(arr) > idx_map[k]:
+                                return arr[idx_map[k]]
+                        return None
 
                     for ath_entry in stat_block.get('athletes', []):
                         if not ath_entry.get('didNotPlay', False):
@@ -190,18 +194,33 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
                                 if mins > 0.0:
                                     p_name = ath_entry.get('athlete', {}).get('displayName', '')
                                     if p_name:
-                                        pts = safe_float(stats_arr[pts_idx]) if (pts_idx is not None and len(stats_arr) > pts_idx) else 0.0
-                                        ast = safe_float(stats_arr[ast_idx]) if (ast_idx is not None and len(stats_arr) > ast_idx) else 0.0
-                                        reb = safe_float(stats_arr[reb_idx]) if (reb_idx is not None and len(stats_arr) > reb_idx) else 0.0
+                                        p_fgm, p_fga = parse_made_attempted(get_stat(stats_arr, 'FG') or '0-0')
+                                        p_fg3m, p_fg3a = parse_made_attempted(get_stat(stats_arr, '3PT') or '0-0')
+                                        p_ftm, p_fta = parse_made_attempted(get_stat(stats_arr, 'FT') or '0-0')
+                                        p_oreb = safe_float(get_stat(stats_arr, 'OREB'))
+                                        p_dreb = safe_float(get_stat(stats_arr, 'DREB'))
+                                        p_reb = safe_float(get_stat(stats_arr, 'REB'), p_oreb + p_dreb)
+                                        p_ast = safe_float(get_stat(stats_arr, 'AST'))
+                                        p_stl = safe_float(get_stat(stats_arr, 'STL'))
+                                        p_blk = safe_float(get_stat(stats_arr, 'BLK'))
+                                        p_tov = safe_float(get_stat(stats_arr, 'TO', 'TOV'))
+                                        p_pf = safe_float(get_stat(stats_arr, 'PF'))
+                                        p_pm = safe_float(get_stat(stats_arr, '+/-'))
+                                        p_pts = safe_float(get_stat(stats_arr, 'PTS'))
+
                                         player_rows.append({
                                             'GAME_ID': str(event_id),
                                             'GAME_DATE': date_str,
                                             'TEAM_ABBREVIATION': t_abb,
                                             'PLAYER_NAME': p_name,
                                             'MIN': round(mins, 1),
-                                            'PTS': pts,
-                                            'AST': ast,
-                                            'REB': reb
+                                            'PTS': p_pts,
+                                            'FGM': p_fgm, 'FGA': p_fga,
+                                            'FG3M': p_fg3m, 'FG3A': p_fg3a,
+                                            'FTM': p_ftm, 'FTA': p_fta,
+                                            'OREB': p_oreb, 'DREB': p_dreb, 'REB': p_reb,
+                                            'AST': p_ast, 'STL': p_stl, 'BLK': p_blk,
+                                            'TOV': p_tov, 'PF': p_pf, 'PLUS_MINUS': p_pm
                                         })
     except Exception:
         pass
@@ -302,12 +321,16 @@ def main():
             if not g_df.empty:
                 new_frames.append(g_df)
 
-    # 2. Fetch / Update Live 2026-27 Season + Player Stats
+    # 2. Fetch / Update Live 2026-27 Season + Full Box-Score Player Stats
     curr_real = existing_real_df[existing_real_df['SEASON'] == '2026-27'] if not existing_real_df.empty else pd.DataFrame()
     existing_p_logs = pd.read_csv(player_logs_path) if player_logs_path.exists() else pd.DataFrame()
+    needs_p_backfill = (
+        existing_p_logs.empty or
+        'PLUS_MINUS' not in existing_p_logs.columns or
+        'FGA' not in existing_p_logs.columns
+    )
 
-    # If player_gamelogs_2026.csv doesn't exist yet, backfill 2026-27 from Opening Night to build it
-    if curr_real.empty or existing_p_logs.empty:
+    if curr_real.empty or needs_p_backfill:
         fetch_start_26 = '2026-10-20'
     else:
         frames_to_merge.append(curr_real)
@@ -320,7 +343,7 @@ def main():
 
     # Save updated 2026-27 player logs
     if not p_26.empty:
-        if not existing_p_logs.empty:
+        if not existing_p_logs.empty and not needs_p_backfill:
             existing_p_logs['GAME_ID'] = existing_p_logs['GAME_ID'].astype(str)
             p_26['GAME_ID'] = p_26['GAME_ID'].astype(str)
             combined_p = pd.concat([existing_p_logs, p_26], ignore_index=True)
