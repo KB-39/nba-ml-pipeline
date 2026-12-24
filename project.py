@@ -769,8 +769,26 @@ def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tup
     notes = [f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{float(r['Q_RISK']):.1f})" for _, r in q_df.iterrows()]
     return round(max_q, 1), ", ".join(notes)
 
+def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    if injuries_df.empty or 'RETURN_BOOST' not in injuries_df.columns:
+        return 0.0, ""
+    ret_df = injuries_df[
+        (injuries_df['TEAM_ABBREVIATION'] == team_abb) &
+        (injuries_df['STATUS'] == 'RETURNING') &
+        (injuries_df['RETURN_BOOST'].fillna(0.0) > 0.0)
+    ].sort_values(by='RETURN_BOOST', ascending=False).reset_index(drop=True)
+    if ret_df.empty:
+        return 0.0, ""
+    weights = [1.00, 0.70, 0.50]
+    total_boost, display_notes = 0.0, []
+    for idx, row in ret_df.iterrows():
+        b = float(row['RETURN_BOOST'])
+        total_boost += b * (weights[idx] if idx < len(weights) else 0.30)
+        display_notes.append(f"🚀{format_player_short_name(row['PLAYER_NAME'])} (+{b:.1f})")
+    return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
+
 def generate_projections():
-    print("Starting Projections Engine (4.5+ Totals | SU-Flip 4+ Filter | Kalshi/Poly CLOB | Kelly)...")
+    print("Starting Projections Engine (v4.0 + GameScore Injuries + Returning-Star Lag Recovery)...")
     spread_sd, total_sd = load_empirical_sds()
     print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
 
@@ -901,10 +919,12 @@ def generate_projections():
             home_abb, away_abb = row['HOME_TEAM'], row['AWAY_TEAM']
             home_ded, home_notes = calculate_injury_impact(home_abb, injuries_df)
             away_ded, away_notes = calculate_injury_impact(away_abb, injuries_df)
+            home_ret, home_ret_notes = calculate_returning_boost(home_abb, injuries_df)
+            away_ret, away_ret_notes = calculate_returning_boost(away_abb, injuries_df)
             home_q_risk, home_q_notes = calculate_questionable_risk(home_abb, injuries_df)
             away_q_risk, away_q_notes = calculate_questionable_risk(away_abb, injuries_df)
 
-            adj_spread = raw_spreads[i] - (1.25 * home_ded) + (1.25 * away_ded)
+            adj_spread = raw_spreads[i] - 1.25 * (home_ded - home_ret) + 1.25 * (away_ded - away_ret)
             b_sp = row['BOOK_HOME_SPREAD']
             has_book_sp = pd.notna(b_sp) and str(row['BOOK_SPREAD_STR']) not in ['N/A', 'nan', 'None']
             if has_book_sp:
@@ -913,7 +933,7 @@ def generate_projections():
             else:
                 final_spread = adj_spread
 
-            proj_tot = raw_totals[i] - 0.55 * (home_ded + away_ded)
+            proj_tot = raw_totals[i] - 0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
             sym_home, sym_away = round((proj_tot + final_spread) / 2.0, 1), round((proj_tot - final_spread) / 2.0, 1)
             final_sp, final_tot = round(sym_home - sym_away, 1), round(sym_home + sym_away, 1)
 
@@ -925,10 +945,6 @@ def generate_projections():
             fair_sp = (float(b_sp) + 0.65 * (final_sp - float(b_sp))) if has_book_sp else (final_sp * 0.65)
             fair_tot = (float(b_tot) + 0.65 * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
-            # SU-Flip 4.0+ Filter:
-            # - Same SU Winner (including taking +4.0+ ATS with favorite projected to win by less) -> 65.5% (+25.0% ROI)
-            # - SU-Flip on Small Line (<4.0) -> 57.9% (+10.5% ROI)
-            # - SU-Flip predicting outright upset against a 4.0+ Vegas favorite -> 38.5% (-26.8% ROI) -> SKIP!
             is_su_flip_big = False
             if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and has_book_sp:
                 b_sp_f = float(b_sp)
@@ -961,7 +977,7 @@ def generate_projections():
                 else:
                     tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_over_bk, row['UNDER_ODDS'])
 
-            raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded)
+            raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
             if has_book_tot and pd.notna(tot_edge):
                 raw_tot_e = raw_tot_proj - float(b_tot)
                 if tot_edge <= -MIN_TOTAL_EDGE and float(b_tot) >= 233.0 and raw_tot_e >= -2.5:
@@ -1162,10 +1178,12 @@ def generate_projections():
                 ml_kelly_u = 0.0
 
             summary_parts = []
-            if away_notes:
-                summary_parts.append(f"{away_abb}: {away_notes}")
-            if home_notes:
-                summary_parts.append(f"{home_abb}: {home_notes}")
+            away_comb = [x for x in [away_notes, away_ret_notes] if x]
+            home_comb = [x for x in [home_notes, home_ret_notes] if x]
+            if away_comb:
+                summary_parts.append(f"{away_abb}: {', '.join(away_comb)}")
+            if home_comb:
+                summary_parts.append(f"{home_abb}: {', '.join(home_comb)}")
             q_parts = []
             if away_q_notes:
                 q_parts.append(f"{away_abb}: {away_q_notes}")
