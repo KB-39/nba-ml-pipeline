@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.0** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 12:22 AM CT &nbsp;|&nbsp; **Slate:** 15 Games
+🟢 **LIVE v4.0** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 2:53 AM CT &nbsp;|&nbsp; **Slate:** 15 Games
 
 *Empirical Ridge • Same-SU & <4.0 Line Spreads • 4.5+ Totals • Real-Fee Kalshi/Poly CLOB • 0.15x Kelly*
 
