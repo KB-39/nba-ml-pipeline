@@ -1,30 +1,35 @@
-# 🧪 Phase 2 Walk-Forward & Season Diagnostics
+# 🧪 Totals Compression, SHOOTOUT_WARN & Residual Ridge Audit
 
-## 1. Cross-Season Scale Diagnostics (Solving the -9.38 Bias)
+## 1. Totals Compression & SHOOTOUT_WARN Audit (Real Book Lines)
 
-| Season | Games | Mean Game Total | Mean ORtg | Mean PACE | Mean OREB | Mean TOV | Mean OREB% | Mean TOT_PROJ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2024-25 | 1021 | 228.16 | 115.39 | 98.82 | 9.97 | 13.91 | 0.458 | 228.01 |
-| 2025-26 | 1032 | 227.06 | 114.70 | 98.99 | 9.96 | 13.92 | 0.458 | 227.08 |
-| 2026-27 | 437 | 225.15 | 116.88 | 96.36 | 11.85 | 14.27 | 0.544 | 223.35 |
+### Model Compression by Book Total Bucket (Since Nov 30)
 
-## 2. Real Historical Line Audit
+| Book Total Bucket | Games | Mean Book | Mean Model | Mean Actual | Model-Book Bias |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| < 218.0 | 39 | 213.7 | 222.7 | 216.6 | +9.0 |
+| 218.0 – 225.5 | 60 | 222.3 | 223.9 | 224.0 | +1.6 |
+| 226.0 – 232.5 | 43 | 229.1 | 225.2 | 226.9 | -4.0 |
+| 233.0+ | 15 | 235.5 | 226.4 | 236.7 | -9.1 |
 
-| Policy | Record | Win % | Net Units | ROI |
+### SHOOTOUT_WARN Counterfactual Check (Since Nov 30)
+
+| Segment | Record | Win % | Net Units | Avg Actual - Book |
 | :--- | :---: | :---: | :---: | :---: |
-| v3.5 Spreads (All 2.0+) | 118W–83L | 58.7% | +26.70u | +12.1% |
-| v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 103W–59L | 63.6% | +38.10u | +21.4% |
-| Filtered Watchlist (SU-Flip on 4.0+ Line) | 15W–24L | 38.5% | -11.40u | -26.6% |
-| v3.5 Totals (2.5+, Nov 30+) | 63W–46L | 57.8% | +12.39u | +10.3% |
-| v4.0 Strict Totals (4.5+, Nov 30+) | 50W–34L | 59.5% | +12.50u | +13.5% |
+| SHOOTOUT_WARN (U233+) | 0W–1L | 0.0% | -1.10u | +16.5 |
+| Non-Warn Totals (4.5+) | 50W–33L | 60.2% | +13.70u | +1.4 |
+| All 233+ Book Totals (Under edge 4.5+) | 7W–7L | 50.0% | -0.70u | +0.6 |
+| All <218 Book Totals (Over edge 4.5+) | 22W–14L | 61.1% | +6.60u | +3.9 |
 
-## 3. Frozen vs. Production Weekly-Expanding Walk-Forward
+## 2. Raw vs. Residual Totals Model Bake-Off
 
-| Experiment | 25-26 SP | 26-27 SP (Wk) | 25-26 TOT | 26-27 TOT (Frozen) | 26-27 TOT (Wk) | 26-27 Wk Bias |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| v3.5 Baseline | 12.995 | 15.149 | 15.270 | 21.360 | 19.603 | -4.05 |
-| + Winsorized Outliers | 12.993 | 15.148 | 15.275 | 21.345 | 19.600 | -4.03 |
-| + Win + COMB_OREB_PCT | 12.993 | 15.148 | 15.314 | 19.873 | 19.313 | -1.72 |
-| + Win + COMB_OPP_EFG_ALLOWED | 12.993 | 15.148 | 15.401 | 21.143 | 19.505 | -3.86 |
-| + Win + REST_ADV (Totals) | 12.993 | 15.148 | 15.310 | 21.311 | 19.580 | -3.96 |
-| + Win + All 3 Totals FF/Rest | 12.993 | 15.148 | 15.473 | 19.669 | 19.272 | -1.81 |
+| Experiment | 25-26 RMSE | 26-27 (Wk) RMSE | 26-27 Wk Bias | 26-27 Pred Width (P95-P5) |
+| :--- | :---: | :---: | :---: | :---: |
+| *Actual 2026-27 Totals* | *—* | *—* | *—* | *61.4 pts* |
+| v3.5 Raw Ridge (Current) | 15.270 | 19.603 | -4.05 | 14.7 pts |
+| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.509 | -1.32 | 19.6 pts |
+| Raw Ridge + Win + OREB% + Rest | 14.990 | 19.257 | -1.78 | 17.0 pts |
+| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 19.232 | -1.77 | 17.2 pts |
+| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.505 | +1.86 | 44.7 pts |
+| Residual Ridge (y - TOT_PROJ) | 17.132 | 26.764 | +3.80 | 46.4 pts |
+| Residual Ridge + 2.5x Recency Wt | 17.132 | 26.647 | +3.22 | 47.9 pts |
+
