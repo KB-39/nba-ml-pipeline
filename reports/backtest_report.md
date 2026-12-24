@@ -12,11 +12,11 @@
 
 | Policy | Record | Win % | Net Units | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| v3.5 Spreads (All 2.0+) | 111W–80L | 58.1% | +23.00u | +10.9% |
-| v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 96W–56L | 63.2% | +34.40u | +20.6% |
+| v3.5 Spreads (All 2.0+) | 115W–82L | 58.4% | +24.80u | +11.4% |
+| v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 100W–58L | 63.3% | +36.20u | +20.8% |
 | Filtered Watchlist (SU-Flip on 4.0+ Line) | 15W–24L | 38.5% | -11.40u | -26.6% |
-| v3.5 Totals (2.5+, Nov 30+) | 62W–43L | 59.0% | +14.72u | +12.7% |
-| v4.0 Strict Totals (4.5+, Nov 30+) | 49W–31L | 61.3% | +14.83u | +16.9% |
+| v3.5 Totals (2.5+, Nov 30+) | 63W–46L | 57.8% | +12.39u | +10.3% |
+| v4.0 Strict Totals (4.5+, Nov 30+) | 50W–34L | 59.5% | +12.50u | +13.5% |
 
 ## 3. Frozen vs. Production Weekly-Expanding Walk-Forward
 
