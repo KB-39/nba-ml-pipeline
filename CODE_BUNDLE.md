@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:28 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:30 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1319,6 +1319,15 @@ def format_player_short_name(full_name: str) -> str:
         return f"{parts[0][0]}. {parts[-1]}"
     return str(full_name)
 
+def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
+    act = ev_d['action']
+    if act in ['BUY', 'LIMIT']:
+        px = ev_d['ask_c'] if act == 'BUY' else ev_d['limit_c']
+        if q_lock:
+            return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • ⏳Q)"
+        return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {ev_d['kelly_u']:.1f}u)"
+    return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d['ask_c']) else "—"
+
 def parse_valid_american_odds(val) -> float:
     if val is None or pd.isna(val):
         return np.nan
@@ -1338,7 +1347,6 @@ def american_to_decimal_profit(odds: float) -> float:
     return (o / 100.0) if o > 0 else (100.0 / abs(o))
 
 def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple[float, float]:
-    """Returns (EV % on risk, 0.15x Fractional Kelly units capped at MAX_BET_UNITS)."""
     p = min(max(float(win_prob), 0.01), 0.99)
     b = american_to_decimal_profit(american_odds)
     ev_on_risk = p * (1.0 + b) - 1.0
@@ -1402,7 +1410,6 @@ def safe_px(val) -> float:
         return np.nan
 
 def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> tuple[float, float]:
-    """Queries Kalshi /series/{ticker} for exact taker and maker quadratic fee rates."""
     taker_rate = KALSHI_TAKER_BASE
     maker_rate = KALSHI_MAKER_BASE
     try:
@@ -1500,7 +1507,6 @@ def parse_json_list_field(val) -> list:
     return []
 
 def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str]) -> dict:
-    """Batch-fetches Polymarket live CLOB order books and extracts validated top-of-book prices."""
     quotes = {}
     unique_ids = [str(t) for t in dict.fromkeys(token_ids) if t]
     for i in range(0, len(unique_ids), 80):
@@ -1529,9 +1535,7 @@ def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str])
                     sz = float(a.get('size', 0) or 0)
                     if pd.notna(px) and px > 0 and sz > 0 and (px * sz) >= MIN_POLY_NOTIONAL:
                         valid_asks.append(px)
-                best_bid = max(valid_bids) if valid_bids else np.nan
-                best_ask = min(valid_asks) if valid_asks else np.nan
-                quotes[tid] = (best_bid, best_ask)
+                quotes[tid] = (max(valid_bids) if valid_bids else np.nan, min(valid_asks) if valid_asks else np.nan)
         except Exception:
             continue
     return quotes
@@ -1580,7 +1584,6 @@ def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, lin
     return None
 
 def build_polymarket_book_map(today_str: str) -> dict:
-    """Fetches open NBA full-game markets from Gamma + executable CLOB order books."""
     book = {'ml': {}, 'spread': {}, 'total': {}}
     session = requests.Session()
     session.headers.update({'User-Agent': 'Mozilla/5.0'})
@@ -1719,7 +1722,6 @@ def eval_binary_book(
     min_post_p: float = 0.0,
     use_bayes: bool = False
 ) -> dict:
-    """Unified fee-aware evaluator for Kalshi and Polymarket binary CLOB markets."""
     best = {
         'action': 'PASS', 'side': '', 'ask_c': np.nan, 'bid_c': np.nan,
         'fee_c': np.nan, 'net_ev_c': -99.0, 'ev_pct': -99.0,
@@ -1869,16 +1871,24 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
 def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     daily = (
         df.groupby(['SEASON', 'GAME_DATE'], as_index=False)
-        .agg(ortg_sum=('ORtg', 'sum'), ortg_cnt=('ORtg', 'count'))
+        .agg(
+            ortg_sum=('ORtg', 'sum'), ortg_cnt=('ORtg', 'count'),
+            pace_sum=('PACE', 'sum'), pace_cnt=('PACE', 'count'),
+        )
         .sort_values(['SEASON', 'GAME_DATE'])
         .reset_index(drop=True)
     )
     daily['cum_ortg_sum'] = daily.groupby('SEASON')['ortg_sum'].cumsum()
     daily['cum_ortg_cnt'] = daily.groupby('SEASON')['ortg_cnt'].cumsum()
+    daily['cum_pace_sum'] = daily.groupby('SEASON')['pace_sum'].cumsum()
+    daily['cum_pace_cnt'] = daily.groupby('SEASON')['pace_cnt'].cumsum()
     daily['prev_ortg_sum'] = daily.groupby('SEASON')['cum_ortg_sum'].shift(1).fillna(0.0)
     daily['prev_ortg_cnt'] = daily.groupby('SEASON')['cum_ortg_cnt'].shift(1).fillna(0.0)
+    daily['prev_pace_sum'] = daily.groupby('SEASON')['cum_pace_sum'].shift(1).fillna(0.0)
+    daily['prev_pace_cnt'] = daily.groupby('SEASON')['cum_pace_cnt'].shift(1).fillna(0.0)
     daily['LEAGUE_EFF'] = (PRIOR_WEIGHT * PRIOR_EFF + daily['prev_ortg_sum']) / (PRIOR_WEIGHT + daily['prev_ortg_cnt'])
-    return pd.merge(df, daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF']], on=['SEASON', 'GAME_DATE'], how='left')
+    daily['LEAGUE_PACE'] = (PRIOR_WEIGHT * PRIOR_PACE + daily['prev_pace_sum']) / (PRIOR_WEIGHT + daily['prev_pace_cnt'])
+    return pd.merge(df, daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF', 'LEAGUE_PACE']], on=['SEASON', 'GAME_DATE'], how='left')
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
     today = pd.to_datetime(today_str)
@@ -1887,10 +1897,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df[df['GAME_DATE'] < today].sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
-    df['FG3A_RATE'] = df['FG3A'] / df['FGA'].replace(0, np.nan)
-    df['FT_RATE'] = df['FTA'] / df['FGA'].replace(0, np.nan)
-    df['TOV_RATE'] = df['TOV'] / df['POSS'].replace(0, np.nan)
-
     curr_26 = df[df['SEASON'] == '2026-27']
     base_slice = curr_26 if not curr_26.empty else df
     league_eff = (PRIOR_WEIGHT * PRIOR_EFF + base_slice['ORtg'].sum()) / (PRIOR_WEIGHT + base_slice['ORtg'].count())
@@ -1898,12 +1904,26 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
 
     df = add_within_season_league_baselines(df)
 
+    # Mirror features.py v4.5 Winsorization exactly
+    df['ORtg_CLEAN'] = df['ORtg'].clip(df['LEAGUE_EFF'] - 24.0, df['LEAGUE_EFF'] + 24.0)
+    df['DRtg_CLEAN'] = df['DRtg'].clip(df['LEAGUE_EFF'] - 24.0, df['LEAGUE_EFF'] + 24.0)
+    df['PACE_CLEAN'] = df['PACE'].clip(df['LEAGUE_PACE'] - 13.0, df['LEAGUE_PACE'] + 13.0)
+
+    df['FG3A_RATE'] = df['FG3A'] / df['FGA'].replace(0, np.nan)
+    df['FT_RATE'] = df['FTA'] / df['FGA'].replace(0, np.nan)
+    df['TOV_RATE'] = df['TOV'] / df['POSS'].replace(0, np.nan)
+
+    opp_reb = df[['GAME_ID', 'TEAM_ID', 'DREB']].copy().rename(columns={'TEAM_ID': 'OPP_ID_REB', 'DREB': 'OPP_DREB'})
+    df = pd.merge(df, opp_reb, on='GAME_ID', how='inner')
+    df = df[df['TEAM_ID'] != df['OPP_ID_REB']].drop(columns=['OPP_ID_REB']).reset_index(drop=True)
+    df['OREB_PCT'] = df['OREB'] / (df['OREB'] + df['OPP_DREB']).replace(0, np.nan)
+
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
-    for col in ['ORtg', 'DRtg']:
-        s_avg = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
-        r_10 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
-        r_5 = df.groupby(['SEASON', 'TEAM_ID'])[col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
-        df[f'{col}_TRAIL'] = 0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5
+    for raw_col, out_col in [('ORtg_CLEAN', 'ORtg_TRAIL'), ('DRtg_CLEAN', 'DRtg_TRAIL')]:
+        s_avg = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
+        r_10 = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
+        r_5 = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
+        df[out_col] = 0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5
 
     opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_TRAIL', 'DRtg_TRAIL']].copy().rename(columns={
         'TEAM_ID': 'OPP_ID_CHECK', 'ORtg_TRAIL': 'OPP_ORtg_TRAIL', 'DRtg_TRAIL': 'OPP_DRtg_TRAIL'
@@ -1911,8 +1931,8 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     merged = pd.merge(df, opp_trail, on='GAME_ID', how='inner')
     df = merged[merged['TEAM_ID'] != merged['OPP_ID_CHECK']].drop(columns=['OPP_ID_CHECK']).reset_index(drop=True)
 
-    df['ADJ_ORtg'] = df['ORtg'] + (df['LEAGUE_EFF'] - df['OPP_DRtg_TRAIL'].fillna(df['LEAGUE_EFF']))
-    df['ADJ_DRtg'] = df['DRtg'] + (df['LEAGUE_EFF'] - df['OPP_ORtg_TRAIL'].fillna(df['LEAGUE_EFF']))
+    df['ADJ_ORtg'] = df['ORtg_CLEAN'] + (df['LEAGUE_EFF'] - df['OPP_DRtg_TRAIL'].fillna(df['LEAGUE_EFF']))
+    df['ADJ_DRtg'] = df['DRtg_CLEAN'] + (df['LEAGUE_EFF'] - df['OPP_ORtg_TRAIL'].fillna(df['LEAGUE_EFF']))
 
     team_ratings = {}
     for team_abb, grp in df.groupby('TEAM_ABBREVIATION'):
@@ -1928,14 +1948,15 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
             'ADJ_ORtg_REC': 0.25 * sample['ADJ_ORtg'].mean() + 0.45 * last_10['ADJ_ORtg'].mean() + 0.30 * last_5['ADJ_ORtg'].mean(),
             'ADJ_DRtg_REC': 0.25 * sample['ADJ_DRtg'].mean() + 0.45 * last_10['ADJ_DRtg'].mean() + 0.30 * last_5['ADJ_DRtg'].mean(),
             'eFG_pct_REC': 0.25 * sample['eFG_pct'].mean() + 0.45 * last_10['eFG_pct'].mean() + 0.30 * last_5['eFG_pct'].mean(),
-            'PACE_REC': 0.25 * sample['PACE'].mean() + 0.45 * last_10['PACE'].mean() + 0.30 * last_5['PACE'].mean(),
+            'PACE_REC': 0.25 * sample['PACE_CLEAN'].mean() + 0.45 * last_10['PACE_CLEAN'].mean() + 0.30 * last_5['PACE_CLEAN'].mean(),
             'IS_B2B': 1 if days_rest == 0 else 0, 'DAYS_REST': days_rest, 'GAMES_7D': games_7d,
             'ADJ_ORtg_TOT': 0.50 * last_10['ADJ_ORtg'].mean() + 0.50 * last_5['ADJ_ORtg'].mean(),
             'ADJ_DRtg_TOT': 0.50 * last_10['ADJ_DRtg'].mean() + 0.50 * last_5['ADJ_DRtg'].mean(),
-            'PACE_TOT': 0.50 * last_10['PACE'].mean() + 0.50 * last_5['PACE'].mean(),
+            'PACE_TOT': 0.50 * last_10['PACE_CLEAN'].mean() + 0.50 * last_5['PACE_CLEAN'].mean(),
             'FG3A_RATE_REC': last_10['FG3A_RATE'].mean(),
             'FT_RATE_REC': last_10['FT_RATE'].mean(),
-            'TOV_RATE_REC': last_10['TOV_RATE'].mean()
+            'TOV_RATE_REC': last_10['TOV_RATE'].mean(),
+            'OREB_PCT_REC': last_10['OREB_PCT'].mean()
         }
     return team_ratings, league_eff, league_pace
 
@@ -1990,13 +2011,16 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting Projections Engine (v4.0 + GameScore Injuries + Returning-Star Lag Recovery)...")
+    print("Starting Projections Engine (v4.5 Winsorized + OREB% + Rest Asymmetry + Clean Off-Day)...")
     spread_sd, total_sd = load_empirical_sds()
     print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
 
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
+    out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     todays_games = get_todays_games(today_str)
     if todays_games.empty:
+        pd.DataFrame(columns=['GAME_DATE', 'MATCHUP']).to_csv(out_path, index=False)
+        print(f"No NBA games scheduled for {today_str}; cleared {out_path}.")
         return
 
     kalshi_book = build_kalshi_book_map(today_str)
@@ -2010,7 +2034,6 @@ def generate_projections():
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
 
-    out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     locked_rows = {}
     if out_path.exists():
         try:
@@ -2043,8 +2066,9 @@ def generate_projections():
         'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT',
         'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT',
         'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
-        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
-        'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST', 'COMB_GAMES_7D', 'PACE_MISMATCH'
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE', 'COMB_OREB_PCT',
+        'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
+        'COMB_GAMES_7D', 'PACE_MISMATCH', 'HOME_REST_ADV', 'AWAY_REST_ADV'
     ]
 
     k_ml_taker, k_ml_maker = kalshi_book['fees'].get('ml', (KALSHI_TAKER_BASE, KALSHI_MAKER_BASE))
@@ -2102,9 +2126,12 @@ def generate_projections():
             'COMB_FG3A_RATE': h['FG3A_RATE_REC'] + a['FG3A_RATE_REC'],
             'COMB_FT_RATE': h['FT_RATE_REC'] + a['FT_RATE_REC'],
             'COMB_TOV_RATE': h['TOV_RATE_REC'] + a['TOV_RATE_REC'],
+            'COMB_OREB_PCT': h['OREB_PCT_REC'] + a['OREB_PCT_REC'],
             'MIN_REST': min(h['DAYS_REST'], a['DAYS_REST']),
             'COMB_GAMES_7D': h['GAMES_7D'] + a['GAMES_7D'],
-            'PACE_MISMATCH': abs(h['PACE_TOT'] - a['PACE_TOT'])
+            'PACE_MISMATCH': abs(h['PACE_TOT'] - a['PACE_TOT']),
+            'HOME_REST_ADV': float(h['IS_B2B'] == 0 and a['IS_B2B'] == 1),
+            'AWAY_REST_ADV': float(h['IS_B2B'] == 1 and a['IS_B2B'] == 0)
         }
         for k, v in h.items():
             m[f"HOME_{k}"] = v
@@ -2182,10 +2209,7 @@ def generate_projections():
             raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
             if has_book_tot and pd.notna(tot_edge):
                 raw_tot_e = raw_tot_proj - float(b_tot)
-                if tot_edge <= -MIN_TOTAL_EDGE and float(b_tot) >= 233.0 and raw_tot_e >= -2.5:
-                    pace_confirm = "SHOOTOUT_WARN"
-                    tot_kelly_u = 0.0
-                elif (tot_edge >= MIN_TOTAL_EDGE and raw_tot_e >= 0.0) or (tot_edge <= -MIN_TOTAL_EDGE and raw_tot_e <= 0.0):
+                if (tot_edge >= MIN_TOTAL_EDGE and raw_tot_e >= 0.0) or (tot_edge <= -MIN_TOTAL_EDGE and raw_tot_e <= 0.0):
                     pace_confirm = "CONFIRMED"
                 else:
                     pace_confirm = "MILD"
@@ -2219,6 +2243,8 @@ def generate_projections():
             else:
                 ml_str, ml_pick, ml_edge = "N/A", "N/A", np.nan
 
+            fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
+
             # --- KALSHI LIVE SYNC ---
             pair = (away_abb, home_abb)
             k_sp_str = k_tot_str = k_ml_str = "—"
@@ -2229,7 +2255,6 @@ def generate_projections():
 
             sp_mkts = kalshi_book['spread'].get(pair, [])
             if sp_mkts:
-                fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
                 fav_mkts = [x for x in sp_mkts if x['team'] == fav_team] if fav_team else sp_mkts
                 if not fav_mkts:
                     fav_mkts = sp_mkts
@@ -2245,12 +2270,7 @@ def generate_projections():
                 ev_r = eval_binary_book(p_yes, best_m['yb'], best_m['ya'], best_m['nb'], best_m['na'], lbl_y, lbl_n, k_sp_taker, k_sp_maker)
                 k_matched += 1
                 k_sp_act, k_sp_ev, k_sp_ev_pct = ev_r['action'], ev_r['net_ev_c'], ev_r['ev_pct']
-                if ev_r['action'] == 'BUY':
-                    k_sp_str = f"BUY {ev_r['side']} @ {ev_r['ask_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢ • {ev_r['kelly_u']:.1f}u)"
-                elif ev_r['action'] == 'LIMIT':
-                    k_sp_str = f"LIMIT {ev_r['side']} @ {ev_r['limit_c']:.0f}¢ (+{ev_r['net_ev_c']:.1f}¢ • {ev_r['kelly_u']:.1f}u)"
-                else:
-                    k_sp_str = f"Ask {ev_r['ask_c']:.0f}¢ ({ev_r['side']})" if pd.notna(ev_r['ask_c']) else "—"
+                k_sp_str = format_exch_action(ev_r, q_lock)
 
             tot_mkts = kalshi_book['total'].get(pair, [])
             if tot_mkts:
@@ -2261,12 +2281,7 @@ def generate_projections():
                 ev_t = eval_binary_book(p_over, best_t['yb'], best_t['ya'], best_t['nb'], best_t['na'], f"O{st:.1f}", f"U{st:.1f}", k_tot_taker, k_tot_maker)
                 k_matched += 1
                 k_tot_act, k_tot_ev, k_tot_ev_pct = ev_t['action'], ev_t['net_ev_c'], ev_t['ev_pct']
-                if ev_t['action'] == 'BUY':
-                    k_tot_str = f"BUY {ev_t['side']} @ {ev_t['ask_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢ • {ev_t['kelly_u']:.1f}u)"
-                elif ev_t['action'] == 'LIMIT':
-                    k_tot_str = f"LIMIT {ev_t['side']} @ {ev_t['limit_c']:.0f}¢ (+{ev_t['net_ev_c']:.1f}¢ • {ev_t['kelly_u']:.1f}u)"
-                else:
-                    k_tot_str = f"Ask {ev_t['ask_c']:.0f}¢ ({ev_t['side']})" if pd.notna(ev_t['ask_c']) else "—"
+                k_tot_str = format_exch_action(ev_t, q_lock)
 
             ml_mkt = kalshi_book['ml'].get(pair, {})
             if home_abb in ml_mkt:
@@ -2274,10 +2289,8 @@ def generate_projections():
                 ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
                 k_matched += 1
                 k_ml_act, k_ml_ev, k_ml_ev_pct = ev_ml['action'], ev_ml['net_ev_c'], ev_ml['ev_pct']
-                if ev_ml['action'] == 'BUY':
-                    k_ml_str = f"BUY {ev_ml['side']} @ {ev_ml['ask_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢ • {ev_ml['kelly_u']:.1f}u)"
-                elif ev_ml['action'] == 'LIMIT':
-                    k_ml_str = f"LIMIT {ev_ml['side']} @ {ev_ml['limit_c']:.0f}¢ (+{ev_ml['net_ev_c']:.1f}¢ • {ev_ml['kelly_u']:.1f}u)"
+                if ev_ml['action'] in ['BUY', 'LIMIT']:
+                    k_ml_str = format_exch_action(ev_ml, q_lock)
                 else:
                     h_ac = round(ya * 100) if pd.notna(ya) else 0
                     a_ac = round(na * 100) if pd.notna(na) else 0
@@ -2299,10 +2312,8 @@ def generate_projections():
                 if pm_ml['has_clob']:
                     ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
                     pm_ml_act, pm_ml_ev, pm_ml_ev_pct = ev_pm_ml['action'], ev_pm_ml['net_ev_c'], ev_pm_ml['ev_pct']
-                    if ev_pm_ml['action'] == 'BUY':
-                        pm_ml_str = f"BUY {ev_pm_ml['side']} @ {ev_pm_ml['ask_c']:.0f}¢ (+{ev_pm_ml['net_ev_c']:.1f}¢ • {ev_pm_ml['kelly_u']:.1f}u)"
-                    elif ev_pm_ml['action'] == 'LIMIT':
-                        pm_ml_str = f"LIMIT {ev_pm_ml['side']} @ {ev_pm_ml['limit_c']:.0f}¢ (+{ev_pm_ml['net_ev_c']:.1f}¢ • {ev_pm_ml['kelly_u']:.1f}u)"
+                    if ev_pm_ml['action'] in ['BUY', 'LIMIT']:
+                        pm_ml_str = format_exch_action(ev_pm_ml, q_lock)
                     else:
                         h_ac = round(ya * 100) if pd.notna(ya) else round(pm_ml['mids'].get(home_abb, 0) * 100)
                         a_ac = round(na * 100) if pd.notna(na) else round(pm_ml['mids'].get(away_abb, 0) * 100)
@@ -2314,6 +2325,13 @@ def generate_projections():
 
             pm_sps = [x for x in poly_book['spread'].get(p_key, []) if x['has_clob']]
             if pm_sps:
+                if fav_team:
+                    fav_pm_sps = [
+                        x for x in pm_sps
+                        if (x['team_a'] == fav_team and x['hcap_a'] < 0) or (x['team_b'] == fav_team and x['hcap_b'] < 0)
+                    ]
+                    if fav_pm_sps:
+                        pm_sps = fav_pm_sps
                 target_s = abs(float(b_sp)) if has_book_sp and b_sp != 0 else 4.5
                 best_ps = min(pm_sps, key=lambda x: abs(abs(x['hcap_a']) - target_s))
                 ta, ha = best_ps['team_a'], best_ps['hcap_a']
@@ -2323,12 +2341,7 @@ def generate_projections():
                 lbl_b = f"{tb} {hb:+.1f}"
                 ev_pm_sp = eval_binary_book(p_cov_a, best_ps['ab'], best_ps['aa'], best_ps['bb'], best_ps['ba'], lbl_a, lbl_b, best_ps['taker_rate'], POLY_MAKER_RATE)
                 pm_sp_act, pm_sp_ev, pm_sp_ev_pct = ev_pm_sp['action'], ev_pm_sp['net_ev_c'], ev_pm_sp['ev_pct']
-                if ev_pm_sp['action'] == 'BUY':
-                    pm_sp_str = f"BUY {ev_pm_sp['side']} @ {ev_pm_sp['ask_c']:.0f}¢ (+{ev_pm_sp['net_ev_c']:.1f}¢ • {ev_pm_sp['kelly_u']:.1f}u)"
-                elif ev_pm_sp['action'] == 'LIMIT':
-                    pm_sp_str = f"LIMIT {ev_pm_sp['side']} @ {ev_pm_sp['limit_c']:.0f}¢ (+{ev_pm_sp['net_ev_c']:.1f}¢ • {ev_pm_sp['kelly_u']:.1f}u)"
-                else:
-                    pm_sp_str = f"Ask {ev_pm_sp['ask_c']:.0f}¢ ({ev_pm_sp['side']})" if pd.notna(ev_pm_sp['ask_c']) else "—"
+                pm_sp_str = format_exch_action(ev_pm_sp, q_lock)
 
             pm_tots = poly_book['total'].get(p_key, [])
             if pm_tots:
@@ -2339,10 +2352,8 @@ def generate_projections():
                     p_over_pm = float(norm.cdf((fair_tot - st) / total_sd))
                     ev_pm_tot = eval_binary_book(p_over_pm, bt_pm['ob'], bt_pm['oa'], bt_pm['ub'], bt_pm['ua'], f"O{st:.1f}", f"U{st:.1f}", bt_pm['taker_rate'], POLY_MAKER_RATE)
                     pm_tot_act, pm_tot_ev, pm_tot_ev_pct = ev_pm_tot['action'], ev_pm_tot['net_ev_c'], ev_pm_tot['ev_pct']
-                    if ev_pm_tot['action'] == 'BUY':
-                        pm_tot_str = f"BUY {ev_pm_tot['side']} @ {ev_pm_tot['ask_c']:.0f}¢ (+{ev_pm_tot['net_ev_c']:.1f}¢ • {ev_pm_tot['kelly_u']:.1f}u)"
-                    elif ev_pm_tot['action'] == 'LIMIT':
-                        pm_tot_str = f"LIMIT {ev_pm_tot['side']} @ {ev_pm_tot['limit_c']:.0f}¢ (+{ev_pm_tot['net_ev_c']:.1f}¢ • {ev_pm_tot['kelly_u']:.1f}u)"
+                    if ev_pm_tot['action'] in ['BUY', 'LIMIT']:
+                        pm_tot_str = format_exch_action(ev_pm_tot, q_lock)
                     else:
                         pm_tot_str = f"O/U {st:.1f}: {round(bt_pm['oa']*100)}¢/{round(bt_pm['ua']*100)}¢"
                 else:
@@ -2365,13 +2376,12 @@ def generate_projections():
             best_side_play = max(side_candidates, key=lambda x: x[1])[0] if side_candidates else "PASS"
 
             tot_candidates = []
-            if pace_confirm != 'SHOOTOUT_WARN':
-                if pd.notna(tot_sb_ev) and tot_sb_ev > 0:
-                    tot_candidates.append(('Book Total', tot_sb_ev))
-                if k_tot_act in ['BUY', 'LIMIT'] and k_tot_ev_pct > 0:
-                    tot_candidates.append((f'Kalshi TOT ({k_tot_act})', k_tot_ev_pct))
-                if pm_tot_act in ['BUY', 'LIMIT'] and pm_tot_ev_pct > 0:
-                    tot_candidates.append((f'Poly TOT ({pm_tot_act})', pm_tot_ev_pct))
+            if pd.notna(tot_sb_ev) and tot_sb_ev > 0:
+                tot_candidates.append(('Book Total', tot_sb_ev))
+            if k_tot_act in ['BUY', 'LIMIT'] and k_tot_ev_pct > 0:
+                tot_candidates.append((f'Kalshi TOT ({k_tot_act})', k_tot_ev_pct))
+            if pm_tot_act in ['BUY', 'LIMIT'] and pm_tot_ev_pct > 0:
+                tot_candidates.append((f'Poly TOT ({pm_tot_act})', pm_tot_ev_pct))
             best_tot_play = max(tot_candidates, key=lambda x: x[1])[0] if tot_candidates else "PASS"
 
             if q_lock:
@@ -3650,4 +3660,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 5011b5f008549cc1 -->
+<!-- BUNDLE_HASH: a4dc38e6bb76e24f -->
