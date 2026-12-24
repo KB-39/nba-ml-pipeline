@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:24 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:28 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1067,6 +1067,10 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
     if not (is_out or is_doubtful or is_questionable):
         return
 
+    is_probable_desc = ('probable' in desc and 'not probable' not in desc and 'improbable' not in desc)
+    if is_questionable and not (is_out or is_doubtful) and is_probable_desc:
+        return
+
     reported_keys.add((normalize_player_name(name), team_abb))
     is_chronic_keyword = any(kw in desc for kw in CHRONIC_KEYWORDS)
 
@@ -1120,7 +1124,7 @@ def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: d
     return team_records, reported_keys
 
 def fetch_live_injuries():
-    print("Fetching active NBA injury reports (v4.0 GameScore Impact + Returning-Star Recovery)...")
+    print("Fetching active NBA injury reports (v4.5 GameScore Impact + Returning-Star Recovery)...")
     today_dt = datetime.now(TIMEZONE_ET)
     team_stats, norm_team_stats = build_continuous_player_profiles(today_dt)
 
@@ -1178,7 +1182,7 @@ def fetch_live_injuries():
     q_watchlist = len(df[(df['STATUS'] == 'QUESTIONABLE') & (df['Q_RISK'] >= 1.5)])
     returning_cnt = len(df[df['STATUS'] == 'RETURNING'])
     ghosts = len(df[df['STATUS'] == 'BAKED IN'])
-    print(f"v4.0 Presence Engine: {active_deductions} OUT/D | {returning_cnt} Returning-Star Boosts | {q_watchlist} Q-stars | {ghosts} baked-in.")
+    print(f"v4.5 Presence Engine: {active_deductions} OUT/D | {returning_cnt} Returning-Star Boosts | {q_watchlist} Q-stars | {ghosts} baked-in.")
     return df
 
 def main():
@@ -3646,4 +3650,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 672f5f570a5d7ac3 -->
+<!-- BUNDLE_HASH: 5011b5f008549cc1 -->
