@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 06:08 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:07 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -3224,6 +3224,7 @@ if __name__ == "__main__":
 
 ```python
 import hashlib
+import re
 import pandas as pd
 import numpy as np
 from datetime import datetime
@@ -3236,6 +3237,7 @@ TIMEZONE_CT = ZoneInfo("America/Chicago")
 MIN_SPREAD_EDGE = 2.0
 MIN_TOTAL_EDGE = 4.5
 MIN_ML_EV = 4.0
+EXCH_SOLO_BUY_EV_C = 5.0
 
 BUNDLE_FILES = [
     "config.py",
@@ -3277,7 +3279,7 @@ def generate_code_bundle():
 
     now_str = datetime.now(TIMEZONE_CT).strftime('%Y-%m-%d %I:%M %p CT')
     parts = [
-        f"# 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE\n",
+        "# 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE\n",
         f"**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** {now_str}\n\n",
         "This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!\n\n",
         "---\n\n",
@@ -3299,147 +3301,169 @@ def format_odds_num(val) -> str:
         return "-110"
     return f"{float(val):+.0f}"
 
-def format_venue_line(venue: str, act: str, txt: str, icon_buy: str, icon_lim: str) -> str:
-    act, txt = str(act), str(txt)
-    if act == 'BUY' and txt not in ['—', 'nan', 'None', '']:
-        return f"<br>↳ {icon_buy} *{venue}: {txt}*"
-    if act == 'LIMIT' and txt not in ['—', 'nan', 'None', '']:
-        return f"<br>↳ {icon_lim} *{venue}: {txt}*"
+def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
+    """Parses 'BUY MIL +11.5 @ 49¢ (+15.1¢ • 2.0u)' into (mode, side, price_label, units)."""
+    s = str(raw_str).strip()
+    m = re.search(r'^(BUY|LIMIT)\s+(.+?)\s+@\s+(\d+¢)\s+\(\+([0-9.]+¢)(?:\s+•\s+([0-9.]+u))?\)', s)
+    if not m:
+        return "", "", "", ""
+    mode = "LIM " if m.group(1) == "LIMIT" else ""
+    side = m.group(2).strip()
+    px = m.group(3).strip()
+    units = m.group(5) or ""
+    return mode, side, f"{venue} {mode}{px}", units
+
+def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[str, str, float, str]:
+    """Returns (venue, act, ev_c, raw_str) for the stronger active exchange quote."""
+    candidates = []
+    for venue, pfx in [("Kalshi", prefix_k), ("Poly", prefix_p)]:
+        act = str(row.get(f"{pfx}_ACT", "PASS"))
+        ev = row.get(f"{pfx}_EV")
+        raw = str(row.get(f"{pfx}_STR", "—"))
+        if act in ["BUY", "LIMIT"] and pd.notna(ev) and raw not in ["—", "nan", "None", ""]:
+            # Slight tie-break boost for immediate BUY over resting LIMIT
+            score = float(ev) + (0.4 if act == "BUY" else 0.0)
+            candidates.append((score, venue, act, float(ev), raw))
+    if not candidates:
+        return "", "PASS", -99.0, ""
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    _, venue, act, ev_c, raw = candidates[0]
+    return venue, act, ev_c, raw
+
+def badge_for_spread(abs_edge: float) -> str:
+    if abs_edge >= 7.0:
+        return " 💎"
+    if abs_edge >= 4.5:
+        return " ⭐"
+    if abs_edge >= MIN_SPREAD_EDGE:
+        return " 🟡"
+    return ""
+
+def badge_for_total(abs_edge: float) -> str:
+    if abs_edge >= 8.0:
+        return " 💎"
+    if abs_edge >= MIN_TOTAL_EDGE:
+        return " 🔥"
     return ""
 
 def derive_actionable_signals(row: pd.Series) -> dict:
     away_team, home_team = extract_teams(row)
-
     proj_spread = float(row.get('PROJ_SPREAD', 0.0))
     home_prob = float(row.get('HOME_WIN_PROB', 50.0))
     away_prob = float(row.get('AWAY_WIN_PROB', 50.0))
     book_home_spread = float(row.get('BOOK_HOME_SPREAD', 0.0)) if pd.notna(row.get('BOOK_HOME_SPREAD')) else 0.0
 
-    h_ml = row.get('BOOK_HOME_ML')
-    a_ml = row.get('BOOK_AWAY_ML')
-
-    k_sp_act, k_sp_str = str(row.get('KALSHI_SP_ACT', 'PASS')), str(row.get('KALSHI_SP_STR', '—'))
-    k_tot_act, k_tot_str = str(row.get('KALSHI_TOT_ACT', 'PASS')), str(row.get('KALSHI_TOT_STR', '—'))
-    k_ml_act, k_ml_str = str(row.get('KALSHI_ML_ACT', 'PASS')), str(row.get('KALSHI_ML_STR', '—'))
-
-    pm_sp_act, pm_sp_str = str(row.get('POLY_SP_ACT', 'PASS')), str(row.get('POLY_SP_STR', '—'))
-    pm_tot_act, pm_tot_str = str(row.get('POLY_TOT_ACT', 'PASS')), str(row.get('POLY_TOT_STR', '—'))
-    pm_ml_act, pm_ml_str = str(row.get('POLY_ML_ACT', 'PASS')), str(row.get('POLY_ML_STR', '—'))
-
     pace_confirm = str(row.get('PACE_CONFIRM', 'N/A'))
     q_lock = int(row.get('Q_LOCK', 0)) == 1 if pd.notna(row.get('Q_LOCK')) else False
     su_flip_filtered = int(row.get('DOG_FILTERED', 0)) == 1 if pd.notna(row.get('DOG_FILTERED')) else False
-    q_tag = " ⏳WAIT(Q)" if q_lock else ""
-    best_side = str(row.get('BEST_SIDE_PLAY', 'PASS'))
-    best_tot = str(row.get('BEST_TOT_PLAY', 'PASS'))
 
-    # 1. Model Winner + Real Book Moneyline + Kalshi/Polymarket ML
-    ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
-    ml_edge = row.get('ML_EDGE')
-    ml_u = float(row.get('ML_KELLY_U', 0.0)) if pd.notna(row.get('ML_KELLY_U')) else 0.0
-
-    if ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= MIN_ML_EV:
-        icon = "🐶 " if ("+" in ml_pick_raw) else "👑 "
-        badge = " ⭐" if float(ml_edge) >= 6.0 else ""
-        u_txt = f" ({ml_u:.1f}u)" if ml_u > 0 else ""
-        winner_col = f"{icon}**{ml_pick_raw}** • `+{float(ml_edge):.1f}% EV`{u_txt}{badge}{q_tag}"
-    else:
-        if proj_spread > 0:
-            ml_txt = f" ({h_ml:+.0f})" if pd.notna(h_ml) and abs(float(h_ml)) >= 100 else ""
-            icon = "👑 " if home_prob >= 62.0 else ""
-            winner_col = f"{icon}{home_team}{ml_txt} • {home_prob:.0f}%"
-        elif proj_spread < 0:
-            ml_txt = f" ({a_ml:+.0f})" if pd.notna(a_ml) and abs(float(a_ml)) >= 100 else ""
-            icon = "👑 " if away_prob >= 62.0 else ""
-            winner_col = f"{icon}{away_team}{ml_txt} • {away_prob:.0f}%"
-        else:
-            winner_col = "PK"
-
-    winner_col += format_venue_line("Kalshi", k_ml_act, k_ml_str, "🟢", "🟡")
-    if pm_ml_act in ['BUY', 'LIMIT']:
-        winner_col += format_venue_line("Poly", pm_ml_act, pm_ml_str, "🟣", "🔵")
-    elif pm_ml_str not in ['—', 'nan', 'None', '']:
-        winner_col += f"<br>↳ *Poly: {pm_ml_str}*"
-
-    # 2. Spread Value Pick (Same-SU Winner OR <4.0 Line; SU-Flips on 4.0+ Lines Filtered)
-    spread_pick, abs_sp_edge = "—", 0.0
-    sp_u = float(row.get('SPREAD_KELLY_U', 0.0)) if pd.notna(row.get('SPREAD_KELLY_U')) else 0.0
-    if pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR')) not in ['N/A', 'nan']:
+    # 1. Spread Value Play (1 clean line: best single venue)
+    spread_pick, abs_sp_edge, sp_is_live_play = "—", 0.0, False
+    has_sp = pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR', 'N/A')) not in ['N/A', 'nan', 'None']
+    if has_sp and not su_flip_filtered:
         sp_edge = float(row['SPREAD_EDGE'])
         raw_abs_sp = abs(sp_edge)
         home_line, away_line = -book_home_spread, book_home_spread
+        side_team = home_team if sp_edge >= 0 else away_team
+        side_line = home_line if sp_edge >= 0 else away_line
+        line_str = "PK" if side_line == 0 else f"{side_line:+.1f}"
+        icon = "🛡️ " if side_line > 0 else "⚔️ "
+        odds_str = format_odds_num(row.get('HOME_SP_ODDS') if sp_edge >= 0 else row.get('AWAY_SP_ODDS'))
+        sp_u = float(row.get('SPREAD_KELLY_U', 0.0)) if pd.notna(row.get('SPREAD_KELLY_U')) else 0.0
 
-        if su_flip_filtered:
-            spread_pick = "— *(SU-Flip 4+ Skip)*"
-            abs_sp_edge = 0.0
-        else:
-            abs_sp_edge = raw_abs_sp if raw_abs_sp >= MIN_SPREAD_EDGE else 0.0
-            if raw_abs_sp >= 7.0:
-                badge = " 💎"
-            elif raw_abs_sp >= 4.5:
-                badge = " ⭐"
-            elif raw_abs_sp >= MIN_SPREAD_EDGE:
-                badge = " 🟡"
+        ex_venue, ex_act, ex_ev, ex_raw = pick_best_exchange(row, 'KALSHI_SP', 'POLY_SP')
+
+        if raw_abs_sp >= MIN_SPREAD_EDGE:
+            abs_sp_edge = raw_abs_sp
+            sp_is_live_play = True
+            if q_lock:
+                spread_pick = f"⏳ **WAIT (Q)** • {side_team} {line_str}"
             else:
-                badge = ""
+                b = badge_for_spread(raw_abs_sp)
+                if ex_act in ['BUY', 'LIMIT'] and ex_ev >= 3.5:
+                    _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+                    u_txt = f" ({ex_u})" if ex_u else (f" ({sp_u:.1f}u)" if sp_u > 0 else "")
+                    show_side = ex_side if ex_side else f"{side_team} {line_str}"
+                    spread_pick = f"{icon}**{show_side}** • {ex_lbl}{u_txt}{b}"
+                else:
+                    u_txt = f" ({sp_u:.1f}u)" if sp_u > 0 else ""
+                    spread_pick = f"{icon}**{side_team} {line_str}** • Book {odds_str}{u_txt}{b}"
+        elif not q_lock and ex_act == 'BUY' and ex_ev >= EXCH_SOLO_BUY_EV_C:
+            _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+            if ex_side:
+                abs_sp_edge = round(ex_ev / 2.0, 1)
+                sp_is_live_play = True
+                u_txt = f" ({ex_u})" if ex_u else ""
+                spread_pick = f"🟢 **{ex_side}** • {ex_lbl}{u_txt}"
 
-            h_odds_str = format_odds_num(row.get('HOME_SP_ODDS'))
-            a_odds_str = format_odds_num(row.get('AWAY_SP_ODDS'))
-            u_txt = f" ({sp_u:.1f}u)" if sp_u > 0 else ""
-
-            if sp_edge >= MIN_SPREAD_EDGE:
-                line_str = "PK" if home_line == 0 else f"{home_line:+.1f}"
-                icon = "🛡️ " if home_line > 0 else "⚔️ "
-                spread_pick = f"{icon}**{home_team} {line_str}** ({h_odds_str}) • `+{sp_edge:.1f}`{u_txt}{badge}{q_tag}"
-            elif sp_edge <= -MIN_SPREAD_EDGE:
-                line_str = "PK" if away_line == 0 else f"{away_line:+.1f}"
-                icon = "🛡️ " if away_line > 0 else "⚔️ "
-                spread_pick = f"{icon}**{away_team} {line_str}** ({a_odds_str}) • `+{raw_abs_sp:.1f}`{u_txt}{badge}{q_tag}"
-
-        k_sp_tag = "" if su_flip_filtered else format_venue_line("Kalshi", k_sp_act, k_sp_str, "🟢", "🟡")
-        p_sp_tag = "" if su_flip_filtered else format_venue_line("Poly", pm_sp_act, pm_sp_str, "🟣", "🔵")
-        if spread_pick == "—" and (k_sp_tag or p_sp_tag):
-            spread_pick = "Book Pass"
-        spread_pick += k_sp_tag + p_sp_tag
-        if best_side not in ['PASS', 'Book Spread', 'nan', 'None'] and spread_pick != "—" and not su_flip_filtered:
-            spread_pick += f"<br>↳ ★ *Best Side: {best_side}*"
-
-    # 3. Total Value Pick (Strict 4.5+ Edge Floor)
-    tot_pick, abs_tot_edge = "—", 0.0
+    # 2. Total Value Play (Strict 4.5+ Book Floor; 1 clean line)
+    tot_pick, abs_tot_edge, tot_is_live_play = "—", 0.0, False
     is_shootout_warn = (pace_confirm == 'SHOOTOUT_WARN')
-    tot_u = float(row.get('TOT_KELLY_U', 0.0)) if pd.notna(row.get('TOT_KELLY_U')) else 0.0
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
         book_tot = float(row['BOOK_TOTAL'])
         edge = float(row['TOTAL_EDGE'])
         raw_abs_tot = abs(edge)
-        abs_tot_edge = raw_abs_tot if raw_abs_tot >= MIN_TOTAL_EDGE else 0.0
+        t_icon = "🔺 " if edge > 0 else "🔻 "
+        t_dir = "O" if edge > 0 else "U"
+        odds_str = format_odds_num(row.get('OVER_ODDS') if edge > 0 else row.get('UNDER_ODDS'))
+        tot_u = float(row.get('TOT_KELLY_U', 0.0)) if pd.notna(row.get('TOT_KELLY_U')) else 0.0
+
+        ex_venue, ex_act, ex_ev, ex_raw = pick_best_exchange(row, 'KALSHI_TOT', 'POLY_TOT')
 
         if is_shootout_warn:
-            badge = " ⚠️Shootout"
-        elif raw_abs_tot >= 8.0:
-            badge = " 💎"
-        elif raw_abs_tot >= 4.5:
-            badge = " 🔥"
+            tot_pick = "⚠️ Shootout Skip"
+        elif raw_abs_tot >= MIN_TOTAL_EDGE:
+            abs_tot_edge = raw_abs_tot
+            tot_is_live_play = True
+            if q_lock:
+                tot_pick = f"⏳ **WAIT (Q)** • {t_dir}{book_tot:.1f}"
+            else:
+                b = badge_for_total(raw_abs_tot)
+                if ex_act in ['BUY', 'LIMIT'] and ex_ev >= 3.5:
+                    _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+                    u_txt = f" ({ex_u})" if ex_u else (f" ({tot_u:.1f}u)" if tot_u > 0 else "")
+                    show_side = ex_side if ex_side else f"{t_dir}{book_tot:.1f}"
+                    tot_pick = f"{t_icon}**{show_side}** • {ex_lbl}{u_txt}{b}"
+                else:
+                    u_txt = f" ({tot_u:.1f}u)" if tot_u > 0 else ""
+                    tot_pick = f"{t_icon}**{t_dir}{book_tot:.1f}** • Book {odds_str}{u_txt}{b}"
+        elif not q_lock and ex_act == 'BUY' and ex_ev >= EXCH_SOLO_BUY_EV_C:
+            _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+            if ex_side:
+                abs_tot_edge = round(ex_ev / 2.0, 1)
+                tot_is_live_play = True
+                u_txt = f" ({ex_u})" if ex_u else ""
+                e_icon = "🔺 " if ex_side.startswith('O') else "🔻 "
+                tot_pick = f"{e_icon}**{ex_side}** • {ex_lbl}{u_txt}"
+
+    # 3. Model Winner / Moneyline (1 clean line)
+    ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
+    ml_edge = row.get('ML_EDGE')
+    ml_u = float(row.get('ML_KELLY_U', 0.0)) if pd.notna(row.get('ML_KELLY_U')) else 0.0
+    ex_venue, ex_act, ex_ev, ex_raw = pick_best_exchange(row, 'KALSHI_ML', 'POLY_ML')
+
+    has_ml_val = ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= MIN_ML_EV
+    if has_ml_val and not q_lock:
+        if ex_act in ['BUY', 'LIMIT'] and ex_ev >= 3.5:
+            _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+            u_txt = f" ({ex_u})" if ex_u else (f" ({ml_u:.1f}u)" if ml_u > 0 else "")
+            winner_col = f"👑 **{ex_side} ML** • {ex_lbl}{u_txt}"
         else:
-            badge = ""
-
-        o_odds_str = format_odds_num(row.get('OVER_ODDS'))
-        u_odds_str = format_odds_num(row.get('UNDER_ODDS'))
-        u_txt = f" ({tot_u:.1f}u)" if tot_u > 0 else ""
-
-        if edge >= MIN_TOTAL_EDGE:
-            tot_pick = f"🔺 **OVER {book_tot:.1f}** ({o_odds_str}) • `+{edge:.1f}`{u_txt}{badge}{q_tag}"
-        elif edge <= -MIN_TOTAL_EDGE:
-            tot_pick = f"🔻 **UNDER {book_tot:.1f}** ({u_odds_str}) • `{edge:.1f}`{u_txt}{badge}{q_tag}"
-
-        if not is_shootout_warn:
-            k_tot_tag = format_venue_line("Kalshi", k_tot_act, k_tot_str, "🟢", "🟡")
-            p_tot_tag = format_venue_line("Poly", pm_tot_act, pm_tot_str, "🟣", "🔵")
-            if tot_pick == "—" and (k_tot_tag or p_tot_tag):
-                tot_pick = "Book Pass"
-            tot_pick += k_tot_tag + p_tot_tag
-            if best_tot not in ['PASS', 'Book Total', 'nan', 'None'] and tot_pick != "—":
-                tot_pick += f"<br>↳ ★ *Best Total: {best_tot}*"
+            u_txt = f" ({ml_u:.1f}u)" if ml_u > 0 else ""
+            winner_col = f"👑 **{ml_pick_raw}** • `+{float(ml_edge):.1f}%`{u_txt}"
+    elif not q_lock and ex_act == 'BUY' and ex_ev >= EXCH_SOLO_BUY_EV_C:
+        _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
+        u_txt = f" ({ex_u})" if ex_u else ""
+        winner_col = f"👑 **{ex_side} ML** • {ex_lbl}{u_txt}"
+    else:
+        if proj_spread > 0:
+            icon = "👑 " if home_prob >= 62.0 else ""
+            winner_col = f"{icon}{home_team} {home_prob:.0f}%"
+        elif proj_spread < 0:
+            icon = "👑 " if away_prob >= 62.0 else ""
+            winner_col = f"{icon}{away_team} {away_prob:.0f}%"
+        else:
+            winner_col = "PK"
 
     return {
         'winner_col': winner_col,
@@ -3447,6 +3471,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         'tot_pick': tot_pick,
         'abs_sp_edge': abs_sp_edge,
         'abs_tot_edge': abs_tot_edge,
+        'has_play': sp_is_live_play or tot_is_live_play or (has_ml_val and not q_lock),
         'max_edge': max(abs_sp_edge, abs_tot_edge)
     }
 
@@ -3469,8 +3494,8 @@ def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
     ou_icon = "✅" if ou_res == 'WIN' else ("❌" if ou_res == 'LOSS' else ("➖" if ou_res == 'PUSH' else "⚪"))
     if ou_res in ['WIN', 'LOSS', 'PUSH'] and pd.notna(row.get('TOTAL_EDGE')):
         b_tot = float(row['BOOK_TOTAL'])
-        direction = "OVER" if float(row['TOTAL_EDGE']) > 0 else "UNDER"
-        ou_label = f"{ou_icon} {direction} {b_tot:.1f}"
+        direction = "O" if float(row['TOTAL_EDGE']) > 0 else "U"
+        ou_label = f"{ou_icon} {direction}{b_tot:.1f}"
     else:
         ou_label = "—"
 
@@ -3515,35 +3540,38 @@ def generate_signals_report():
     today_iso = now_et.strftime('%Y-%m-%d')
     core_sync_ct = now_ct.strftime('%I:%M %p').lstrip('0') + ' CT'
 
-    if not todays_path.exists():
-        return
-    todays_df = pd.read_csv(todays_path)
-    if todays_df.empty:
-        return
+    todays_df = pd.read_csv(todays_path) if todays_path.exists() else pd.DataFrame()
+    if not todays_df.empty and 'GAME_DATE' in todays_df.columns:
+        today_rows = todays_df[todays_df['GAME_DATE'].astype(str) == today_iso].copy()
+    else:
+        today_rows = pd.DataFrame()
+
     hist_df = pd.read_csv(hist_path) if hist_path.exists() else pd.DataFrame()
     graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()] if (not hist_df.empty and 'ACTUAL_TOTAL' in hist_df.columns) else pd.DataFrame()
 
     processed_rows = []
-    for _, row in todays_df.iterrows():
-        sig = derive_actionable_signals(row)
-        is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
-        tip_str = str(row.get('TIP_TIME', ''))
-        tip_display = f" *({tip_str})*" if tip_str and tip_str != 'nan' else ""
+    if not today_rows.empty:
+        for _, row in today_rows.iterrows():
+            sig = derive_actionable_signals(row)
+            is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
+            tip_str = str(row.get('TIP_TIME', ''))
+            tip_clean = tip_str.replace(' CT', '') if tip_str and tip_str != 'nan' else ''
+            tip_display = f" *({tip_clean})*" if tip_clean else ""
 
-        processed_rows.append({
-            'row': row,
-            'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
-            'sig': sig,
-            'max_edge': sig['max_edge'],
-            'is_final': is_final
-        })
+            processed_rows.append({
+                'row': row,
+                'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
+                'sig': sig,
+                'has_play': 0 if sig['has_play'] else 1,
+                'max_edge': sig['max_edge'],
+                'is_final': is_final
+            })
+        processed_rows.sort(key=lambda x: (x['is_final'], x['has_play'], -x['max_edge']))
 
-    processed_rows.sort(key=lambda x: (x['is_final'], -x['max_edge']))
-
+    slate_lbl = f"{len(processed_rows)} Games" if processed_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v4.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {len(processed_rows)} Games\n\n")
-    md.append("*Empirical Ridge • Same-SU & <4.0 Line Spreads • 4.5+ Totals • Real-Fee Kalshi/Poly CLOB • 0.15x Kelly*\n\n")
+    md.append(f"🟢 **LIVE v4.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {slate_lbl}\n\n")
     md.append("---\n\n")
 
     if not graded.empty:
@@ -3553,23 +3581,25 @@ def generate_signals_report():
         v25_totals = graded[graded['GAME_DATE'] >= '2026-11-30']
         v25_ou_rec, v25_ou_pct, v25_ou_u, v25_ou_roi = calc_stats_block(v25_totals, 'OU_RESULT', 'OU_UNITS')
 
-        md.append("### 📈 Live Model Performance & P&L\n\n")
-        md.append("| Model Segment | Record | Win % | Net Profit | ROI |\n")
+        md.append("### 📈 Live Performance\n\n")
+        md.append("| Segment | Record | Win % | Net | ROI |\n")
         md.append("| :--- | :---: | :---: | :---: | :---: |\n")
-        md.append(f"| ⭐ **Sweet Spot Spreads (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
-        md.append(f"| 🛡️ **All Spreads ATS (Live Ledger)** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
-        md.append(f"| 🔺 **Dedicated Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n\n")
-        md.append(f"*(Audited: {len(graded)} games &nbsp;•&nbsp; Spread MAE: {graded['SPREAD_MAE'].mean():.2f} pts &nbsp;•&nbsp; Total MAE: {graded['TOTAL_MAE'].mean():.2f} pts &nbsp;•&nbsp; [Edge & CLV Audit](reports/edge_audit.md) &nbsp;•&nbsp; [Phase 2 Backtest](reports/backtest_report.md))*\n\n")
+        md.append(f"| ⭐ **Sweet Spot (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
+        md.append(f"| 🛡️ **All Spreads ATS** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
+        md.append(f"| 🔺 **Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n\n")
+        md.append(f"*(Audited: {len(graded)} games • Spread MAE: {graded['SPREAD_MAE'].mean():.2f} • Total MAE: {graded['TOTAL_MAE'].mean():.2f} • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md))*\n\n")
         md.append("---\n\n")
 
-    md.append("### 🎯 Today's Action Board\n\n")
-    md.append("| Matchup (CT) | Spread Value Play | Total Value Play | Model Winner |\n")
-    md.append("| :--- | :--- | :--- | :---: |\n")
-    for item in processed_rows:
-        sig = item['sig']
-        md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
-    md.append("\n")
-    md.append("> **Key:** ⭐ Strong &nbsp;•&nbsp; 💎 Diamond (7.0+) &nbsp;•&nbsp; 🔥 High Total (4.5+) &nbsp;•&nbsp; ⏳WAIT(Q) Questionable Star &nbsp;•&nbsp; 🟢/🟡 Kalshi &nbsp;•&nbsp; 🟣/🔵 Poly &nbsp;•&nbsp; `(Xu)` 0.15x Kelly &nbsp;•&nbsp; `—` Pass\n\n---\n\n")
+    md.append("### 🎯 Today's Best Plays (CT)\n\n")
+    if processed_rows:
+        md.append("| Matchup | Spread | Total | Winner |\n")
+        md.append("| :--- | :--- | :--- | :---: |\n")
+        for item in processed_rows:
+            sig = item['sig']
+            md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
+        md.append("\n> **Key:** Shows **1 best venue** per play • `LIM` resting limit order • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold for lineup • `—` Pass\n\n---\n\n")
+    else:
+        md.append("> 😴 **No NBA games scheduled today.** Next slate loads automatically tomorrow morning.\n\n---\n\n")
 
     if hist_path.exists() and not graded.empty:
         past_graded = graded[graded['GAME_DATE'] < today_iso]
@@ -3577,50 +3607,55 @@ def generate_signals_report():
             last_date = past_graded['GAME_DATE'].max()
             last_slate = past_graded[past_graded['GAME_DATE'] == last_date]
 
-            md.append(f"### 📅 Previous Slate Results ({last_date})\n\n")
-            md.append("| Matchup | Final Score | Spread | Total | Winner |\n")
+            md.append(f"### 📅 Previous Slate ({last_date})\n\n")
+            md.append("| Matchup | Score | Spread | Total | Winner |\n")
             md.append("| :--- | :---: | :---: | :---: | :---: |\n")
             for _, gr in last_slate.iterrows():
                 sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
                 md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
             md.append("\n---\n\n")
 
-    md.append("<details>\n<summary><b>🚨 Active Line-Moving Injuries & Questionable Watchlist</b></summary>\n\n")
-    md.append("| Matchup | Active Sidelined Impact | Questionable Star Risk |\n")
-    md.append("| :--- | :--- | :--- |\n")
-    for item in processed_rows:
-        r = item['row']
-        notes = str(r.get('INJURY_NOTES', 'No Fresh Lineup Impacts'))
-        if notes in ['nan', 'None', '', 'Full Strength']:
-            notes = 'No Fresh Lineup Impacts'
-        q_notes = str(r.get('Q_NOTES', ''))
-        if q_notes in ['nan', 'None', '']:
-            q_notes = '—'
-        else:
-            q_notes = f"⏳ {q_notes}"
-        md.append(f"| **{r['MATCHUP']}** | {notes} | {q_notes} |\n")
-    md.append("\n</details>\n\n")
+    if processed_rows:
+        md.append("<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist</b></summary>\n\n")
+        md.append("| Matchup | Sidelined / Returning | Questionable |\n")
+        md.append("| :--- | :--- | :--- |\n")
+        for item in processed_rows:
+            r = item['row']
+            notes = str(r.get('INJURY_NOTES', '—'))
+            if notes in ['nan', 'None', '', 'Full Strength', 'No Fresh Lineup Impacts']:
+                notes = '—'
+            q_notes = str(r.get('Q_NOTES', ''))
+            q_notes = '—' if q_notes in ['nan', 'None', ''] else f"⏳ {q_notes}"
+            md.append(f"| **{r['MATCHUP']}** | {notes} | {q_notes} |\n")
+        md.append("\n</details>\n\n")
 
-    md.append("<details>\n<summary><b>🔬 Full Math, Projections & Real Book Odds</b></summary>\n\n")
-    md.append("| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |\n")
-    md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
-    for item in processed_rows:
-        row = item['row']
-        matchup = row['MATCHUP']
-        score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
-        model_total = f"{row['PROJ_TOTAL']:.1f}"
-        book_tot = f"{row['BOOK_TOTAL']:.1f}" if pd.notna(row.get('BOOK_TOTAL')) else "N/A"
-        edge_val = row.get('TOTAL_EDGE', 0.0)
-        tot_edge = f"Over +{edge_val:.1f}" if edge_val > 0 else (f"Under {edge_val:.1f}" if edge_val < 0 else "0.0") if pd.notna(row.get('TOTAL_EDGE')) else "N/A"
-        mod_spread = f"Home +{row['PROJ_SPREAD']:.1f}" if row['PROJ_SPREAD'] > 0 else (f"Away +{abs(row['PROJ_SPREAD']):.1f}" if row['PROJ_SPREAD'] < 0 else "PK")
-        raw_b_spread = str(row.get('BOOK_SPREAD_STR', 'N/A'))
-        book_spread = "N/A" if raw_b_spread in ['nan', 'None'] else raw_b_spread
-        ml_str = str(row.get('BOOK_ML_STR', 'N/A'))
-        if ml_str in ['nan', 'None']:
-            ml_str = "N/A"
-        win_prob = f"{row['HOME_WIN_PROB']:.1f}%"
-        md.append(f"| **{matchup}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_spread} | {book_spread} | `{ml_str}` | {win_prob} |\n")
-    md.append("\n</details>\n")
+        md.append("<details>\n<summary><b>🏦 Full Exchange Order Books (Kalshi & Polymarket)</b></summary>\n\n")
+        md.append("| Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |\n")
+        md.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n")
+        for item in processed_rows:
+            r = item['row']
+            vals = [str(r.get(c, '—')) for c in ['KALSHI_SP_STR', 'KALSHI_TOT_STR', 'KALSHI_ML_STR', 'POLY_SP_STR', 'POLY_TOT_STR', 'POLY_ML_STR']]
+            vals = ['—' if v in ['nan', 'None', ''] else v for v in vals]
+            md.append(f"| **{r['MATCHUP']}** | {vals[0]} | {vals[1]} | {vals[2]} | {vals[3]} | {vals[4]} | {vals[5]} |\n")
+        md.append("\n</details>\n\n")
+
+        md.append("<details>\n<summary><b>🔬 Full Math, Projections & Book Odds</b></summary>\n\n")
+        md.append("| Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |\n")
+        md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+        for item in processed_rows:
+            row = item['row']
+            score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
+            model_total = f"{row['PROJ_TOTAL']:.1f}"
+            book_tot = f"{row['BOOK_TOTAL']:.1f}" if pd.notna(row.get('BOOK_TOTAL')) else "N/A"
+            ev = row.get('TOTAL_EDGE', 0.0)
+            tot_edge = f"O +{ev:.1f}" if ev > 0 else (f"U {ev:.1f}" if ev < 0 else "0.0") if pd.notna(row.get('TOTAL_EDGE')) else "N/A"
+            mod_sp = f"H +{row['PROJ_SPREAD']:.1f}" if row['PROJ_SPREAD'] > 0 else (f"A +{abs(row['PROJ_SPREAD']):.1f}" if row['PROJ_SPREAD'] < 0 else "PK")
+            raw_bsp = str(row.get('BOOK_SPREAD_STR', 'N/A'))
+            bsp = "N/A" if raw_bsp in ['nan', 'None'] else raw_bsp
+            ml_str = str(row.get('BOOK_ML_STR', 'N/A'))
+            ml_str = "N/A" if ml_str in ['nan', 'None'] else ml_str
+            md.append(f"| **{row['MATCHUP']}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_sp} | {bsp} | `{ml_str}` | {row['HOME_WIN_PROB']:.1f}% |\n")
+        md.append("\n</details>\n")
 
     content = "".join(md)
     with open(report_path, "w", encoding='utf-8') as f:
@@ -3636,4 +3671,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: a397403fd8650cf9 -->
+<!-- BUNDLE_HASH: 3c31996ab89f80c4 -->
