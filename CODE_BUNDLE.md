@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:23 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:24 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -707,12 +707,14 @@ import json
 import pandas as pd
 import numpy as np
 import pickle
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import RidgeCV, LogisticRegression
-from sklearn.model_selection import cross_val_predict
+from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.metrics import mean_squared_error, brier_score_loss
 import config
+
+RECENCY_WEIGHT_CURR = 2.5
 
 def define_spread_features():
     return [
@@ -729,10 +731,21 @@ def define_total_features():
         'HOME_ADJ_ORtg_TOT', 'HOME_ADJ_DRtg_TOT', 'HOME_PACE_TOT',
         'AWAY_ADJ_ORtg_TOT', 'AWAY_ADJ_DRtg_TOT', 'AWAY_PACE_TOT',
         'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
-        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE',
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE', 'COMB_OREB_PCT',
         'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
-        'COMB_GAMES_7D', 'PACE_MISMATCH'
+        'COMB_GAMES_7D', 'PACE_MISMATCH', 'HOME_REST_ADV', 'AWAY_REST_ADV'
     ]
+
+def make_recency_weights(seasons: pd.Series) -> np.ndarray:
+    mid_wt = 1.0 + 0.35 * (RECENCY_WEIGHT_CURR - 1.0)
+    return np.where(seasons == '2026-27', RECENCY_WEIGHT_CURR, np.where(seasons == '2025-26', mid_wt, 1.0))
+
+def fit_weighted_ridge_pipeline(X: pd.DataFrame, y: pd.Series, alphas: np.ndarray, sample_weight: np.ndarray) -> Pipeline:
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
+    ridge = RidgeCV(alphas=alphas)
+    ridge.fit(X_scaled, y, sample_weight=sample_weight)
+    return Pipeline([('scaler', scaler), ('ridgecv', ridge)])
 
 def calculate_naive_baseline(df: pd.DataFrame) -> pd.DataFrame:
     df_eval = df.copy()
@@ -762,7 +775,7 @@ def train_and_evaluate():
     eval_spread = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp))
     eval_spread.fit(train_df[spread_feats], train_df['TARGET_SPREAD'])
 
-    # 2. Asymmetrical Orthogonal Totals Evaluation
+    # 2. v4.5 Totals Evaluation (Winsorized + OREB% + Rest Asymmetry)
     eval_total = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot))
     eval_total.fit(train_df[total_feats], train_df['TARGET_TOTAL_PTS'])
 
@@ -780,7 +793,7 @@ def train_and_evaluate():
     eval_spread_mae = float(np.mean(np.abs(test_df['TARGET_SPREAD'] - test_df['ML_SPREAD'])))
     eval_total_mae = float(np.mean(np.abs(test_df['TARGET_TOTAL_PTS'] - test_df['ML_TOTAL'])))
 
-    # 3. Strictly Out-of-Sample Brier Evaluation (calibrated on train_df 5-fold OOF spreads, scored on test_df)
+    # 3. Strictly Out-of-Sample Brier Evaluation
     oof_train_spread = cross_val_predict(
         make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)),
         train_df[spread_feats],
@@ -795,11 +808,12 @@ def train_and_evaluate():
     oof_probs = eval_calibrator.predict_proba(test_df[['ML_SPREAD']])[:, 1]
     oof_brier = float(brier_score_loss(y_test_win, oof_probs))
 
-    # 4. Production Fit on ALL Real Completed Games + OOF Residual Calibration Matched to Production Scale
+    # 4. Production Fit (Recency-Weighted Totals + Full Spread Fit + Matched OOF Calibration)
     prod_spread = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp))
-    prod_total = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot))
     prod_spread.fit(df[spread_feats], df['TARGET_SPREAD'])
-    prod_total.fit(df[total_feats], df['TARGET_TOTAL_PTS'])
+
+    w_all = make_recency_weights(df['SEASON'])
+    prod_total = fit_weighted_ridge_pipeline(df[total_feats], df['TARGET_TOTAL_PTS'], alphas_tot, w_all)
 
     oof_prod_spread = cross_val_predict(
         make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_sp)),
@@ -807,15 +821,20 @@ def train_and_evaluate():
         df['TARGET_SPREAD'],
         cv=5
     )
-    oof_prod_total = cross_val_predict(
-        make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_tot)),
-        df[total_feats],
-        df['TARGET_TOTAL_PTS'],
-        cv=5
-    )
 
-    prod_spread_sd = float(np.std(df['TARGET_SPREAD'] - oof_prod_spread, ddof=1))
-    prod_total_sd = float(np.std(df['TARGET_TOTAL_PTS'] - oof_prod_total, ddof=1))
+    oof_prod_total = np.zeros(len(df), dtype=float)
+    kf = KFold(n_splits=5, shuffle=False)
+    for tr_idx, va_idx in kf.split(df):
+        fold_tot = fit_weighted_ridge_pipeline(
+            df.iloc[tr_idx][total_feats],
+            df.iloc[tr_idx]['TARGET_TOTAL_PTS'],
+            alphas_tot,
+            w_all[tr_idx]
+        )
+        oof_prod_total[va_idx] = fold_tot.predict(df.iloc[va_idx][total_feats])
+
+    prod_spread_sd = float(np.std(df['TARGET_SPREAD'].values - oof_prod_spread, ddof=1))
+    prod_total_sd = float(np.std(df['TARGET_TOTAL_PTS'].values - oof_prod_total, ddof=1))
 
     y_all_win = (df['TARGET_SPREAD'] > 0).astype(int)
     prob_calibrator = LogisticRegression(fit_intercept=False)
@@ -843,22 +862,22 @@ def train_and_evaluate():
 
     report_path = config.REPORTS_DIR / "model_evaluation.md"
     with open(report_path, "w") as f:
-        f.write("# NBA v3.5 True Calibration Evaluation\n\n")
+        f.write("# NBA v4.5 True Calibration Evaluation\n\n")
         f.write(f"**Out-of-Sample Training:** {', '.join(config.TRAIN_SEASONS)} ({len(train_df)} real games)\n")
         f.write(f"**Out-of-Sample Holdout:** {', '.join(config.TEST_SEASONS)} ({len(test_df)} real games)\n")
-        f.write(f"**Production Fit Total:** {len(df)} real NBA games through yesterday\n\n")
+        f.write(f"**Production Fit Total:** {len(df)} real NBA games through yesterday *(Totals 2.5x recency-weighted)*\n\n")
         f.write("### Direct Point Spread / Margin (RMSE & Empirical SD)\n")
         f.write(f"- **Naive Baseline:** {b_spd_rmse:.2f} points\n")
-        f.write(f"- **v3.5 Direct Spread Model:** {m_spd_rmse:.2f} points (MAE: {eval_spread_mae:.2f} | OOF SD: {prod_spread_sd:.2f})\n\n")
-        f.write("### Asymmetrical Orthogonal Totals (RMSE & Empirical SD)\n")
+        f.write(f"- **v4.5 Direct Spread Model:** {m_spd_rmse:.2f} points (MAE: {eval_spread_mae:.2f} | OOF SD: {prod_spread_sd:.2f})\n\n")
+        f.write("### Winsorized Orthogonal Totals (+ OREB% + Rest Asymmetry)\n")
         f.write(f"- **Naive Baseline:** {b_tot_rmse:.2f} points\n")
-        f.write(f"- **v3.5 Dedicated Total Model:** {m_tot_rmse:.2f} points (MAE: {eval_total_mae:.2f} | OOF SD: {prod_total_sd:.2f})\n\n")
+        f.write(f"- **v4.5 Dedicated Total Model:** {m_tot_rmse:.2f} points (MAE: {eval_total_mae:.2f} | OOF SD: {prod_total_sd:.2f})\n\n")
         f.write("### Empirical Win Probability Calibration\n")
         f.write(f"- **Out-of-Sample Brier Score:** {oof_brier:.4f}\n\n")
         f.write(f"*Learned Alphas -> Spread: {prod_spread.named_steps['ridgecv'].alpha_:.1f} | Total: {prod_total.named_steps['ridgecv'].alpha_:.1f}*\n")
 
     print(
-        f"v3.5 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} (SD {prod_spread_sd:.2f}) | "
+        f"v4.5 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} (SD {prod_spread_sd:.2f}) | "
         f"Total RMSE: {m_tot_rmse:.2f} (SD {prod_total_sd:.2f}) | OOF Brier: {oof_brier:.4f}"
     )
 
@@ -3627,4 +3646,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 17c16c857fde2da2 -->
+<!-- BUNDLE_HASH: 672f5f570a5d7ac3 -->
