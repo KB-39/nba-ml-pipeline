@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 05:58 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-23 06:06 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -295,10 +295,14 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
                 t_abb = normalize_team(p_team.get('team', {}).get('abbreviation', ''))
                 for stat_block in p_team.get('statistics', []):
                     labels = [str(l).upper() for l in stat_block.get('labels', [])]
-                    min_idx = labels.index('MIN') if 'MIN' in labels else 0
-                    pts_idx = labels.index('PTS') if 'PTS' in labels else None
-                    ast_idx = labels.index('AST') if 'AST' in labels else None
-                    reb_idx = labels.index('REB') if 'REB' in labels else None
+                    idx_map = {lbl: i for i, lbl in enumerate(labels)}
+                    min_idx = idx_map.get('MIN', 0)
+
+                    def get_stat(arr, *keys):
+                        for k in keys:
+                            if k in idx_map and len(arr) > idx_map[k]:
+                                return arr[idx_map[k]]
+                        return None
 
                     for ath_entry in stat_block.get('athletes', []):
                         if not ath_entry.get('didNotPlay', False):
@@ -308,18 +312,33 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
                                 if mins > 0.0:
                                     p_name = ath_entry.get('athlete', {}).get('displayName', '')
                                     if p_name:
-                                        pts = safe_float(stats_arr[pts_idx]) if (pts_idx is not None and len(stats_arr) > pts_idx) else 0.0
-                                        ast = safe_float(stats_arr[ast_idx]) if (ast_idx is not None and len(stats_arr) > ast_idx) else 0.0
-                                        reb = safe_float(stats_arr[reb_idx]) if (reb_idx is not None and len(stats_arr) > reb_idx) else 0.0
+                                        p_fgm, p_fga = parse_made_attempted(get_stat(stats_arr, 'FG') or '0-0')
+                                        p_fg3m, p_fg3a = parse_made_attempted(get_stat(stats_arr, '3PT') or '0-0')
+                                        p_ftm, p_fta = parse_made_attempted(get_stat(stats_arr, 'FT') or '0-0')
+                                        p_oreb = safe_float(get_stat(stats_arr, 'OREB'))
+                                        p_dreb = safe_float(get_stat(stats_arr, 'DREB'))
+                                        p_reb = safe_float(get_stat(stats_arr, 'REB'), p_oreb + p_dreb)
+                                        p_ast = safe_float(get_stat(stats_arr, 'AST'))
+                                        p_stl = safe_float(get_stat(stats_arr, 'STL'))
+                                        p_blk = safe_float(get_stat(stats_arr, 'BLK'))
+                                        p_tov = safe_float(get_stat(stats_arr, 'TO', 'TOV'))
+                                        p_pf = safe_float(get_stat(stats_arr, 'PF'))
+                                        p_pm = safe_float(get_stat(stats_arr, '+/-'))
+                                        p_pts = safe_float(get_stat(stats_arr, 'PTS'))
+
                                         player_rows.append({
                                             'GAME_ID': str(event_id),
                                             'GAME_DATE': date_str,
                                             'TEAM_ABBREVIATION': t_abb,
                                             'PLAYER_NAME': p_name,
                                             'MIN': round(mins, 1),
-                                            'PTS': pts,
-                                            'AST': ast,
-                                            'REB': reb
+                                            'PTS': p_pts,
+                                            'FGM': p_fgm, 'FGA': p_fga,
+                                            'FG3M': p_fg3m, 'FG3A': p_fg3a,
+                                            'FTM': p_ftm, 'FTA': p_fta,
+                                            'OREB': p_oreb, 'DREB': p_dreb, 'REB': p_reb,
+                                            'AST': p_ast, 'STL': p_stl, 'BLK': p_blk,
+                                            'TOV': p_tov, 'PF': p_pf, 'PLUS_MINUS': p_pm
                                         })
     except Exception:
         pass
@@ -420,12 +439,16 @@ def main():
             if not g_df.empty:
                 new_frames.append(g_df)
 
-    # 2. Fetch / Update Live 2026-27 Season + Player Stats
+    # 2. Fetch / Update Live 2026-27 Season + Full Box-Score Player Stats
     curr_real = existing_real_df[existing_real_df['SEASON'] == '2026-27'] if not existing_real_df.empty else pd.DataFrame()
     existing_p_logs = pd.read_csv(player_logs_path) if player_logs_path.exists() else pd.DataFrame()
+    needs_p_backfill = (
+        existing_p_logs.empty or
+        'PLUS_MINUS' not in existing_p_logs.columns or
+        'FGA' not in existing_p_logs.columns
+    )
 
-    # If player_gamelogs_2026.csv doesn't exist yet, backfill 2026-27 from Opening Night to build it
-    if curr_real.empty or existing_p_logs.empty:
+    if curr_real.empty or needs_p_backfill:
         fetch_start_26 = '2026-10-20'
     else:
         frames_to_merge.append(curr_real)
@@ -438,7 +461,7 @@ def main():
 
     # Save updated 2026-27 player logs
     if not p_26.empty:
-        if not existing_p_logs.empty:
+        if not existing_p_logs.empty and not needs_p_backfill:
             existing_p_logs['GAME_ID'] = existing_p_logs['GAME_ID'].astype(str)
             p_26['GAME_ID'] = p_26['GAME_ID'].astype(str)
             combined_p = pd.concat([existing_p_logs, p_26], ignore_index=True)
@@ -876,11 +899,44 @@ def normalize_player_name(name: str) -> str:
     cleaned = re.sub(r'[^a-z0-9\s]', '', ascii_only.lower())
     return ' '.join(cleaned.split())
 
+def compute_empirical_impact(recent: pd.DataFrame) -> float:
+    mpg = float(recent['MIN'].mean())
+    ppg = float(recent['PTS'].mean())
+    apg = float(recent['AST'].mean())
+    rpg = float(recent['REB'].mean())
+
+    has_full_box = all(c in recent.columns for c in ['FGM', 'FGA', 'FTM', 'FTA', 'OREB', 'DREB', 'STL', 'BLK', 'TOV', 'PF', 'PLUS_MINUS'])
+    if has_full_box:
+        fgm = float(recent['FGM'].mean())
+        fga = float(recent['FGA'].mean())
+        ftm = float(recent['FTM'].mean())
+        fta = float(recent['FTA'].mean())
+        oreb = float(recent['OREB'].mean())
+        dreb = float(recent['DREB'].mean())
+        stl = float(recent['STL'].mean())
+        blk = float(recent['BLK'].mean())
+        tov = float(recent['TOV'].mean())
+        pf = float(recent['PF'].mean())
+        pm_raw = float(recent['PLUS_MINUS'].mean())
+
+        gm_sc = (
+            ppg + 0.4 * fgm - 0.7 * fga - 0.4 * (fta - ftm)
+            + 0.7 * oreb + 0.3 * dreb + stl + 0.7 * apg + 0.7 * blk
+            - 0.4 * pf - tov
+        )
+        gs_above_rep = max(0.0, gm_sc - 0.30 * mpg)
+        pm_clipped = min(max(pm_raw, -10.0), 10.0)
+        pm_shrunk = pm_clipped * (len(recent) / (len(recent) + 8.0))
+        raw_val = (0.24 * gs_above_rep) + (0.10 * pm_shrunk) + (0.025 * mpg)
+        return round(min(max(raw_val, 0.4), 6.0), 1)
+
+    raw_val = 0.75 * max(0.5, 0.16 * (ppg - 0.24 * mpg) + 0.22 * apg + 0.08 * rpg + 0.04 * mpg)
+    return round(min(max(raw_val, 0.4), 5.5), 1)
+
 def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
     """
-    Calculates each player's empirical replacement value AND their exact continuous
-    Presence_Weight in the team's feature window (0.30*Last5 + 0.45*Last10 + 0.25*Season).
-    Eliminates binary 14-day cliff jumps completely!
+    Calculates each player's two-way GameScore replacement value, continuous Presence_Weight
+    in the team's feature window (0.30*Last5 + 0.45*Last10 + 0.25*Season), and last-2-game activity.
     """
     p_logs_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_logs_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
@@ -901,12 +957,12 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
     t_df['GAME_DATE_STR'] = pd.to_datetime(t_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
     t_26 = t_df[(t_df['SEASON'] == '2026-27') & (t_df['GAME_DATE_STR'] < today_str)].copy()
 
-    # Map each team's recent Game IDs across Last 5, Last 10, and Full Season
     team_windows = {}
     for t_abb, grp in t_26.groupby('TEAM_ABBREVIATION'):
         grp = grp.sort_values('GAME_DATE_STR', ascending=False)
         all_ids = list(grp['GAME_ID'].unique())
         team_windows[t_abb] = {
+            'last_2': set(all_ids[:2]),
             'last_5': set(all_ids[:5]),
             'last_10': set(all_ids[:10]),
             'season': set(all_ids)
@@ -920,15 +976,10 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
 
     for (p_name, t_abb), grp in p_df.groupby(['PLAYER_NAME', 'TEAM_ABBREVIATION']):
         recent = grp.head(15)
-        mpg = recent['MIN'].mean()
-        ppg = recent['PTS'].mean()
-        apg = recent['AST'].mean()
-        rpg = recent['REB'].mean()
+        mpg = float(recent['MIN'].mean())
+        ppg = float(recent['PTS'].mean())
+        emp_impact = compute_empirical_impact(recent)
 
-        raw_val = 0.75 * max(0.5, 0.16 * (ppg - 0.24 * mpg) + 0.22 * apg + 0.08 * rpg + 0.04 * mpg)
-        emp_impact = round(min(max(raw_val, 0.4), 5.5), 1)
-
-        # Compute continuous Presence Weight in team's current feature baseline
         win = team_windows.get(t_abb)
         if win and len(win['season']) > 0:
             p_gids = set(grp['GAME_ID'].unique())
@@ -936,14 +987,20 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
             gp_10 = len(p_gids & win['last_10']) / max(1, len(win['last_10']))
             gp_seas = len(p_gids & win['season']) / max(1, len(win['season']))
             presence_wt = (0.30 * gp_5) + (0.45 * gp_10) + (0.25 * gp_seas)
+            played_last_2 = len(p_gids & win['last_2']) >= 1
+            games_played = len(p_gids & win['season'])
         else:
             presence_wt = 0.0
+            played_last_2 = False
+            games_played = 0
 
         info = {
             'presence_wt': round(presence_wt, 3),
             'impact': emp_impact,
             'mpg': round(mpg, 1),
-            'ppg': round(ppg, 1)
+            'ppg': round(ppg, 1),
+            'played_last_2': played_last_2,
+            'games_played': games_played
         }
         team_player_stats[(p_name, t_abb)] = info
         norm_key = (normalize_player_name(p_name), t_abb)
@@ -952,7 +1009,7 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
 
     return team_player_stats, norm_team_player_stats
 
-def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict, norm_team_stats: dict):
+def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict, norm_team_stats: dict, reported_keys: set):
     athlete = item.get('athlete', {}) if isinstance(item.get('athlete'), dict) else {}
     name = (
         athlete.get('displayName') or
@@ -973,9 +1030,9 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
     if not (is_out or is_doubtful or is_questionable):
         return
 
+    reported_keys.add((normalize_player_name(name), team_abb))
     is_chronic_keyword = any(kw in desc for kw in CHRONIC_KEYWORDS)
 
-    # Strictly check player appearances for THIS team (exact match first, normalized accent/punctuation fallback)
     p_info = team_stats.get((name, team_abb))
     if p_info is None:
         p_info = norm_team_stats.get((normalize_player_name(name), team_abb))
@@ -1004,13 +1061,15 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
         'STATUS': tag,
         'POINT_IMPACT': final_impact,
         'Q_RISK': q_risk,
+        'RETURN_BOOST': 0.0,
         'DESCRIPTION': desc[:80]
     })
 
-def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: dict, norm_team_stats: dict) -> list:
+def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: dict, norm_team_stats: dict) -> tuple[list, set]:
     norm_t = normalize_team(team_slug)
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries?team={team_slug}"
     team_records = []
+    reported_keys = set()
     try:
         r = session.get(url, timeout=6)
         if r.status_code == 200:
@@ -1018,13 +1077,13 @@ def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: d
             injuries = data.get('injuries', [])
             if isinstance(injuries, list):
                 for item in injuries:
-                    parse_and_append(item, norm_t, team_records, team_stats, norm_team_stats)
+                    parse_and_append(item, norm_t, team_records, team_stats, norm_team_stats, reported_keys)
     except Exception:
         pass
-    return team_records
+    return team_records, reported_keys
 
 def fetch_live_injuries():
-    print("Fetching active NBA injury reports (v3.0 Continuous Presence Engine + Q-Watchlist)...")
+    print("Fetching active NBA injury reports (v4.0 GameScore Impact + Returning-Star Recovery)...")
     today_dt = datetime.now(TIMEZONE_ET)
     team_stats, norm_team_stats = build_continuous_player_profiles(today_dt)
 
@@ -1038,24 +1097,51 @@ def fetch_live_injuries():
     session.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
 
     records = []
+    reported_keys = set()
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {
             executor.submit(fetch_team_injuries, session, t, team_stats, norm_team_stats): t
             for t in teams
         }
         for fut in as_completed(futures):
-            records.extend(fut.result())
+            t_recs, t_rep = fut.result()
+            records.extend(t_recs)
+            reported_keys.update(t_rep)
+
+    # Detect Returning Core Rotation Stars (played in team's last 2 games, healthy/cleared, presence_wt < 0.75)
+    for (p_name, t_abb), info in team_stats.items():
+        if (normalize_player_name(p_name), t_abb) in reported_keys:
+            continue
+        if (
+            info['played_last_2'] and
+            info['games_played'] >= 3 and
+            info['impact'] >= 1.8 and
+            info['mpg'] >= 22.0 and
+            info['presence_wt'] < 0.75
+        ):
+            ret_boost = round(info['impact'] * (1.0 - info['presence_wt']) * 0.85, 1)
+            if ret_boost >= 0.8:
+                records.append({
+                    'TEAM_ABBREVIATION': t_abb,
+                    'PLAYER_NAME': p_name,
+                    'STATUS': 'RETURNING',
+                    'POINT_IMPACT': 0.0,
+                    'Q_RISK': 0.0,
+                    'RETURN_BOOST': ret_boost,
+                    'DESCRIPTION': f"Lag recovery (wt={info['presence_wt']:.2f}, imp={info['impact']:.1f})"
+                })
 
     df = pd.DataFrame(records)
     if df.empty:
-        return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'Q_RISK', 'DESCRIPTION'])
+        return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'Q_RISK', 'RETURN_BOOST', 'DESCRIPTION'])
 
     df = df.drop_duplicates(subset=['TEAM_ABBREVIATION', 'PLAYER_NAME'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'PLAYER_NAME']).reset_index(drop=True)
     active_deductions = len(df[df['POINT_IMPACT'] > 0])
     q_watchlist = len(df[(df['STATUS'] == 'QUESTIONABLE') & (df['Q_RISK'] >= 1.5)])
+    returning_cnt = len(df[df['STATUS'] == 'RETURNING'])
     ghosts = len(df[df['STATUS'] == 'BAKED IN'])
-    print(f"v3.0 Presence Engine: {active_deductions} active weighted injuries | {q_watchlist} Q-stars | {ghosts} baked-in absences.")
+    print(f"v4.0 Presence Engine: {active_deductions} OUT/D | {returning_cnt} Returning-Star Boosts | {q_watchlist} Q-stars | {ghosts} baked-in.")
     return df
 
 def main():
@@ -3532,4 +3618,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: f8ce1aac9ec55acd -->
+<!-- BUNDLE_HASH: 8e0425854e9f99fb -->
