@@ -39,6 +39,7 @@ IND,Braden Smith,OUT,0.1,0.0,0.0,smith (illness) is listed as questionable for w
 IND,Quenton Jackson,OUT,0.3,0.0,0.0,"jackson (foot) is expected to miss 10-to-12 weeks, per dustin dopirak of the ind"
 IND,Tyrese Haliburton,OUT,1.1,0.0,0.0,"haliburton (hamstring) will be re-evaluated in approximately three weeks, tony e"
 LAC,Bradley Beal,BAKED IN,0.0,0.0,0.0,"beal (knee) will not be ready for the start of the regular season, nba writer ju"
+LAC,Darius Garland,QUESTIONABLE,0.0,1.2,0.0,garland (ankle) appeared to tweak his ankle during wednesday's 114-109 win over 
 LAC,Isaiah Jackson,OUT,0.6,0.0,0.0,"jackson (illness) has been ruled out for wednesday's game against the warriors, "
 LAC,Jordan Miller,BAKED IN,0.0,0.0,0.0,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
 LAC,Keaton Wagler,OUT,0.4,0.0,0.0,"head coach tyronn lue said that wagler is day-to-day due to groin soreness, tome"
@@ -55,10 +56,9 @@ MIL,Jaime Jaquez Jr.,OUT,0.3,0.0,0.0,jaquez (ankle) is out for wednesday's game 
 MIL,Myles Turner,OUT,0.1,0.0,0.0,the bucks announced monday that turner sustained a sprained right mcl sprain acc
 MIL,Nate Ament,OUT,0.2,0.0,0.0,"ament (back) has been ruled out for wednesday's meeting with minnesota, cameron "
 MIL,Tyler Herro,OUT,0.7,0.0,0.0,herro (lumbar spine spasm) is out for wednesday's game against the timberwolves.
-MIN,Anthony Edwards,BAKED IN,0.0,0.0,0.0,edwards (knee) has been ruled out for monday's game against the suns.
-MIN,Donte DiVincenzo,BAKED IN,0.0,0.0,0.0,head coach chris finch said divincenzo (achilles) was a full participant in sund
+MIN,Anthony Edwards,BAKED IN,0.0,0.0,0.0,"edwards (knee) is aiming for a mid-to-late january return, shams charania of esp"
 MIN,Joan Beringer,OUT,0.5,0.0,0.0,beringer has been diagnosed with a left knee posterior capsule sprain and will b
-MIN,Terrence Shannon Jr.,OUT,0.7,0.0,0.0,"shannon (wrist) has been ruled out for wednesday's game against milwaukee, accor"
+MIN,Terrence Shannon Jr.,QUESTIONABLE,0.0,0.7,0.0,"shannon (wrist) has been ruled out for wednesday's game against milwaukee, accor"
 NOP,Bennedict Mathurin,OUT,0.0,0.0,0.0,mathurin (foot) won't play in sunday's game versus san antonio.
 NOP,Karlo Matkovic,BAKED IN,0.0,0.0,0.0,matkovic (achilles) has been ruled out for wednesday's game against the thunder.
 NOP,Zion Williamson,OUT,2.3,0.0,0.0,williamson (personal) has been ruled out for wednesday's game against oklahoma c
@@ -83,7 +83,7 @@ ORL,Paolo Banchero,BAKED IN,0.0,0.0,0.0,banchero (ankle) has been ruled out for 
 PHI,Ariel Hukporti,BAKED IN,0.0,0.0,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHI,Jaylen Brown,RETURNING,0.0,0.0,0.9,"Lag recovery (wt=0.47, imp=2.0)"
 PHI,Joel Embiid,OUT,1.6,0.0,0.0,"embiid will be re-evaluated in one week due to a left ankle sprain/bone bruise, "
-PHI,LeBron James,OUT,1.9,0.0,0.0,james (back) won't play in wednesday's game against the rockets.
+PHI,LeBron James,QUESTIONABLE,0.0,1.9,0.0,james (back) won't play in wednesday's game against the rockets.
 PHX,Collin Gillespie,OUT,0.7,0.0,0.0,"gillespie (ankle) won't suit up for wednesday's game versus the pacers, dustin d"
 PHX,Dillon Brooks,OUT,1.3,0.0,0.0,"brooks remains week-to-week in his recovery from a left knee strain, hayden cill"
 PHX,Koa Peat,OUT,0.1,0.0,0.0,"peat (ankle) remains week-to-week in his recover from a left ankle boney edema, "
