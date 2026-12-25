@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.0** &nbsp;|&nbsp; **Friday, December 25, 2026** &nbsp;|&nbsp; **Updated:** 12:24 AM CT &nbsp;|&nbsp; **Slate:** 5 Games
+🟢 **LIVE v4.0** &nbsp;|&nbsp; **Friday, December 25, 2026** &nbsp;|&nbsp; **Updated:** 3:02 AM CT &nbsp;|&nbsp; **Slate:** 5 Games
 
 ---
 
@@ -20,8 +20,8 @@
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
 | **DEN @ GSW** *(9:30 PM)* | — | ⏳ **WAIT (Q)** • U233.5 | GSW 53% |
-| **SAS @ NYK** *(11:00 AM)* | — | 🔺 **O212.5** • Kalshi LIM 52¢ (1.6u) 🔥 | NYK 51% |
 | **PHI @ LAL** *(4:00 PM)* | 🛡️ **LAL +1.5** • Poly LIM 51¢ (1.3u) 🟡 | — | LAL 54% |
+| **SAS @ NYK** *(11:00 AM)* | — | — | NYK 51% |
 | **MIA @ BOS** *(1:30 PM)* | — | — | 👑 BOS 68% |
 | **OKC @ MIN** *(7:00 PM)* | — | — | 👑 OKC 62% |
 
@@ -57,8 +57,8 @@
 | Matchup | Sidelined / Returning | Questionable |
 | :--- | :--- | :--- |
 | **DEN @ GSW** | DEN: D. DeRozan (-0.8) | ⏳ GSW: S. Curry (Q ~3.3) |
-| **SAS @ NYK** | NYK: L. Shamet (-0.9) | — |
 | **PHI @ LAL** | PHI: J. Embiid (-1.6), 🚀J. Brown (+0.9) ; LAL: L. Doncic (-3.1) | — |
+| **SAS @ NYK** | NYK: L. Shamet (-0.9) | — |
 | **MIA @ BOS** | — | — |
 | **OKC @ MIN** | MIN: B. Hyland (-1.6) | — |
 
@@ -69,11 +69,11 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DEN @ GSW** | BUY GSW +4.5 @ 48¢ (+10.5¢ • ⏳Q) | BUY U233.5 @ 50¢ (+6.8¢ • ⏳Q) | DEN 63¢ / GSW 38¢ | BUY GSW +4.5 @ 49¢ (+10.0¢ • ⏳Q) | BUY U234.5 @ 51¢ (+8.7¢ • ⏳Q) | DEN 63¢ / GSW 38¢ |
-| **SAS @ NYK** | BUY NYK +5.5 @ 53¢ (+6.5¢ • 2.0u) | LIMIT O212.5 @ 52¢ (+5.0¢ • 1.6u) | SAS 65¢ / NYK 36¢ | BUY NYK +5.5 @ 53¢ (+7.0¢ • 2.0u) | BUY O212.5 @ 52¢ (+4.2¢ • 1.4u) | SAS 65¢ / NYK 36¢ |
-| **PHI @ LAL** | LIMIT LAL +1.5 @ 51¢ (+3.9¢ • 1.2u) | LIMIT O219.5 @ 50¢ (+5.6¢ • 1.7u) | PHI 51¢ / LAL 50¢ | LIMIT LAL +1.5 @ 51¢ (+4.4¢ • 1.3u) | BUY O220.5 @ 48¢ (+4.4¢ • 1.3u) | PHI 51¢ / LAL 50¢ |
-| **MIA @ BOS** | Ask 51¢ (MIA +6.5) | LIMIT U226.5 @ 49¢ (+3.3¢ • 1.0u) | MIA 33¢ / BOS 68¢ | LIMIT MIA +6.5 @ 49¢ (+3.1¢ • 0.9u) | LIMIT U226.5 @ 49¢ (+3.7¢ • 1.1u) | MIA 33¢ / BOS 68¢ |
-| **OKC @ MIN** | BUY OKC +5.5 @ 51¢ (+14.4¢ • 2.0u) | LIMIT U223.5 @ 50¢ (+3.1¢ • 0.9u) | OKC 36¢ / MIN 65¢ | BUY OKC +5.5 @ 51¢ (+14.9¢ • 2.0u) | LIMIT U223.5 @ 50¢ (+3.5¢ • 1.1u) | OKC 36¢ / MIN 65¢ |
+| **DEN @ GSW** | BUY GSW +4.5 @ 49¢ (+9.5¢ • ⏳Q) | BUY U233.5 @ 50¢ (+6.8¢ • ⏳Q) | DEN 64¢ / GSW 37¢ | BUY GSW +4.5 @ 49¢ (+10.0¢ • ⏳Q) | BUY U234.5 @ 51¢ (+8.7¢ • ⏳Q) | DEN 64¢ / GSW 37¢ |
+| **PHI @ LAL** | LIMIT LAL +1.5 @ 51¢ (+3.9¢ • 1.2u) | LIMIT O219.5 @ 50¢ (+5.6¢ • 1.7u) | PHI 51¢ / LAL 50¢ | LIMIT LAL +1.5 @ 51¢ (+4.4¢ • 1.3u) | LIMIT O220.5 @ 48¢ (+5.6¢ • 1.6u) | PHI 51¢ / LAL 50¢ |
+| **SAS @ NYK** | BUY NYK +5.5 @ 53¢ (+6.5¢ • 2.0u) | BUY O214.5 @ 47¢ (+4.7¢ • 1.4u) | SAS 66¢ / NYK 35¢ | BUY NYK +5.5 @ 53¢ (+7.0¢ • 2.0u) | BUY O213.5 @ 51¢ (+3.6¢ • 1.1u) | SAS 65¢ / NYK 36¢ |
+| **MIA @ BOS** | Ask 51¢ (MIA +6.5) | LIMIT U226.5 @ 49¢ (+3.3¢ • 1.0u) | MIA 33¢ / BOS 68¢ | LIMIT MIA +6.5 @ 49¢ (+3.1¢ • 0.9u) | LIMIT U226.5 @ 48¢ (+4.7¢ • 1.4u) | MIA 33¢ / BOS 68¢ |
+| **OKC @ MIN** | BUY OKC +5.5 @ 51¢ (+14.4¢ • 2.0u) | Ask 52¢ (U223.5) | OKC 36¢ / MIN 65¢ | BUY OKC +5.5 @ 51¢ (+14.9¢ • 2.0u) | LIMIT U223.5 @ 50¢ (+3.5¢ • 1.1u) | OKC 36¢ / MIN 65¢ |
 
 </details>
 
@@ -83,8 +83,8 @@
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **DEN @ GSW** | 113.6 - 114.5 | 228.1 | 233.5 | **U -5.4** | H +0.9 | DEN -4.5 | `DEN -191 / GSW +160` | 53.0% |
-| **SAS @ NYK** | 108.4 - 108.8 | 217.2 | 212.5 | **O +4.7** | H +0.4 | SAS -5.5 | `SAS -205 / NYK +171` | 51.4% |
 | **PHI @ LAL** | 111.0 - 112.3 | 223.3 | 219.5 | **O +3.8** | H +1.3 | PHI -1.5 | `PHI -114 / LAL -104` | 54.4% |
+| **SAS @ NYK** | 108.4 - 108.8 | 217.2 | 213.5 | **O +3.7** | H +0.4 | SAS -5.5 | `SAS -215 / NYK +179` | 51.4% |
 | **MIA @ BOS** | 109.7 - 115.1 | 224.8 | 226.5 | **U -1.7** | H +5.4 | BOS -6.5 | `MIA +190 / BOS -229` | 67.5% |
 | **OKC @ MIN** | 112.5 - 108.8 | 221.3 | 223.5 | **U -2.2** | A +3.7 | MIN -5.5 | `OKC +177 / MIN -213` | 37.7% |
 
