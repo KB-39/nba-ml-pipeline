@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.0** &nbsp;|&nbsp; **Friday, December 25, 2026** &nbsp;|&nbsp; **Updated:** 1:34 PM CT &nbsp;|&nbsp; **Slate:** 5 Games
+🟢 **LIVE v4.0** &nbsp;|&nbsp; **Friday, December 25, 2026** &nbsp;|&nbsp; **Updated:** 1:40 PM CT &nbsp;|&nbsp; **Slate:** 5 Games
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **DEN @ GSW** *(9:30 PM)* | — | 🔻 **U235.5** • Kalshi 48¢ (2.0u) 🔥 | GSW 53% |
+| **DEN @ GSW** *(9:30 PM)* | — | 🔻 **U235.5** • Poly 49¢ (2.0u) 🔥 | GSW 53% |
 | **SAS @ NYK** *(🔴 LIVE)* | — | — | NYK 51% |
 | **MIA @ BOS** *(1:30 PM)* | — | — | 👑 BOS 68% |
 | **PHI @ LAL** *(4:00 PM)* | — | — | LAL 54% |
@@ -69,9 +69,9 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DEN @ GSW** | BUY GSW +4.5 @ 50¢ (+8.5¢ • 2.0u) | BUY U235.5 @ 48¢ (+11.9¢ • 2.0u) | DEN 63¢ / GSW 38¢ | BUY GSW +4.5 @ 51¢ (+8.0¢ • 2.0u) | BUY U235.5 @ 49¢ (+11.4¢ • 2.0u) | DEN 64¢ / GSW 37¢ |
+| **DEN @ GSW** | BUY GSW +4.5 @ 50¢ (+8.5¢ • 2.0u) | BUY U235.5 @ 49¢ (+10.9¢ • 2.0u) | DEN 63¢ / GSW 38¢ | BUY GSW +4.5 @ 51¢ (+8.0¢ • 2.0u) | BUY U235.5 @ 49¢ (+11.4¢ • 2.0u) | DEN 64¢ / GSW 37¢ |
 | **SAS @ NYK** | BUY NYK +5.5 @ 53¢ (+6.5¢ • 2.0u) | BUY O214.5 @ 47¢ (+4.7¢ • 1.4u) | SAS 66¢ / NYK 35¢ | BUY NYK +5.5 @ 53¢ (+7.0¢ • 2.0u) | BUY O213.5 @ 51¢ (+3.6¢ • 1.1u) | SAS 65¢ / NYK 36¢ |
-| **MIA @ BOS** | Ask 52¢ (MIA +6.5) | LIMIT U226.5 @ 48¢ (+4.3¢ • 1.2u) | MIA 34¢ / BOS 67¢ | Ask 52¢ (MIA +6.5) | LIMIT U226.5 @ 49¢ (+3.7¢ • 1.1u) | MIA 33¢ / BOS 68¢ |
+| **MIA @ BOS** | Ask 52¢ (MIA +6.5) | LIMIT U226.5 @ 48¢ (+4.3¢ • 1.2u) | MIA 34¢ / BOS 67¢ | Ask 52¢ (MIA +6.5) | LIMIT U226.5 @ 48¢ (+4.7¢ • 1.4u) | MIA 33¢ / BOS 68¢ |
 | **PHI @ LAL** | Ask 50¢ (LAL -1.5) | LIMIT O219.5 @ 50¢ (+5.6¢ • 1.7u) | PHI 48¢ / LAL 53¢ | Ask 50¢ (LAL -1.5) | BUY O219.5 @ 50¢ (+4.8¢ • 1.5u) | PHI 47¢ / LAL 54¢ |
 | **OKC @ MIN** | BUY OKC +5.5 @ 55¢ (+12.9¢ • 2.0u) | LIMIT U223.5 @ 50¢ (+3.6¢ • 1.1u) | OKC 38¢ / MIN 63¢ | BUY OKC +4.5 @ 50¢ (+15.7¢ • 2.0u) | LIMIT U223.5 @ 50¢ (+4.0¢ • 1.2u) | OKC 38¢ / MIN 63¢ |
 
