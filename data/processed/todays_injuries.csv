@@ -7,8 +7,8 @@ ATL,Jalen Johnson,OUT,0.8,0.0,0.0,johnson will be re-evaluated in approximately 
 ATL,Mouhamed Gueye,BAKED IN,0.0,0.0,0.0,atlanta recalled gueye (foot) from the g league's college park skyhawks on tuesd
 BKN,Nolan Traore,OUT,0.1,0.0,0.0,traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring
 BOS,Amari Williams,BAKED IN,0.0,0.0,0.0,"williams (teeth) is out for friday's game against the heat, bobby krivitsky of f"
-CHA,Coby White,OUT,1.8,0.0,0.0,white (groin) has been ruled out for saturday's game against the hawks.
-CHA,Grayson Allen,OUT,1.4,0.0,0.0,allen (knee) is listed as questionable for saturday's game against the hawks.
+CHA,Coby White,OUT,1.8,0.0,0.0,"white (groin) will be re-evaluated after sunday's game at miami, owen watterson "
+CHA,Grayson Allen,OUT,1.4,0.0,0.0,allen (knee) has been ruled out for saturday's game at atlanta.
 CHA,Kon Knueppel,BAKED IN,0.0,0.0,0.0,knueppel (hamstring) is listed as out for monday's game against the 76ers.
 CHA,Moussa Diabate,OUT,1.5,0.0,0.0,diabate (concussion) has been ruled out for saturday's game against the hawks.
 CHI,Caleb Wilson,OUT,0.1,0.0,0.0,wilson (hand) has been upgraded to probable for saturday's game against the pist
@@ -27,7 +27,7 @@ DEN,Derrick Jones Jr.,RETURNING,0.0,0.0,0.8,"Lag recovery (wt=0.45, imp=1.8)"
 DEN,Rui Hachimura,QUESTIONABLE,0.0,0.4,0.0,hachimura (illness) has been ruled out for friday's game against the warriors.
 DEN,Spencer Jones,OUT,0.1,0.0,0.0,jones (thumb) has been ruled out for friday's game against golden state.
 DEN,Trevon Brazile,OUT,0.2,0.0,0.0,brazile (thumb) has been ruled out for friday's game against golden state.
-DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) will miss at least two more weeks, per shams charania of espn."
+DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) has progressed to on-court basketball activity, and his status"
 DET,Jalen Duren,OUT,0.3,0.0,0.0,duren (hamstring) has been ruled out for saturday's game against the bulls
 DET,Taurean Prince,BAKED IN,0.0,0.0,0.0,prince underwent arthroscopic right knee surgery nov. 18 and will be re-evaluate
 GSW,De'Anthony Melton,OUT,0.2,0.0,0.0,melton (knee) has been ruled out for friday's game against denver.
@@ -61,9 +61,9 @@ MIN,Jaylen Clark,QUESTIONABLE,0.0,0.3,0.0,clark (hamstring) won't return to frid
 MIN,Joan Beringer,OUT,0.4,0.0,0.0,beringer (knee) has been ruled out for friday's game against oklahoma city.
 MIN,Jonathan Kuminga,QUESTIONABLE,0.0,0.8,0.0,kuminga (foot/heel) has been ruled out for friday's game against the thunder.
 MIN,Terrence Shannon Jr.,QUESTIONABLE,0.0,0.6,0.0,shannon (wrist) has been ruled out for friday's game against oklahoma city.
-NYK,Landry Shamet,OUT,0.8,0.0,0.0,shamet (calf) won't play friday against the spurs.
-NYK,Miles McBride,OUT,0.2,0.0,0.0,mcbride (groin) won't play in friday's game against the spurs.
-NYK,Mohamed Diawara,OUT,0.1,0.0,0.0,"diawara (calf) will miss at least one week, kristian winfield of the new york da"
+NYK,Landry Shamet,OUT,0.8,0.0,0.0,shamet (calf) is listed as questionable for sunday's game against the nets.
+NYK,Miles McBride,OUT,0.2,0.0,0.0,mcbride (groin) has been ruled out for sunday's game against brooklyn.
+NYK,Mohamed Diawara,OUT,0.1,0.0,0.0,diawara (calf) has been ruled out for sunday's game against the nets.
 OKC,Ajay Mitchell,BAKED IN,0.0,0.0,0.0,the thunder announced that mitchell suffered a torn acl and mcl in his left knee
 OKC,Cason Wallace,BAKED IN,0.0,0.0,0.0,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
 OKC,Chet Holmgren,BAKED IN,0.0,0.0,0.0,holmgren underwent a biological treatment friday to address a small patellar ten
@@ -88,7 +88,7 @@ POR,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,"sharpe suffered a torn meniscus in his 
 POR,Vit Krejci,BAKED IN,0.0,0.0,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 SAC,Ben Simmons,BAKED IN,0.0,0.0,0.0,simmons underwent successful surgery tuesday to repair a torn right achilles ten
 SAC,Keegan Murray,OUT,0.2,0.0,0.0,murray will miss at least one more week as he continues to recover from a left a
-SAC,Leaky Black,QUESTIONABLE,0.0,0.3,0.0,black (ankle) is listed as out for wednesday's game against dallas.
+SAC,Leaky Black,OUT,0.3,0.0,0.0,black (ankle) won't play in sunday's game against the jazz.
 SAS,De'Aaron Fox,OUT,0.4,0.0,0.0,"fox is expected to miss several weeks due to a right hamstring strain, shams cha"
 SAS,Jayden Quaintance,BAKED IN,0.0,0.0,0.0,"quaintance (knee) has been ruled out for tuesday's game against the cavaliers, m"
 SAS,Keldon Johnson,OUT,0.2,0.0,0.0,"johnson will miss at least a few weeks due to a right hamstring strain, shams ch"
@@ -98,10 +98,9 @@ TOR,Jamison Battle,QUESTIONABLE,0.0,0.6,0.0,battle (ankle) is considered questio
 TOR,Kawhi Leonard,BAKED IN,0.0,0.0,0.0,leonard (knee) will be sidelined until at least the all-star break after undergo
 TOR,Scottie Barnes,OUT,1.8,0.0,0.0,head coach darko rajakovic said sunday that barnes will miss at least one more w
 TOR,Trayce Jackson-Davis,OUT,0.1,0.0,0.0,"jackson-davis (ankle) has been ruled out for tuesday's game at washington, blake"
-UTA,Darryn Peterson,OUT,0.5,0.0,0.0,"peterson is expected to miss one to two weeks with a strained groin, tim macmaho"
-UTA,Josh Green,OUT,0.1,0.0,0.0,green (ankle) was spotted participating in shooting drills during tuesday's prac
-UTA,Jusuf Nurkic,QUESTIONABLE,0.0,1.0,0.0,nurkic is questionable for saturday's game against the pacers due to a right foo
-UTA,Lauri Markkanen,QUESTIONABLE,0.0,0.8,0.0,markkanen (calf) is listed as questionable for saturday's game versus indiana.
+UTA,Darryn Peterson,OUT,0.5,0.0,0.0,peterson (adductor) will be re-evaluated in one week.
+UTA,Josh Green,OUT,0.1,0.0,0.0,green (ankle) was cleared to return to practice saturday.
+UTA,Jusuf Nurkic,OUT,1.0,0.0,0.0,nurkic (foot) has been ruled out for saturday's game against the pacers.
 WAS,Anthony Davis,OUT,2.5,0.0,0.0,davis (back) has been ruled out for saturday's game against the trail blazers.
 WAS,Jamir Watkins,BAKED IN,0.0,0.0,0.0,the wizards announced thursday that watkins has undergone surgery for a torn acl
 WAS,Justin Champagnie,BAKED IN,0.0,0.0,0.0,"champagnie (foot) is expected to miss several months, per josh robbins of the at"
