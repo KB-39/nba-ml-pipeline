@@ -2,6 +2,7 @@ import json
 import math
 import re
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -42,7 +43,6 @@ PERIOD_SERIES = {
     '1Q_SP': 'KXNBA1QSPREAD',
     '1Q_TOT': 'KXNBA1QTOTAL',
 }
-LADDER_SERIES = ['KXNBASPREAD', 'KXNBATOTAL']
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW', 'NY': 'NYK', 'NYK': 'NYK',
@@ -273,7 +273,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         gids = list(grp.sort_values('GAME_DATE_STR', ascending=False)['GAME_ID'].unique())
         team_last3[t_abb] = set(gids[:3])
 
-    # Blocked players (OUT, DOUBTFUL, QUESTIONABLE, BAKED IN) + High-impact OUT teammates for usage bumps
     blocked_players = set()
     out_stars_by_team = {}
     if not inj_df.empty:
@@ -286,7 +285,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
             if st in ['OUT', 'DOUBTFUL'] and float(r.get('POINT_IMPACT', 0.0) or 0.0) >= 1.5:
                 out_stars_by_team.setdefault(t_abb, []).append(n_name)
 
-    # Pre-index game sets per (norm_name, team) for fast teammate-OUT splits
     player_gids_map = {}
     for (nn, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
         player_gids_map[(nn, t_abb)] = set(grp['GAME_ID'].unique())
@@ -303,7 +301,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         if len(set(grp['GAME_ID'].unique()) & team_last3.get(t_abb, set())) == 0:
             continue
 
-        # Compute conservative Teammate-OUT redistribution multiplier per stat
         out_mates = out_stars_by_team.get(t_abb, [])
         stat_mults = {k: 1.0 for k in ['MIN', 'PTS', 'REB', 'AST', 'FG3M', 'PRA']}
         bump_tags = []
@@ -441,8 +438,18 @@ def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
                 continue
             for ob in r2.json() or []:
                 tid = str(ob.get('asset_id', ''))
-                asks = [safe_px(a.get('price')) for a in ob.get('asks', []) or [] if (safe_px(a.get('price')) or 0) * float(a.get('size', 0) or 0) >= MIN_POLY_NOTIONAL]
-                bids = [safe_px(b.get('price')) for b in ob.get('bids', []) or [] if (safe_px(b.get('price')) or 0) * float(b.get('size', 0) or 0) >= MIN_POLY_NOTIONAL]
+                asks = []
+                for a in ob.get('asks', []) or []:
+                    px = safe_px(a.get('price'))
+                    sz = float(a.get('size', 0) or 0)
+                    if pd.notna(px) and (px * sz) >= MIN_POLY_NOTIONAL:
+                        asks.append(px)
+                bids = []
+                for b in ob.get('bids', []) or []:
+                    px = safe_px(b.get('price'))
+                    sz = float(b.get('size', 0) or 0)
+                    if pd.notna(px) and (px * sz) >= MIN_POLY_NOTIONAL:
+                        bids.append(px)
                 quotes[tid] = (max(bids) if bids else np.nan, min(asks) if asks else np.nan)
 
         for pm in pending:
@@ -460,7 +467,7 @@ def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
         print(f"Poly ladder notice: {e}")
     return book
 
-def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict) -> list[dict]:
+def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict) -> tuple[list[dict], int, int]:
     signals = []
     k_tot_t, _ = fetch_kalshi_fees(session, 'KXNBATOTAL')
     k_sp_t, _ = fetch_kalshi_fees(session, 'KXNBASPREAD')
@@ -468,7 +475,6 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
     k_sps = fetch_kalshi_markets(session, 'KXNBASPREAD', date_code, max_pages=10)
     pm = fetch_polymarket_ladders(session, today_str)
 
-    # Index Kalshi totals & spreads by sorted pair
     k_tot_map, k_sp_map = {}, {}
     for m in k_tots:
         ev = str(m.get('event_ticker', '')).upper()
@@ -485,7 +491,7 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
             st = float(m.get('floor_strike'))
         except Exception:
             continue
-        yb, ya, nb, na = get_bbo(m)
+        _, ya, _, na = get_bbo(m)
         k_tot_map.setdefault(kp, []).append({'strike': st, 'oa': ya, 'ua': na, 'tr': k_tot_t})
 
     for m in k_sps:
@@ -509,11 +515,10 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
             continue
         tm = normalize_team(tm_m.group(1))
         opp = t_pair[1] if t_pair[0] == tm else t_pair[0]
-        yb, ya, nb, na = get_bbo(m)
+        _, ya, _, na = get_bbo(m)
         k_sp_map.setdefault(kp, []).append({'t0': tm, 'h0': -st, 't1': opp, 'h1': st, 'a0': ya, 'a1': na, 'tr': k_sp_t})
 
     for kp, g in pre_games.items():
-        # Totals cross-venue arb, lag & middles
         for km in k_tot_map.get(kp, []):
             for pm_m in pm['total'].get(kp, []):
                 if pd.isna(km['oa']) or pd.isna(km['ua']) or pd.isna(pm_m['oa']) or pd.isna(pm_m['ua']):
@@ -542,7 +547,6 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                     if 0.90 <= cost <= 1.035:
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{pm_m['strike']}_{km['strike']}", 'PICK_LABEL': f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U{km['strike']:.1f}@{km['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round((1.0 - cost) * 100, 1), 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': pm_m['strike'], 'TEAM': str(km['strike']), 'PLAYER': '', 'P_MODEL': 0.0, 'P_POST': 0.0, 'NOTES': f"{km['strike']-pm_m['strike']:.0f}-pt mid | cost {cost*100:.1f}¢"})
 
-        # Spreads cross-venue arb check
         for ks in k_sp_map.get(kp, []):
             for ps in pm['spread'].get(kp, []):
                 if ks['t0'] == ps['t0'] and abs(ks['h0'] - ps['h0']) < 0.01:
@@ -550,28 +554,59 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                         c1 = ks['a0'] + ks['tr'] * ks['a0'] * (1 - ks['a0']) + ps['a1'] + ps['tr'] * ps['a1'] * (1 - ps['a1'])
                         if c1 < 0.995:
                             signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"SP_ARB_{ks['t0']}_{ks['h0']}", 'PICK_LABEL': f"K {ks['t0']} {ks['h0']:+.1f} + P {ps['t1']} {ps['h1']:+.1f}", 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(c1 * 100, 1), 'EV_C': round((1 - c1) * 100, 1), 'STAT_TYPE': 'ARB', 'THRESHOLD': ks['h0'], 'TEAM': ks['t0'], 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'NOTES': f"Guaranteed +{(1-c1)*100:.1f}¢"})
-    return signals
+    return signals, len(k_tots) + len(k_sps), sum(len(v) for v in pm['total'].values()) + sum(len(v) for v in pm['spread'].values())
+
+def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, diag: str):
+    report_path = config.REPORTS_DIR / "alpha_scanner.md"
+    md = [
+        "# 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)\n\n",
+        f"**Updated:** {today_str} • {now_ct} | **Active Signals:** {len(new_df)}\n\n",
+        f"*{diag}*\n\n",
+        "*All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*\n\n",
+        "---\n\n"
+    ]
+    if new_df.empty:
+        md.append("> No liquid mispricings cleared fee-adjusted EV thresholds yet (Kalshi typically opens player props & 1H/1Q markets during the morning ET).\n")
+    else:
+        for cat_lbl, cats in [
+            ("🔄 Cross-Venue Alt-Ladder (Arb / Middle / Lag)", ['ALT_ARB', 'ALT_MID', 'ALT_LAG']),
+            ("🏀 Player Props (Top 10 — Maker/Taker Net of Fees)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
+            ("🎯 Team Totals (Top 8)", ['TEAM_TOT']),
+            ("⏱️ 1st Half (1H) — No OT / No Garbage Time", ['1H_SP', '1H_TOT', '1H_ML']),
+            ("⚡ 1st Quarter (1Q)", ['1Q_SP', '1Q_TOT', '1Q_ML']),
+        ]:
+            sub = new_df[new_df['CATEGORY'].isin(cats)].sort_values('EV_C', ascending=False).head(10 if 'Prop' in cat_lbl else 8)
+            md.append(f"### {cat_lbl}\n\n")
+            if sub.empty:
+                md.append("*No signals above threshold.*\n\n")
+                continue
+            md.append("| Matchup | Play | Act / Price | EV | Note |\n| :--- | :--- | :---: | :---: | :--- |\n")
+            for _, r in sub.iterrows():
+                md.append(f"| **{r['MATCHUP']}** | {r['PICK_LABEL']} | `{r['ACTION']}` {r['PRICE_C']:.0f}¢ | `+{r['EV_C']:.1f}¢` | {r['NOTES']} |\n")
+            md.append("\n")
+
+    report_path.write_text("".join(md), encoding="utf-8")
 
 def run_alpha_scanner():
     print("Starting Phase 3 Alpha Lab Scanner (Props | Team Totals | 1H/1Q | Alt Ladders)...")
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
-    report_path = config.REPORTS_DIR / "alpha_scanner.md"
 
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     now_ct = datetime.now(TIMEZONE_CT).strftime('%I:%M %p CT').lstrip('0')
     date_code = datetime.strptime(today_str, '%Y-%m-%d').strftime('%y%b%d').upper()
 
     if not proj_path.exists():
+        write_alpha_report(today_str, now_ct, pd.DataFrame(), "Diagnostics: todays_projections.csv not found.")
         return
     proj_df = pd.read_csv(proj_path)
     if proj_df.empty or 'GAME_DATE' not in proj_df.columns:
-        print("Alpha Lab: Off-day (0 games).")
+        write_alpha_report(today_str, now_ct, pd.DataFrame(), "Diagnostics: Off-day (0 games in todays_projections.csv).")
         return
     pre_df = proj_df[(proj_df['GAME_DATE'].astype(str) == today_str) & (proj_df['GAME_STATE'].astype(str) == 'pre')].copy()
     if pre_df.empty:
-        print("Alpha Lab: No pre-game slate remaining today.")
+        write_alpha_report(today_str, now_ct, pd.DataFrame(), f"Diagnostics: 0 pre-game rows for {today_str}.")
         return
 
     pre_games = {}
@@ -597,12 +632,13 @@ def run_alpha_scanner():
     profiles, blocked_players = build_player_engine_data(today_str, inj_df)
     session = create_session()
     signals = []
+    prop_mkts_seen = tt_mkts_seen = period_mkts_seen = 0
 
-    # 1. Player Props (Parallel across all 5 Kalshi prop series)
-    def scan_prop_series(series_ticker: str, stat_key: str) -> list[dict]:
+    def scan_prop_series(series_ticker: str, stat_key: str) -> tuple[list[dict], int]:
         out = []
         taker_r, maker_r = fetch_kalshi_fees(session, series_ticker)
-        for m in fetch_kalshi_markets(session, series_ticker, date_code, max_pages=14):
+        mkts = fetch_kalshi_markets(session, series_ticker, date_code, max_pages=14)
+        for m in mkts:
             ev = str(m.get('event_ticker', '')).upper()
             parts = ev.split('-')
             if len(parts) < 2:
@@ -637,19 +673,22 @@ def run_alpha_scanner():
                     'THRESHOLD': float(thr), 'TEAM': t_abb, 'PLAYER': disp_name,
                     'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': tag
                 })
-        return out
+        return out, len(mkts)
 
     with ThreadPoolExecutor(max_workers=5) as ex:
         futs = [ex.submit(scan_prop_series, st, sk) for st, sk in PROP_SERIES.items()]
         for f in as_completed(futs):
             try:
-                signals.extend(f.result())
+                res_list, cnt = f.result()
+                signals.extend(res_list)
+                prop_mkts_seen += cnt
             except Exception:
                 pass
 
-    # 2. Team Totals (KXNBATEAMTOTAL)
     tt_t, tt_m = fetch_kalshi_fees(session, TEAM_TOTAL_SERIES)
-    for m in fetch_kalshi_markets(session, TEAM_TOTAL_SERIES, date_code, max_pages=8):
+    tt_mkts = fetch_kalshi_markets(session, TEAM_TOTAL_SERIES, date_code, max_pages=8)
+    tt_mkts_seen = len(tt_mkts)
+    for m in tt_mkts:
         ev, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
         parts = ev.split('-')
         if len(parts) < 2:
@@ -683,14 +722,15 @@ def run_alpha_scanner():
                 'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_pts:.1f}"
             })
 
-    # 3. 1H & 1Q Period Markets (with 3-way Tie handling on ML)
     for cat, series in PERIOD_SERIES.items():
         pt_t, pt_m = fetch_kalshi_fees(session, series)
         is_1h = cat.startswith('1H')
         tot_mult, tot_sd = (0.508, 11.2) if is_1h else (0.258, 8.0)
         sp_mult, sp_sd = (0.530, 9.0) if is_1h else (0.280, 6.5)
 
-        for m in fetch_kalshi_markets(session, series, date_code, max_pages=6):
+        p_mkts = fetch_kalshi_markets(session, series, date_code, max_pages=6)
+        period_mkts_seen += len(p_mkts)
+        for m in p_mkts:
             ev, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
             parts = ev.split('-')
             if len(parts) < 2:
@@ -769,15 +809,13 @@ def run_alpha_scanner():
                         'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_ps:+.1f}"
                     })
 
-    # 4. Cross-Venue Alt-Ladder Scanner (Kalshi vs Polymarket)
-    signals.extend(scan_alt_ladders(session, date_code, today_str, pre_games))
+    alt_sigs, k_lad_cnt, p_lad_cnt = scan_alt_ladders(session, date_code, today_str, pre_games)
+    signals.extend(alt_sigs)
 
-    # Deduplicate to best pick per (GAME_ID, CATEGORY, PLAYER, TEAM) to keep output crisp & actionable
     new_df = pd.DataFrame(signals)
     if not new_df.empty:
         new_df = new_df.sort_values('EV_C', ascending=False)
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM', 'PICK_KEY']).reset_index(drop=True)
-        # Keep top 30 strongest signals for today's paper log
         log_keep = new_df.groupby('CATEGORY', group_keys=False).head(8).reset_index(drop=True)
         if log_path.exists():
             old_log = pd.read_csv(log_path)
@@ -786,44 +824,24 @@ def run_alpha_scanner():
             unseen = log_keep[~log_keep['KEY'].isin(set(old_log['KEY']))].drop(columns=['KEY'])
             old_log = old_log.drop(columns=['KEY'])
             if not unseen.empty:
-                combined = pd.concat([old_log, unseen], ignore_index=True)
-                combined.to_csv(log_path, index=False)
+                pd.concat([old_log, unseen], ignore_index=True).to_csv(log_path, index=False)
         else:
             log_keep.to_csv(log_path, index=False)
 
-    # Render clean preview (alpha_grader.py prepends live paper-trade P&L!)
-    md = [
-        "# 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)\n\n",
-        f"**Updated:** {today_str} • {now_ct} | **Active Signals Found:** {len(new_df)}\n\n",
-        "*All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*\n\n",
-        "---\n\n"
-    ]
-    if new_df.empty:
-        md.append("> No liquid mispricings cleared fee-adjusted EV thresholds on the current pre-game slate.\n")
-    else:
-        for cat_lbl, cats in [
-            ("🔄 Cross-Venue Alt-Ladder (Arb / Middle / Lag)", ['ALT_ARB', 'ALT_MID', 'ALT_LAG']),
-            ("🏀 Player Props (Top 10 — Maker/Taker Net of Fees)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
-            ("🎯 Team Totals (Top 8)", ['TEAM_TOT']),
-            ("⏱️ 1st Half (1H) — No OT / No Garbage Time", ['1H_SP', '1H_TOT', '1H_ML']),
-            ("⚡ 1st Quarter (1Q)", ['1Q_SP', '1Q_TOT', '1Q_ML']),
-        ]:
-            sub = new_df[new_df['CATEGORY'].isin(cats)].sort_values('EV_C', ascending=False).head(10 if 'Prop' in cat_lbl else 8)
-            md.append(f"### {cat_lbl}\n\n")
-            if sub.empty:
-                md.append("*No signals above threshold.*\n\n")
-                continue
-            md.append("| Matchup | Play | Act / Price | EV | Note |\n| :--- | :--- | :---: | :---: | :--- |\n")
-            for _, r in sub.iterrows():
-                md.append(f"| **{r['MATCHUP']}** | {r['PICK_LABEL']} | `{r['ACTION']}` {r['PRICE_C']:.0f}¢ | `+{r['EV_C']:.1f}¢` | {r['NOTES']} |\n")
-            md.append("\n")
-
-    with open(report_path, "w", encoding="utf-8") as f:
-        f.writelines(md)
-    print(f"Alpha Lab scanned {len(new_df)} signals -> {report_path}")
+    diag = (
+        f"Diagnostics ({date_code}): Pre-games={len(pre_games)} | Profiles={len(profiles)} | "
+        f"Kalshi Mkts (Props={prop_mkts_seen}, TeamTot={tt_mkts_seen}, 1H/1Q={period_mkts_seen}, Lad={k_lad_cnt}) | "
+        f"Poly Lad={p_lad_cnt}"
+    )
+    write_alpha_report(today_str, now_ct, new_df, diag)
+    print(f"Alpha Lab scanned {len(new_df)} signals. {diag}")
 
 if __name__ == "__main__":
     try:
         run_alpha_scanner()
     except Exception as e:
-        print(f"Alpha Lab notice (core pipeline unaffected): {e}")
+        today_s = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
+        now_c = datetime.now(TIMEZONE_CT).strftime('%I:%M %p CT').lstrip('0')
+        err_msg = f"Scanner error: {e} | {traceback.format_exc(limit=2).strip()}"
+        print(f"Alpha Lab notice (core pipeline unaffected): {err_msg}")
+        write_alpha_report(today_s, now_c, pd.DataFrame(), err_msg)
