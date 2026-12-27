@@ -752,7 +752,7 @@ def run_alpha_scanner():
                     continue
                 fair_pt = g['FAIR_TOT'] * tot_mult
                 p_over = float(norm.sf((st - fair_pt) / tot_sd))
-                res = eval_prop_side(p_over, yb, ya, nb, na, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", pt_t, pt_m, bayes_w=0.55, min_ev_c=3.5)
+                res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", bayes_w=0.55, min_ev_c=3.5)
                 if res:
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -774,7 +774,7 @@ def run_alpha_scanner():
                 opp = g['AWAY'] if tm == g['HOME'] else g['HOME']
                 fair_ps = (g['FAIR_SP'] if tm == g['HOME'] else -g['FAIR_SP']) * sp_mult
                 p_cov = float(norm.cdf((fair_ps - st) / sp_sd))
-                res = eval_prop_side(p_cov, yb, ya, nb, na, f"{cat[:2]} {tm} -{st:.1f}", f"{cat[:2]} {opp} +{st:.1f}", pt_t, pt_m, bayes_w=0.55, min_ev_c=3.5)
+                res = eval_prop_side(p_cov, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} {tm} -{st:.1f}", f"{cat[:2]} {opp} +{st:.1f}", bayes_w=0.55, min_ev_c=3.5)
                 if res:
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -798,7 +798,7 @@ def run_alpha_scanner():
                         continue
                     p_yes = p_h if tm == g['HOME'] else p_a
                     lbl_y, lbl_n, tm_k = f"{cat[:2]} {tm} ML", f"{cat[:2]} Not-{tm}", tm
-                res = eval_prop_side(p_yes, yb, ya, nb, na, lbl_y, lbl_n, pt_t, pt_m, bayes_w=0.50, min_ev_c=4.0)
+                res = eval_prop_side(p_yes, yb, ya, nb, na, pt_t, pt_m, lbl_y, lbl_n, bayes_w=0.50, min_ev_c=4.0)
                 if res and res['side_code'] == 'YES':
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
