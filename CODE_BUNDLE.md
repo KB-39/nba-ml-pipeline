@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 11:41 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 11:53 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -3406,17 +3406,21 @@ def get_bbo(m: dict) -> tuple[float, float, float, float]:
 
 def eval_prop_side(p_model_yes: float, yb: float, ya: float, nb: float, na: float,
                    taker_r: float, maker_r: float, label_yes: str, label_no: str,
-                   bayes_w: float = 0.40, min_ev_c: float = 3.5) -> dict | None:
+                   bayes_w: float = 0.40, min_ev_c: float = 3.5,
+                   min_px: float = 0.25, max_px: float = 0.78) -> dict | None:
     best = None
     for side_code, lbl, p_raw, bid, ask in [('YES', label_yes, p_model_yes, yb, ya), ('NO', label_no, 1.0 - p_model_yes, nb, na)]:
-        if pd.isna(ask) or ask < 0.20 or ask > 0.82:
+        if pd.isna(ask) or ask < min_px or ask > max_px:
             continue
-        if pd.isna(bid) or bid < 0.20:
+        if pd.isna(bid) or bid < (min_px - 0.05):
             continue
         spread = ask - bid
         if spread < 0 or spread > 0.05:
             continue
         mid = (ask + bid) / 2.0
+        # Guard against >22% raw model-vs-market shocks (almost always unmodeled role/injury info)
+        if abs(p_raw - mid) > 0.22:
+            continue
         p = bayes_w * p_raw + (1.0 - bayes_w) * mid
         taker_fee = taker_r * ask * (1.0 - ask)
         taker_ev = p - ask - taker_fee
@@ -3512,8 +3516,9 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
             continue
         grp = grp.sort_values('GAME_DATE_STR', ascending=False)
         l5, l10 = grp.head(5), grp.head(10)
-        base_min = 0.50 * l10['MIN'].mean() + 0.30 * l5['MIN'].mean() + 0.20 * grp['MIN'].mean()
-        if base_min < 18.0:
+        # Recent L5/L10 Minutes catch starter promotions quickly
+        proj_min = float(0.60 * l5['MIN'].mean() + 0.40 * l10['MIN'].mean())
+        if proj_min < 18.0:
             continue
         if len(set(grp['GAME_ID'].unique()) & team_last3.get(t_abb, set())) == 0:
             continue
@@ -3538,16 +3543,23 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
                 if stat_mults['PTS'] >= 1.05 or stat_mults['AST'] >= 1.07 or stat_mults['REB'] >= 1.07:
                     bump_tags.append(mate.split()[-1].title())
 
+        l10_min_sum = max(float(l10['MIN'].sum()), 1.0)
+        seas_min_sum = max(float(grp['MIN'].sum()), 1.0)
+        recent_min_mean = max(float(grp.head(15)['MIN'].mean()), 1.0)
+
         stats = {}
         for sk in ['PTS', 'REB', 'AST', 'FG3M', 'PRA']:
-            mu = 0.50 * l10[sk].mean() + 0.30 * l5[sk].mean() + 0.20 * grp[sk].mean()
+            rate_l10 = float(l10[sk].sum()) / l10_min_sum
+            rate_seas = float(grp[sk].sum()) / seas_min_sum
+            mu = proj_min * (0.60 * rate_l10 + 0.40 * rate_seas)
             mu_adj = mu * min(max(stat_mults[sk], 0.85), 1.25)
-            emp_sd = float(grp.head(20)[sk].std(ddof=1)) if len(grp) >= 4 else max(mu * 0.45, 1.5)
-            stats[sk] = (mu_adj, emp_sd)
+            raw_sd = float(grp.head(15)[sk].std(ddof=1)) if len(grp) >= 4 else max(mu * 0.45, 1.5)
+            min_scale = min(max(proj_min / recent_min_mean, 0.80), 1.30)
+            stats[sk] = (mu_adj, raw_sd * min_scale)
 
         profiles[(n_name, t_abb)] = {
             'display_name': str(grp.iloc[0]['PLAYER_NAME']),
-            'base_min': base_min,
+            'base_min': proj_min,
             'stats': stats,
             'bump_tags': list(dict.fromkeys(bump_tags))
         }
@@ -3764,7 +3776,7 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                         best_c = min(cost1, cost2)
                         desc = f"K O{km['strike']:.1f}@{km['oa']*100:.0f}¢ + P U@{pm_m['ua']*100:.0f}¢" if cost1 < cost2 else f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U@{km['ua']*100:.0f}¢"
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"TOT_ARB_{km['strike']}", 'PICK_LABEL': desc, 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(best_c * 100, 1), 'EV_C': round((1.0 - best_c) * 100, 1), 'STAT_TYPE': 'ARB', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'NOTES': f"Guaranteed +{(1-best_c)*100:.1f}¢"})
-                    elif abs(km['oa'] - pm_m['oa']) >= 0.05 and min(km['oa'], pm_m['oa']) >= 0.20 and max(km['oa'], pm_m['oa']) <= 0.80:
+                    elif abs(km['oa'] - pm_m['oa']) >= 0.05 and min(km['oa'], pm_m['oa']) >= 0.25 and max(km['oa'], pm_m['oa']) <= 0.75:
                         lo_v, lo_px = ('Kalshi', km['oa']) if km['oa'] < pm_m['oa'] else ('Poly', pm_m['oa'])
                         hi_px = max(km['oa'], pm_m['oa'])
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_LAG', 'PICK_KEY': f"TOT_LAG_O{km['strike']}", 'PICK_LABEL': f"O{km['strike']:.1f} {lo_v}@{lo_px*100:.0f}¢ vs {hi_px*100:.0f}¢", 'VENUE': lo_v, 'ACTION': 'LAG', 'PRICE_C': round(lo_px * 100, 1), 'EV_C': round((hi_px - lo_px) * 100, 1), 'STAT_TYPE': 'LAG_OVER', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': round(hi_px * 100, 1), 'P_POST': round(hi_px * 100, 1), 'NOTES': f"Gap {(hi_px-lo_px)*100:.0f}¢"})
@@ -3798,12 +3810,12 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, diag: 
         "---\n\n"
     ]
     if new_df.empty:
-        md.append("> No liquid mispricings cleared tight spread (`<= 5¢`) + fee-adjusted EV thresholds yet.\n")
+        md.append("> No liquid mispricings cleared tight spread (`<= 5¢`) + core-range `[25¢–78¢]` + fee-adjusted EV thresholds yet.\n")
     else:
         for cat_lbl, cats in [
             ("🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)", ['ALT_ARB', 'ALT_MID', 'ALT_LAG']),
-            ("🏀 Player Props (Top 10 — 1 Best Line Per Player/Stat)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
-            ("🎯 Team Totals (Top 8 — 1 Best Line Per Team)", ['TEAM_TOT']),
+            ("🏀 Player Props (Top 10 — Min-Rate Proj + Tight Core Books)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
+            ("🎯 Team Totals (Top 8 — Vegas-Anchored)", ['TEAM_TOT']),
             ("⏱️ 1st Half (1H) — No OT / No Garbage Time", ['1H_SP', '1H_TOT', '1H_ML']),
             ("⚡ 1st Quarter (1Q)", ['1Q_SP', '1Q_TOT', '1Q_ML']),
         ]:
@@ -3820,7 +3832,7 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, diag: 
     report_path.write_text("".join(md), encoding="utf-8")
 
 def run_alpha_scanner():
-    print("Starting Phase 3 Alpha Lab Scanner (Tight Spreads + Deduplicated Lines + True Middle EV)...")
+    print("Starting Phase 3 Alpha Lab Scanner (Min-Rate Props + Book-Anchored Periods + Core Liquidity)...")
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -3843,9 +3855,13 @@ def run_alpha_scanner():
 
     pre_games = {}
     for _, r in pre_df.iterrows():
+        has_book_sp = pd.notna(r.get('BOOK_HOME_SPREAD')) and str(r.get('BOOK_SPREAD_STR', 'N/A')) not in ['N/A', 'nan', 'None']
+        has_book_tot = pd.notna(r.get('BOOK_TOTAL'))
+        if not (has_book_sp and has_book_tot):
+            continue
         h_t, a_t = normalize_team(r['HOME_TEAM']), normalize_team(r['AWAY_TEAM'])
-        b_sp = float(r['BOOK_HOME_SPREAD']) if pd.notna(r.get('BOOK_HOME_SPREAD')) else 0.0
-        b_tot = float(r['BOOK_TOTAL']) if pd.notna(r.get('BOOK_TOTAL')) else float(r['PROJ_TOTAL'])
+        b_sp = float(r['BOOK_HOME_SPREAD'])
+        b_tot = float(r['BOOK_TOTAL'])
         m_sp = float(r['PROJ_SPREAD'])
         m_tot = float(r['PROJ_TOTAL'])
         fair_sp = b_sp + 0.65 * (m_sp - b_sp)
@@ -3859,6 +3875,10 @@ def run_alpha_scanner():
             'PACE_MULT': min(max(fair_tot / 225.0, 0.90), 1.12),
             'BLOWOUT': abs(b_sp) >= 14.0
         }
+
+    if not pre_games:
+        write_alpha_report(today_str, now_ct, pd.DataFrame(), f"Diagnostics ({date_code}): Waiting for pre-game Vegas spreads/totals.")
+        return
 
     inj_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
     profiles, blocked_players = build_player_engine_data(today_str, inj_df)
@@ -3894,9 +3914,9 @@ def run_alpha_scanner():
             mu_adj = mu_base * g['PACE_MULT'] * b_mult
             p_yes = discrete_prob_ge(stat_key, thr, mu_adj, emp_sd)
             yb, ya, nb, na = get_bbo(m)
-            res = eval_prop_side(p_yes, yb, ya, nb, na, taker_r, maker_r, f"{disp_name} {thr}+ {stat_key}", f"{disp_name} <{thr} {stat_key}", bayes_w=0.40, min_ev_c=3.5)
+            res = eval_prop_side(p_yes, yb, ya, nb, na, taker_r, maker_r, f"{disp_name} {thr}+ {stat_key}", f"{disp_name} <{thr} {stat_key}", bayes_w=0.40, min_ev_c=3.5, min_px=0.30, max_px=0.74)
             if res:
-                tag = f"Bump:{'/'.join(prof['bump_tags'])}" if prof['bump_tags'] else f"proj {mu_adj:.1f}"
+                tag = f"Bump:{'/'.join(prof['bump_tags'])}" if prof['bump_tags'] else f"proj {mu_adj:.1f} ({prof['base_min']:.0f}m)"
                 out.append({
                     'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
                     'CATEGORY': f"PROP_{stat_key}", 'PICK_KEY': f"{series_ticker}_{n_name}_{thr}_{res['side_code']}",
@@ -3943,7 +3963,7 @@ def run_alpha_scanner():
         fair_pts = g['HOME_PTS_FAIR'] if tm == g['HOME'] else g['AWAY_PTS_FAIR']
         p_over = float(norm.sf((st - fair_pts) / 11.2))
         yb, ya, nb, na = get_bbo(m)
-        res = eval_prop_side(p_over, yb, ya, nb, na, tt_t, tt_m, f"{tm} O{st:.1f}", f"{tm} U{st:.1f}", bayes_w=0.50, min_ev_c=3.5)
+        res = eval_prop_side(p_over, yb, ya, nb, na, tt_t, tt_m, f"{tm} O{st:.1f}", f"{tm} U{st:.1f}", bayes_w=0.50, min_ev_c=3.5, min_px=0.25, max_px=0.78)
         if res:
             signals.append({
                 'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -3984,7 +4004,7 @@ def run_alpha_scanner():
                     continue
                 fair_pt = g['FAIR_TOT'] * tot_mult
                 p_over = float(norm.sf((st - fair_pt) / tot_sd))
-                res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", bayes_w=0.45, min_ev_c=3.5)
+                res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
                 if res:
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -4006,7 +4026,7 @@ def run_alpha_scanner():
                 opp = g['AWAY'] if tm == g['HOME'] else g['HOME']
                 fair_ps = (g['FAIR_SP'] if tm == g['HOME'] else -g['FAIR_SP']) * sp_mult
                 p_cov = float(norm.cdf((fair_ps - st) / sp_sd))
-                res = eval_prop_side(p_cov, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} {tm} -{st:.1f}", f"{cat[:2]} {opp} +{st:.1f}", bayes_w=0.45, min_ev_c=3.5)
+                res = eval_prop_side(p_cov, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} {tm} -{st:.1f}", f"{cat[:2]} {opp} +{st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
                 if res:
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -4030,7 +4050,7 @@ def run_alpha_scanner():
                         continue
                     p_yes = p_h if tm == g['HOME'] else p_a
                     lbl_y, lbl_n, tm_k = f"{cat[:2]} {tm} ML", f"{cat[:2]} Not-{tm}", tm
-                res = eval_prop_side(p_yes, yb, ya, nb, na, pt_t, pt_m, lbl_y, lbl_n, bayes_w=0.40, min_ev_c=4.0)
+                res = eval_prop_side(p_yes, yb, ya, nb, na, pt_t, pt_m, lbl_y, lbl_n, bayes_w=0.40, min_ev_c=4.0, min_px=0.25, max_px=0.78)
                 if res and res['side_code'] == 'YES':
                     signals.append({
                         'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -4045,19 +4065,20 @@ def run_alpha_scanner():
     signals.extend(alt_sigs)
 
     new_df = pd.DataFrame(signals)
+    pre_gids = {g['GAME_ID'] for g in pre_games.values()}
     if not new_df.empty:
         new_df = new_df.sort_values('EV_C', ascending=False)
-        # Keep strictly 1 best strike per (GAME_ID, CATEGORY, PLAYER, TEAM)
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
         log_keep = new_df.groupby('CATEGORY', group_keys=False).head(8).reset_index(drop=True)
         if log_path.exists():
             old_log = pd.read_csv(log_path)
-            old_log['KEY'] = old_log['GAME_DATE'].astype(str) + "_" + old_log['GAME_ID'].astype(str) + "_" + old_log['PICK_KEY'].astype(str)
-            log_keep['KEY'] = log_keep['GAME_DATE'].astype(str) + "_" + log_keep['GAME_ID'].astype(str) + "_" + log_keep['PICK_KEY'].astype(str)
-            unseen = log_keep[~log_keep['KEY'].isin(set(old_log['KEY']))].drop(columns=['KEY'])
-            old_log = old_log.drop(columns=['KEY'])
-            if not unseen.empty:
-                pd.concat([old_log, unseen], ignore_index=True).to_csv(log_path, index=False)
+            is_today_pre_ungraded = (
+                (old_log['GAME_DATE'].astype(str) == today_str) &
+                (old_log['GAME_ID'].astype(str).isin(pre_gids)) &
+                (old_log['RESULT'].isna() if 'RESULT' in old_log.columns else True)
+            )
+            kept_old = old_log[~is_today_pre_ungraded].copy()
+            pd.concat([kept_old, log_keep], ignore_index=True).to_csv(log_path, index=False)
         else:
             log_keep.to_csv(log_path, index=False)
 
@@ -4901,4 +4922,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 20f928323dcf5a02 -->
+<!-- BUNDLE_HASH: 5098865c5918394c -->
