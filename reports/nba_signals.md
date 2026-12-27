@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Sunday, December 27, 2026** &nbsp;|&nbsp; **Updated:** 11:41 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Sunday, December 27, 2026** &nbsp;|&nbsp; **Updated:** 11:42 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
 
 ---
 
@@ -78,14 +78,14 @@
 | **BKN @ NYK** | BUY BKN +11.5 @ 52¢ (+14.6¢ • 2.0u) | LIMIT O214.5 @ 46¢ (+4.5¢ • 1.2u) | BKN 20¢ / NYK 82¢ | LIMIT BKN +11.5 @ 51¢ (+17.4¢ • 2.0u) | LIMIT O213.5 @ 49¢ (+4.4¢ • 1.3u) | BKN 19¢ / NYK 82¢ |
 | **OKC @ HOU** | BUY OKC +15.5 @ 49¢ (+13.6¢ • 2.0u) | BUY O218.5 @ 51¢ (+6.3¢ • 2.0u) | OKC 13¢ / HOU 88¢ | BUY OKC +15.5 @ 48¢ (+15.1¢ • 2.0u) | BUY O217.5 @ 52¢ (+8.1¢ • 2.0u) | OKC 12¢ / HOU 89¢ |
 | **IND @ DEN** | BUY IND +9.5 @ 48¢ (+14.6¢ • 2.0u) | Ask 52¢ (U232.5) | IND 22¢ / DEN 79¢ | BUY IND +9.5 @ 48¢ (+15.1¢ • 2.0u) | O/U 231.5: 51¢/50¢ | IND 23¢ / DEN 78¢ |
-| **PHI @ LAC** | BUY LAC +8.5 @ 51¢ (+11.2¢ • 2.0u) | BUY O221.5 @ 50¢ (+5.0¢ • 1.5u) | PHI 76¢ / LAC 25¢ | LIMIT LAC +8.5 @ 50¢ (+13.9¢ • 2.0u) | LIMIT O221.5 @ 49¢ (+7.7¢ • 2.0u) | PHI 76¢ / LAC 25¢ |
+| **PHI @ LAC** | BUY LAC +8.5 @ 52¢ (+10.2¢ • 2.0u) | BUY O221.5 @ 50¢ (+5.0¢ • 1.5u) | PHI 76¢ / LAC 25¢ | LIMIT LAC +8.5 @ 50¢ (+13.9¢ • 2.0u) | LIMIT O221.5 @ 49¢ (+7.7¢ • 2.0u) | PHI 76¢ / LAC 25¢ |
 | **MIN @ GSW** | BUY GSW +2.5 @ 53¢ (+9.0¢ • 2.0u) | BUY U227.5 @ 53¢ (+7.0¢ • 2.0u) | BUY GSW @ 47¢ (+8.2¢ • 2.0u) | BUY GSW +2.5 @ 53¢ (+9.5¢ • 2.0u) | BUY U225.5 @ 49¢ (+6.7¢ • 2.0u) | BUY GSW @ 47¢ (+8.6¢ • 2.0u) |
 | **WAS @ CLE** | BUY WAS +11.5 @ 52¢ (+8.0¢ • 2.0u) | Ask 53¢ (U229.5) | WAS 20¢ / CLE 81¢ | BUY WAS +11.5 @ 51¢ (+9.5¢ • 2.0u) | O/U 228.5: 50¢/51¢ | WAS 19¢ / CLE 82¢ |
 | **UTA @ SAC** | BUY SAC +2.5 @ 50¢ (+10.0¢ • 2.0u) | LIMIT U233.5 @ 48¢ (+4.1¢ • 1.2u) | UTA 57¢ / SAC 44¢ | BUY SAC +2.5 @ 49¢ (+11.5¢ • 2.0u) | LIMIT U233.5 @ 48¢ (+4.6¢ • 1.3u) | UTA 57¢ / SAC 44¢ |
 | **CHA @ MIA** | BUY CHA +9.5 @ 51¢ (+15.9¢ • 2.0u) | BUY O219.5 @ 50¢ (+4.9¢ • 1.5u) | CHA 23¢ / MIA 78¢ | BUY CHA +9.5 @ 51¢ (+16.4¢ • 2.0u) | BUY O218.5 @ 52¢ (+5.8¢ • 1.9u) | CHA 23¢ / MIA 78¢ |
 | **MIL @ ORL** | BUY MIL +7.5 @ 49¢ (+8.4¢ • 2.0u) | Ask 51¢ (U220.5) | MIL 27¢ / ORL 74¢ | BUY MIL +7.5 @ 49¢ (+8.9¢ • 2.0u) | O/U 220.5: 51¢/50¢ | MIL 27¢ / ORL 74¢ |
-| **POR @ DET** | LIMIT DET -3.5 @ 48¢ (+4.1¢ • 1.2u) | BUY O218.5 @ 46¢ (+6.7¢ • 1.9u) | LIMIT DET @ 57¢ (+4.4¢ • 1.6u) | LIMIT DET -3.5 @ 48¢ (+4.5¢ • 1.3u) | BUY O217.5 @ 49¢ (+6.6¢ • 2.0u) | LIMIT DET @ 57¢ (+4.8¢ • 1.7u) |
-| **ATL @ SAS** | BUY ATL +5.5 @ 47¢ (+6.1¢ • ⏳Q) | Ask 53¢ (U220.5) | ATL 33¢ / SAS 68¢ | BUY ATL +5.5 @ 49¢ (+4.6¢ • ⏳Q) | LIMIT U219.5 @ 49¢ (+3.1¢ • ⏳Q) | ATL 33¢ / SAS 68¢ |
+| **POR @ DET** | LIMIT DET -3.5 @ 48¢ (+4.1¢ • 1.2u) | BUY O218.5 @ 46¢ (+6.7¢ • 1.9u) | LIMIT DET @ 57¢ (+4.4¢ • 1.6u) | LIMIT DET -3.5 @ 47¢ (+5.5¢ • 1.6u) | BUY O217.5 @ 49¢ (+6.6¢ • 2.0u) | LIMIT DET @ 57¢ (+4.8¢ • 1.7u) |
+| **ATL @ SAS** | BUY ATL +5.5 @ 47¢ (+6.1¢ • ⏳Q) | Ask 53¢ (U220.5) | ATL 34¢ / SAS 67¢ | BUY ATL +5.5 @ 49¢ (+4.6¢ • ⏳Q) | LIMIT U219.5 @ 49¢ (+3.1¢ • ⏳Q) | ATL 33¢ / SAS 68¢ |
 | **MEM @ LAL** | Ask 51¢ (MEM +2.5) | LIMIT O222.5 @ 45¢ (+4.8¢ • ⏳Q) | MEM 45¢ / LAL 56¢ | Ask 49¢ (LAL -2.5) | LIMIT O222.5 @ 44¢ (+6.3¢ • ⏳Q) | MEM 45¢ / LAL 56¢ |
 
 </details>
