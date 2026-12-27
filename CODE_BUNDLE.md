@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-24 08:30 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 10:40 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -100,6 +100,8 @@ jobs:
           python project.py
           python forward_log.py
           python backtest.py
+          python alpha_scanner.py
+          python alpha_grader.py
           python signals.py
 
       - name: Commit and Push Daily Updates
@@ -3660,4 +3662,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: a4dc38e6bb76e24f -->
+<!-- BUNDLE_HASH: 3cf00349ab0caec7 -->
