@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 10:41 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 11:19 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -455,7 +455,7 @@ def main():
     else:
         frames_to_merge.append(curr_real)
         last_dt = curr_real['GAME_DATE'].max()
-        fetch_start_26 = (last_dt + timedelta(days=1)).strftime('%Y-%m-%d')
+        fetch_start_26 = last_dt.strftime('%Y-%m-%d')
 
     g_26, p_26 = fetch_real_season('2026-27', fetch_start_26, yesterday_str, extract_players=True)
     if not g_26.empty:
@@ -4866,4 +4866,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 9c7c69baa3ce4f7e -->
+<!-- BUNDLE_HASH: d90f3b3a0c458c96 -->
