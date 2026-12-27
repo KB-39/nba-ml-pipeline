@@ -335,7 +335,7 @@ def main():
     else:
         frames_to_merge.append(curr_real)
         last_dt = curr_real['GAME_DATE'].max()
-        fetch_start_26 = (last_dt + timedelta(days=1)).strftime('%Y-%m-%d')
+        fetch_start_26 = last_dt.strftime('%Y-%m-%d')
 
     g_26, p_26 = fetch_real_season('2026-27', fetch_start_26, yesterday_str, extract_players=True)
     if not g_26.empty:
