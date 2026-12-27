@@ -25,6 +25,8 @@ BUNDLE_FILES = [
     "project.py",
     "forward_log.py",
     "backtest.py",
+    "alpha_scanner.py",
+    "alpha_grader.py",
     "signals.py"
 ]
 
@@ -96,7 +98,6 @@ def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[st
         ev = row.get(f"{pfx}_EV")
         raw = str(row.get(f"{pfx}_STR", "—"))
         if act in ["BUY", "LIMIT"] and pd.notna(ev) and raw not in ["—", "nan", "None", ""]:
-            # Slight tie-break boost for immediate BUY over resting LIMIT
             score = float(ev) + (0.4 if act == "BUY" else 0.0)
             candidates.append((score, venue, act, float(ev), raw))
     if not candidates:
@@ -346,7 +347,7 @@ def generate_signals_report():
     slate_lbl = f"{len(processed_rows)} Games" if processed_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v4.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {slate_lbl}\n\n")
+    md.append(f"🟢 **LIVE v4.5** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {slate_lbl}\n\n")
     md.append("---\n\n")
 
     if not graded.empty:
@@ -362,7 +363,7 @@ def generate_signals_report():
         md.append(f"| ⭐ **Sweet Spot (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
         md.append(f"| 🛡️ **All Spreads ATS** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
         md.append(f"| 🔺 **Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n\n")
-        md.append(f"*(Audited: {len(graded)} games • Spread MAE: {graded['SPREAD_MAE'].mean():.2f} • Total MAE: {graded['TOTAL_MAE'].mean():.2f} • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md))*\n\n")
+        md.append(f"*(Audited: {len(graded)} games • Spread MAE: {graded['SPREAD_MAE'].mean():.2f} • Total MAE: {graded['TOTAL_MAE'].mean():.2f} • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*\n\n")
         md.append("---\n\n")
 
     md.append("### 🎯 Today's Best Plays (CT)\n\n")
