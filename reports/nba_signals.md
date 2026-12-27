@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Sunday, December 27, 2026** &nbsp;|&nbsp; **Updated:** 11:19 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Sunday, December 27, 2026** &nbsp;|&nbsp; **Updated:** 11:21 PM CT &nbsp;|&nbsp; **Slate:** 12 Games
 
 ---
 
@@ -20,9 +20,9 @@
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
 | **BKN @ NYK** *(5:00 PM)* | 🛡️ **BKN +11.5** • Poly 52¢ (2.0u) 💎 | — | NYK 55% |
-| **OKC @ HOU** *(2:30 PM)* | 🛡️ **OKC +15.5** • Poly 49¢ (2.0u) 💎 | 🔺 **O217.5** • Poly 52¢ (2.0u) 🔥 | 👑 HOU 74% |
+| **OKC @ HOU** *(2:30 PM)* | 🛡️ **OKC +15.5** • Poly 48¢ (2.0u) 💎 | 🔺 **O217.5** • Poly 52¢ (2.0u) 🔥 | 👑 HOU 74% |
 | **IND @ DEN** *(7:00 PM)* | 🛡️ **IND +9.5** • Poly 48¢ (2.0u) 💎 | — | DEN 56% |
-| **PHI @ LAC** *(8:00 PM)* | 🛡️ **LAC +8.5** • Kalshi 51¢ (2.0u) 💎 | — | PHI 54% |
+| **PHI @ LAC** *(8:00 PM)* | 🛡️ **LAC +8.5** • Poly LIM 51¢ (2.0u) 💎 | — | PHI 54% |
 | **MIN @ GSW** *(7:30 PM)* | 🛡️ **GSW +2.5** • Poly 53¢ (2.0u) 💎 | 🔻 **U227.5** • Kalshi 53¢ (2.0u) 🔥 | 👑 **GSW ML** • Poly 47¢ (2.0u) |
 | **WAS @ CLE** *(5:00 PM)* | 🛡️ **WAS +11.5** • Poly 51¢ (2.0u) ⭐ | — | 👑 CLE 67% |
 | **UTA @ SAC** *(5:00 PM)* | 🛡️ **SAC +2.5** • Poly 50¢ (2.0u) ⭐ | — | 👑 SAC 62% |
@@ -76,9 +76,9 @@
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BKN @ NYK** | BUY BKN +11.5 @ 52¢ (+14.6¢ • 2.0u) | LIMIT O214.5 @ 46¢ (+4.5¢ • 1.2u) | BKN 20¢ / NYK 81¢ | BUY BKN +11.5 @ 52¢ (+15.1¢ • 2.0u) | LIMIT O213.5 @ 49¢ (+4.4¢ • 1.3u) | BKN 21¢ / NYK 80¢ |
-| **OKC @ HOU** | BUY OKC +15.5 @ 49¢ (+13.6¢ • 2.0u) | BUY O218.5 @ 51¢ (+6.3¢ • 2.0u) | OKC 13¢ / HOU 88¢ | BUY OKC +15.5 @ 49¢ (+14.1¢ • 2.0u) | BUY O217.5 @ 52¢ (+8.1¢ • 2.0u) | OKC 12¢ / HOU 89¢ |
+| **OKC @ HOU** | BUY OKC +15.5 @ 49¢ (+13.6¢ • 2.0u) | BUY O218.5 @ 51¢ (+6.3¢ • 2.0u) | OKC 13¢ / HOU 88¢ | BUY OKC +15.5 @ 48¢ (+15.1¢ • 2.0u) | BUY O217.5 @ 52¢ (+8.1¢ • 2.0u) | OKC 12¢ / HOU 89¢ |
 | **IND @ DEN** | BUY IND +9.5 @ 48¢ (+14.6¢ • 2.0u) | Ask 52¢ (U232.5) | IND 22¢ / DEN 79¢ | BUY IND +9.5 @ 48¢ (+15.1¢ • 2.0u) | O/U 231.5: 51¢/50¢ | IND 23¢ / DEN 78¢ |
-| **PHI @ LAC** | BUY LAC +8.5 @ 51¢ (+11.2¢ • 2.0u) | LIMIT O221.5 @ 48¢ (+8.3¢ • 2.0u) | PHI 76¢ / LAC 25¢ | BUY LAC +8.5 @ 52¢ (+10.7¢ • 2.0u) | LIMIT O221.5 @ 48¢ (+8.7¢ • 2.0u) | PHI 75¢ / LAC 26¢ |
+| **PHI @ LAC** | BUY LAC +8.5 @ 51¢ (+11.2¢ • 2.0u) | BUY O221.5 @ 50¢ (+5.0¢ • 1.5u) | PHI 76¢ / LAC 25¢ | LIMIT LAC +8.5 @ 51¢ (+12.9¢ • 2.0u) | LIMIT O221.5 @ 48¢ (+8.7¢ • 2.0u) | PHI 75¢ / LAC 26¢ |
 | **MIN @ GSW** | BUY GSW +2.5 @ 53¢ (+9.0¢ • 2.0u) | BUY U227.5 @ 53¢ (+7.0¢ • 2.0u) | BUY GSW @ 47¢ (+8.2¢ • 2.0u) | BUY GSW +2.5 @ 53¢ (+9.5¢ • 2.0u) | BUY U225.5 @ 49¢ (+6.7¢ • 2.0u) | BUY GSW @ 47¢ (+8.6¢ • 2.0u) |
 | **WAS @ CLE** | BUY WAS +11.5 @ 52¢ (+8.0¢ • 2.0u) | Ask 53¢ (U229.5) | WAS 20¢ / CLE 81¢ | BUY WAS +11.5 @ 51¢ (+9.5¢ • 2.0u) | O/U 228.5: 50¢/51¢ | WAS 19¢ / CLE 82¢ |
 | **UTA @ SAC** | BUY SAC +2.5 @ 50¢ (+10.0¢ • 2.0u) | LIMIT U233.5 @ 48¢ (+4.1¢ • 1.2u) | UTA 57¢ / SAC 44¢ | BUY SAC +2.5 @ 50¢ (+10.5¢ • 2.0u) | LIMIT U233.5 @ 48¢ (+4.6¢ • 1.3u) | UTA 57¢ / SAC 44¢ |
@@ -86,7 +86,7 @@
 | **MIL @ ORL** | BUY MIL +7.5 @ 49¢ (+8.4¢ • 2.0u) | Ask 51¢ (U220.5) | MIL 27¢ / ORL 74¢ | BUY MIL +7.5 @ 49¢ (+8.9¢ • 2.0u) | O/U 220.5: 51¢/50¢ | MIL 27¢ / ORL 74¢ |
 | **POR @ DET** | LIMIT DET -3.5 @ 48¢ (+4.1¢ • 1.2u) | BUY O218.5 @ 46¢ (+6.7¢ • 1.9u) | LIMIT DET @ 58¢ (+3.6¢ • 1.3u) | LIMIT DET -3.5 @ 48¢ (+4.5¢ • 1.3u) | BUY O217.5 @ 49¢ (+6.6¢ • 2.0u) | LIMIT DET @ 58¢ (+4.3¢ • 1.5u) |
 | **ATL @ SAS** | BUY ATL +5.5 @ 47¢ (+6.1¢ • ⏳Q) | LIMIT U220.5 @ 51¢ (+3.1¢ • ⏳Q) | ATL 33¢ / SAS 68¢ | BUY ATL +5.5 @ 49¢ (+4.6¢ • ⏳Q) | LIMIT U219.5 @ 49¢ (+3.1¢ • ⏳Q) | ATL 33¢ / SAS 68¢ |
-| **MEM @ LAL** | Ask 51¢ (MEM +2.5) | LIMIT O222.5 @ 45¢ (+4.8¢ • ⏳Q) | MEM 45¢ / LAL 56¢ | Ask 51¢ (MEM +2.5) | LIMIT O222.5 @ 45¢ (+5.3¢ • ⏳Q) | MEM 45¢ / LAL 56¢ |
+| **MEM @ LAL** | Ask 51¢ (MEM +2.5) | LIMIT O222.5 @ 45¢ (+4.8¢ • ⏳Q) | MEM 45¢ / LAL 56¢ | Ask 51¢ (MEM +2.5) | LIMIT O222.5 @ 44¢ (+6.3¢ • ⏳Q) | MEM 45¢ / LAL 56¢ |
 
 </details>
 
