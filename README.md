@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.0** &nbsp;|&nbsp; **Saturday, December 26, 2026** &nbsp;|&nbsp; **Updated:** 10:40 PM CT &nbsp;|&nbsp; **Slate:** 8 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Saturday, December 26, 2026** &nbsp;|&nbsp; **Updated:** 10:41 PM CT &nbsp;|&nbsp; **Slate:** 8 Games
 
 ---
 
@@ -11,7 +11,7 @@
 | 🛡️ **All Spreads ATS** | **119W – 81L (0P)** | **59.5%** | **+29.74u** | **+13.5%** |
 | 🔺 **Totals (Since Nov 30)** | **65W – 46L (0P)** | **58.6%** | **+14.39u** | **+11.8%** |
 
-*(Audited: 305 games • Spread MAE: 11.35 • Total MAE: 14.85 • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md))*
+*(Audited: 305 games • Spread MAE: 11.35 • Total MAE: 14.85 • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*
 
 ---
 
