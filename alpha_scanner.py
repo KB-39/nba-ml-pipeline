@@ -1,0 +1,829 @@
+import json
+import math
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+import requests
+from scipy.stats import nbinom, norm, poisson
+
+import config
+
+TIMEZONE_ET = ZoneInfo("America/New_York")
+TIMEZONE_CT = ZoneInfo("America/Chicago")
+
+KALSHI_API = "https://api.elections.kalshi.com/trade-api/v2/markets"
+KALSHI_SERIES_API = "https://api.elections.kalshi.com/trade-api/v2/series"
+POLY_API = "https://gamma-api.polymarket.com/events"
+POLY_CLOB_BOOKS_API = "https://clob.polymarket.com/books"
+
+KALSHI_TAKER_BASE = 0.07
+KALSHI_MAKER_BASE = 0.0175
+POLY_TAKER_RATE = 0.05
+MIN_POLY_NOTIONAL = 2.0
+
+PROP_SERIES = {
+    'KXNBAPTS': 'PTS',
+    'KXNBAREB': 'REB',
+    'KXNBAAST': 'AST',
+    'KXNBA3PT': 'FG3M',
+    'KXNBAPRA': 'PRA',
+}
+TEAM_TOTAL_SERIES = 'KXNBATEAMTOTAL'
+PERIOD_SERIES = {
+    '1H_ML': 'KXNBA1H',
+    '1H_SP': 'KXNBA1HSPREAD',
+    '1H_TOT': 'KXNBA1HTOTAL',
+    '1Q_ML': 'KXNBA1Q',
+    '1Q_SP': 'KXNBA1QSPREAD',
+    '1Q_TOT': 'KXNBA1QTOTAL',
+}
+LADDER_SERIES = ['KXNBASPREAD', 'KXNBATOTAL']
+
+TEAM_ABBR_MAP = {
+    'GS': 'GSW', 'GSW': 'GSW', 'NY': 'NYK', 'NYK': 'NYK',
+    'NO': 'NOP', 'NOP': 'NOP', 'SA': 'SAS', 'SAS': 'SAS',
+    'WSH': 'WAS', 'WAS': 'WAS', 'UTAH': 'UTA', 'UTA': 'UTA',
+    'PHO': 'PHX', 'PHX': 'PHX', 'BK': 'BKN', 'BKN': 'BKN',
+    'CHO': 'CHA', 'CHA': 'CHA'
+}
+
+NAME_TO_ABB = {
+    'hawks': 'ATL', 'atlanta': 'ATL', 'celtics': 'BOS', 'boston': 'BOS',
+    'nets': 'BKN', 'brooklyn': 'BKN', 'hornets': 'CHA', 'charlotte': 'CHA',
+    'bulls': 'CHI', 'chicago': 'CHI', 'cavaliers': 'CLE', 'cavs': 'CLE', 'cleveland': 'CLE',
+    'mavericks': 'DAL', 'mavs': 'DAL', 'dallas': 'DAL', 'nuggets': 'DEN', 'denver': 'DEN',
+    'pistons': 'DET', 'detroit': 'DET', 'warriors': 'GSW', 'golden state': 'GSW',
+    'rockets': 'HOU', 'houston': 'HOU', 'pacers': 'IND', 'indiana': 'IND',
+    'clippers': 'LAC', 'lakers': 'LAL', 'grizzlies': 'MEM', 'memphis': 'MEM',
+    'heat': 'MIA', 'miami': 'MIA', 'bucks': 'MIL', 'milwaukee': 'MIL',
+    'timberwolves': 'MIN', 'wolves': 'MIN', 'minnesota': 'MIN',
+    'pelicans': 'NOP', 'new orleans': 'NOP', 'knicks': 'NYK', 'new york': 'NYK',
+    'thunder': 'OKC', 'oklahoma city': 'OKC', 'magic': 'ORL', 'orlando': 'ORL',
+    '76ers': 'PHI', 'sixers': 'PHI', 'philadelphia': 'PHI', 'suns': 'PHX', 'phoenix': 'PHX',
+    'trail blazers': 'POR', 'blazers': 'POR', 'portland': 'POR', 'kings': 'SAC', 'sacramento': 'SAC',
+    'spurs': 'SAS', 'san antonio': 'SAS', 'raptors': 'TOR', 'toronto': 'TOR',
+    'jazz': 'UTA', 'utah': 'UTA', 'wizards': 'WAS', 'washington': 'WAS'
+}
+
+SORTED_TEAM_PATTERNS = [
+    (re.compile(r'\b' + re.escape(k) + r'\b'), v)
+    for k, v in sorted(NAME_TO_ABB.items(), key=lambda kv: len(kv[0]), reverse=True)
+]
+POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
+
+def normalize_team(abb: str) -> str:
+    if not abb:
+        return ''
+    clean = str(abb).upper().strip()
+    return TEAM_ABBR_MAP.get(clean, clean)
+
+def normalize_name(name: str) -> str:
+    import unicodedata
+    if not name:
+        return ''
+    nfkd = unicodedata.normalize('NFKD', str(name))
+    ascii_only = ''.join(ch for ch in nfkd if not unicodedata.combining(ch))
+    return ' '.join(re.sub(r'[^a-z0-9\s]', '', ascii_only.lower()).split())
+
+def match_team_name(text: str) -> str:
+    t = str(text).lower().strip()
+    for pat, abb in SORTED_TEAM_PATTERNS:
+        if pat.search(t):
+            return abb
+    return normalize_team(t) if len(t) <= 4 else ''
+
+def extract_teams_from_text(text: str) -> list[str]:
+    t = str(text).lower().strip()
+    hits = []
+    for pat, abb in SORTED_TEAM_PATTERNS:
+        for m in pat.finditer(t):
+            hits.append((m.start(), abb))
+    hits.sort(key=lambda x: x[0])
+    return list(dict.fromkeys(abb for _, abb in hits))
+
+def safe_px(val) -> float:
+    try:
+        if val is None or val == '':
+            return np.nan
+        f = float(val)
+        return f if 0.0 <= f <= 1.0 else np.nan
+    except Exception:
+        return np.nan
+
+def parse_json_list_field(val) -> list:
+    if isinstance(val, list):
+        return val
+    if isinstance(val, str):
+        try:
+            p = json.loads(val)
+            return p if isinstance(p, list) else []
+        except Exception:
+            return []
+    return []
+
+def create_session() -> requests.Session:
+    s = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=2)
+    s.mount("https://", adapter)
+    s.headers.update({'User-Agent': 'Mozilla/5.0'})
+    return s
+
+def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, float]:
+    try:
+        r = session.get(f"{KALSHI_SERIES_API}/{series}", timeout=5)
+        if r.status_code == 200:
+            s_obj = r.json().get('series', {}) or {}
+            ft = str(s_obj.get('fee_type', 'quadratic_with_maker_fees')).lower()
+            mult = float(s_obj.get('fee_multiplier', 1.0) or 1.0)
+            if ft == 'flat':
+                return 0.0, 0.0
+            taker = KALSHI_TAKER_BASE * mult
+            maker = 0.035 * mult if 'combo_maker' in ft else (KALSHI_MAKER_BASE * mult if 'maker' in ft else 0.0)
+            return taker, maker
+    except Exception:
+        pass
+    return KALSHI_TAKER_BASE, KALSHI_MAKER_BASE
+
+def fetch_kalshi_markets(session: requests.Session, series: str, date_code: str, max_pages: int = 12) -> list:
+    matched, cursor = [], None
+    for _ in range(max_pages):
+        params = {'status': 'open', 'series_ticker': series, 'mve_filter': 'exclude', 'limit': 200}
+        if cursor:
+            params['cursor'] = cursor
+        try:
+            r = session.get(KALSHI_API, params=params, timeout=7)
+            if r.status_code == 429:
+                time.sleep(0.5)
+                continue
+            if r.status_code != 200:
+                break
+            payload = r.json()
+            markets = payload.get('markets', []) or []
+            for m in markets:
+                if date_code in str(m.get('event_ticker', '')).upper():
+                    matched.append(m)
+            cursor = payload.get('cursor')
+            if not cursor or not markets:
+                break
+        except Exception:
+            break
+    return matched
+
+def get_bbo(m: dict) -> tuple[float, float, float, float]:
+    yb, ya = safe_px(m.get('yes_bid_dollars')), safe_px(m.get('yes_ask_dollars'))
+    nb, na = safe_px(m.get('no_bid_dollars')), safe_px(m.get('no_ask_dollars'))
+    if pd.isna(na) and pd.notna(yb):
+        na = round(1.0 - yb, 4)
+    if pd.isna(nb) and pd.notna(ya):
+        nb = round(1.0 - ya, 4)
+    if pd.isna(ya) and pd.notna(nb):
+        ya = round(1.0 - nb, 4)
+    if pd.isna(yb) and pd.notna(na):
+        yb = round(1.0 - na, 4)
+    return yb, ya, nb, na
+
+def eval_prop_side(p_model_yes: float, yb: float, ya: float, nb: float, na: float,
+                   taker_r: float, maker_r: float, label_yes: str, label_no: str,
+                   bayes_w: float = 0.50, min_ev_c: float = 3.5) -> dict | None:
+    best = None
+    for side_code, lbl, p_raw, bid, ask in [('YES', label_yes, p_model_yes, yb, ya), ('NO', label_no, 1.0 - p_model_yes, nb, na)]:
+        if pd.isna(ask) or ask < 0.16 or ask > 0.84:
+            continue
+        if pd.isna(bid) or bid < 0.12:
+            continue
+        spread = ask - bid
+        if spread < 0 or spread > 0.10:
+            continue
+        mid = (ask + bid) / 2.0
+        p = bayes_w * p_raw + (1.0 - bayes_w) * mid
+        taker_fee = taker_r * ask * (1.0 - ask)
+        taker_ev = p - ask - taker_fee
+
+        limit_px = round(bid + 0.01, 2) if spread >= 0.02 else round(bid, 2)
+        if spread >= 0.02:
+            limit_px = min(limit_px, round(ask - 0.01, 2))
+        maker_fee = maker_r * limit_px * (1.0 - limit_px)
+        maker_ev = p - limit_px - maker_fee
+
+        if taker_ev >= (min_ev_c / 100.0) and spread <= 0.03:
+            act, ev_use, px_use, fee_use = 'BUY', taker_ev, ask, taker_fee
+        elif maker_ev >= (min_ev_c / 100.0):
+            act, ev_use, px_use, fee_use = 'LIMIT', maker_ev, limit_px, maker_fee
+        else:
+            continue
+
+        if best is None or ev_use > best['ev_f']:
+            best = {
+                'action': act, 'side_code': side_code, 'label': lbl,
+                'px_c': round(px_use * 100, 1), 'ask_c': round(ask * 100, 1),
+                'bid_c': round(bid * 100, 1), 'fee_c': round(fee_use * 100, 2),
+                'ev_c': round(ev_use * 100, 1), 'ev_f': ev_use,
+                'p_model': round(p_raw * 100, 1), 'p_post': round(p * 100, 1)
+            }
+    return best
+
+def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float) -> float:
+    if mu <= 0.05:
+        return 0.01
+    if threshold <= 0:
+        return 0.99
+    if stat_key == 'FG3M':
+        return float(np.clip(poisson.sf(threshold - 1, mu), 0.01, 0.99))
+    if stat_key in ['REB', 'AST']:
+        var = max(emp_sd ** 2, mu)
+        if var <= mu * 1.03:
+            return float(np.clip(poisson.sf(threshold - 1, mu), 0.01, 0.99))
+        r = (mu ** 2) / (var - mu)
+        p = mu / var
+        return float(np.clip(nbinom.sf(threshold - 1, r, p), 0.01, 0.99))
+    floor_sd = math.sqrt(max(mu, 1.0) * (2.2 if stat_key == 'PTS' else 2.7))
+    sd = max(0.65 * emp_sd + 0.35 * floor_sd, 2.5)
+    return float(np.clip(norm.sf(threshold - 0.5, loc=mu, scale=sd), 0.01, 0.99))
+
+def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, set]:
+    p_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
+    t_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
+    if not p_path.exists() or not t_path.exists():
+        return {}, set()
+
+    p_df = pd.read_csv(p_path)
+    t_df = pd.read_csv(t_path)
+    if p_df.empty or t_df.empty:
+        return {}, set()
+
+    p_df['GAME_ID'] = p_df['GAME_ID'].astype(str)
+    p_df['GAME_DATE_STR'] = pd.to_datetime(p_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    p_df = p_df[p_df['GAME_DATE_STR'] < today_str].copy()
+    p_df['PRA'] = p_df['PTS'] + p_df['REB'] + p_df['AST']
+    if 'FG3M' not in p_df.columns:
+        p_df['FG3M'] = 0.0
+    p_df['NORM_NAME'] = p_df['PLAYER_NAME'].map(normalize_name)
+
+    t_df['GAME_ID'] = t_df['GAME_ID'].astype(str)
+    t_df['GAME_DATE_STR'] = pd.to_datetime(t_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    t_26 = t_df[(t_df['SEASON'] == '2026-27') & (t_df['GAME_DATE_STR'] < today_str)].copy()
+
+    team_last3 = {}
+    for t_abb, grp in t_26.groupby('TEAM_ABBREVIATION'):
+        gids = list(grp.sort_values('GAME_DATE_STR', ascending=False)['GAME_ID'].unique())
+        team_last3[t_abb] = set(gids[:3])
+
+    # Blocked players (OUT, DOUBTFUL, QUESTIONABLE, BAKED IN) + High-impact OUT teammates for usage bumps
+    blocked_players = set()
+    out_stars_by_team = {}
+    if not inj_df.empty:
+        for _, r in inj_df.iterrows():
+            st = str(r.get('STATUS', '')).upper()
+            t_abb = normalize_team(r.get('TEAM_ABBREVIATION', ''))
+            n_name = normalize_name(r.get('PLAYER_NAME', ''))
+            if st in ['OUT', 'DOUBTFUL', 'QUESTIONABLE', 'BAKED IN']:
+                blocked_players.add((n_name, t_abb))
+            if st in ['OUT', 'DOUBTFUL'] and float(r.get('POINT_IMPACT', 0.0) or 0.0) >= 1.5:
+                out_stars_by_team.setdefault(t_abb, []).append(n_name)
+
+    # Pre-index game sets per (norm_name, team) for fast teammate-OUT splits
+    player_gids_map = {}
+    for (nn, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
+        player_gids_map[(nn, t_abb)] = set(grp['GAME_ID'].unique())
+
+    profiles = {}
+    for (n_name, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
+        if len(grp) < 5:
+            continue
+        grp = grp.sort_values('GAME_DATE_STR', ascending=False)
+        l5, l10 = grp.head(5), grp.head(10)
+        base_min = 0.50 * l10['MIN'].mean() + 0.30 * l5['MIN'].mean() + 0.20 * grp['MIN'].mean()
+        if base_min < 18.0:
+            continue
+        if len(set(grp['GAME_ID'].unique()) & team_last3.get(t_abb, set())) == 0:
+            continue
+
+        # Compute conservative Teammate-OUT redistribution multiplier per stat
+        out_mates = out_stars_by_team.get(t_abb, [])
+        stat_mults = {k: 1.0 for k in ['MIN', 'PTS', 'REB', 'AST', 'FG3M', 'PRA']}
+        bump_tags = []
+        for mate in out_mates:
+            if mate == n_name:
+                continue
+            mate_gids = player_gids_map.get((mate, t_abb), set())
+            wo = grp[~grp['GAME_ID'].isin(mate_gids)]
+            wi = grp[grp['GAME_ID'].isin(mate_gids)]
+            if len(wo) >= 2 and len(wi) >= 3:
+                w = len(wo) / (len(wo) + 6.0)
+                for sk in ['MIN', 'PTS', 'REB', 'AST', 'FG3M', 'PRA']:
+                    wi_m = float(wi[sk].mean())
+                    wo_m = float(wo[sk].mean())
+                    if wi_m > 0.5:
+                        ratio = 1.0 + w * ((wo_m / wi_m) - 1.0)
+                        stat_mults[sk] *= min(max(ratio, 0.88), 1.22)
+                if stat_mults['PTS'] >= 1.05 or stat_mults['AST'] >= 1.07 or stat_mults['REB'] >= 1.07:
+                    bump_tags.append(mate.split()[-1].title())
+
+        stats = {}
+        for sk in ['PTS', 'REB', 'AST', 'FG3M', 'PRA']:
+            mu = 0.50 * l10[sk].mean() + 0.30 * l5[sk].mean() + 0.20 * grp[sk].mean()
+            mu_adj = mu * min(max(stat_mults[sk], 0.85), 1.25)
+            emp_sd = float(grp.head(20)[sk].std(ddof=1)) if len(grp) >= 4 else max(mu * 0.45, 1.5)
+            stats[sk] = (mu_adj, emp_sd)
+
+        profiles[(n_name, t_abb)] = {
+            'display_name': str(grp.iloc[0]['PLAYER_NAME']),
+            'base_min': base_min,
+            'stats': stats,
+            'bump_tags': list(dict.fromkeys(bump_tags))
+        }
+    return profiles, blocked_players
+
+def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[str, str, str, int] | None:
+    title = str(m.get('title', '') or m.get('yes_sub_title', '') or '')
+    yes_sub = str(m.get('yes_sub_title', '') or '')
+    player_raw = ''
+    if ':' in title:
+        player_raw = title.split(':', 1)[0].strip()
+    elif ':' in yes_sub:
+        player_raw = yes_sub.split(':', 1)[0].strip()
+    if not player_raw:
+        return None
+    n_name = normalize_name(player_raw)
+    t_match = None
+    for t_cand in pair:
+        if (n_name, t_cand) in profiles:
+            t_match = t_cand
+            break
+    if t_match is None:
+        return None
+
+    fs = m.get('floor_strike')
+    if fs is not None and fs != '':
+        try:
+            thr = math.floor(float(fs)) + 1
+        except Exception:
+            return None
+    else:
+        tm = re.search(r'(\d+)\+', title + ' ' + yes_sub)
+        if not tm:
+            return None
+        thr = int(tm.group(1))
+    return n_name, t_match, profiles[(n_name, t_match)]['display_name'], thr
+
+def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
+    book = {'spread': {}, 'total': {}}
+    pending, token_ids = [], []
+    try:
+        r = session.get(POLY_API, params={'tag_slug': 'nba', 'active': 'true', 'closed': 'false', 'limit': 100}, timeout=8)
+        if r.status_code != 200:
+            return book
+        for ev in r.json():
+            slug = str(ev.get('slug', '')).lower()
+            title = str(ev.get('title', ''))
+            if today_str not in slug and today_str not in str(ev.get('startDate', '')) and today_str not in str(ev.get('endDate', '')):
+                continue
+            t_abbs = extract_teams_from_text(title)
+            if len(t_abbs) != 2:
+                continue
+            key_p = tuple(sorted(t_abbs))
+            for m in ev.get('markets', []):
+                if m.get('closed') is True or m.get('acceptingOrders') is False:
+                    continue
+                q = str(m.get('question', '') or m.get('groupItemTitle', ''))
+                q_l = q.lower()
+                if any(ex in q_l for ex in POLY_SUBMARKET_EXCLUDES):
+                    continue
+                outcomes = parse_json_list_field(m.get('outcomes'))
+                if len(outcomes) != 2:
+                    continue
+                ver = str(m.get('version', 'v1')).lower()
+                tids = parse_json_list_field(m.get('positionIds') if ver == 'v2' else m.get('clobTokenIds'))
+                if len(tids) != 2:
+                    tids = parse_json_list_field(m.get('clobTokenIds')) or parse_json_list_field(m.get('positionIds'))
+                if len(tids) != 2:
+                    continue
+                t_rate = POLY_TAKER_RATE if m.get('feesEnabled', True) is not False else 0.0
+                s_type = str(m.get('sportsMarketType', '')).lower()
+                o0_l, o1_l = str(outcomes[0]).lower(), str(outcomes[1]).lower()
+
+                if s_type == 'totals' or 'o/u' in q_l or ('over' in o0_l and 'under' in o1_l):
+                    sm = re.search(r'(\d{3}\.?\d*)', q)
+                    st_val = float(sm.group(1)) if sm else (float(m['line']) if m.get('line') else np.nan)
+                    if pd.notna(st_val) and st_val > 140.0:
+                        oi = 0 if 'over' in o0_l else 1
+                        ui = 1 - oi
+                        token_ids.extend([str(tids[oi]), str(tids[ui])])
+                        pending.append({'kind': 'total', 'key': key_p, 'strike': st_val, 'ta': str(tids[oi]), 'tb': str(tids[ui]), 'tr': t_rate})
+                elif s_type == 'spreads' or 'spread' in q_l:
+                    t0, t1 = match_team_name(outcomes[0]), match_team_name(outcomes[1])
+                    if not t0 or not t1 or t0 == t1:
+                        continue
+                    h0 = h1 = np.nan
+                    for pat, abb in SORTED_TEAM_PATTERNS:
+                        for tm_m in pat.finditer(q_l):
+                            nm = re.search(r'^\s*[:\(]?\s*([+-]\d+\.?\d*)', q_l[tm_m.end():tm_m.end() + 18])
+                            if nm:
+                                v = float(nm.group(1))
+                                h0, h1 = (v, -v) if abb == t0 else (-v, v)
+                                break
+                        if pd.notna(h0):
+                            break
+                    if pd.notna(h0):
+                        token_ids.extend([str(tids[0]), str(tids[1])])
+                        pending.append({'kind': 'spread', 'key': key_p, 't0': t0, 'h0': h0, 't1': t1, 'h1': h1, 'ta': str(tids[0]), 'tb': str(tids[1]), 'tr': t_rate})
+
+        quotes = {}
+        uniq = list(dict.fromkeys(token_ids))
+        for i in range(0, len(uniq), 80):
+            r2 = session.post(POLY_CLOB_BOOKS_API, json=[{'token_id': t} for t in uniq[i:i + 80]], timeout=8)
+            if r2.status_code != 200:
+                continue
+            for ob in r2.json() or []:
+                tid = str(ob.get('asset_id', ''))
+                asks = [safe_px(a.get('price')) for a in ob.get('asks', []) or [] if (safe_px(a.get('price')) or 0) * float(a.get('size', 0) or 0) >= MIN_POLY_NOTIONAL]
+                bids = [safe_px(b.get('price')) for b in ob.get('bids', []) or [] if (safe_px(b.get('price')) or 0) * float(b.get('size', 0) or 0) >= MIN_POLY_NOTIONAL]
+                quotes[tid] = (max(bids) if bids else np.nan, min(asks) if asks else np.nan)
+
+        for pm in pending:
+            ba, aa = quotes.get(pm['ta'], (np.nan, np.nan))
+            bb, ab = quotes.get(pm['tb'], (np.nan, np.nan))
+            if pd.isna(aa) and pd.notna(bb):
+                aa = round(1.0 - bb, 4)
+            if pd.isna(ab) and pd.notna(ba):
+                ab = round(1.0 - ba, 4)
+            if pm['kind'] == 'total':
+                book['total'].setdefault(pm['key'], []).append({'strike': pm['strike'], 'oa': aa, 'ua': ab, 'tr': pm['tr']})
+            else:
+                book['spread'].setdefault(pm['key'], []).append({'t0': pm['t0'], 'h0': pm['h0'], 't1': pm['t1'], 'h1': pm['h1'], 'a0': aa, 'a1': ab, 'tr': pm['tr']})
+    except Exception as e:
+        print(f"Poly ladder notice: {e}")
+    return book
+
+def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict) -> list[dict]:
+    signals = []
+    k_tot_t, _ = fetch_kalshi_fees(session, 'KXNBATOTAL')
+    k_sp_t, _ = fetch_kalshi_fees(session, 'KXNBASPREAD')
+    k_tots = fetch_kalshi_markets(session, 'KXNBATOTAL', date_code, max_pages=10)
+    k_sps = fetch_kalshi_markets(session, 'KXNBASPREAD', date_code, max_pages=10)
+    pm = fetch_polymarket_ladders(session, today_str)
+
+    # Index Kalshi totals & spreads by sorted pair
+    k_tot_map, k_sp_map = {}, {}
+    for m in k_tots:
+        ev = str(m.get('event_ticker', '')).upper()
+        parts = ev.split('-')
+        if len(parts) < 2:
+            continue
+        seg = parts[1].replace(date_code, '')
+        if len(seg) < 6:
+            continue
+        kp = tuple(sorted([normalize_team(seg[:3]), normalize_team(seg[3:6])]))
+        if kp not in pre_games:
+            continue
+        try:
+            st = float(m.get('floor_strike'))
+        except Exception:
+            continue
+        yb, ya, nb, na = get_bbo(m)
+        k_tot_map.setdefault(kp, []).append({'strike': st, 'oa': ya, 'ua': na, 'tr': k_tot_t})
+
+    for m in k_sps:
+        ev, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
+        parts = ev.split('-')
+        if len(parts) < 2:
+            continue
+        seg = parts[1].replace(date_code, '')
+        if len(seg) < 6:
+            continue
+        t_pair = [normalize_team(seg[:3]), normalize_team(seg[3:6])]
+        kp = tuple(sorted(t_pair))
+        if kp not in pre_games:
+            continue
+        tm_m = re.match(r'^([A-Z]+)', tk.split('-')[-1])
+        try:
+            st = float(m.get('floor_strike'))
+        except Exception:
+            continue
+        if not tm_m:
+            continue
+        tm = normalize_team(tm_m.group(1))
+        opp = t_pair[1] if t_pair[0] == tm else t_pair[0]
+        yb, ya, nb, na = get_bbo(m)
+        k_sp_map.setdefault(kp, []).append({'t0': tm, 'h0': -st, 't1': opp, 'h1': st, 'a0': ya, 'a1': na, 'tr': k_sp_t})
+
+    for kp, g in pre_games.items():
+        # Totals cross-venue arb, lag & middles
+        for km in k_tot_map.get(kp, []):
+            for pm_m in pm['total'].get(kp, []):
+                if pd.isna(km['oa']) or pd.isna(km['ua']) or pd.isna(pm_m['oa']) or pd.isna(pm_m['ua']):
+                    continue
+                k_ofee = km['tr'] * km['oa'] * (1 - km['oa'])
+                k_ufee = km['tr'] * km['ua'] * (1 - km['ua'])
+                p_ofee = pm_m['tr'] * pm_m['oa'] * (1 - pm_m['oa'])
+                p_ufee = pm_m['tr'] * pm_m['ua'] * (1 - pm_m['ua'])
+                if abs(km['strike'] - pm_m['strike']) < 0.01:
+                    cost1 = km['oa'] + k_ofee + pm_m['ua'] + p_ufee
+                    cost2 = pm_m['oa'] + p_ofee + km['ua'] + k_ufee
+                    if cost1 < 0.995 or cost2 < 0.995:
+                        best_c = min(cost1, cost2)
+                        desc = f"K O{km['strike']:.1f}@{km['oa']*100:.0f}¢ + P U@{pm_m['ua']*100:.0f}¢" if cost1 < cost2 else f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U@{km['ua']*100:.0f}¢"
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"TOT_ARB_{km['strike']}", 'PICK_LABEL': desc, 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(best_c * 100, 1), 'EV_C': round((1.0 - best_c) * 100, 1), 'STAT_TYPE': 'ARB', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'NOTES': f"Guaranteed +{(1-best_c)*100:.1f}¢"})
+                    elif abs(km['oa'] - pm_m['oa']) >= 0.05 and min(km['oa'], pm_m['oa']) >= 0.20 and max(km['oa'], pm_m['oa']) <= 0.80:
+                        lo_v, lo_px = ('Kalshi', km['oa']) if km['oa'] < pm_m['oa'] else ('Poly', pm_m['oa'])
+                        hi_px = max(km['oa'], pm_m['oa'])
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_LAG', 'PICK_KEY': f"TOT_LAG_O{km['strike']}", 'PICK_LABEL': f"O{km['strike']:.1f} {lo_v}@{lo_px*100:.0f}¢ vs {hi_px*100:.0f}¢", 'VENUE': lo_v, 'ACTION': 'LAG', 'PRICE_C': round(lo_px * 100, 1), 'EV_C': round((hi_px - lo_px) * 100, 1), 'STAT_TYPE': 'LAG_OVER', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': round(hi_px * 100, 1), 'P_POST': round(hi_px * 100, 1), 'NOTES': f"Gap {(hi_px-lo_px)*100:.0f}¢"})
+                elif 1.0 <= (pm_m['strike'] - km['strike']) <= 6.0:
+                    cost = km['oa'] + k_ofee + pm_m['ua'] + p_ufee
+                    if 0.90 <= cost <= 1.035:
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{km['strike']}_{pm_m['strike']}", 'PICK_LABEL': f"K O{km['strike']:.1f}@{km['oa']*100:.0f}¢ + P U{pm_m['strike']:.1f}@{pm_m['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round((1.0 - cost) * 100, 1), 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': km['strike'], 'TEAM': str(pm_m['strike']), 'PLAYER': '', 'P_MODEL': 0.0, 'P_POST': 0.0, 'NOTES': f"{pm_m['strike']-km['strike']:.0f}-pt mid | cost {cost*100:.1f}¢"})
+                elif 1.0 <= (km['strike'] - pm_m['strike']) <= 6.0:
+                    cost = pm_m['oa'] + p_ofee + km['ua'] + k_ufee
+                    if 0.90 <= cost <= 1.035:
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{pm_m['strike']}_{km['strike']}", 'PICK_LABEL': f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U{km['strike']:.1f}@{km['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round((1.0 - cost) * 100, 1), 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': pm_m['strike'], 'TEAM': str(km['strike']), 'PLAYER': '', 'P_MODEL': 0.0, 'P_POST': 0.0, 'NOTES': f"{km['strike']-pm_m['strike']:.0f}-pt mid | cost {cost*100:.1f}¢"})
+
+        # Spreads cross-venue arb check
+        for ks in k_sp_map.get(kp, []):
+            for ps in pm['spread'].get(kp, []):
+                if ks['t0'] == ps['t0'] and abs(ks['h0'] - ps['h0']) < 0.01:
+                    if pd.notna(ks['a0']) and pd.notna(ps['a1']):
+                        c1 = ks['a0'] + ks['tr'] * ks['a0'] * (1 - ks['a0']) + ps['a1'] + ps['tr'] * ps['a1'] * (1 - ps['a1'])
+                        if c1 < 0.995:
+                            signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"SP_ARB_{ks['t0']}_{ks['h0']}", 'PICK_LABEL': f"K {ks['t0']} {ks['h0']:+.1f} + P {ps['t1']} {ps['h1']:+.1f}", 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(c1 * 100, 1), 'EV_C': round((1 - c1) * 100, 1), 'STAT_TYPE': 'ARB', 'THRESHOLD': ks['h0'], 'TEAM': ks['t0'], 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'NOTES': f"Guaranteed +{(1-c1)*100:.1f}¢"})
+    return signals
+
+def run_alpha_scanner():
+    print("Starting Phase 3 Alpha Lab Scanner (Props | Team Totals | 1H/1Q | Alt Ladders)...")
+    proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
+    inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
+    log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
+    report_path = config.REPORTS_DIR / "alpha_scanner.md"
+
+    today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
+    now_ct = datetime.now(TIMEZONE_CT).strftime('%I:%M %p CT').lstrip('0')
+    date_code = datetime.strptime(today_str, '%Y-%m-%d').strftime('%y%b%d').upper()
+
+    if not proj_path.exists():
+        return
+    proj_df = pd.read_csv(proj_path)
+    if proj_df.empty or 'GAME_DATE' not in proj_df.columns:
+        print("Alpha Lab: Off-day (0 games).")
+        return
+    pre_df = proj_df[(proj_df['GAME_DATE'].astype(str) == today_str) & (proj_df['GAME_STATE'].astype(str) == 'pre')].copy()
+    if pre_df.empty:
+        print("Alpha Lab: No pre-game slate remaining today.")
+        return
+
+    pre_games = {}
+    for _, r in pre_df.iterrows():
+        h_t, a_t = normalize_team(r['HOME_TEAM']), normalize_team(r['AWAY_TEAM'])
+        b_sp = float(r['BOOK_HOME_SPREAD']) if pd.notna(r.get('BOOK_HOME_SPREAD')) else 0.0
+        b_tot = float(r['BOOK_TOTAL']) if pd.notna(r.get('BOOK_TOTAL')) else float(r['PROJ_TOTAL'])
+        m_sp = float(r['PROJ_SPREAD'])
+        m_tot = float(r['PROJ_TOTAL'])
+        fair_sp = b_sp + 0.65 * (m_sp - b_sp)
+        fair_tot = b_tot + 0.65 * (m_tot - b_tot)
+        pre_games[tuple(sorted([h_t, a_t]))] = {
+            'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
+            'HOME': h_t, 'AWAY': a_t,
+            'FAIR_SP': fair_sp, 'FAIR_TOT': fair_tot,
+            'HOME_PTS_FAIR': (fair_tot + fair_sp) / 2.0,
+            'AWAY_PTS_FAIR': (fair_tot - fair_sp) / 2.0,
+            'PACE_MULT': min(max(fair_tot / 225.0, 0.90), 1.12),
+            'BLOWOUT': abs(b_sp) >= 14.0
+        }
+
+    inj_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
+    profiles, blocked_players = build_player_engine_data(today_str, inj_df)
+    session = create_session()
+    signals = []
+
+    # 1. Player Props (Parallel across all 5 Kalshi prop series)
+    def scan_prop_series(series_ticker: str, stat_key: str) -> list[dict]:
+        out = []
+        taker_r, maker_r = fetch_kalshi_fees(session, series_ticker)
+        for m in fetch_kalshi_markets(session, series_ticker, date_code, max_pages=14):
+            ev = str(m.get('event_ticker', '')).upper()
+            parts = ev.split('-')
+            if len(parts) < 2:
+                continue
+            seg = parts[1].replace(date_code, '')
+            if len(seg) < 6:
+                continue
+            kp = tuple(sorted([normalize_team(seg[:3]), normalize_team(seg[3:6])]))
+            g = pre_games.get(kp)
+            if not g:
+                continue
+            meta = extract_prop_meta(m, (g['AWAY'], g['HOME']), profiles)
+            if not meta:
+                continue
+            n_name, t_abb, disp_name, thr = meta
+            if (n_name, t_abb) in blocked_players:
+                continue
+            prof = profiles[(n_name, t_abb)]
+            mu_base, emp_sd = prof['stats'][stat_key]
+            b_mult = 0.94 if (g['BLOWOUT'] and ((t_abb == g['HOME'] and g['FAIR_SP'] > 0) or (t_abb == g['AWAY'] and g['FAIR_SP'] < 0))) else 1.0
+            mu_adj = mu_base * g['PACE_MULT'] * b_mult
+            p_yes = discrete_prob_ge(stat_key, thr, mu_adj, emp_sd)
+            yb, ya, nb, na = get_bbo(m)
+            res = eval_prop_side(p_yes, yb, ya, nb, na, taker_r, maker_r, f"{disp_name} {thr}+ {stat_key}", f"{disp_name} <{thr} {stat_key}", bayes_w=0.50, min_ev_c=4.0)
+            if res:
+                tag = f"Bump:{'/'.join(prof['bump_tags'])}" if prof['bump_tags'] else f"proj {mu_adj:.1f}"
+                out.append({
+                    'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
+                    'CATEGORY': f"PROP_{stat_key}", 'PICK_KEY': f"{series_ticker}_{n_name}_{thr}_{res['side_code']}",
+                    'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
+                    'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'STAT_TYPE': f"PROP_{stat_key}_{res['side_code']}",
+                    'THRESHOLD': float(thr), 'TEAM': t_abb, 'PLAYER': disp_name,
+                    'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': tag
+                })
+        return out
+
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        futs = [ex.submit(scan_prop_series, st, sk) for st, sk in PROP_SERIES.items()]
+        for f in as_completed(futs):
+            try:
+                signals.extend(f.result())
+            except Exception:
+                pass
+
+    # 2. Team Totals (KXNBATEAMTOTAL)
+    tt_t, tt_m = fetch_kalshi_fees(session, TEAM_TOTAL_SERIES)
+    for m in fetch_kalshi_markets(session, TEAM_TOTAL_SERIES, date_code, max_pages=8):
+        ev, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
+        parts = ev.split('-')
+        if len(parts) < 2:
+            continue
+        seg = parts[1].replace(date_code, '')
+        if len(seg) < 6:
+            continue
+        kp = tuple(sorted([normalize_team(seg[:3]), normalize_team(seg[3:6])]))
+        g = pre_games.get(kp)
+        if not g:
+            continue
+        tm_m = re.match(r'^([A-Z]+)', tk.split('-')[-1])
+        try:
+            st = float(m.get('floor_strike'))
+        except Exception:
+            continue
+        if not tm_m:
+            continue
+        tm = normalize_team(tm_m.group(1))
+        fair_pts = g['HOME_PTS_FAIR'] if tm == g['HOME'] else g['AWAY_PTS_FAIR']
+        p_over = float(norm.sf((st - fair_pts) / 11.2))
+        yb, ya, nb, na = get_bbo(m)
+        res = eval_prop_side(p_over, yb, ya, nb, na, tt_t, tt_m, f"{tm} O{st:.1f}", f"{tm} U{st:.1f}", bayes_w=0.60, min_ev_c=3.5)
+        if res:
+            signals.append({
+                'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
+                'CATEGORY': 'TEAM_TOT', 'PICK_KEY': f"TT_{tm}_{st}_{res['side_code']}",
+                'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
+                'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'STAT_TYPE': f"TT_{res['side_code']}",
+                'THRESHOLD': st, 'TEAM': tm, 'PLAYER': '',
+                'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_pts:.1f}"
+            })
+
+    # 3. 1H & 1Q Period Markets (with 3-way Tie handling on ML)
+    for cat, series in PERIOD_SERIES.items():
+        pt_t, pt_m = fetch_kalshi_fees(session, series)
+        is_1h = cat.startswith('1H')
+        tot_mult, tot_sd = (0.508, 11.2) if is_1h else (0.258, 8.0)
+        sp_mult, sp_sd = (0.530, 9.0) if is_1h else (0.280, 6.5)
+
+        for m in fetch_kalshi_markets(session, series, date_code, max_pages=6):
+            ev, tk = str(m.get('event_ticker', '')).upper(), str(m.get('ticker', '')).upper()
+            parts = ev.split('-')
+            if len(parts) < 2:
+                continue
+            seg = parts[1].replace(date_code, '')
+            if len(seg) < 6:
+                continue
+            kp = tuple(sorted([normalize_team(seg[:3]), normalize_team(seg[3:6])]))
+            g = pre_games.get(kp)
+            if not g:
+                continue
+            suffix = tk.split('-')[-1]
+            yb, ya, nb, na = get_bbo(m)
+
+            if cat.endswith('_TOT'):
+                try:
+                    st = float(m.get('floor_strike'))
+                except Exception:
+                    continue
+                fair_pt = g['FAIR_TOT'] * tot_mult
+                p_over = float(norm.sf((st - fair_pt) / tot_sd))
+                res = eval_prop_side(p_over, yb, ya, nb, na, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", pt_t, pt_m, bayes_w=0.55, min_ev_c=3.5)
+                if res:
+                    signals.append({
+                        'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
+                        'CATEGORY': cat, 'PICK_KEY': f"{cat}_{st}_{res['side_code']}",
+                        'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
+                        'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'STAT_TYPE': f"{cat}_{res['side_code']}",
+                        'THRESHOLD': st, 'TEAM': '', 'PLAYER': '',
+                        'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_pt:.1f}"
+                    })
+            elif cat.endswith('_SP'):
+                tm_m = re.match(r'^([A-Z]+)', suffix)
+                try:
+                    st = float(m.get('floor_strike'))
+                except Exception:
+                    continue
+                if not tm_m:
+                    continue
+                tm = normalize_team(tm_m.group(1))
+                opp = g['AWAY'] if tm == g['HOME'] else g['HOME']
+                fair_ps = (g['FAIR_SP'] if tm == g['HOME'] else -g['FAIR_SP']) * sp_mult
+                p_cov = float(norm.cdf((fair_ps - st) / sp_sd))
+                res = eval_prop_side(p_cov, yb, ya, nb, na, f"{cat[:2]} {tm} -{st:.1f}", f"{cat[:2]} {opp} +{st:.1f}", pt_t, pt_m, bayes_w=0.55, min_ev_c=3.5)
+                if res:
+                    signals.append({
+                        'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
+                        'CATEGORY': cat, 'PICK_KEY': f"{cat}_{tm}_{st}_{res['side_code']}",
+                        'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
+                        'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'STAT_TYPE': f"{cat}_{res['side_code']}",
+                        'THRESHOLD': st, 'TEAM': tm, 'PLAYER': '',
+                        'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_ps:+.1f}"
+                    })
+            elif cat.endswith('_ML'):
+                clean_suf = re.sub(r'[^A-Z]', '', suffix)
+                fair_ps = g['FAIR_SP'] * sp_mult
+                p_h = float(norm.cdf((fair_ps - 0.5) / sp_sd))
+                p_a = float(norm.cdf((-fair_ps - 0.5) / sp_sd))
+                p_tie = max(0.01, 1.0 - p_h - p_a)
+                if clean_suf == 'TIE':
+                    p_yes, lbl_y, lbl_n, tm_k = p_tie, f"{cat[:2]} TIE", f"{cat[:2]} No-Tie", 'TIE'
+                else:
+                    tm = normalize_team(clean_suf)
+                    if tm not in (g['HOME'], g['AWAY']):
+                        continue
+                    p_yes = p_h if tm == g['HOME'] else p_a
+                    lbl_y, lbl_n, tm_k = f"{cat[:2]} {tm} ML", f"{cat[:2]} Not-{tm}", tm
+                res = eval_prop_side(p_yes, yb, ya, nb, na, lbl_y, lbl_n, pt_t, pt_m, bayes_w=0.50, min_ev_c=4.0)
+                if res and res['side_code'] == 'YES':
+                    signals.append({
+                        'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
+                        'CATEGORY': cat, 'PICK_KEY': f"{cat}_{tm_k}_YES",
+                        'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
+                        'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'STAT_TYPE': f"{cat}_YES",
+                        'THRESHOLD': 0.0, 'TEAM': tm_k, 'PLAYER': '',
+                        'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'NOTES': f"proj {fair_ps:+.1f}"
+                    })
+
+    # 4. Cross-Venue Alt-Ladder Scanner (Kalshi vs Polymarket)
+    signals.extend(scan_alt_ladders(session, date_code, today_str, pre_games))
+
+    # Deduplicate to best pick per (GAME_ID, CATEGORY, PLAYER, TEAM) to keep output crisp & actionable
+    new_df = pd.DataFrame(signals)
+    if not new_df.empty:
+        new_df = new_df.sort_values('EV_C', ascending=False)
+        new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM', 'PICK_KEY']).reset_index(drop=True)
+        # Keep top 30 strongest signals for today's paper log
+        log_keep = new_df.groupby('CATEGORY', group_keys=False).head(8).reset_index(drop=True)
+        if log_path.exists():
+            old_log = pd.read_csv(log_path)
+            old_log['KEY'] = old_log['GAME_DATE'].astype(str) + "_" + old_log['GAME_ID'].astype(str) + "_" + old_log['PICK_KEY'].astype(str)
+            log_keep['KEY'] = log_keep['GAME_DATE'].astype(str) + "_" + log_keep['GAME_ID'].astype(str) + "_" + log_keep['PICK_KEY'].astype(str)
+            unseen = log_keep[~log_keep['KEY'].isin(set(old_log['KEY']))].drop(columns=['KEY'])
+            old_log = old_log.drop(columns=['KEY'])
+            if not unseen.empty:
+                combined = pd.concat([old_log, unseen], ignore_index=True)
+                combined.to_csv(log_path, index=False)
+        else:
+            log_keep.to_csv(log_path, index=False)
+
+    # Render clean preview (alpha_grader.py prepends live paper-trade P&L!)
+    md = [
+        "# 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)\n\n",
+        f"**Updated:** {today_str} • {now_ct} | **Active Signals Found:** {len(new_df)}\n\n",
+        "*All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*\n\n",
+        "---\n\n"
+    ]
+    if new_df.empty:
+        md.append("> No liquid mispricings cleared fee-adjusted EV thresholds on the current pre-game slate.\n")
+    else:
+        for cat_lbl, cats in [
+            ("🔄 Cross-Venue Alt-Ladder (Arb / Middle / Lag)", ['ALT_ARB', 'ALT_MID', 'ALT_LAG']),
+            ("🏀 Player Props (Top 10 — Maker/Taker Net of Fees)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
+            ("🎯 Team Totals (Top 8)", ['TEAM_TOT']),
+            ("⏱️ 1st Half (1H) — No OT / No Garbage Time", ['1H_SP', '1H_TOT', '1H_ML']),
+            ("⚡ 1st Quarter (1Q)", ['1Q_SP', '1Q_TOT', '1Q_ML']),
+        ]:
+            sub = new_df[new_df['CATEGORY'].isin(cats)].sort_values('EV_C', ascending=False).head(10 if 'Prop' in cat_lbl else 8)
+            md.append(f"### {cat_lbl}\n\n")
+            if sub.empty:
+                md.append("*No signals above threshold.*\n\n")
+                continue
+            md.append("| Matchup | Play | Act / Price | EV | Note |\n| :--- | :--- | :---: | :---: | :--- |\n")
+            for _, r in sub.iterrows():
+                md.append(f"| **{r['MATCHUP']}** | {r['PICK_LABEL']} | `{r['ACTION']}` {r['PRICE_C']:.0f}¢ | `+{r['EV_C']:.1f}¢` | {r['NOTES']} |\n")
+            md.append("\n")
+
+    with open(report_path, "w", encoding="utf-8") as f:
+        f.writelines(md)
+    print(f"Alpha Lab scanned {len(new_df)} signals -> {report_path}")
+
+if __name__ == "__main__":
+    try:
+        run_alpha_scanner()
+    except Exception as e:
+        print(f"Alpha Lab notice (core pipeline unaffected): {e}")
