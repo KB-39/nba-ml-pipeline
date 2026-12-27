@@ -39,6 +39,8 @@ jobs:
           python project.py
           python forward_log.py
           python backtest.py
+          python alpha_scanner.py
+          python alpha_grader.py
           python signals.py
 
       - name: Commit and Push Daily Updates
