@@ -2,11 +2,11 @@
 
 **Out-of-Sample Training:** 2024-25 (1021 real games)
 **Out-of-Sample Holdout:** 2025-26 (1032 real games)
-**Production Fit Total:** 2502 real NBA games through yesterday *(Totals 2.5x recency-weighted)*
+**Production Fit Total:** 2503 real NBA games through yesterday *(Totals 2.5x recency-weighted)*
 
 ### Direct Point Spread / Margin (RMSE & Empirical SD)
 - **Naive Baseline:** 13.69 points
-- **v4.5 Direct Spread Model:** 12.99 points (MAE: 10.31 | OOF SD: 13.47)
+- **v4.5 Direct Spread Model:** 12.99 points (MAE: 10.31 | OOF SD: 13.48)
 
 ### Winsorized Orthogonal Totals (+ OREB% + Rest Asymmetry)
 - **Naive Baseline:** 15.25 points
