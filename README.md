@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 5:36 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 5:43 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
 
 ---
 
@@ -64,7 +64,7 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CLE @ BOS** | BUY CLE +9.5 @ 50¢ (+8.9¢ • 2.0u) | LIMIT O221.5 @ 52¢ (+4.6¢ • 1.4u) | CLE 23¢ / BOS 78¢ | BUY CLE +9.5 @ 49¢ (+10.4¢ • 2.0u) | LIMIT O222.5 @ 50¢ (+4.6¢ • 1.4u) | CLE 23¢ / BOS 78¢ |
+| **CLE @ BOS** | BUY CLE +9.5 @ 50¢ (+8.9¢ • 2.0u) | LIMIT O221.5 @ 53¢ (+3.6¢ • 1.2u) | CLE 23¢ / BOS 78¢ | BUY CLE +9.5 @ 49¢ (+10.4¢ • 2.0u) | LIMIT O222.5 @ 50¢ (+4.6¢ • 1.4u) | CLE 23¢ / BOS 78¢ |
 | **MIN @ DEN** | LIMIT DEN -6.5 @ 50¢ (+4.5¢ • 1.4u) | BUY U231.5 @ 55¢ (+4.6¢ • 1.6u) | LIMIT DEN @ 68¢ (+4.8¢ • 2.0u) | LIMIT DEN -6.5 @ 50¢ (+5.0¢ • 1.5u) | BUY U230.5 @ 53¢ (+4.7¢ • 1.5u) | LIMIT DEN @ 68¢ (+5.2¢ • 2.0u) |
 | **NOP @ TOR** | LIMIT NOP +4.5 @ 50¢ (+5.5¢ • 1.7u) | Ask 52¢ (U223.5) | NOP 38¢ / TOR 63¢ | BUY NOP +4.5 @ 51¢ (+3.7¢ • 1.2u) | LIMIT U223.5 @ 51¢ (+3.0¢ • 0.9u) | NOP 38¢ / TOR 63¢ |
 | **GSW @ PHX** | LIMIT GSW +9.5 @ 50¢ (+5.1¢ • 1.6u) | Ask 54¢ (U221.5) | GSW 24¢ / PHX 77¢ | LIMIT GSW +9.5 @ 51¢ (+4.6¢ • 1.4u) | O/U 220.5: 49¢/52¢ | GSW 25¢ / PHX 76¢ |
