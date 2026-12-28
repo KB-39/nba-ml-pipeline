@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
 
-**Updated:** 2026-12-28 • 12:01 PM CT | **Active Signals:** 104
+**Updated:** 2026-12-28 • 5:36 PM CT | **Active Signals:** 124
 
-*Diagnostics (26DEC28): Pre-games=4 | Profiles=225 | Kalshi Mkts (Props=885, TeamTot=152, 1H/1Q=280, Lad=248) | Poly Lad=256*
+*Diagnostics (26DEC28): Pre-games=4 | Profiles=225 | Kalshi Mkts (Props=967, TeamTot=152, 1H/1Q=280, Lad=248) | Poly Lad=256*
 
 *All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
 
@@ -37,42 +37,44 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CLE @ BOS** | Donovan Mitchell 30+ PRA | `LIMIT` 57¢ | `+9.7¢` | proj 35.4 (35m) |
-| **MIN @ DEN** | Nikola Jokic <12 REB | `LIMIT` 58¢ | `+9.2¢` | proj 8.3 (33m) |
-| **CLE @ BOS** | Payton Pritchard <4 REB | `LIMIT` 65¢ | `+6.7¢` | proj 2.3 (29m) |
-| **GSW @ PHX** | Dejounte Murray <4 REB | `LIMIT` 45¢ | `+6.6¢` | proj 3.2 (25m) |
+| **NOP @ TOR** | Yves Missi 5+ PTS | `LIMIT` 48¢ | `+7.2¢` | proj 5.7 (19m) |
+| **MIN @ DEN** | Nikola Jokic <12 REB | `BUY` 59¢ | `+6.6¢` | proj 8.3 (33m) |
+| **CLE @ BOS** | Donovan Mitchell 25+ PTS | `BUY` 38¢ | `+6.5¢` | proj 26.0 (35m) |
 | **NOP @ TOR** | RJ Barrett <2 FG3M | `BUY` 47¢ | `+6.5¢` | Bump:Barnes |
-| **NOP @ TOR** | Jakob Poeltl 6+ REB | `LIMIT` 67¢ | `+6.4¢` | Bump:Barnes |
-| **NOP @ TOR** | Immanuel Quickley <6 AST | `BUY` 30¢ | `+6.4¢` | Bump:Barnes |
-| **MIN @ DEN** | Nikola Jokic <25 PTS | `BUY` 48¢ | `+6.2¢` | proj 21.6 (33m) |
-| **CLE @ BOS** | Jarrett Allen 25+ PRA | `LIMIT` 29¢ | `+6.1¢` | proj 22.9 (29m) |
-| **MIN @ DEN** | Nikola Jokic <50 PRA | `BUY` 68¢ | `+6.0¢` | proj 39.1 (33m) |
+| **MIN @ DEN** | Nikola Jokic <25 PTS | `BUY` 48¢ | `+6.4¢` | proj 21.5 (33m) |
+| **NOP @ TOR** | Immanuel Quickley <6 AST | `BUY` 30¢ | `+6.3¢` | Bump:Barnes |
+| **NOP @ TOR** | Jamal Shead 2+ REB | `LIMIT` 49¢ | `+6.1¢` | Bump:Barnes |
+| **NOP @ TOR** | Ja'Kobe Walter <15 PRA | `LIMIT` 33¢ | `+6.1¢` | Bump:Barnes |
+| **MIN @ DEN** | Kris Dunn 4+ AST | `BUY` 41¢ | `+6.0¢` | proj 4.2 (22m) |
+| **CLE @ BOS** | James Harden 25+ PRA | `LIMIT` 65¢ | `+6.0¢` | proj 32.2 (35m) |
 
 ### 🎯 Team Totals (Top 8 — Vegas-Anchored)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CLE @ BOS** | CLE O104.5 | `LIMIT` 54¢ | `+6.2¢` | proj 109.1 |
-| **NOP @ TOR** | TOR U110.5 | `LIMIT` 39¢ | `+3.6¢` | proj 111.8 |
+| **CLE @ BOS** | CLE O108.5 | `LIMIT` 41¢ | `+6.1¢` | proj 109.2 |
+| **MIN @ DEN** | MIN U111.5 | `LIMIT` 49¢ | `+4.6¢` | proj 109.3 |
 
 ### ⏱️ 1st Half (1H) — No OT / No Garbage Time
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CLE @ BOS** | 1H O110.5 | `BUY` 42¢ | `+7.1¢` | proj 114.0 |
-| **GSW @ PHX** | 1H O107.5 | `LIMIT` 51¢ | `+6.1¢` | proj 111.5 |
-| **CLE @ BOS** | 1H CLE +13.5 | `LIMIT` 75¢ | `+5.7¢` | proj +3.3 |
-| **MIN @ DEN** | 1H O117.5 | `LIMIT` 33¢ | `+5.2¢` | proj 115.6 |
-| **GSW @ PHX** | 1H GSW +13.5 | `LIMIT` 76¢ | `+4.5¢` | proj +4.0 |
+| **GSW @ PHX** | 1H O115.5 | `LIMIT` 23¢ | `+6.4¢` | proj 111.7 |
+| **CLE @ BOS** | 1H O112.5 | `BUY` 37¢ | `+6.3¢` | proj 114.0 |
+| **CLE @ BOS** | 1H CLE +5.5 | `LIMIT` 48¢ | `+5.9¢` | proj +3.1 |
+| **MIN @ DEN** | 1H O111.5 | `LIMIT` 52¢ | `+5.3¢` | proj 115.2 |
+| **NOP @ TOR** | 1H NOP +10.5 | `LIMIT` 76¢ | `+4.2¢` | proj +1.3 |
+| **GSW @ PHX** | 1H GSW +9.5 | `LIMIT` 64¢ | `+4.2¢` | proj +4.0 |
+| **MIN @ DEN** | 1H DEN +3.5 | `LIMIT` 73¢ | `+3.5¢` | proj -4.3 |
 
 ### ⚡ 1st Quarter (1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **GSW @ PHX** | 1Q O58.5 | `LIMIT` 28¢ | `+6.3¢` | proj 56.6 |
-| **CLE @ BOS** | 1Q O54.5 | `BUY` 49¢ | `+5.8¢` | proj 57.9 |
-| **CLE @ BOS** | 1Q CLE +7.5 | `LIMIT` 69¢ | `+5.8¢` | proj +1.7 |
-| **MIN @ DEN** | 1Q O58.5 | `LIMIT` 39¢ | `+5.7¢` | proj 58.7 |
-| **GSW @ PHX** | 1Q GSW +7.5 | `LIMIT` 70¢ | `+4.3¢` | proj +2.1 |
-| **NOP @ TOR** | 1Q NOP +7.5 | `LIMIT` 77¢ | `+4.1¢` | proj +0.6 |
+| **GSW @ PHX** | 1Q O58.5 | `LIMIT` 27¢ | `+6.9¢` | proj 56.7 |
+| **MIN @ DEN** | 1Q O54.5 | `LIMIT` 57¢ | `+5.8¢` | proj 58.5 |
+| **CLE @ BOS** | 1Q CLE +7.5 | `LIMIT` 70¢ | `+5.5¢` | proj +1.6 |
+| **NOP @ TOR** | 1Q NOP +5.5 | `LIMIT` 67¢ | `+5.1¢` | proj +0.7 |
+| **CLE @ BOS** | 1Q O58.5 | `BUY` 32¢ | `+4.9¢` | proj 57.9 |
+| **GSW @ PHX** | 1Q GSW +5.5 | `LIMIT` 61¢ | `+4.2¢` | proj +2.1 |
 
