@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
 
-**Updated:** 2026-12-29 • 12:22 AM CT | **Active Signals:** 117
+**Updated:** 2026-12-29 • 1:22 AM CT | **Active Signals:** 179
 
-*Diagnostics (26DEC29): Pre-games=9 | Profiles=221 | Kalshi Mkts (Props=1296, TeamTot=342, 1H/1Q=502, Lad=558) | Poly Lad=636*
+*Diagnostics (26DEC29): Pre-games=9 | Profiles=221 | Kalshi Mkts (Props=1583, TeamTot=342, 1H/1Q=630, Lad=558) | Poly Lad=573*
 
 *All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
 
@@ -37,53 +37,53 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **ORL @ CHA** | Ryan Kalkbrenner 5+ PTS | `LIMIT` 48¢ | `+9.2¢` | Bump:White |
 | **ORL @ CHA** | Brandon Miller 6+ REB | `LIMIT` 38¢ | `+8.7¢` | Bump:White |
-| **CHI @ ATL** | Tre Jones 15+ PRA | `LIMIT` 72¢ | `+8.2¢` | proj 21.6 (21m) |
+| **HOU @ LAL** | Kevin Durant <4 REB | `LIMIT` 34¢ | `+8.5¢` | proj 3.9 (33m) |
+| **BKN @ POR** | Toumani Camara 20+ PRA | `LIMIT` 52¢ | `+8.2¢` | proj 23.9 (36m) |
 | **MIL @ OKC** | Brayden Burries 25+ PRA | `LIMIT` 32¢ | `+8.1¢` | proj 24.7 (31m) |
-| **ORL @ CHA** | Grant Williams 10+ PTS | `LIMIT` 29¢ | `+7.9¢` | Bump:White |
-| **BKN @ POR** | Toumani Camara 3+ FG3M | `LIMIT` 56¢ | `+7.8¢` | proj 3.9 (36m) |
-| **CHI @ ATL** | Isaac Okoro 15+ PRA | `LIMIT` 27¢ | `+7.0¢` | proj 13.4 (26m) |
-| **ORL @ CHA** | Grant Williams 2+ FG3M | `LIMIT` 46¢ | `+6.9¢` | Bump:White |
-| **MIA @ DAL** | Pelle Larsson 10+ PTS | `LIMIT` 47¢ | `+6.8¢` | proj 11.0 (26m) |
-| **MIL @ OKC** | Brayden Burries 4+ AST | `LIMIT` 30¢ | `+6.6¢` | proj 3.5 (31m) |
+| **ORL @ CHA** | Brandon Miller 30+ PRA | `LIMIT` 48¢ | `+7.7¢` | Bump:White |
+| **HOU @ LAL** | Marcus Smart 2+ REB | `LIMIT` 58¢ | `+7.7¢` | proj 2.8 (22m) |
+| **CHI @ ATL** | Caleb Wilson 10+ PTS | `LIMIT` 69¢ | `+7.6¢` | proj 16.4 (27m) |
+| **CHI @ ATL** | Nickeil Alexander-Walker <25 PTS | `LIMIT` 59¢ | `+7.5¢` | proj 19.8 (32m) |
+| **PHI @ SAC** | Jaylen Brown <20 PTS | `LIMIT` 40¢ | `+7.4¢` | proj 18.2 (29m) |
+| **BKN @ POR** | Egor Demin 10+ PTS | `LIMIT` 49¢ | `+7.4¢` | proj 11.7 (22m) |
 
 ### 🎯 Team Totals (Top 8 — Vegas-Anchored)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CHI @ ATL** | ATL U122.5 | `LIMIT` 63¢ | `+7.4¢` | proj 114.3 |
-| **MIA @ DAL** | MIA U109.5 | `LIMIT` 27¢ | `+7.1¢` | proj 112.5 |
-| **BKN @ POR** | POR U111.5 | `LIMIT` 40¢ | `+6.7¢` | proj 110.8 |
+| **BKN @ POR** | POR U109.5 | `LIMIT` 32¢ | `+7.2¢` | proj 110.8 |
+| **CHI @ ATL** | ATL U116.5 | `BUY` 40¢ | `+6.7¢` | proj 114.4 |
 | **ORL @ CHA** | CHA O94.5 | `LIMIT` 75¢ | `+6.2¢` | proj 106.8 |
 | **ORL @ CHA** | ORL O104.5 | `LIMIT` 42¢ | `+6.1¢` | proj 105.5 |
+| **MIL @ OKC** | OKC U115.5 | `LIMIT` 36¢ | `+5.5¢` | proj 116.5 |
 | **PHI @ SAC** | PHI U117.5 | `LIMIT` 46¢ | `+5.2¢` | proj 116.0 |
-| **MIL @ OKC** | OKC U117.5 | `LIMIT` 44¢ | `+5.1¢` | proj 116.5 |
 | **PHI @ SAC** | SAC O113.5 | `LIMIT` 34¢ | `+4.9¢` | proj 111.5 |
+| **MIA @ DAL** | MIA U115.5 | `BUY` 47¢ | `+4.9¢` | proj 112.5 |
 
 ### ⏱️ 1st Half (1H) — No OT / No Garbage Time
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ IND** | 1H O106.5 | `LIMIT` 58¢ | `+9.6¢` | proj 115.4 |
-| **MIL @ OKC** | 1H O110.5 | `LIMIT` 45¢ | `+7.2¢` | proj 113.3 |
+| **LAC @ IND** | 1H O114.5 | `LIMIT` 31¢ | `+10.3¢` | proj 115.4 |
+| **HOU @ LAL** | 1H O113.5 | `LIMIT` 34¢ | `+9.3¢` | proj 114.3 |
+| **MIL @ OKC** | 1H O106.5 | `LIMIT` 58¢ | `+6.9¢` | proj 113.3 |
 | **BKN @ POR** | 1H BKN +8.5 | `LIMIT` 67¢ | `+6.8¢` | proj +0.7 |
-| **MIA @ DAL** | 1H U122.5 | `LIMIT` 62¢ | `+5.9¢` | proj 115.3 |
-| **MIL @ OKC** | 1H MIL +9.5 | `LIMIT` 56¢ | `+5.7¢` | proj +5.3 |
-| **ORL @ CHA** | 1H O111.5 | `LIMIT` 27¢ | `+5.4¢` | proj 107.8 |
-| **BKN @ POR** | 1H BKN ML | `LIMIT` 34¢ | `+5.0¢` | proj +0.7 |
-| **SAS @ MEM** | 1H MEM +6.5 | `LIMIT` 65¢ | `+4.9¢` | proj +0.1 |
+| **PHI @ SAC** | 1H SAC +6.5 | `LIMIT` 55¢ | `+6.2¢` | proj +2.4 |
+| **MIL @ OKC** | 1H MIL +11.5 | `LIMIT` 63¢ | `+5.9¢` | proj +5.3 |
+| **MIA @ DAL** | 1H U120.5 | `LIMIT` 56¢ | `+5.8¢` | proj 115.3 |
+| **SAS @ MEM** | 1H MEM +4.5 | `LIMIT` 58¢ | `+5.3¢` | proj +0.1 |
 
 ### ⚡ 1st Quarter (1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ IND** | 1Q O58.5 | `LIMIT` 31¢ | `+9.1¢` | proj 58.6 |
-| **MIL @ OKC** | 1Q MIL +8.5 | `LIMIT` 68¢ | `+6.7¢` | proj +2.8 |
-| **BKN @ POR** | 1Q BKN +3.5 | `LIMIT` 56¢ | `+6.2¢` | proj +0.3 |
-| **MIL @ OKC** | 1Q O54.5 | `LIMIT` 52¢ | `+6.0¢` | proj 57.5 |
+| **LAC @ IND** | 1Q O56.5 | `LIMIT` 39¢ | `+10.2¢` | proj 58.6 |
+| **HOU @ LAL** | 1Q O56.5 | `LIMIT` 39¢ | `+9.2¢` | proj 58.0 |
+| **BKN @ POR** | 1Q BKN +5.5 | `LIMIT` 66¢ | `+6.5¢` | proj +0.3 |
+| **MIL @ OKC** | 1Q O52.5 | `LIMIT` 60¢ | `+6.4¢` | proj 57.5 |
+| **PHI @ SAC** | 1Q SAC +6.5 | `LIMIT` 67¢ | `+6.2¢` | proj +1.3 |
 | **SAS @ MEM** | 1Q MEM +5.5 | `LIMIT` 68¢ | `+5.9¢` | proj +0.1 |
-| **MIA @ DAL** | 1Q DAL +5.5 | `LIMIT` 72¢ | `+5.3¢` | proj -0.6 |
-| **CHI @ ATL** | 1Q O58.5 | `LIMIT` 39¢ | `+5.1¢` | proj 58.3 |
-| **ORL @ CHA** | 1Q O51.5 | `LIMIT` 56¢ | `+5.0¢` | proj 54.8 |
+| **MIL @ OKC** | 1Q MIL +8.5 | `LIMIT` 69¢ | `+5.7¢` | proj +2.8 |
+| **CHI @ ATL** | 1Q O58.5 | `LIMIT` 39¢ | `+5.1¢` | proj 58.4 |
 
