@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 10:43 PM CT &nbsp;|&nbsp; **Slate:** 4 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Tuesday, December 29, 2026** &nbsp;|&nbsp; **Updated:** 12:22 AM CT &nbsp;|&nbsp; **Slate:** 9 Games
 
 ---
 
@@ -7,11 +7,11 @@
 
 | Segment | Record | Win % | Net | ROI |
 | :--- | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot (2.0–5.9)** | **63W – 45L (0P)** | **58.3%** | **+13.18u** | **+11.1%** |
-| 🛡️ **All Spreads ATS** | **126W – 89L (0P)** | **58.6%** | **+27.97u** | **+11.8%** |
-| 🔺 **Totals (Since Nov 30)** | **69W – 46L (0P)** | **60.0%** | **+18.39u** | **+14.5%** |
+| ⭐ **Sweet Spot (2.0–5.9)** | **63W – 46L (0P)** | **57.8%** | **+12.10u** | **+10.1%** |
+| 🛡️ **All Spreads ATS** | **126W – 90L (0P)** | **58.3%** | **+26.89u** | **+11.3%** |
+| 🔺 **Totals (Since Nov 30)** | **70W – 46L (0P)** | **60.3%** | **+19.39u** | **+15.2%** |
 
-*(Audited: 321 games • Spread MAE: 11.39 • Total MAE: 14.68 • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*
+*(Audited: 322 games • Spread MAE: 11.42 • Total MAE: 14.67 • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*
 
 ---
 
@@ -19,31 +19,28 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **MIN @ DEN** *(🔴 LIVE)* | ⚔️ **DEN -6.5** • Poly LIM 50¢ (1.5u) 🟡 | 🔻 **U230.5** • Poly 53¢ (1.5u) 🔥 | 👑 DEN 77% |
-| **CLE @ BOS** *(🏁 FINAL)* | 🛡️ **CLE +9.5** • Poly 49¢ (2.0u) ⭐ | — | 👑 BOS 63% |
-| **NOP @ TOR** *(🏁 FINAL)* | 🛡️ **NOP +4.5** • Kalshi LIM 50¢ (1.7u) 🟡 | — | TOR 55% |
-| **GSW @ PHX** *(🏁 FINAL)* | 🛡️ **GSW +9.5** • Kalshi LIM 50¢ (1.6u) 🟡 | — | 👑 PHX 71% |
+| **ORL @ CHA** *(6:00 PM)* | — | 🔺 **O204.5** • Poly 51¢ (2.0u) 💎 | CHA 54% |
+| **MIA @ DAL** *(7:00 PM)* | 🛡️ **DAL +1.5** • Poly 51¢ (2.0u) ⭐ | 🔻 **U232.5** • Poly 52¢ (2.0u) 💎 | 👑 **DAL ML** • Poly 48¢ (2.0u) |
+| **CHI @ ATL** *(6:00 PM)* | 🛡️ **CHI +5.5** • Poly 51¢ (2.0u) ⭐ | 🔻 **U231.5** • Kalshi 48¢ (2.0u) 💎 | ATL 53% |
+| **PHI @ SAC** *(9:00 PM)* | 🛡️ **SAC +8.5** • Poly 50¢ (2.0u) ⭐ | — | PHI 58% |
+| **MIL @ OKC** *(7:00 PM)* | 🛡️ **MIL +12.5** • Poly 50¢ (1.9u) 🟡 | 🔻 **U225.5** • Kalshi 49¢ (1.6u) | 👑 OKC 76% |
+| **HOU @ LAL** *(9:30 PM)* | 🛡️ **LAL +2.5** • Kalshi 49¢ (1.5u) 🟡 | — | LAL 52% |
+| **LAC @ IND** *(6:00 PM)* | 🛡️ **LAC +7.5** • Book -113 (0.3u) 🟡 | — | 👑 IND 67% |
+| **SAS @ MEM** *(7:00 PM)* | — | — | MEM 57% |
+| **BKN @ POR** *(9:00 PM)* | — | — | BKN 55% |
 
 > **Key:** Shows **1 best venue** per play • `LIM` resting limit order • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold for lineup • `—` Pass
 
 ---
 
-### 📅 Previous Slate (2026-12-27)
+### 📅 Previous Slate (2026-12-28)
 
 | Matchup | Score | Spread | Total | Winner |
 | :--- | :---: | :---: | :---: | :---: |
-| **OKC @ HOU** | OKC 119 – HOU 102 | ✅ OKC +17.5 | ✅ O218.5 | ❌ HOU |
-| **WAS @ CLE** | WAS 104 – CLE 123 | ❌ WAS +10.5 | — | ✅ CLE |
-| **CHA @ MIA** | CHA 129 – MIA 123 | ✅ CHA +10.5 | ✅ O216.5 | ❌ MIA |
-| **BKN @ NYK** | BKN 106 – NYK 115 | ✅ BKN +10.5 | — | ✅ NYK |
-| **MIL @ ORL** | MIL 92 – ORL 113 | ❌ MIL +8.5 | — | ✅ ORL |
-| **UTA @ SAC** | UTA 122 – SAC 117 | ❌ SAC +2.5 | — | ❌ SAC |
-| **POR @ DET** | POR 97 – DET 104 | ✅ DET -1.5 | — | ✅ DET |
-| **ATL @ SAS** | ATL 96 – SAS 132 | ❌ ATL +3.5 | — | ❌ ATL |
-| **IND @ DEN** | IND 102 – DEN 125 | ❌ IND +11.5 | — | ✅ DEN |
-| **MIN @ GSW** | MIN 104 – GSW 105 | ✅ GSW +1.5 | ✅ U230.5 | ✅ GSW |
-| **PHI @ LAC** | PHI 119 – LAC 117 | ✅ LAC +9.5 | ✅ O219.5 | ✅ PHI |
-| **MEM @ LAL** | MEM 98 – LAL 110 | — | — | ✅ LAL |
+| **NOP @ TOR** | NOP 95 – TOR 108 | ❌ NOP +4.5 | — | ✅ TOR |
+| **CLE @ BOS** | CLE 120 – BOS 134 | ❌ CLE +9.5 | — | ✅ BOS |
+| **GSW @ PHX** | GSW 107 – PHX 110 | ✅ GSW +9.5 | — | ✅ PHX |
+| **MIN @ DEN** | MIN 113 – DEN 101 | ❌ DEN -6.5 | ✅ U230.5 | ❌ DEN |
 
 ---
 
@@ -52,10 +49,15 @@
 
 | Matchup | Sidelined / Returning | Questionable |
 | :--- | :--- | :--- |
-| **MIN @ DEN** | MIN: B. Hyland (-1.3), J. Kuminga (-0.8) | — |
-| **CLE @ BOS** | — | — |
-| **NOP @ TOR** | TOR: S. Barnes (-1.5) | — |
-| **GSW @ PHX** | GSW: S. Curry (-3.5) ; PHX: D. Brooks (-1.1) | — |
+| **ORL @ CHA** | ORL: F. Wagner (-1.1) ; CHA: C. White (-1.5), M. Diabate (-1.1) | — |
+| **MIA @ DAL** | — | — |
+| **CHI @ ATL** | — | — |
+| **PHI @ SAC** | — | ⏳ PHI: L. James (Q ~1.8) |
+| **MIL @ OKC** | — | — |
+| **HOU @ LAL** | — | ⏳ LAL: L. Doncic (Q ~2.2) |
+| **LAC @ IND** | — | ⏳ IND: P. Siakam (Q ~2.1) |
+| **SAS @ MEM** | — | ⏳ SAS: V. Wembanyama (Q ~4.6) |
+| **BKN @ POR** | — | ⏳ POR: D. Clingan (Q ~1.6) |
 
 </details>
 
@@ -64,10 +66,15 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **MIN @ DEN** | LIMIT DEN -6.5 @ 50¢ (+4.5¢ • 1.4u) | BUY U231.5 @ 55¢ (+4.6¢ • 1.6u) | LIMIT DEN @ 68¢ (+4.8¢ • 2.0u) | LIMIT DEN -6.5 @ 50¢ (+5.0¢ • 1.5u) | BUY U230.5 @ 53¢ (+4.7¢ • 1.5u) | LIMIT DEN @ 68¢ (+5.2¢ • 2.0u) |
-| **CLE @ BOS** | BUY CLE +9.5 @ 50¢ (+8.9¢ • 2.0u) | LIMIT O221.5 @ 53¢ (+3.6¢ • 1.2u) | CLE 23¢ / BOS 78¢ | BUY CLE +9.5 @ 49¢ (+10.4¢ • 2.0u) | LIMIT O222.5 @ 50¢ (+4.6¢ • 1.4u) | CLE 23¢ / BOS 78¢ |
-| **NOP @ TOR** | LIMIT NOP +4.5 @ 50¢ (+5.5¢ • 1.7u) | Ask 52¢ (U223.5) | NOP 38¢ / TOR 63¢ | BUY NOP +4.5 @ 51¢ (+3.7¢ • 1.2u) | LIMIT U223.5 @ 51¢ (+3.0¢ • 0.9u) | NOP 38¢ / TOR 63¢ |
-| **GSW @ PHX** | LIMIT GSW +9.5 @ 50¢ (+5.1¢ • 1.6u) | Ask 54¢ (U221.5) | GSW 24¢ / PHX 77¢ | LIMIT GSW +9.5 @ 51¢ (+4.6¢ • 1.4u) | O/U 220.5: 49¢/52¢ | GSW 25¢ / PHX 76¢ |
+| **ORL @ CHA** | Ask 48¢ (CHA -1.5) | BUY O205.5 @ 49¢ (+15.6¢ • 2.0u) | ORL 50¢ / CHA 52¢ | Ask 48¢ (CHA -1.5) | BUY O204.5 @ 51¢ (+16.3¢ • 2.0u) | ORL 49¢ / CHA 52¢ |
+| **MIA @ DAL** | BUY DAL +1.5 @ 51¢ (+7.9¢ • 2.0u) | BUY U233.5 @ 54¢ (+9.8¢ • 2.0u) | BUY DAL @ 48¢ (+6.5¢ • 1.9u) | BUY DAL +1.5 @ 51¢ (+8.4¢ • 2.0u) | BUY U232.5 @ 52¢ (+10.0¢ • 2.0u) | BUY DAL @ 48¢ (+7.0¢ • 2.0u) |
+| **CHI @ ATL** | BUY CHI +5.5 @ 51¢ (+6.2¢ • 2.0u) | BUY U231.5 @ 48¢ (+13.3¢ • 2.0u) | CHI 36¢ / ATL 65¢ | BUY CHI +5.5 @ 51¢ (+6.7¢ • 2.0u) | BUY U231.5 @ 49¢ (+12.8¢ • 2.0u) | CHI 35¢ / ATL 66¢ |
+| **PHI @ SAC** | BUY SAC +8.5 @ 50¢ (+9.8¢ • 2.0u) | Ask 50¢ (U227.5) | PHI 76¢ / SAC 25¢ | BUY SAC +8.5 @ 50¢ (+10.3¢ • 2.0u) | O/U 227.5: 51¢/50¢ | PHI 76¢ / SAC 25¢ |
+| **MIL @ OKC** | BUY MIL +12.5 @ 51¢ (+4.7¢ • 1.5u) | BUY U225.5 @ 49¢ (+5.4¢ • 1.6u) | MIL 16¢ / OKC 85¢ | BUY MIL +12.5 @ 50¢ (+6.2¢ • 1.9u) | BUY U224.5 @ 48¢ (+4.4¢ • 1.3u) | MIL 16¢ / OKC 85¢ |
+| **HOU @ LAL** | BUY LAL +2.5 @ 49¢ (+5.0¢ • 1.5u) | LIMIT U227.5 @ 52¢ (+3.9¢ • 1.2u) | HOU 57¢ / LAL 44¢ | BUY LAL +2.5 @ 50¢ (+4.5¢ • 1.4u) | LIMIT U225.5 @ 48¢ (+3.4¢ • 1.0u) | HOU 57¢ / LAL 44¢ |
+| **LAC @ IND** | Ask 53¢ (LAC +7.5) | BUY O224.5 @ 51¢ (+3.8¢ • 1.2u) | LAC 29¢ / IND 72¢ | Ask 53¢ (LAC +7.5) | LIMIT O224.5 @ 51¢ (+5.6¢ • 1.7u) | LAC 29¢ / IND 72¢ |
+| **SAS @ MEM** | BUY MEM +4.5 @ 49¢ (+11.6¢ • ⏳Q) | Ask 50¢ (O217.5) | SAS 64¢ / MEM 37¢ | BUY MEM +4.5 @ 50¢ (+11.1¢ • ⏳Q) | LIMIT O217.5 @ 49¢ (+3.4¢ • ⏳Q) | SAS 64¢ / MEM 37¢ |
+| **BKN @ POR** | BUY BKN +6.5 @ 49¢ (+14.4¢ • 2.0u) | LIMIT U221.5 @ 49¢ (+3.3¢ • 1.0u) | BKN 30¢ / POR 71¢ | BUY BKN +6.5 @ 50¢ (+13.9¢ • 2.0u) | LIMIT U221.5 @ 49¢ (+3.7¢ • 1.1u) | BKN 30¢ / POR 71¢ |
 
 </details>
 
@@ -76,9 +83,14 @@
 
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MIN @ DEN** | 107.9 - 117.0 | 224.9 | 230.5 | **U -5.6** | H +9.1 | DEN -6.5 | `MIN +198 / DEN -239` | 77.0% |
-| **CLE @ BOS** | 111.0 - 114.9 | 225.9 | 221.5 | **O +4.4** | H +3.9 | BOS -9.5 | `CLE +319 / BOS -405` | 62.7% |
-| **NOP @ TOR** | 109.8 - 111.2 | 221.0 | 223.5 | **U -2.5** | H +1.4 | TOR -4.5 | `NOP +150 / TOR -179` | 54.6% |
-| **GSW @ PHX** | 106.4 - 113.0 | 219.4 | 220.5 | **U -1.1** | H +6.6 | PHX -9.5 | `GSW +286 / PHX -359` | 70.6% |
+| **ORL @ CHA** | 107.7 - 108.8 | 216.5 | 204.5 | **O +12.0** | H +1.1 | CHA -1.5 | `ORL -103 / CHA -115` | 53.7% |
+| **MIA @ DAL** | 110.0 - 114.1 | 224.1 | 232.5 | **U -8.4** | H +4.1 | MIA -1.5 | `MIA -117 / DAL -101` | 63.4% |
+| **CHI @ ATL** | 111.2 - 112.0 | 223.2 | 231.5 | **U -8.3** | H +0.8 | ATL -5.5 | `CHI +170 / ATL -204` | 52.7% |
+| **PHI @ SAC** | 114.9 - 112.5 | 227.4 | 227.5 | **U -0.1** | A +2.4 | PHI -8.5 | `PHI -332 / SAC +267` | 42.0% |
+| **MIL @ OKC** | 106.8 - 115.4 | 222.2 | 224.5 | **U -2.3** | H +8.6 | OKC -12.5 | `MIL +439 / OKC -591` | 75.9% |
+| **HOU @ LAL** | 111.8 - 112.3 | 224.1 | 226.5 | **U -2.4** | H +0.5 | HOU -2.5 | `HOU -140 / LAL +118` | 51.7% |
+| **LAC @ IND** | 111.6 - 117.0 | 228.6 | 224.5 | **O +4.1** | H +5.4 | IND -7.5 | `LAC +226 / IND -277` | 67.3% |
+| **SAS @ MEM** | 108.5 - 110.5 | 219.0 | 217.5 | **O +1.5** | H +2.0 | SAS -4.5 | `SAS -184 / MEM +154` | 56.6% |
+| **BKN @ POR** | 110.7 - 109.1 | 219.8 | 221.5 | **U -1.7** | A +1.6 | POR -6.5 | `BKN +206 / POR -251` | 44.7% |
 
 </details>
