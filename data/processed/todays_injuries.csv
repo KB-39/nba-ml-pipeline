@@ -19,7 +19,7 @@ DAL,Jett Howard,BAKED IN,0.0,0.0,0.0,howard (knee) has been ruled out for wednes
 DAL,Kyrie Irving,OUT,0.7,0.0,0.0,irving (left knee injury management) is out for tuesday's game against the heat.
 DAL,P.J. Washington,OUT,0.5,0.0,0.0,washington (finger) will remain on the inactive list for tuesday's game against 
 DAL,Tobi Lawal,BAKED IN,0.0,0.0,0.0,lawal (ankle) has been ruled out for tuesday's game against the heat.
-DEN,Rui Hachimura,QUESTIONABLE,0.0,0.4,0.0,"hachimura (illness) is doubtful for monday's game against minnesota, per vinny b"
+DEN,Rui Hachimura,OUT,0.4,0.0,0.0,hachimura (illness) is out for monday's matchup with minnesota.
 DEN,Spencer Jones,OUT,0.1,0.0,0.0,jones (thumb) has been ruled out for monday's game against the timberwolves.
 DEN,Trevon Brazile,OUT,0.2,0.0,0.0,brazile (thumb) has been ruled out for monday's game against minnesota.
 DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) has progressed to on-court basketball activity, and his status"
@@ -33,7 +33,8 @@ GSW,Draymond Green,OUT,0.2,0.0,0.0,"green will not play in monday's game against
 GSW,Jimmy Butler III,BAKED IN,0.0,0.0,0.0,butler (knee) has been gradually increasing the intensity of his on-court workou
 GSW,Kristaps Porzingis,BAKED IN,0.0,0.0,0.0,porzingis announced on his social media that he's stepping away from basketball.
 GSW,Moses Moody,BAKED IN,0.0,0.0,0.0,moody (knee) participated in parts of wednesday's practice and will continue to 
-GSW,Stephen Curry,OUT,3.5,0.0,0.0,curry hyperextended his right knee during sunday's game against the timberwolves
+GSW,Stephen Curry,OUT,3.5,0.0,0.0,the warriors announced monday that curry has been diagnosed with a right knee bo
+GSW,Will Richard,OUT,0.4,0.0,0.0,richard won't return to monday's game against the suns due to lower back sorenes
 IND,Ben Sheppard,BAKED IN,0.0,0.0,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
 IND,Jarace Walker,QUESTIONABLE,0.0,0.2,0.0,walker (illness) is listed as questionable for tuesday's game against the clippe
 IND,Pascal Siakam,QUESTIONABLE,0.0,2.1,0.0,siakam (personal reasons) is questionable for tuesday's game against the clipper
@@ -44,8 +45,8 @@ LAC,Bradley Beal,BAKED IN,0.0,0.0,0.0,"beal (knee) will not be ready for the sta
 LAC,Darius Garland,QUESTIONABLE,0.0,0.9,0.0,"garland (ankle) is questionable for tuesday's game against indiana, per tomer az"
 LAC,Isaiah Jackson,OUT,0.4,0.0,0.0,jackson (illness) is listed as questionable for tuesday's game against the pacer
 LAC,Jordan Miller,BAKED IN,0.0,0.0,0.0,miller underwent surgery wednesday to repair a torn left rotator cuff and will b
-LAL,Cameron Carr,QUESTIONABLE,0.0,0.2,0.0,"carr (hip) is out for sunday's game against the grizzlies, thuc nhi nguyen of th"
-LAL,Luka Doncic,QUESTIONABLE,0.0,2.2,0.0,"doncic (quadriceps) has been ruled out for sunday's game against the grizzlies, "
+LAL,Cameron Carr,OUT,0.2,0.0,0.0,carr (hip) is out for tuesday's game against the rockets.
+LAL,Luka Doncic,QUESTIONABLE,0.0,2.2,0.0,doncic (quadriceps) is listed as questionable for tuesday's game against the roc
 MEM,GG Jackson,BAKED IN,0.0,0.0,0.0,jackson underwent a procedure wednesday to repair a broken fifth metatarsal in h
 MEM,Karim Lopez,BAKED IN,0.0,0.0,0.0,lopez (hamstring) has been ruled out for monday's game at new orleans.
 MEM,Kris Murray,QUESTIONABLE,0.0,1.0,0.0,murray (back) is questionable for tuesday's game versus the spurs.
@@ -79,19 +80,18 @@ ORL,Jonathan Isaac,BAKED IN,0.0,0.0,0.0,isaac (knee) is out for tuesday's game a
 ORL,Noah Penda,BAKED IN,0.0,0.0,0.0,penda (hamstring) has been ruled out for wednesday's game against cleveland.
 ORL,Paolo Banchero,BAKED IN,0.0,0.0,0.0,banchero (ankle) has been ruled out for tuesday's game at charlotte.
 PHI,Ariel Hukporti,BAKED IN,0.0,0.0,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
-PHI,Joel Embiid,RETURNING,0.0,0.0,0.9,"Lag recovery (wt=0.56, imp=2.3)"
-PHI,LeBron James,QUESTIONABLE,0.0,1.8,0.0,james (back) has been ruled out for sunday's game against the clippers.
+PHI,Joel Embiid,QUESTIONABLE,0.0,1.3,0.0,embiid (ankle) is listed as questionable for tuesday's game against the kings.
+PHI,LeBron James,QUESTIONABLE,0.0,1.8,0.0,james (back) is listed as questionable for tuesday's game against the kings.
 PHX,Dillon Brooks,OUT,1.1,0.0,0.0,"brooks remains week-to-week in his recovery from a left knee strain, hayden cill"
 PHX,Koa Peat,OUT,0.1,0.0,0.0,"peat (ankle) remains week-to-week in his recover from a left ankle boney edema, "
 PHX,Mark Williams,BAKED IN,0.0,0.0,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder
-POR,Damian Lillard,OUT,0.4,0.0,0.0,lillard (calf) is under review by the nba's fitness-to-play panel over the possi
-POR,Donovan Clingan,QUESTIONABLE,0.0,1.6,0.0,clingan will not return to sunday's game against the pistons due to a right ankl
-POR,Robert Williams III,QUESTIONABLE,0.0,0.3,0.0,williams (rest) has been ruled out for sunday's game against detroit.
+POR,Damian Lillard,OUT,0.4,0.0,0.0,lillard (calf) is questionable to play in tuesday's game against the nets.
+POR,Donovan Clingan,QUESTIONABLE,0.0,1.6,0.0,clingan (ankle) is listed as questionable for tuesday's game against the nets.
 POR,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, "
 POR,Vit Krejci,BAKED IN,0.0,0.0,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev
 SAC,Ben Simmons,BAKED IN,0.0,0.0,0.0,simmons underwent successful surgery tuesday to repair a torn right achilles ten
 SAC,Keegan Murray,OUT,0.1,0.0,0.0,murray will miss at least one more week as he continues to recover from a left a
-SAC,Leaky Black,QUESTIONABLE,0.0,0.3,0.0,black (ankle) won't play in sunday's game against the jazz.
+SAC,Leaky Black,OUT,0.3,0.0,0.0,black (ankle) won't play in tuesday's game against the 76ers.
 SAS,De'Aaron Fox,OUT,0.3,0.0,0.0,"fox is expected to miss several weeks due to a right hamstring strain, shams cha"
 SAS,Jayden Quaintance,BAKED IN,0.0,0.0,0.0,"quaintance (knee) has been ruled out for tuesday's game against the cavaliers, m"
 SAS,Jordan McLaughlin,QUESTIONABLE,0.0,0.4,0.0,mclaughlin (illness) is questionable for tuesday's game against the grizzlies.
