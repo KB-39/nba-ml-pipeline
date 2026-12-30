@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Wednesday, December 30, 2026** &nbsp;|&nbsp; **Updated:** 2:38 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Wednesday, December 30, 2026** &nbsp;|&nbsp; **Updated:** 5:37 PM CT &nbsp;|&nbsp; **Slate:** 6 Games
 
 ---
 
@@ -19,12 +19,12 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **BOS @ CHI** *(7:00 PM)* | 🛡️ **CHI +12.5** • Poly 50¢ (2.0u) 💎 | — | BOS 60% |
-| **WAS @ TOR** *(6:30 PM)* | 🛡️ **WAS +8.5** • Kalshi 51¢ (2.0u) 💎 | 🔺 **O218.5** • Kalshi 49¢ (1.8u) | TOR 53% |
-| **NYK @ UTA** *(8:00 PM)* | 🛡️ **UTA +5.5** • Poly 53¢ (1.5u) ⭐ | — | NYK 53% |
-| **NOP @ DET** *(6:00 PM)* | 🛡️ **NOP +9.5** • Poly 50¢ (1.6u) 🟡 | 🔺 **O218.5** • Poly 49¢ (1.4u) 🔥 | 👑 DET 69% |
-| **PHI @ PHX** *(8:00 PM)* | 🛡️ **PHI +4.5** • Poly 52¢ (1.6u) 🟡 | — | PHX 51% |
-| **HOU @ GSW** *(9:00 PM)* | 🛡️ **GSW +8.5** • Kalshi LIM 52¢ (1.8u) 🟡 | — | 👑 HOU 64% |
+| **BOS @ CHI** *(7:00 PM)* | 🛡️ **CHI +12.5** • Poly 51¢ (2.0u) 💎 | — | BOS 60% |
+| **NYK @ UTA** *(8:00 PM)* | 🛡️ **UTA +5.5** • Poly 50¢ (2.0u) ⭐ | — | NYK 53% |
+| **NOP @ DET** *(6:00 PM)* | 🛡️ **NOP +10.5** • Poly 52¢ (1.4u) 🟡 | 🔺 **O218.5** • Kalshi 47¢ (1.7u) | 👑 DET 71% |
+| **WAS @ TOR** *(6:30 PM)* | — | — | WAS 55% |
+| **PHI @ PHX** *(8:00 PM)* | — | — | 👑 PHX 69% |
+| **HOU @ GSW** *(9:00 PM)* | — | — | GSW 53% |
 
 > **Key:** Shows **1 best venue** per play • `LIM` resting limit order • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold for lineup • `—` Pass
 
@@ -52,11 +52,11 @@
 | Matchup | Sidelined / Returning | Questionable |
 | :--- | :--- | :--- |
 | **BOS @ CHI** | — | — |
-| **WAS @ TOR** | WAS: K. George (-0.9), 🚀A. Davis (+0.8) ; TOR: S. Barnes (-1.3) | ⏳ TOR: I. Quickley (Q ~2.2) |
 | **NYK @ UTA** | UTA: J. Nurkic (-0.8) | — |
 | **NOP @ DET** | NOP: S. Bey (-1.3) ; DET: J. Collins (-0.9) | — |
-| **PHI @ PHX** | PHI: 🚀J. Embiid (+0.9) ; PHX: D. Brooks (-0.9) | — |
-| **HOU @ GSW** | GSW: S. Curry (-3.0) | ⏳ HOU: T. Eason (Q ~1.7) |
+| **WAS @ TOR** | WAS: K. George (-0.9), 🚀A. Davis (+0.8) ; TOR: I. Quickley (-2.2), S. Barnes (-1.3) | — |
+| **PHI @ PHX** | PHI: L. James (-2.3), J. Embiid (-1.7) ; PHX: D. Brooks (-0.9) | — |
+| **HOU @ GSW** | HOU: K. Durant (-3.0), F. VanVleet (-1.3) ; GSW: S. Curry (-3.0) | ⏳ HOU: A. Sengun (Q ~4.0), T. Eason (Q ~1.7) |
 
 </details>
 
@@ -65,12 +65,12 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BOS @ CHI** | BUY CHI +12.5 @ 50¢ (+16.0¢ • 2.0u) | Ask 49¢ (U226.5) | BOS 85¢ / CHI 16¢ | BUY CHI +12.5 @ 50¢ (+16.5¢ • 2.0u) | O/U 226.5: 51¢/50¢ | BOS 84¢ / CHI 17¢ |
-| **WAS @ TOR** | BUY WAS +8.5 @ 51¢ (+11.5¢ • 2.0u) | BUY O218.5 @ 49¢ (+6.0¢ • 1.8u) | WAS 27¢ / TOR 74¢ | BUY WAS +8.5 @ 52¢ (+11.0¢ • 2.0u) | BUY O218.5 @ 50¢ (+5.5¢ • 1.7u) | WAS 27¢ / TOR 74¢ |
-| **NYK @ UTA** | BUY UTA +5.5 @ 53¢ (+4.2¢ • 1.4u) | Ask 49¢ (O225.5) | NYK 67¢ / UTA 35¢ | BUY UTA +5.5 @ 53¢ (+4.7¢ • 1.5u) | O/U 225.5: 49¢/52¢ | NYK 66¢ / UTA 35¢ |
-| **NOP @ DET** | BUY NOP +9.5 @ 50¢ (+4.7¢ • 1.5u) | BUY O218.5 @ 49¢ (+4.2¢ • 1.3u) | NOP 22¢ / DET 79¢ | BUY NOP +9.5 @ 50¢ (+5.2¢ • 1.6u) | BUY O218.5 @ 49¢ (+4.7¢ • 1.4u) | NOP 23¢ / DET 78¢ |
-| **PHI @ PHX** | BUY PHI +4.5 @ 52¢ (+4.5¢ • 1.4u) | Ask 49¢ (O222.5) | PHI 40¢ / PHX 61¢ | BUY PHI +4.5 @ 52¢ (+5.0¢ • 1.6u) | LIMIT O221.5 @ 50¢ (+3.0¢ • 0.9u) | PHI 40¢ / PHX 61¢ |
-| **HOU @ GSW** | LIMIT GSW +8.5 @ 52¢ (+5.6¢ • 1.8u) | Ask 52¢ (U222.5) | HOU 73¢ / GSW 28¢ | BUY GSW +8.5 @ 53¢ (+3.8¢ • 1.2u) | O/U 222.5: 49¢/52¢ | HOU 73¢ / GSW 28¢ |
+| **BOS @ CHI** | BUY CHI +12.5 @ 51¢ (+15.0¢ • 2.0u) | Ask 49¢ (U226.5) | BOS 84¢ / CHI 17¢ | BUY CHI +12.5 @ 51¢ (+15.5¢ • 2.0u) | O/U 226.5: 51¢/50¢ | BOS 84¢ / CHI 17¢ |
+| **NYK @ UTA** | BUY UTA +5.5 @ 51¢ (+6.2¢ • 2.0u) | Ask 48¢ (O225.5) | NYK 67¢ / UTA 34¢ | BUY UTA +5.5 @ 50¢ (+7.7¢ • 2.0u) | O/U 224.5: 51¢/51¢ | NYK 67¢ / UTA 34¢ |
+| **NOP @ DET** | BUY NOP +10.5 @ 52¢ (+3.7¢ • 1.2u) | BUY O218.5 @ 47¢ (+5.7¢ • 1.7u) | NOP 21¢ / DET 80¢ | BUY NOP +10.5 @ 52¢ (+4.2¢ • 1.4u) | BUY O217.5 @ 51¢ (+4.6¢ • 1.4u) | NOP 21¢ / DET 80¢ |
+| **WAS @ TOR** | BUY WAS +7.5 @ 49¢ (+16.2¢ • 2.0u) | LIMIT O218.5 @ 51¢ (+3.5¢ • 1.1u) | WAS 29¢ / TOR 72¢ | BUY WAS +7.5 @ 49¢ (+16.7¢ • 2.0u) | LIMIT O218.5 @ 51¢ (+4.0¢ • 1.2u) | WAS 29¢ / TOR 72¢ |
+| **PHI @ PHX** | LIMIT PHX -4.5 @ 48¢ (+4.2¢ • 1.2u) | Ask 53¢ (U222.5) | LIMIT PHX @ 60¢ (+4.6¢ • 1.8u) | LIMIT PHX -4.5 @ 48¢ (+4.7¢ • 1.4u) | O/U 221.5: 50¢/51¢ | LIMIT PHX @ 61¢ (+4.5¢ • 1.7u) |
+| **HOU @ GSW** | BUY GSW +4.5 @ 50¢ (+8.3¢ • ⏳Q) | LIMIT U220.5 @ 51¢ (+3.1¢ • ⏳Q) | HOU 63¢ / GSW 39¢ | BUY GSW +4.5 @ 50¢ (+8.8¢ • ⏳Q) | LIMIT U219.5 @ 48¢ (+4.1¢ • ⏳Q) | HOU 63¢ / GSW 38¢ |
 
 </details>
 
@@ -80,10 +80,10 @@
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **BOS @ CHI** | 114.6 - 111.7 | 226.3 | 225.5 | **O +0.8** | A +2.9 | BOS -12.5 | `BOS -600 / CHI +445` | 40.4% |
-| **WAS @ TOR** | 110.9 - 111.8 | 222.7 | 218.5 | **O +4.2** | H +0.9 | TOR -8.5 | `WAS +252 / TOR -311` | 53.0% |
-| **NYK @ UTA** | 113.3 - 112.5 | 225.8 | 224.5 | **O +1.3** | A +0.8 | NYK -5.5 | `NYK -203 / UTA +169` | 47.3% |
-| **NOP @ DET** | 108.0 - 114.1 | 222.1 | 217.5 | **O +4.6** | H +6.1 | DET -9.5 | `NOP +313 / DET -397` | 69.3% |
-| **PHI @ PHX** | 111.6 - 111.8 | 223.4 | 221.5 | **O +1.9** | H +0.2 | PHX -4.5 | `PHI +145 / PHX -172` | 50.7% |
-| **HOU @ GSW** | 112.4 - 108.1 | 220.5 | 222.5 | **U -2.0** | A +4.3 | HOU -8.5 | `HOU -308 / GSW +250` | 36.0% |
+| **NYK @ UTA** | 113.3 - 112.5 | 225.8 | 224.5 | **O +1.3** | A +0.8 | NYK -5.5 | `NYK -213 / UTA +177` | 47.3% |
+| **NOP @ DET** | 107.6 - 114.2 | 221.8 | 217.5 | **O +4.3** | H +6.6 | DET -10.5 | `NOP +343 / DET -440` | 70.7% |
+| **WAS @ TOR** | 111.6 - 110.0 | 221.6 | 218.5 | **O +3.1** | A +1.6 | TOR -7.5 | `WAS +238 / TOR -293` | 44.7% |
+| **PHI @ PHX** | 107.5 - 113.4 | 220.9 | 221.5 | **U -0.6** | H +5.9 | PHX -4.5 | `PHI +145 / PHX -172` | 68.8% |
+| **HOU @ GSW** | 108.7 - 109.5 | 218.2 | 219.5 | **U -1.3** | H +0.8 | HOU -4.5 | `HOU -174 / GSW +146` | 52.7% |
 
 </details>
