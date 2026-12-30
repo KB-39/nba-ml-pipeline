@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
 
-**Updated:** 2026-12-30 • 12:47 AM CT | **Active Signals:** 36
+**Updated:** 2026-12-30 • 3:22 AM CT | **Active Signals:** 98
 
-*Diagnostics (26DEC30): Pre-games=6 | Profiles=222 | Kalshi Mkts (Props=238, TeamTot=228, 1H/1Q=356, Lad=372) | Poly Lad=379*
+*Diagnostics (26DEC30): Pre-games=6 | Profiles=222 | Kalshi Mkts (Props=790, TeamTot=228, 1H/1Q=401, Lad=372) | Poly Lad=379*
 
 *All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
 
@@ -37,47 +37,50 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ UTA** | Mikal Bridges 25+ PRA | `LIMIT` 32¢ | `+6.0¢` | proj 23.8 (37m) |
-| **NYK @ UTA** | Mikal Bridges 4+ AST | `LIMIT` 40¢ | `+6.0¢` | proj 3.9 (37m) |
-| **NOP @ DET** | Michael Porter Jr. <3 FG3M | `LIMIT` 53¢ | `+5.9¢` | proj 2.0 (30m) |
-| **NYK @ UTA** | Karl-Anthony Towns 12+ REB | `LIMIT` 61¢ | `+5.3¢` | proj 14.0 (35m) |
-| **NOP @ DET** | Daniss Jenkins 2+ FG3M | `LIMIT` 64¢ | `+5.0¢` | proj 2.7 (31m) |
-| **NYK @ UTA** | Jalen Brunson <3 FG3M | `LIMIT` 59¢ | `+4.9¢` | proj 1.9 (38m) |
-| **NYK @ UTA** | Jalen Brunson <40 PRA | `LIMIT` 57¢ | `+4.6¢` | proj 35.7 (38m) |
-| **NOP @ DET** | Michael Porter Jr. <20 PTS | `LIMIT` 65¢ | `+4.6¢` | proj 15.3 (30m) |
-| **NOP @ DET** | Kevin Huerter 10+ PTS | `LIMIT` 55¢ | `+4.5¢` | proj 11.1 (28m) |
-| **NOP @ DET** | Ausar Thompson <15 PTS | `BUY` 67¢ | `+4.4¢` | proj 11.2 (29m) |
+| **PHI @ PHX** | Dejounte Murray <4 REB | `LIMIT` 39¢ | `+9.8¢` | proj 3.1 (25m) |
+| **WAS @ TOR** | Bilal Coulibaly <10 PRA | `LIMIT` 32¢ | `+9.3¢` | proj 9.1 (21m) |
+| **BOS @ CHI** | Baylor Scheierman 2+ FG3M | `LIMIT` 37¢ | `+8.6¢` | proj 1.9 (22m) |
+| **PHI @ PHX** | Tyrese Maxey <25 PTS | `LIMIT` 41¢ | `+7.9¢` | proj 22.7 (33m) |
+| **WAS @ TOR** | AJ Dybantsa <30 PRA | `LIMIT` 49¢ | `+7.2¢` | proj 26.6 (34m) |
+| **WAS @ TOR** | RJ Barrett <6 AST | `LIMIT` 59¢ | `+7.2¢` | proj 4.1 (34m) |
+| **BOS @ CHI** | Nic Claxton 10+ PTS | `LIMIT` 45¢ | `+6.7¢` | proj 10.8 (26m) |
+| **WAS @ TOR** | RJ Barrett <25 PTS | `BUY` 57¢ | `+6.5¢` | proj 19.5 (34m) |
+| **PHI @ PHX** | Tyrese Maxey <35 PRA | `BUY` 46¢ | `+6.5¢` | proj 30.3 (33m) |
+| **WAS @ TOR** | Bilal Coulibaly <1 FG3M | `LIMIT` 39¢ | `+6.5¢` | proj 0.6 (21m) |
 
 ### 🎯 Team Totals (Top 8 — Vegas-Anchored)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **BOS @ CHI** | CHI O109.5 | `LIMIT` 39¢ | `+7.9¢` | proj 110.4 |
-| **WAS @ TOR** | WAS O113.5 | `LIMIT` 25¢ | `+6.7¢` | proj 109.9 |
-| **NOP @ DET** | NOP O110.5 | `LIMIT` 29¢ | `+6.7¢` | proj 107.9 |
-| **BOS @ CHI** | BOS U112.5 | `LIMIT` 26¢ | `+6.6¢` | proj 115.9 |
-| **PHI @ PHX** | PHI O110.5 | `LIMIT` 40¢ | `+4.9¢` | proj 110.2 |
-| **WAS @ TOR** | TOR U113.5 | `LIMIT` 45¢ | `+4.6¢` | proj 112.5 |
-| **HOU @ GSW** | GSW O104.5 | `LIMIT` 54¢ | `+4.5¢` | proj 107.9 |
-| **HOU @ GSW** | HOU U112.5 | `LIMIT` 47¢ | `+3.5¢` | proj 111.6 |
+| **BOS @ CHI** | CHI O105.5 | `LIMIT` 55¢ | `+6.5¢` | proj 110.4 |
+| **BOS @ CHI** | BOS U118.5 | `LIMIT` 47¢ | `+6.4¢` | proj 115.9 |
+| **WAS @ TOR** | WAS O105.5 | `LIMIT` 54¢ | `+6.2¢` | proj 110.1 |
+| **NOP @ DET** | NOP O106.5 | `LIMIT` 45¢ | `+5.8¢` | proj 108.1 |
+| **PHI @ PHX** | PHI O110.5 | `LIMIT` 41¢ | `+4.4¢` | proj 110.2 |
+| **WAS @ TOR** | TOR U115.5 | `LIMIT` 52¢ | `+4.3¢` | proj 112.7 |
+| **NYK @ UTA** | UTA O108.5 | `LIMIT` 55¢ | `+3.8¢` | proj 111.8 |
 
 ### ⏱️ 1st Half (1H) — No OT / No Garbage Time
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NOP @ DET** | 1H NOP +9.5 | `LIMIT` 63¢ | `+5.9¢` | proj +3.3 |
-| **BOS @ CHI** | 1H CHI +7.5 | `BUY` 52¢ | `+5.9¢` | proj +2.9 |
-| **WAS @ TOR** | 1H WAS +2.5 | `LIMIT` 43¢ | `+5.7¢` | proj +1.4 |
-| **NYK @ UTA** | 1H UTA +6.5 | `LIMIT` 61¢ | `+5.2¢` | proj +1.3 |
+| **BOS @ CHI** | 1H CHI +9.5 | `LIMIT` 58¢ | `+8.8¢` | proj +2.9 |
+| **WAS @ TOR** | 1H WAS +6.5 | `LIMIT` 58¢ | `+6.1¢` | proj +1.4 |
+| **NOP @ DET** | 1H NOP +7.5 | `LIMIT` 56¢ | `+6.0¢` | proj +3.1 |
+| **NYK @ UTA** | 1H UTA +8.5 | `LIMIT` 68¢ | `+5.4¢` | proj +1.3 |
 | **BOS @ CHI** | 1H CHI ML | `LIMIT` 24¢ | `+4.8¢` | proj -2.9 |
-| **WAS @ TOR** | 1H WAS -1.5 | `LIMIT` 29¢ | `+4.1¢` | proj -1.4 |
+| **PHI @ PHX** | 1H PHI +9.5 | `LIMIT` 76¢ | `+3.7¢` | proj +0.7 |
+| **HOU @ GSW** | 1H GSW +11.5 | `LIMIT` 76¢ | `+3.7¢` | proj +2.7 |
 
 ### ⚡ 1st Quarter (1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **BOS @ CHI** | 1Q CHI +1.5 | `LIMIT` 37¢ | `+6.0¢` | proj +1.5 |
 | **WAS @ TOR** | 1Q WAS +8.5 | `LIMIT` 76¢ | `+5.9¢` | proj +0.7 |
-| **NOP @ DET** | 1Q NOP +8.5 | `LIMIT` 74¢ | `+5.3¢` | proj +1.7 |
-| **NYK @ UTA** | 1Q UTA +5.5 | `LIMIT` 68¢ | `+4.6¢` | proj +0.7 |
+| **BOS @ CHI** | 1Q CHI +1.5 | `LIMIT` 38¢ | `+5.6¢` | proj +1.5 |
+| **NOP @ DET** | 1Q NOP +8.5 | `LIMIT` 74¢ | `+5.4¢` | proj +1.6 |
+| **HOU @ GSW** | 1Q O54.5 | `LIMIT` 51¢ | `+5.4¢` | proj 56.9 |
+| **NYK @ UTA** | 1Q UTA +7.5 | `LIMIT` 75¢ | `+5.2¢` | proj +0.7 |
+| **PHI @ PHX** | 1Q PHI +5.5 | `LIMIT` 70¢ | `+4.4¢` | proj +0.4 |
+| **HOU @ GSW** | 1Q GSW +7.5 | `LIMIT` 74¢ | `+3.8¢` | proj +1.4 |
 
