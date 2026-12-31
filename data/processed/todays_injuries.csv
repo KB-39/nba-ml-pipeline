@@ -26,15 +26,15 @@ DET,John Collins,OUT,0.8,0.0,0.0,pistons head coach j.b. bickerstaff indicated t
 DET,Taurean Prince,BAKED IN,0.0,0.0,0.0,prince (knee) has been ruled out for sunday's game against the trail blazers.
 DET,Ugonna Onyenso,BAKED IN,0.0,0.0,0.0,onyenso agreed to a two-way contract with the pistons on thursday.
 GSW,Anthony Davis,BAKED IN,0.0,0.0,0.0,"davis (trade pending) will not play in wednesday's game against the rockets, ant"
-GSW,Brandin Podziemski,QUESTIONABLE,0.0,2.3,0.0,podziemski slowly limped to the locker room during wednesday's game against the 
+GSW,Brandin Podziemski,QUESTIONABLE,0.0,2.3,0.0,podziemski finished wednesday's 106-105 win over houston with 26 points (10-21 f
 GSW,De'Anthony Melton,OUT,0.1,0.0,0.0,melton (knee) has been ruled out for wednesday's game against the rockets.
-GSW,Gary Payton II,OUT,0.4,0.0,0.0,payton (knee) is out for wednesday's game against the rockets.
+GSW,Gary Payton II,QUESTIONABLE,0.0,0.4,0.0,payton (knee) is out for wednesday's game against the rockets.
 GSW,Jimmy Butler III,BAKED IN,0.0,0.0,0.0,butler (knee) has been gradually increasing the intensity of his on-court workou
-GSW,Stephen Curry,OUT,2.8,0.0,0.0,"head coach steve kerr said that curry (knee) is day-to-day and it's a ""possibili"
-HOU,Fred VanVleet,OUT,1.1,0.0,0.0,vanvleet (right knee injury management) is out for wednesday's game against the 
+GSW,Stephen Curry,QUESTIONABLE,0.0,2.8,0.0,"head coach steve kerr said that curry (knee) is day-to-day and it's a ""possibili"
+HOU,Fred VanVleet,QUESTIONABLE,0.0,1.1,0.0,vanvleet (right knee injury management) is out for wednesday's game against the 
 HOU,Julian Phillips,QUESTIONABLE,0.0,0.1,0.0,"phillips was recalled from the g league's rio grande valley vipers on wednesday,"
-HOU,Kevin Durant,OUT,2.7,0.0,0.0,durant (rest) is out for wednesday's game against the warriors.
-HOU,Tari Eason,OUT,1.5,0.0,0.0,"eason (thigh) has been ruled out for wednesday's game against the warriors, varu"
+HOU,Kevin Durant,QUESTIONABLE,0.0,2.7,0.0,durant (rest) is out for wednesday's game against the warriors.
+HOU,Tari Eason,QUESTIONABLE,0.0,1.5,0.0,"eason (thigh) has been ruled out for wednesday's game against the warriors, varu"
 IND,Ben Sheppard,BAKED IN,0.0,0.0,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
 IND,Quenton Jackson,OUT,0.2,0.0,0.0,"jackson (foot) is expected to miss 10-to-12 weeks, per dustin dopirak of the ind"
 IND,Tyrese Haliburton,OUT,0.5,0.0,0.0,"haliburton (hamstring) will be re-evaluated in approximately three weeks, tony e"
@@ -102,7 +102,7 @@ TOR,Kawhi Leonard,BAKED IN,0.0,0.0,0.0,leonard (knee) will be sidelined until at
 TOR,Scottie Barnes,OUT,1.1,0.0,0.0,barnes (right knee strain) has resumed on-court activities as part of his return
 TOR,Trayce Jackson-Davis,OUT,0.1,0.0,0.0,"jackson-davis (ankle) has been ruled out for monday's game against new orleans, "
 UTA,Darryn Peterson,OUT,0.3,0.0,0.0,peterson (adductor) will be re-evaluated in one week.
-UTA,Jaxson Hayes,OUT,1.1,0.0,0.0,hayes (knee) has been ruled out for wednesday's game against the knicks.
+UTA,Jaxson Hayes,QUESTIONABLE,0.0,1.1,0.0,hayes (knee) has been ruled out for wednesday's game against the knicks.
 UTA,Josh Green,OUT,0.1,0.0,0.0,green (ankle) was cleared to return to practice saturday.
 UTA,Jusuf Nurkic,OUT,0.6,0.0,0.0,nurkic (foot) has been ruled out for wednesday's game against the knicks.
 WAS,Anthony Davis,RETURNING,0.0,0.0,1.2,"Lag recovery (wt=0.59, imp=3.3)"

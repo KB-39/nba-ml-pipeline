@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v5.0** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 11:59 PM CT &nbsp;|&nbsp; **7 Plays / 9 Games**
+🟢 **LIVE v5.0** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 12:02 AM CT &nbsp;|&nbsp; **7 Plays / 9 Games**
 
 ---
 
@@ -28,7 +28,7 @@
 | **NYK @ PHX** *(8:00 PM)* | 🛡️ **PHX +2.5** • Poly LIM 50¢ (2.0u) 🟡 | 🔺 **O212.5** • Kalshi TAKE 52¢ (1.7u) 🔥 | PHX 56% |
 | **DEN @ MIN** *(3:00 PM)* | — | 🔻 **U230.5** • Poly TAKE 49¢ (2.0u) 🔥 | DEN 52% |
 | **MIA @ OKC** *(7:00 PM)* | ⚔️ **OKC -2.5** • Poly LIM 49¢ (1.6u) 🟡 | 🔻 **U229.5** • Poly TAKE 52¢ (1.5u) 🔥 | 👑 **OKC ML** • Kalshi LIM 55¢ (1.9u) |
-| **LAC @ CLE** *(2:00 PM)* | 🛡️ **LAC +11.5** • Poly TAKE 50¢ (2.0u) 🟡 | — | 👑 CLE 73% |
+| **LAC @ CLE** *(2:00 PM)* | 🛡️ **LAC +11.5** • Poly TAKE 49¢ (2.0u) 🟡 | — | 👑 CLE 73% |
 
 > **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold
 
@@ -38,14 +38,14 @@
 
 | Matchup | Prop | Venue / Price | EV / Note |
 | :--- | :--- | :---: | :--- |
+| **SAS @ CHA** | **Tobias Harris 6+ REB** | Kalshi TAKE 40¢ (0.43u) | `+6.3¢` • proj 6.5 (24m) • opp -5% |
 | **SAS @ CHA** | **Stephon Castle <4 REB** | Kalshi LIM 34¢ (0.40u) | `+6.7¢` • proj 3.9 (32m) • opp -5% |
-| **SAS @ CHA** | **Naz Reid 10+ REB** | Kalshi LIM 33¢ (0.37u) | `+6.2¢` • proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | **Carter Bryant 2+ FG3M** | Kalshi LIM 33¢ (0.36u) | `+6.0¢` • proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | **Carter Bryant 5+ PTS** | Kalshi LIM 59¢ (0.50u) | `+6.0¢` • proj 8.0 (22m) • opp -3% |
+| **SAS @ CHA** | **Naz Reid 8+ REB** | Kalshi LIM 56¢ (0.50u) | `+5.9¢` • proj 9.5 (36m) • opp +2% |
 | **SAS @ CHA** | **Dylan Harper <25 PRA** | Kalshi LIM 28¢ (0.29u) | `+5.2¢` • proj 26.9 (32m) • opp -3% |
-| **SAS @ CHA** | **Victor Wembanyama 45+ PRA** | Kalshi LIM 39¢ (0.32u) | `+4.9¢` • proj 44.6 (33m) • opp -3% |
-| **SAS @ CHA** | **Brandon Miller <4 FG3M** | Kalshi LIM 69¢ (0.50u) | `+4.9¢` • proj 2.3 (33m) • opp -6% |
-| **SAS @ CHA** | **Grant Williams <4 REB** | Kalshi LIM 63¢ (0.50u) | `+4.7¢` • proj 2.5 (23m) • opp +2% |
-| **MIL @ ATL** | **Nate Ament <2 FG3M** | Kalshi LIM 65¢ (0.50u) | `+4.7¢` • proj 0.9 (23m) |
+| **MIL @ ATL** | **Nate Ament <10 PTS** | Kalshi LIM 48¢ (0.40u) | `+5.2¢` • proj 7.8 (23m) |
+| **SAS @ CHA** | **Victor Wembanyama 40+ PRA** | Kalshi LIM 59¢ (0.49u) | `+5.0¢` • proj 44.6 (33m) • opp -3% |
+| **MIL @ ATL** | **Onyeka Okongwu 2+ FG3M** | Kalshi LIM 65¢ (0.50u) | `+4.7¢` • proj 2.8 (30m) • opp +6% |
 
 ---
 
@@ -96,13 +96,13 @@
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **MIL @ ATL** | BUY MIL +10.5 @ 52¢ (+6.9¢ • 2.0u) | BUY U229.5 @ 52¢ (+14.5¢ • 2.0u) | MIL 21¢ / ATL 80¢ | BUY MIL +10.5 @ 53¢ (+6.4¢ • 2.0u) | BUY U229.5 @ 51¢ (+16.0¢ • 2.0u) | MIL 21¢ / ATL 80¢ |
-| **SAS @ CHA** | BUY CHA +8.5 @ 48¢ (+18.6¢ • 2.0u) | BUY O209.5 @ 47¢ (+15.9¢ • 2.0u) | SAS 78¢ / CHA 24¢ | BUY CHA +8.5 @ 48¢ (+19.1¢ • 2.0u) | BUY O208.5 @ 50¢ (+15.7¢ • 2.0u) | SAS 78¢ / CHA 23¢ |
+| **SAS @ CHA** | BUY CHA +8.5 @ 48¢ (+18.6¢ • 2.0u) | BUY O209.5 @ 47¢ (+15.9¢ • 2.0u) | SAS 78¢ / CHA 23¢ | BUY CHA +8.5 @ 48¢ (+19.1¢ • 2.0u) | BUY O208.5 @ 50¢ (+15.7¢ • 2.0u) | SAS 78¢ / CHA 23¢ |
 | **LAL @ NOP** | BUY NOP +12.5 @ 52¢ (+7.4¢ • 2.0u) | Ask 51¢ (O226.5) | LAL 86¢ / NOP 15¢ | BUY NOP +12.5 @ 52¢ (+7.9¢ • 2.0u) | LIMIT O226.5 @ 50¢ (+3.0¢ • 0.9u) | LAL 86¢ / NOP 15¢ |
 | **NYK @ PHX** | LIMIT PHX +2.5 @ 52¢ (+5.8¢ • 1.8u) | BUY O212.5 @ 52¢ (+5.3¢ • 1.7u) | NYK 54¢ / PHX 47¢ | LIMIT PHX +2.5 @ 50¢ (+8.2¢ • 2.0u) | BUY O212.5 @ 54¢ (+3.8¢ • 1.3u) | NYK 54¢ / PHX 47¢ |
-| **DEN @ MIN** | LIMIT MIN +2.5 @ 50¢ (+3.2¢ • 1.0u) | BUY U231.5 @ 52¢ (+6.8¢ • 2.0u) | DEN 55¢ / MIN 46¢ | LIMIT MIN +2.5 @ 50¢ (+3.6¢ • 1.1u) | BUY U230.5 @ 49¢ (+7.9¢ • 2.0u) | DEN 55¢ / MIN 46¢ |
+| **DEN @ MIN** | LIMIT MIN +2.5 @ 50¢ (+3.2¢ • 1.0u) | BUY U231.5 @ 52¢ (+6.8¢ • 2.0u) | DEN 56¢ / MIN 46¢ | LIMIT MIN +2.5 @ 50¢ (+3.6¢ • 1.1u) | BUY U230.5 @ 49¢ (+7.9¢ • 2.0u) | DEN 55¢ / MIN 46¢ |
 | **MIA @ OKC** | BUY OKC -2.5 @ 49¢ (+3.8¢ • 1.2u) | BUY U230.5 @ 54¢ (+4.6¢ • 1.6u) | LIMIT OKC @ 55¢ (+5.7¢ • 1.9u) | LIMIT OKC -2.5 @ 49¢ (+5.6¢ • 1.6u) | BUY U229.5 @ 52¢ (+4.7¢ • 1.5u) | BUY OKC @ 55¢ (+4.5¢ • 1.5u) |
-| **LAC @ CLE** | BUY LAC +11.5 @ 50¢ (+6.1¢ • 1.9u) | LIMIT U229.5 @ 50¢ (+5.5¢ • 1.7u) | LAC 18¢ / CLE 83¢ | BUY LAC +11.5 @ 50¢ (+6.6¢ • 2.0u) | BUY U229.5 @ 51¢ (+3.7¢ • 1.1u) | LAC 18¢ / CLE 83¢ |
-| **ORL @ IND** | Ask 49¢ (ORL +2.5) | LIMIT O218.5 @ 47¢ (+3.9¢ • 1.1u) | ORL 44¢ / IND 57¢ | Ask 48¢ (ORL +2.5) | LIMIT O217.5 @ 50¢ (+3.8¢ • 1.1u) | ORL 44¢ / IND 57¢ |
+| **LAC @ CLE** | BUY LAC +11.5 @ 49¢ (+7.1¢ • 2.0u) | LIMIT U229.5 @ 50¢ (+5.5¢ • 1.7u) | LAC 18¢ / CLE 83¢ | BUY LAC +11.5 @ 49¢ (+7.6¢ • 2.0u) | BUY U229.5 @ 51¢ (+3.7¢ • 1.1u) | LAC 18¢ / CLE 83¢ |
+| **ORL @ IND** | Ask 49¢ (ORL +2.5) | LIMIT O218.5 @ 47¢ (+3.9¢ • 1.1u) | ORL 43¢ / IND 58¢ | Ask 48¢ (ORL +2.5) | LIMIT O217.5 @ 50¢ (+3.8¢ • 1.1u) | ORL 44¢ / IND 57¢ |
 | **BKN @ SAC** | Ask 51¢ (SAC +4.5) | LIMIT U226.5 @ 53¢ (+3.2¢ • 1.0u) | BKN 64¢ / SAC 37¢ | Ask 52¢ (SAC +4.5) | LIMIT U224.5 @ 48¢ (+3.7¢ • 1.1u) | BKN 65¢ / SAC 36¢ |
 
 </details>
@@ -127,9 +127,9 @@
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2026-12-31 • 11:59 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 19
+**Updated:** 2026-12-31 • 12:01 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 19
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=329, 1H/1Q Tot=256, Lad=558) | Poly Lad=573*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=365, 1H/1Q Tot=256, Lad=558) | Poly Lad=573*
 
 ---
 
@@ -176,14 +176,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
+| **SAS @ CHA** | Tobias Harris 6+ REB | `BUY` 40¢ | `+6.3¢` | 0.43u | proj 6.5 (24m) • opp -5% |
 | **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | 0.40u | proj 3.9 (32m) • opp -5% |
-| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | 0.37u | proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | 0.36u | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Carter Bryant 5+ PTS | `LIMIT` 59¢ | `+6.0¢` | 0.50u | proj 8.0 (22m) • opp -3% |
+| **SAS @ CHA** | Naz Reid 8+ REB | `LIMIT` 56¢ | `+5.9¢` | 0.50u | proj 9.5 (36m) • opp +2% |
 | **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | 0.29u | proj 26.9 (32m) • opp -3% |
-| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | 0.32u | proj 44.6 (33m) • opp -3% |
-| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | 0.50u | proj 2.3 (33m) • opp -6% |
-| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | 0.50u | proj 2.5 (23m) • opp +2% |
-| **MIL @ ATL** | Nate Ament <2 FG3M | `LIMIT` 65¢ | `+4.7¢` | 0.50u | proj 0.9 (23m) |
+| **MIL @ ATL** | Nate Ament <10 PTS | `LIMIT` 48¢ | `+5.2¢` | 0.40u | proj 7.8 (23m) |
+| **SAS @ CHA** | Victor Wembanyama 40+ PRA | `LIMIT` 59¢ | `+5.0¢` | 0.49u | proj 44.6 (33m) • opp -3% |
+| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | 0.50u | proj 2.8 (30m) • opp +6% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -194,27 +194,27 @@
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | proj 3.9 (32m) • opp -5% |
-| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | proj 9.5 (36m) • opp +2% |
+| **SAS @ CHA** | Tobias Harris 6+ REB | `BUY` 40¢ | `+6.3¢` | proj 6.5 (24m) • opp -5% |
+| **SAS @ CHA** | Carter Bryant 5+ PTS | `LIMIT` 59¢ | `+6.0¢` | proj 8.0 (22m) • opp -3% |
 | **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | proj 1.6 (22m) • opp -3% |
-| **SAS @ CHA** | Carter Bryant 5+ PTS | `LIMIT` 60¢ | `+5.6¢` | proj 8.0 (22m) • opp -3% |
+| **SAS @ CHA** | Naz Reid 8+ REB | `LIMIT` 56¢ | `+5.9¢` | proj 9.5 (36m) • opp +2% |
 | **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | proj 26.9 (32m) • opp -3% |
+| **MIL @ ATL** | Nate Ament <10 PTS | `LIMIT` 48¢ | `+5.2¢` | proj 7.8 (23m) |
 | **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 59¢ | `+5.0¢` | proj 1.1 (32m) • opp -3% |
-| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | proj 44.6 (33m) • opp -3% |
-| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | proj 2.3 (33m) • opp -6% |
-| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | proj 2.5 (23m) • opp +2% |
-| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Victor Wembanyama 40+ PRA | `LIMIT` 59¢ | `+5.0¢` | proj 44.6 (33m) • opp -3% |
+| **MIL @ ATL** | Nate Ament <2 FG3M | `LIMIT` 65¢ | `+4.7¢` | proj 0.9 (23m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ CLE** | 1Q O57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
 | **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+6.8¢` | proj 115.4 |
-| **DEN @ MIN** | 1H O107.5 | `LIMIT` 64¢ | `+5.7¢` | proj 115.4 |
+| **DEN @ MIN** | 1H O113.5 | `LIMIT` 45¢ | `+5.8¢` | proj 115.4 |
 | **DEN @ MIN** | 1Q O58.5 | `LIMIT` 39¢ | `+5.2¢` | proj 58.6 |
 | **SAS @ CHA** | 1H O107.5 | `LIMIT` 47¢ | `+5.1¢` | proj 109.5 |
 | **SAS @ CHA** | 1Q O55.5 | `LIMIT` 40¢ | `+5.0¢` | proj 55.6 |
 | **MIA @ OKC** | 1H U117.5 | `LIMIT` 49¢ | `+4.8¢` | proj 114.9 |
 | **MIL @ ATL** | 1Q O57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
+| **BKN @ SAC** | 1H U121.5 | `LIMIT` 69¢ | `+3.6¢` | proj 113.7 |
 
 </details>
