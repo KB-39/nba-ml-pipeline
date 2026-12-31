@@ -31,7 +31,7 @@ BUNDLE_FILES = [
 ]
 
 def generate_code_bundle():
-    """Bundles all production files into CODE_BUNDLE.md only when code hashes change (prevents empty commits)."""
+    """Bundles all production files into CODE_BUNDLE.md only when code hashes change."""
     bundle_path = config.BASE_DIR / "CODE_BUNDLE.md"
     hasher = hashlib.sha256()
     file_blocks = []
@@ -79,19 +79,18 @@ def format_odds_num(val) -> str:
     return f"{float(val):+.0f}"
 
 def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
-    """Parses 'BUY MIL +11.5 @ 49¢ (+15.1¢ • 2.0u)' into (mode, side, price_label, units)."""
+    """Parses 'BUY MIL +11.5 @ 49¢ (+15.1¢ • 2.0u)' into (mode, side, venue_label, units)."""
     s = str(raw_str).strip()
     m = re.search(r'^(BUY|LIMIT)\s+(.+?)\s+@\s+(\d+¢)\s+\(\+([0-9.]+¢)(?:\s+•\s+([0-9.]+u))?\)', s)
     if not m:
         return "", "", "", ""
-    mode = "LIM " if m.group(1) == "LIMIT" else ""
+    mode = "TAKE" if m.group(1) == "BUY" else "LIM"
     side = m.group(2).strip()
     px = m.group(3).strip()
     units = m.group(5) or ""
-    return mode, side, f"{venue} {mode}{px}", units
+    return mode, side, f"{venue} {mode} {px}", units
 
 def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[str, str, float, str]:
-    """Returns (venue, act, ev_c, raw_str) for the stronger active exchange quote."""
     candidates = []
     for venue, pfx in [("Kalshi", prefix_k), ("Poly", prefix_p)]:
         act = str(row.get(f"{pfx}_ACT", "PASS"))
@@ -133,7 +132,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
     q_lock = int(row.get('Q_LOCK', 0)) == 1 if pd.notna(row.get('Q_LOCK')) else False
     su_flip_filtered = int(row.get('DOG_FILTERED', 0)) == 1 if pd.notna(row.get('DOG_FILTERED')) else False
 
-    # 1. Spread Value Play (1 clean line: best single venue)
+    # 1. Spread Value Play
     spread_pick, abs_sp_edge, sp_is_live_play = "—", 0.0, False
     has_sp = pd.notna(row.get('SPREAD_EDGE')) and str(row.get('BOOK_SPREAD_STR', 'N/A')) not in ['N/A', 'nan', 'None']
     if has_sp and not su_flip_filtered:
@@ -172,7 +171,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
                 u_txt = f" ({ex_u})" if ex_u else ""
                 spread_pick = f"🟢 **{ex_side}** • {ex_lbl}{u_txt}"
 
-    # 2. Total Value Play (Strict 4.5+ Book Floor; 1 clean line)
+    # 2. Total Value Play
     tot_pick, abs_tot_edge, tot_is_live_play = "—", 0.0, False
     is_shootout_warn = (pace_confirm == 'SHOOTOUT_WARN')
     if pd.notna(row.get('BOOK_TOTAL')) and pd.notna(row.get('TOTAL_EDGE')):
@@ -212,14 +211,16 @@ def derive_actionable_signals(row: pd.Series) -> dict:
                 e_icon = "🔺 " if ex_side.startswith('O') else "🔻 "
                 tot_pick = f"{e_icon}**{ex_side}** • {ex_lbl}{u_txt}"
 
-    # 3. Model Winner / Moneyline (1 clean line)
+    # 3. Model Winner / Moneyline
     ml_pick_raw = str(row.get('ML_VALUE_PICK', 'Pass'))
     ml_edge = row.get('ML_EDGE')
     ml_u = float(row.get('ML_KELLY_U', 0.0)) if pd.notna(row.get('ML_KELLY_U')) else 0.0
     ex_venue, ex_act, ex_ev, ex_raw = pick_best_exchange(row, 'KALSHI_ML', 'POLY_ML')
 
     has_ml_val = ml_pick_raw not in ['Pass', 'N/A', 'nan'] and pd.notna(ml_edge) and float(ml_edge) >= MIN_ML_EV
+    ml_is_live_play = False
     if has_ml_val and not q_lock:
+        ml_is_live_play = True
         if ex_act in ['BUY', 'LIMIT'] and ex_ev >= 3.5:
             _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
             u_txt = f" ({ex_u})" if ex_u else (f" ({ml_u:.1f}u)" if ml_u > 0 else "")
@@ -228,6 +229,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
             u_txt = f" ({ml_u:.1f}u)" if ml_u > 0 else ""
             winner_col = f"👑 **{ml_pick_raw}** • `+{float(ml_edge):.1f}%`{u_txt}"
     elif not q_lock and ex_act == 'BUY' and ex_ev >= EXCH_SOLO_BUY_EV_C:
+        ml_is_live_play = True
         _, ex_side, ex_lbl, ex_u = parse_exch_str(ex_venue, ex_raw)
         u_txt = f" ({ex_u})" if ex_u else ""
         winner_col = f"👑 **{ex_side} ML** • {ex_lbl}{u_txt}"
@@ -247,7 +249,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         'tot_pick': tot_pick,
         'abs_sp_edge': abs_sp_edge,
         'abs_tot_edge': abs_tot_edge,
-        'has_play': sp_is_live_play or tot_is_live_play or (has_ml_val and not q_lock),
+        'has_play': sp_is_live_play or tot_is_live_play or ml_is_live_play,
         'max_edge': max(abs_sp_edge, abs_tot_edge)
     }
 
@@ -300,10 +302,31 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
         roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
 
+def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> str:
+    if pd.isna(open_sp):
+        return ""
+    if open_sp > 0:
+        return f"{home_team} -{open_sp:.1f}"
+    if open_sp < 0:
+        return f"{away_team} -{abs(open_sp):.1f}"
+    return "PK"
+
+def load_alpha_lab_embed() -> str:
+    alpha_path = config.REPORTS_DIR / "alpha_scanner.md"
+    if not alpha_path.exists():
+        return ""
+    txt = alpha_path.read_text(encoding='utf-8').strip()
+    lines = txt.splitlines()
+    # Strip top H1 title so it nests cleanly inside <details>
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    body = "\n".join(lines).lstrip()
+    return body
+
 def generate_signals_report():
     generate_code_bundle()
 
-    print("Generating Clean Modern NBA Dashboard...")
+    print("Generating Revamped Clean Mobile NBA Dashboard...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
     readme_path = config.BASE_DIR / "README.md"
@@ -325,36 +348,68 @@ def generate_signals_report():
     hist_df = pd.read_csv(hist_path) if hist_path.exists() else pd.DataFrame()
     graded = hist_df[hist_df['ACTUAL_TOTAL'].notna()] if (not hist_df.empty and 'ACTUAL_TOTAL' in hist_df.columns) else pd.DataFrame()
 
-    processed_rows = []
+    open_lines_map = {}
+    if not hist_df.empty and 'GAME_DATE' in hist_df.columns and 'MATCHUP' in hist_df.columns:
+        hist_today = hist_df[hist_df['GAME_DATE'].astype(str) == today_iso]
+        for _, hr in hist_today.iterrows():
+            open_lines_map[str(hr['MATCHUP'])] = (hr.get('OPEN_SPREAD', np.nan), hr.get('OPEN_TOTAL', np.nan))
+
+    active_rows = []
+    other_rows = []
+    all_today_rows = []
     if not today_rows.empty:
         for _, row in today_rows.iterrows():
             sig = derive_actionable_signals(row)
-            is_final = 1 if str(row.get('GAME_STATE', 'pre')) == 'post' else 0
+            state = str(row.get('GAME_STATE', 'pre'))
             tip_str = str(row.get('TIP_TIME', ''))
             tip_clean = tip_str.replace(' CT', '') if tip_str and tip_str != 'nan' else ''
             tip_display = f" *({tip_clean})*" if tip_clean else ""
-
-            processed_rows.append({
+            item = {
                 'row': row,
                 'matchup_display': f"**{row['MATCHUP']}**{tip_display}",
                 'sig': sig,
-                'has_play': 0 if sig['has_play'] else 1,
                 'max_edge': sig['max_edge'],
-                'is_final': is_final
-            })
-        processed_rows.sort(key=lambda x: (x['is_final'], x['has_play'], -x['max_edge']))
+                'state': state,
+                'sort_ts': int(row.get('SORT_TS', 0)) if pd.notna(row.get('SORT_TS')) else 0
+            }
+            all_today_rows.append(item)
+            if state == 'pre' and sig['has_play']:
+                active_rows.append(item)
+            else:
+                other_rows.append(item)
 
-    slate_lbl = f"{len(processed_rows)} Games" if processed_rows else "0 Games (Off-Day)"
+        active_rows.sort(key=lambda x: (-x['max_edge'], x['sort_ts']))
+        other_rows.sort(key=lambda x: (0 if x['state'] == 'pre' else (1 if x['state'] == 'in' else 2), x['sort_ts']))
+        all_today_rows = active_rows + other_rows
+
+    slate_lbl = f"{len(active_rows)} Plays / {len(all_today_rows)} Games" if all_today_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v4.5** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **Slate:** {slate_lbl}\n\n")
+    md.append(f"🟢 **LIVE v4.5** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
     md.append("---\n\n")
+
+    # Yesterday summary prep
+    last_date = None
+    last_slate = pd.DataFrame()
+    y_recap_line = ""
+    if hist_path.exists() and not graded.empty:
+        past_graded = graded[graded['GAME_DATE'].astype(str) < today_iso]
+        if not past_graded.empty:
+            last_date = str(past_graded['GAME_DATE'].max())
+            last_slate = past_graded[past_graded['GAME_DATE'].astype(str) == last_date]
+            sp_w = int((last_slate['ATS_RESULT'] == 'WIN').sum())
+            sp_l = int((last_slate['ATS_RESULT'] == 'LOSS').sum())
+            ou_w = int((last_slate['OU_RESULT'] == 'WIN').sum())
+            ou_l = int((last_slate['OU_RESULT'] == 'LOSS').sum())
+            su_w = int((last_slate['SU_RESULT'] == 'WIN').sum())
+            su_l = int((last_slate['SU_RESULT'] == 'LOSS').sum())
+            y_recap_line = f"📅 **Yesterday ({last_date}):** Spreads **{sp_w}W–{sp_l}L** • Totals **{ou_w}W–{ou_l}L** • SU **{su_w}W–{su_l}L**\n\n"
 
     if not graded.empty:
         all_sp_rec, all_sp_pct, all_sp_u, all_sp_roi = calc_stats_block(graded, 'ATS_RESULT', 'ATS_UNITS')
         sw_df = graded[graded['SPREAD_EDGE'].abs().between(2.0, 5.9)] if 'SPREAD_EDGE' in graded else pd.DataFrame()
         sw_rec, sw_pct, sw_u, sw_roi = calc_stats_block(sw_df, 'ATS_RESULT', 'ATS_UNITS')
-        v25_totals = graded[graded['GAME_DATE'] >= '2026-11-30']
+        v25_totals = graded[graded['GAME_DATE'].astype(str) >= '2026-11-30']
         v25_ou_rec, v25_ou_pct, v25_ou_u, v25_ou_roi = calc_stats_block(v25_totals, 'OU_RESULT', 'OU_UNITS')
 
         md.append("### 📈 Live Performance\n\n")
@@ -363,39 +418,48 @@ def generate_signals_report():
         md.append(f"| ⭐ **Sweet Spot (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
         md.append(f"| 🛡️ **All Spreads ATS** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
         md.append(f"| 🔺 **Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n\n")
+        if y_recap_line:
+            md.append(y_recap_line)
         md.append(f"*(Audited: {len(graded)} games • Spread MAE: {graded['SPREAD_MAE'].mean():.2f} • Total MAE: {graded['TOTAL_MAE'].mean():.2f} • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*\n\n")
         md.append("---\n\n")
 
     md.append("### 🎯 Today's Best Plays (CT)\n\n")
-    if processed_rows:
+    if active_rows:
         md.append("| Matchup | Spread | Total | Winner |\n")
         md.append("| :--- | :--- | :--- | :---: |\n")
-        for item in processed_rows:
+        for item in active_rows:
             sig = item['sig']
             md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
-        md.append("\n> **Key:** Shows **1 best venue** per play • `LIM` resting limit order • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold for lineup • `—` Pass\n\n---\n\n")
+        md.append("\n> **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold\n\n---\n\n")
+    elif all_today_rows:
+        md.append("> All remaining games today are PASS, LIVE, or FINAL—expand dropdowns below for details.\n\n---\n\n")
     else:
         md.append("> 😴 **No NBA games scheduled today.** Next slate loads automatically tomorrow morning.\n\n---\n\n")
 
-    if hist_path.exists() and not graded.empty:
-        past_graded = graded[graded['GAME_DATE'] < today_iso]
-        if not past_graded.empty:
-            last_date = past_graded['GAME_DATE'].max()
-            last_slate = past_graded[past_graded['GAME_DATE'] == last_date]
+    # Collapsed Dropdowns (Clean on iPhone, 100% present in Raw copy!)
+    if other_rows:
+        md.append(f"<details>\n<summary><b>⏭️ Passed / Live / Final Today ({len(other_rows)})</b></summary>\n\n")
+        md.append("| Matchup | Spread | Total | Winner |\n")
+        md.append("| :--- | :--- | :--- | :---: |\n")
+        for item in other_rows:
+            sig = item['sig']
+            md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
+        md.append("\n</details>\n\n")
 
-            md.append(f"### 📅 Previous Slate ({last_date})\n\n")
-            md.append("| Matchup | Score | Spread | Total | Winner |\n")
-            md.append("| :--- | :---: | :---: | :---: | :---: |\n")
-            for _, gr in last_slate.iterrows():
-                sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
-                md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
-            md.append("\n---\n\n")
+    if not last_slate.empty:
+        md.append(f"<details>\n<summary><b>📅 Yesterday’s Box Scores ({last_date})</b></summary>\n\n")
+        md.append("| Matchup | Score | Spread | Total | Winner |\n")
+        md.append("| :--- | :---: | :---: | :---: | :---: |\n")
+        for _, gr in last_slate.iterrows():
+            sc_str, sp_lbl, ou_lbl, su_lbl = format_graded_result(gr)
+            md.append(f"| **{gr['MATCHUP']}** | {sc_str} | {sp_lbl} | {ou_lbl} | {su_lbl} |\n")
+        md.append("\n</details>\n\n")
 
-    if processed_rows:
+    if all_today_rows:
         md.append("<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist</b></summary>\n\n")
         md.append("| Matchup | Sidelined / Returning | Questionable |\n")
         md.append("| :--- | :--- | :--- |\n")
-        for item in processed_rows:
+        for item in all_today_rows:
             r = item['row']
             notes = str(r.get('INJURY_NOTES', '—'))
             if notes in ['nan', 'None', '', 'Full Strength', 'No Fresh Lineup Impacts']:
@@ -408,30 +472,50 @@ def generate_signals_report():
         md.append("<details>\n<summary><b>🏦 Full Exchange Order Books (Kalshi & Polymarket)</b></summary>\n\n")
         md.append("| Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |\n")
         md.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n")
-        for item in processed_rows:
+        for item in all_today_rows:
             r = item['row']
             vals = [str(r.get(c, '—')) for c in ['KALSHI_SP_STR', 'KALSHI_TOT_STR', 'KALSHI_ML_STR', 'POLY_SP_STR', 'POLY_TOT_STR', 'POLY_ML_STR']]
             vals = ['—' if v in ['nan', 'None', ''] else v for v in vals]
             md.append(f"| **{r['MATCHUP']}** | {vals[0]} | {vals[1]} | {vals[2]} | {vals[3]} | {vals[4]} | {vals[5]} |\n")
         md.append("\n</details>\n\n")
 
-        md.append("<details>\n<summary><b>🔬 Full Math, Projections & Book Odds</b></summary>\n\n")
+        md.append("<details>\n<summary><b>🔬 Full Math, Projections, Odds & Line Moves</b></summary>\n\n")
         md.append("| Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |\n")
         md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
-        for item in processed_rows:
+        for item in all_today_rows:
             row = item['row']
+            matchup = str(row['MATCHUP'])
+            away_t, home_t = extract_teams(row)
+            op_sp, op_tot = open_lines_map.get(matchup, (np.nan, np.nan))
+
             score = f"{row['PROJ_AWAY_PTS']:.1f} - {row['PROJ_HOME_PTS']:.1f}"
             model_total = f"{row['PROJ_TOTAL']:.1f}"
-            book_tot = f"{row['BOOK_TOTAL']:.1f}" if pd.notna(row.get('BOOK_TOTAL')) else "N/A"
+            if pd.notna(row.get('BOOK_TOTAL')):
+                bt_val = float(row['BOOK_TOTAL'])
+                book_tot = f"{bt_val:.1f}"
+                if pd.notna(op_tot) and abs(bt_val - float(op_tot)) >= 0.5:
+                    book_tot += f" *(op {float(op_tot):.1f})*"
+            else:
+                book_tot = "N/A"
+
             ev = row.get('TOTAL_EDGE', 0.0)
             tot_edge = f"O +{ev:.1f}" if ev > 0 else (f"U {ev:.1f}" if ev < 0 else "0.0") if pd.notna(row.get('TOTAL_EDGE')) else "N/A"
             mod_sp = f"H +{row['PROJ_SPREAD']:.1f}" if row['PROJ_SPREAD'] > 0 else (f"A +{abs(row['PROJ_SPREAD']):.1f}" if row['PROJ_SPREAD'] < 0 else "PK")
             raw_bsp = str(row.get('BOOK_SPREAD_STR', 'N/A'))
             bsp = "N/A" if raw_bsp in ['nan', 'None'] else raw_bsp
+            if bsp != "N/A" and pd.notna(op_sp) and pd.notna(row.get('BOOK_HOME_SPREAD')) and abs(float(row['BOOK_HOME_SPREAD']) - float(op_sp)) >= 0.5:
+                bsp += f" *(op {format_open_spread_str(float(op_sp), home_t, away_t)})*"
+
             ml_str = str(row.get('BOOK_ML_STR', 'N/A'))
             ml_str = "N/A" if ml_str in ['nan', 'None'] else ml_str
-            md.append(f"| **{row['MATCHUP']}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_sp} | {bsp} | `{ml_str}` | {row['HOME_WIN_PROB']:.1f}% |\n")
-        md.append("\n</details>\n")
+            md.append(f"| **{matchup}** | {score} | {model_total} | {book_tot} | **{tot_edge}** | {mod_sp} | {bsp} | `{ml_str}` | {row['HOME_WIN_PROB']:.1f}% |\n")
+        md.append("\n</details>\n\n")
+
+    alpha_body = load_alpha_lab_embed()
+    if alpha_body:
+        md.append("<details>\n<summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>\n\n")
+        md.append(alpha_body)
+        md.append("\n\n</details>\n")
 
     content = "".join(md)
     with open(report_path, "w", encoding='utf-8') as f:
@@ -439,7 +523,7 @@ def generate_signals_report():
     with open(readme_path, "w", encoding='utf-8') as f:
         f.write(content)
 
-    print(f"Clean Dashboard synced to {readme_path} and {report_path}")
+    print(f"Clean Revamped Dashboard synced to {readme_path} and {report_path}")
 
 if __name__ == "__main__":
     generate_signals_report()
