@@ -6,7 +6,7 @@
 
 | Book Total Bucket | Games | Mean Book | Mean Model | Mean Actual | Model-Book Bias |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| < 218.0 | 46 | 213.7 | 222.0 | 215.1 | +8.4 |
+| < 218.0 | 47 | 213.5 | 222.0 | 214.9 | +8.5 |
 | 218.0 – 225.5 | 85 | 222.1 | 223.6 | 224.2 | +1.4 |
 | 226.0 – 232.5 | 52 | 229.2 | 225.3 | 225.6 | -3.9 |
 | 233.0+ | 18 | 235.4 | 226.7 | 235.3 | -8.8 |
@@ -16,9 +16,9 @@
 | Segment | Record | Win % | Net Units | Avg Actual - Book |
 | :--- | :---: | :---: | :---: | :---: |
 | SHOOTOUT_WARN (U233+) | 0W–1L | 0.0% | -1.10u | +16.5 |
-| Non-Warn Totals (4.5+) | 61W–34L | 64.2% | +23.60u | +0.9 |
+| Non-Warn Totals (4.5+) | 62W–34L | 64.6% | +24.60u | +0.9 |
 | All 233+ Book Totals (Under edge 4.5+) | 9W–7L | 56.2% | +1.30u | -0.9 |
-| All <218 Book Totals (Over edge 4.5+) | 24W–15L | 61.5% | +7.50u | +4.1 |
+| All <218 Book Totals (Over edge 4.5+) | 25W–15L | 62.5% | +8.50u | +4.1 |
 
 ## 2. Raw vs. Residual Totals Model Bake-Off
 
