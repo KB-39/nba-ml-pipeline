@@ -7,7 +7,7 @@
 | Book Total Bucket | Games | Mean Book | Mean Model | Mean Actual | Model-Book Bias |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | < 218.0 | 46 | 213.7 | 222.0 | 215.1 | +8.4 |
-| 218.0 – 225.5 | 82 | 222.1 | 223.6 | 224.1 | +1.5 |
+| 218.0 – 225.5 | 84 | 222.1 | 223.6 | 224.4 | +1.5 |
 | 226.0 – 232.5 | 52 | 229.2 | 225.3 | 225.6 | -3.9 |
 | 233.0+ | 18 | 235.4 | 226.7 | 235.3 | -8.8 |
 
@@ -25,11 +25,11 @@
 | Experiment | 25-26 RMSE | 26-27 (Wk) RMSE | 26-27 Wk Bias | 26-27 Pred Width (P95-P5) |
 | :--- | :---: | :---: | :---: | :---: |
 | *Actual 2026-27 Totals* | *—* | *—* | *—* | *63.0 pts* |
-| v3.5 Raw Ridge (Current) | 15.270 | 19.405 | -4.09 | 14.3 pts |
-| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.257 | -1.50 | 19.4 pts |
-| Raw Ridge + Win + OREB% + Rest | 14.990 | 19.030 | -1.93 | 16.9 pts |
-| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 19.008 | -1.90 | 16.5 pts |
-| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.278 | +1.72 | 44.6 pts |
-| Residual Ridge (y - TOT_PROJ) | 17.132 | 26.196 | +3.46 | 49.1 pts |
-| Residual Ridge + 2.5x Recency Wt | 17.132 | 26.091 | +2.92 | 49.3 pts |
+| v3.5 Raw Ridge (Current) | 15.270 | 19.347 | -4.08 | 14.4 pts |
+| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.190 | -1.53 | 19.3 pts |
+| Raw Ridge + Win + OREB% + Rest | 14.990 | 18.965 | -1.96 | 16.9 pts |
+| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 18.944 | -1.92 | 16.3 pts |
+| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.239 | +1.71 | 44.4 pts |
+| Residual Ridge (y - TOT_PROJ) | 17.132 | 26.117 | +3.43 | 48.6 pts |
+| Residual Ridge + 2.5x Recency Wt | 17.132 | 26.013 | +2.90 | 48.6 pts |
 

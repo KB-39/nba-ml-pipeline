@@ -1,13 +1,13 @@
 # 🔬 Edge-Bucket & CLV Quantitative Audit
 
-**Total Audited Games:** 334 | **Since Nov 30 (v2.5+):** 198
+**Total Audited Games:** 336 | **Since Nov 30 (v2.5+):** 200
 
 ### 1. Clean Strategy vs. Filtered Watchlist (Counterfactual All-History)
 
 | Strategy Segment | Record | Win % | Net Units | ROI | Avg MAE |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 117W–73L (0P) | 61.6% | +36.70u | +17.6% | 11.12 |
-| Same SU Winner (incl. Cover Dogs) | 92W–52L (0P) | 63.9% | +34.80u | +22.0% | 10.94 |
+| v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 118W–73L (0P) | 61.8% | +37.70u | +17.9% | 11.08 |
+| Same SU Winner (incl. Cover Dogs) | 93W–52L (0P) | 64.1% | +35.80u | +22.4% | 10.88 |
 | Small Line (<4.0) SU-Flip | 25W–19L (0P) | 56.8% | +4.10u | +8.5% | 11.32 |
 | Filtered Watchlist (SU-Flip on 4.0+ Line) | 18W–27L (0P) | 40.0% | -11.70u | -23.6% | 12.71 |
 | Strict Totals (4.5+, Nov 30+) | 61W–35L (0P) | 63.5% | +22.37u | +21.2% | 12.86 |
@@ -18,11 +18,11 @@
 | Edge Bucket | Record | Win % | Net Units | ROI | Avg MAE |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | 2.0 – 3.9 pts | 38W–26L (0P) | 59.4% | +9.23u | +13.1% | 10.62 |
-| 4.0 – 5.9 pts | 29W–21L (0P) | 58.0% | +5.72u | +10.4% | 12.32 |
+| 4.0 – 5.9 pts | 30W–21L (0P) | 58.8% | +6.72u | +12.0% | 12.14 |
 | 6.0 – 7.9 pts | 25W–25L (0P) | 50.0% | -2.45u | -4.5% | 12.48 |
 | 8.0+ pts | 39W–22L (0P) | 63.9% | +14.94u | +22.3% | 10.45 |
-| Sweet Spot (2.0 – 5.9) | 67W–47L (0P) | 58.8% | +14.95u | +11.9% | 11.36 |
-| All Actionable (Live Ledger) | 131W–94L (0P) | 58.2% | +27.44u | +11.1% | 11.36 |
+| Sweet Spot (2.0 – 5.9) | 68W–47L (0P) | 59.1% | +15.95u | +12.6% | 11.29 |
+| All Actionable (Live Ledger) | 132W–94L (0P) | 58.4% | +28.44u | +11.4% | 11.33 |
 
 ### 3. Totals O/U by Edge Magnitude (Since Nov 30 / v2.5+)
 
@@ -39,5 +39,5 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | ML Value Picks | 21W–24L (0P) | 46.7% | +0.81u | +1.6% | 12.03 |
 
-- **Spread CLV (38 games):** Avg `-0.32 pts` | Beat Close Rate `21.1%`
+- **Spread CLV (39 games):** Avg `-0.31 pts` | Beat Close Rate `20.5%`
 - **Total CLV (16 games):** Avg `-1.38 pts` | Beat Close Rate `25.0%`
