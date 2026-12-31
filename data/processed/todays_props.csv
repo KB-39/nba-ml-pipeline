@@ -5,5 +5,5 @@ GAME_DATE,GAME_ID,MATCHUP,CATEGORY,PICK_LABEL,VENUE,ACTION,PRICE_C,EV_C,KELLY_U,
 2026-12-31,401910226,SAS @ CHA,PROP_PRA,Dylan Harper <25 PRA,Kalshi,LIMIT,28.0,5.2,0.29,SAS,Dylan Harper,proj 26.9 (32m) • opp -3%
 2026-12-31,401910226,SAS @ CHA,PROP_PRA,Victor Wembanyama 45+ PRA,Kalshi,LIMIT,39.0,4.9,0.32,SAS,Victor Wembanyama,proj 44.6 (33m) • opp -3%
 2026-12-31,401910226,SAS @ CHA,PROP_FG3M,Brandon Miller <4 FG3M,Kalshi,LIMIT,69.0,4.9,0.5,CHA,Brandon Miller,proj 2.3 (33m) • opp -6%
-2026-12-31,401910227,MIL @ ATL,PROP_FG3M,Onyeka Okongwu 2+ FG3M,Kalshi,LIMIT,65.0,4.7,0.5,ATL,Onyeka Okongwu,proj 2.8 (30m) • opp +6%
 2026-12-31,401910226,SAS @ CHA,PROP_REB,Grant Williams <4 REB,Kalshi,LIMIT,63.0,4.7,0.5,CHA,Grant Williams,proj 2.5 (23m) • opp +2%
+2026-12-31,401910227,MIL @ ATL,PROP_FG3M,Nate Ament <2 FG3M,Kalshi,LIMIT,65.0,4.7,0.5,MIL,Nate Ament,proj 0.9 (23m)

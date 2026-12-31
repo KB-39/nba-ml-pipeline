@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-30 11:57 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-30 11:59 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -4602,7 +4602,6 @@ def format_odds_num(val) -> str:
     return f"{float(val):+.0f}"
 
 def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
-    """Parses 'BUY MIL +11.5 @ 49¢ (+15.1¢ • 2.0u)' into (mode, side, venue_label, units)."""
     s = str(raw_str).strip()
     m = re.search(r'^(BUY|LIMIT)\s+(.+?)\s+@\s+(\d+¢)\s+\(\+([0-9.]+¢)(?:\s+•\s+([0-9.]+u))?\)', s)
     if not m:
@@ -4825,6 +4824,27 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
         roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
 
+def get_props_stats_row() -> tuple[str, str, str, str] | None:
+    log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
+    if not log_path.exists():
+        return None
+    try:
+        df = pd.read_csv(log_path)
+        if df.empty or 'RESULT' not in df.columns or 'CATEGORY' not in df.columns:
+            return None
+        props = df[df['CATEGORY'].astype(str).str.startswith('PROP_') & df['RESULT'].isin(['WIN', 'LOSS'])].copy()
+        if props.empty:
+            return None
+        w = int((props['RESULT'] == 'WIN').sum())
+        l = int((props['RESULT'] == 'LOSS').sum())
+        tot = w + l
+        pnl = float(props['PNL'].sum())
+        risked = float((props['PRICE_C'] / 100.0).sum())
+        roi = (pnl / risked * 100.0) if risked > 0 else 0.0
+        return f"{w}W – {l}L", f"{w/tot*100:.1f}%", f"{'+' if pnl>=0 else ''}${pnl:.2f}", f"{'+' if roi>=0 else ''}{roi:.1f}%"
+    except Exception:
+        return None
+
 def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> str:
     if pd.isna(open_sp):
         return ""
@@ -4840,17 +4860,16 @@ def load_alpha_lab_embed() -> str:
         return ""
     txt = alpha_path.read_text(encoding='utf-8').strip()
     lines = txt.splitlines()
-    # Strip top H1 title so it nests cleanly inside <details>
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
-    body = "\n".join(lines).lstrip()
-    return body
+    return "\n".join(lines).lstrip()
 
 def generate_signals_report():
     generate_code_bundle()
 
-    print("Generating Revamped Clean Mobile NBA Dashboard...")
+    print("Generating v5.0 Clean Mobile NBA Dashboard...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
+    props_path = config.PROCESSED_DATA_DIR / "todays_props.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
     readme_path = config.BASE_DIR / "README.md"
     hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
@@ -4880,10 +4899,13 @@ def generate_signals_report():
     active_rows = []
     other_rows = []
     all_today_rows = []
+    pre_gids = set()
     if not today_rows.empty:
         for _, row in today_rows.iterrows():
             sig = derive_actionable_signals(row)
             state = str(row.get('GAME_STATE', 'pre'))
+            if state == 'pre':
+                pre_gids.add(str(row.get('GAME_ID', '')))
             tip_str = str(row.get('TIP_TIME', ''))
             tip_clean = tip_str.replace(' CT', '') if tip_str and tip_str != 'nan' else ''
             tip_display = f" *({tip_clean})*" if tip_clean else ""
@@ -4905,10 +4927,23 @@ def generate_signals_report():
         other_rows.sort(key=lambda x: (0 if x['state'] == 'pre' else (1 if x['state'] == 'in' else 2), x['sort_ts']))
         all_today_rows = active_rows + other_rows
 
+    # Pre-game Real-Money Promoted Props
+    active_props = pd.DataFrame()
+    if props_path.exists() and pre_gids:
+        try:
+            p_df = pd.read_csv(props_path)
+            if not p_df.empty and 'GAME_DATE' in p_df.columns:
+                active_props = p_df[
+                    (p_df['GAME_DATE'].astype(str) == today_iso) &
+                    (p_df['GAME_ID'].astype(str).isin(pre_gids))
+                ].copy()
+        except Exception:
+            pass
+
     slate_lbl = f"{len(active_rows)} Plays / {len(all_today_rows)} Games" if all_today_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v4.5** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
+    md.append(f"🟢 **LIVE v5.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
     md.append("---\n\n")
 
     # Yesterday summary prep
@@ -4934,13 +4969,18 @@ def generate_signals_report():
         sw_rec, sw_pct, sw_u, sw_roi = calc_stats_block(sw_df, 'ATS_RESULT', 'ATS_UNITS')
         v25_totals = graded[graded['GAME_DATE'].astype(str) >= '2026-11-30']
         v25_ou_rec, v25_ou_pct, v25_ou_u, v25_ou_roi = calc_stats_block(v25_totals, 'OU_RESULT', 'OU_UNITS')
+        props_row = get_props_stats_row()
 
         md.append("### 📈 Live Performance\n\n")
         md.append("| Segment | Record | Win % | Net | ROI |\n")
         md.append("| :--- | :---: | :---: | :---: | :---: |\n")
         md.append(f"| ⭐ **Sweet Spot (2.0–5.9)** | **{sw_rec}** | **{sw_pct}** | **{sw_u}** | **{sw_roi}** |\n")
         md.append(f"| 🛡️ **All Spreads ATS** | **{all_sp_rec}** | **{all_sp_pct}** | **{all_sp_u}** | **{all_sp_roi}** |\n")
-        md.append(f"| 🔺 **Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n\n")
+        md.append(f"| 🔺 **Totals (Since Nov 30)** | **{v25_ou_rec}** | **{v25_ou_pct}** | **{v25_ou_u}** | **{v25_ou_roi}** |\n")
+        if props_row:
+            p_rec, p_pct, p_u, p_roi = props_row
+            md.append(f"| 🏀 **Player Props (1u=$1)** | **{p_rec}** | **{p_pct}** | **{p_u}** | **{p_roi}** |\n")
+        md.append("\n")
         if y_recap_line:
             md.append(y_recap_line)
         md.append(f"*(Audited: {len(graded)} games • Spread MAE: {graded['SPREAD_MAE'].mean():.2f} • Total MAE: {graded['TOTAL_MAE'].mean():.2f} • [Edge Audit](reports/edge_audit.md) • [Backtest](reports/backtest_report.md) • [Alpha Lab](reports/alpha_scanner.md))*\n\n")
@@ -4958,6 +4998,16 @@ def generate_signals_report():
         md.append("> All remaining games today are PASS, LIVE, or FINAL—expand dropdowns below for details.\n\n---\n\n")
     else:
         md.append("> 😴 **No NBA games scheduled today.** Next slate loads automatically tomorrow morning.\n\n---\n\n")
+
+    if not active_props.empty:
+        md.append("### 🏀 Today's Top Props (0.25u–0.50u • 1 Per Player)\n\n")
+        md.append("| Matchup | Prop | Venue / Price | EV / Note |\n")
+        md.append("| :--- | :--- | :---: | :--- |\n")
+        for _, pr in active_props.iterrows():
+            act_tag = "TAKE" if str(pr['ACTION']) == 'BUY' else "LIM"
+            v_lbl = f"{pr['VENUE']} {act_tag} {float(pr['PRICE_C']):.0f}¢ ({float(pr['KELLY_U']):.2f}u)"
+            md.append(f"| **{pr['MATCHUP']}** | **{pr['PICK_LABEL']}** | {v_lbl} | `+{float(pr['EV_C']):.1f}¢` • {pr['NOTES']} |\n")
+        md.append("\n---\n\n")
 
     # Collapsed Dropdowns (Clean on iPhone, 100% present in Raw copy!)
     if other_rows:
@@ -5046,7 +5096,7 @@ def generate_signals_report():
     with open(readme_path, "w", encoding='utf-8') as f:
         f.write(content)
 
-    print(f"Clean Revamped Dashboard synced to {readme_path} and {report_path}")
+    print(f"v5.0 Dashboard synced to {readme_path} and {report_path}")
 
 if __name__ == "__main__":
     generate_signals_report()
@@ -5054,4 +5104,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: ca2e4cf2d81b0162 -->
+<!-- BUNDLE_HASH: 6ae1ffeaae18dfef -->
