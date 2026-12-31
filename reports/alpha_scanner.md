@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2026-12-31 • 8:45 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 160
+**Updated:** 2026-12-31 • 12:29 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 132
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=1963, 1H/1Q Tot=288, Lad=558) | Poly Lad=575*
+*Diagnostics (26DEC31): Pre-games=8 | Profiles=219 | Kalshi (Props=2047, 1H/1Q Tot=288, Lad=558) | Poly Lad=576*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
+| **MIA @ OKC** | Bennett Stirtz OVER 14.5 PRA | `LIMIT` 38¢ | `+9.7¢` | 0.50u | proj 16.5 (25m) • opp +2% |
 | **LAL @ NOP** | Quentin Grimes OVER 1.5 FG3M | `LIMIT` 50¢ | `+8.3¢` | 0.50u | proj 2.4 (30m) |
-| **ORL @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 56¢ | `+6.4¢` | 0.50u | proj 19.5 (31m) • opp -3% |
-| **MIA @ OKC** | Bennett Stirtz OVER 14.5 PRA | `BUY` 40¢ | `+6.3¢` | 0.43u | proj 16.5 (25m) • opp +2% |
-| **LAC @ CLE** | Aaron Gordon UNDER 1.5 FG3M | `LIMIT` 60¢ | `+7.6¢` | 0.50u | proj 0.9 (27m) • opp +8% |
-| **DEN @ MIN** | Nikola Jokic UNDER 29.5 PTS | `BUY` 70¢ | `+5.7¢` | 0.50u | proj 21.5 (33m) |
-| **MIL @ ATL** | Onyeka Okongwu OVER 2.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | 0.44u | proj 2.8 (30m) • opp +6% |
-| **DEN @ MIN** | Cameron Johnson UNDER 14.5 PTS | `BUY` 64¢ | `+5.4¢` | 0.50u | proj 10.2 (25m) |
-| **MIA @ OKC** | Jared McCain OVER 3.5 FG3M | `LIMIT` 33¢ | `+6.7¢` | 0.40u | proj 3.6 (32m) • opp +6% |
+| **DEN @ MIN** | Nikola Jokic UNDER 29.5 PTS | `BUY` 69¢ | `+6.6¢` | 0.50u | proj 21.5 (33m) |
+| **BKN @ SAC** | Egor Demin OVER 9.5 PTS | `BUY` 44¢ | `+6.3¢` | 0.46u | proj 11.5 (20m) • opp +3% |
+| **ORL @ IND** | Andrew Nembhard UNDER 19.5 PRA | `BUY` 30¢ | `+6.3¢` | 0.37u | proj 19.5 (31m) • opp -3% |
+| **DEN @ MIN** | Cameron Johnson UNDER 14.5 PTS | `LIMIT` 64¢ | `+7.6¢` | 0.50u | proj 10.2 (25m) |
+| **LAL @ NOP** | Austin Reaves OVER 34.5 PRA | `LIMIT` 44¢ | `+7.4¢` | 0.50u | proj 37.4 (34m) |
+| **LAC @ CLE** | Aaron Gordon UNDER 1.5 FG3M | `LIMIT` 61¢ | `+7.2¢` | 0.50u | proj 0.9 (27m) • opp +8% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,27 +66,25 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
+| **MIA @ OKC** | Bennett Stirtz OVER 14.5 PRA | `LIMIT` 38¢ | `+9.7¢` | proj 16.5 (25m) • opp +2% |
 | **LAL @ NOP** | Quentin Grimes OVER 1.5 FG3M | `LIMIT` 50¢ | `+8.3¢` | proj 2.4 (30m) |
-| **LAC @ CLE** | Aaron Gordon UNDER 1.5 FG3M | `LIMIT` 60¢ | `+7.6¢` | proj 0.9 (27m) • opp +8% |
-| **MIL @ ATL** | Onyeka Okongwu OVER 2.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | proj 2.8 (30m) • opp +6% |
-| **MIA @ OKC** | Jared McCain OVER 3.5 FG3M | `LIMIT` 33¢ | `+6.7¢` | proj 3.6 (32m) • opp +6% |
-| **DEN @ MIN** | Cameron Johnson UNDER 2.5 FG3M | `LIMIT` 65¢ | `+6.6¢` | proj 1.5 (25m) • opp -5% |
-| **ORL @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 56¢ | `+6.4¢` | proj 19.5 (31m) • opp -3% |
-| **MIA @ OKC** | Bennett Stirtz OVER 14.5 PRA | `BUY` 40¢ | `+6.3¢` | proj 16.5 (25m) • opp +2% |
-| **ORL @ IND** | Obi Toppin OVER 1.5 FG3M | `LIMIT` 51¢ | `+6.2¢` | proj 2.2 (21m) • opp -3% |
-| **DEN @ MIN** | Kris Dunn UNDER 3.5 REB | `LIMIT` 47¢ | `+6.2¢` | proj 3.3 (24m) |
-| **SAS @ CHA** | Naz Reid OVER 7.5 REB | `LIMIT` 55¢ | `+6.1¢` | proj 9.5 (36m) • opp +2% |
+| **DEN @ MIN** | Cameron Johnson UNDER 14.5 PTS | `LIMIT` 64¢ | `+7.6¢` | proj 10.2 (25m) |
+| **LAL @ NOP** | Austin Reaves OVER 34.5 PRA | `LIMIT` 44¢ | `+7.4¢` | proj 37.4 (34m) |
+| **LAL @ NOP** | Austin Reaves OVER 24.5 PTS | `LIMIT` 45¢ | `+7.2¢` | proj 26.8 (34m) |
+| **LAC @ CLE** | Aaron Gordon UNDER 1.5 FG3M | `LIMIT` 61¢ | `+7.2¢` | proj 0.9 (27m) • opp +8% |
+| **MIL @ ATL** | Onyeka Okongwu OVER 2.5 FG3M | `LIMIT` 36¢ | `+7.1¢` | proj 2.8 (30m) • opp +6% |
+| **MIA @ OKC** | Aday Mara OVER 24.5 PRA | `LIMIT` 43¢ | `+7.0¢` | proj 26.5 (29m) • opp +2% |
+| **LAC @ CLE** | Kobe Sanders OVER 1.5 FG3M | `LIMIT` 45¢ | `+6.8¢` | proj 2.1 (23m) • opp +8% |
+| **MIA @ OKC** | Jared McCain OVER 14.5 PTS | `LIMIT` 67¢ | `+6.6¢` | proj 20.7 (32m) • opp +2% |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ CLE** | 1H OVER 109.5 | `LIMIT` 57¢ | `+6.1¢` | proj 115.4 |
-| **LAC @ CLE** | 1Q OVER 55.5 | `LIMIT` 53¢ | `+5.7¢` | proj 58.6 |
-| **SAS @ CHA** | 1H OVER 105.5 | `LIMIT` 51¢ | `+5.3¢` | proj 109.0 |
-| **MIA @ OKC** | 1H UNDER 119.5 | `LIMIT` 56¢ | `+5.2¢` | proj 114.8 |
-| **DEN @ MIN** | 1H OVER 115.5 | `LIMIT` 39¢ | `+5.1¢` | proj 115.4 |
-| **SAS @ CHA** | 1Q OVER 51.5 | `LIMIT` 58¢ | `+5.0¢` | proj 55.4 |
-| **DEN @ MIN** | 1Q OVER 54.5 | `LIMIT` 60¢ | `+4.6¢` | proj 58.6 |
-| **BKN @ SAC** | 1H UNDER 119.5 | `LIMIT` 63¢ | `+3.6¢` | proj 113.5 |
+| **LAC @ CLE** | 1H OVER 115.5 | `LIMIT` 37¢ | `+5.9¢` | proj 115.4 |
+| **LAC @ CLE** | 1Q OVER 53.5 | `LIMIT` 62¢ | `+5.6¢` | proj 58.6 |
+| **DEN @ MIN** | 1H OVER 113.5 | `LIMIT` 45¢ | `+5.6¢` | proj 115.4 |
+| **DEN @ MIN** | 1Q OVER 54.5 | `LIMIT` 58¢ | `+5.5¢` | proj 58.6 |
+| **BKN @ SAC** | 1H UNDER 121.5 | `LIMIT` 68¢ | `+4.2¢` | proj 113.5 |
+| **MIL @ ATL** | 1Q OVER 55.5 | `LIMIT` 51¢ | `+3.7¢` | proj 57.2 |
 
