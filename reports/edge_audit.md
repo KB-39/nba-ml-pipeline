@@ -1,6 +1,6 @@
 # 🔬 Edge-Bucket & CLV Quantitative Audit
 
-**Total Audited Games:** 336 | **Since Nov 30 (v2.5+):** 200
+**Total Audited Games:** 337 | **Since Nov 30 (v2.5+):** 201
 
 ### 1. Clean Strategy vs. Filtered Watchlist (Counterfactual All-History)
 
@@ -9,7 +9,7 @@
 | v4.0 Clean Spreads (Same-SU OR <4.0 Line) | 118W–73L (0P) | 61.8% | +37.70u | +17.9% | 11.08 |
 | Same SU Winner (incl. Cover Dogs) | 93W–52L (0P) | 64.1% | +35.80u | +22.4% | 10.88 |
 | Small Line (<4.0) SU-Flip | 25W–19L (0P) | 56.8% | +4.10u | +8.5% | 11.32 |
-| Filtered Watchlist (SU-Flip on 4.0+ Line) | 18W–27L (0P) | 40.0% | -11.70u | -23.6% | 12.71 |
+| Filtered Watchlist (SU-Flip on 4.0+ Line) | 19W–27L (0P) | 41.3% | -10.70u | -21.1% | 12.44 |
 | Strict Totals (4.5+, Nov 30+) | 61W–35L (0P) | 63.5% | +22.37u | +21.2% | 12.86 |
 | Filtered Totals Watch (2.5–4.4, Nov 30+) | 13W–12L (0P) | 52.0% | -0.11u | -0.4% | 15.22 |
 
