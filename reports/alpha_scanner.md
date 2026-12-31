@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2026-12-31 • 12:01 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 19
+**Updated:** 2026-12-31 • 12:22 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 32
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=365, 1H/1Q Tot=256, Lad=558) | Poly Lad=573*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=430, 1H/1Q Tot=288, Lad=558) | Poly Lad=573*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **SAS @ CHA** | Tobias Harris 6+ REB | `BUY` 40¢ | `+6.3¢` | 0.43u | proj 6.5 (24m) • opp -5% |
-| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | 0.40u | proj 3.9 (32m) • opp -5% |
-| **SAS @ CHA** | Carter Bryant 5+ PTS | `LIMIT` 59¢ | `+6.0¢` | 0.50u | proj 8.0 (22m) • opp -3% |
-| **SAS @ CHA** | Naz Reid 8+ REB | `LIMIT` 56¢ | `+5.9¢` | 0.50u | proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | 0.29u | proj 26.9 (32m) • opp -3% |
-| **MIL @ ATL** | Nate Ament <10 PTS | `LIMIT` 48¢ | `+5.2¢` | 0.40u | proj 7.8 (23m) |
-| **SAS @ CHA** | Victor Wembanyama 40+ PRA | `LIMIT` 59¢ | `+5.0¢` | 0.49u | proj 44.6 (33m) • opp -3% |
-| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | 0.50u | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Tobias Harris OVER 14.5 PRA | `LIMIT` 60¢ | `+6.9¢` | 0.50u | proj 18.1 (24m) • opp -3% |
+| **MIL @ ATL** | Onyeka Okongwu OVER 14.5 PTS | `LIMIT` 54¢ | `+6.4¢` | 0.50u | proj 17.7 (30m) • opp +3% |
+| **SAS @ CHA** | Carter Bryant OVER 1.5 FG3M | `LIMIT` 33¢ | `+6.0¢` | 0.36u | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Naz Reid OVER 9.5 REB | `LIMIT` 33¢ | `+5.9¢` | 0.35u | proj 9.5 (36m) • opp +2% |
+| **MIL @ ATL** | Nate Ament UNDER 9.5 PTS | `LIMIT` 48¢ | `+5.2¢` | 0.40u | proj 7.8 (23m) |
+| **SAS @ CHA** | Dennis Schroder UNDER 19.5 PRA | `LIMIT` 50¢ | `+5.1¢` | 0.40u | proj 16.9 (26m) • opp -3% |
+| **MIL @ ATL** | AJ Green UNDER 3.5 FG3M | `LIMIT` 62¢ | `+5.0¢` | 0.50u | proj 2.6 (27m) |
+| **SAS @ CHA** | Dylan Harper UNDER 1.5 FG3M | `LIMIT` 59¢ | `+5.0¢` | 0.49u | proj 1.1 (32m) • opp -3% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,27 +66,27 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | proj 3.9 (32m) • opp -5% |
-| **SAS @ CHA** | Tobias Harris 6+ REB | `BUY` 40¢ | `+6.3¢` | proj 6.5 (24m) • opp -5% |
-| **SAS @ CHA** | Carter Bryant 5+ PTS | `LIMIT` 59¢ | `+6.0¢` | proj 8.0 (22m) • opp -3% |
-| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | proj 1.6 (22m) • opp -3% |
-| **SAS @ CHA** | Naz Reid 8+ REB | `LIMIT` 56¢ | `+5.9¢` | proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | proj 26.9 (32m) • opp -3% |
-| **MIL @ ATL** | Nate Ament <10 PTS | `LIMIT` 48¢ | `+5.2¢` | proj 7.8 (23m) |
-| **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 59¢ | `+5.0¢` | proj 1.1 (32m) • opp -3% |
-| **SAS @ CHA** | Victor Wembanyama 40+ PRA | `LIMIT` 59¢ | `+5.0¢` | proj 44.6 (33m) • opp -3% |
-| **MIL @ ATL** | Nate Ament <2 FG3M | `LIMIT` 65¢ | `+4.7¢` | proj 0.9 (23m) |
+| **SAS @ CHA** | Tobias Harris OVER 14.5 PRA | `LIMIT` 60¢ | `+6.9¢` | proj 18.1 (24m) • opp -3% |
+| **MIL @ ATL** | Onyeka Okongwu OVER 14.5 PTS | `LIMIT` 54¢ | `+6.4¢` | proj 17.7 (30m) • opp +3% |
+| **SAS @ CHA** | Tobias Harris OVER 5.5 REB | `BUY` 40¢ | `+6.3¢` | proj 6.5 (24m) • opp -5% |
+| **SAS @ CHA** | Carter Bryant OVER 1.5 FG3M | `LIMIT` 33¢ | `+6.0¢` | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Carter Bryant OVER 4.5 PTS | `LIMIT` 59¢ | `+6.0¢` | proj 8.0 (22m) • opp -3% |
+| **SAS @ CHA** | Naz Reid OVER 9.5 REB | `LIMIT` 33¢ | `+5.9¢` | proj 9.5 (36m) • opp +2% |
+| **MIL @ ATL** | Nate Ament UNDER 9.5 PTS | `LIMIT` 48¢ | `+5.2¢` | proj 7.8 (23m) |
+| **SAS @ CHA** | Dennis Schroder UNDER 19.5 PRA | `LIMIT` 50¢ | `+5.1¢` | proj 16.9 (26m) • opp -3% |
+| **SAS @ CHA** | Dennis Schroder UNDER 5.5 AST | `LIMIT` 62¢ | `+5.0¢` | proj 4.2 (26m) • opp -3% |
+| **MIL @ ATL** | AJ Green UNDER 3.5 FG3M | `LIMIT` 62¢ | `+5.0¢` | proj 2.6 (27m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+6.8¢` | proj 115.4 |
-| **DEN @ MIN** | 1H O113.5 | `LIMIT` 45¢ | `+5.8¢` | proj 115.4 |
-| **DEN @ MIN** | 1Q O58.5 | `LIMIT` 39¢ | `+5.2¢` | proj 58.6 |
-| **SAS @ CHA** | 1H O107.5 | `LIMIT` 47¢ | `+5.1¢` | proj 109.5 |
-| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 40¢ | `+5.0¢` | proj 55.6 |
-| **MIA @ OKC** | 1H U117.5 | `LIMIT` 49¢ | `+4.8¢` | proj 114.9 |
-| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
-| **BKN @ SAC** | 1H U121.5 | `LIMIT` 69¢ | `+3.6¢` | proj 113.7 |
+| **LAC @ CLE** | 1Q OVER 57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
+| **LAC @ CLE** | 1H OVER 111.5 | `LIMIT` 49¢ | `+6.8¢` | proj 115.4 |
+| **DEN @ MIN** | 1H OVER 107.5 | `LIMIT` 64¢ | `+5.7¢` | proj 115.4 |
+| **DEN @ MIN** | 1Q OVER 54.5 | `LIMIT` 58¢ | `+5.2¢` | proj 58.6 |
+| **SAS @ CHA** | 1H OVER 109.5 | `LIMIT` 40¢ | `+5.1¢` | proj 109.5 |
+| **MIA @ OKC** | 1H UNDER 119.5 | `LIMIT` 56¢ | `+4.7¢` | proj 114.9 |
+| **SAS @ CHA** | 1Q OVER 55.5 | `LIMIT` 41¢ | `+4.6¢` | proj 55.6 |
+| **MIL @ ATL** | 1Q OVER 57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
 

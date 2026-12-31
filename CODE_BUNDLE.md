@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-30 11:59 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-31 12:22 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -3257,7 +3257,6 @@ PROP_SERIES = {
     'KXNBAPRA': 'PRA',
 }
 
-# Keep only positive-EV period totals in paper watchlist (cut losing 1H_SP/1Q_SP/1H_ML/TEAM_TOT)
 PERIOD_WATCH_SERIES = {
     '1H_TOT': 'KXNBA1HTOTAL',
     '1Q_TOT': 'KXNBA1QTOTAL',
@@ -3481,7 +3480,6 @@ def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float) ->
     return float(np.clip(norm.sf(threshold - 0.5, loc=mu, scale=sd), 0.01, 0.99))
 
 def build_opponent_stat_factors(t_26: pd.DataFrame) -> dict:
-    """Computes conservative 50%-shrunk opponent stat-allowed multipliers [0.92, 1.08]."""
     if t_26.empty:
         return {}
     opp = t_26[['GAME_ID', 'TEAM_ABBREVIATION', 'PTS', 'REB', 'AST', 'FG3M']].copy().rename(columns={
@@ -3832,22 +3830,22 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                     cost2 = pm_m['oa'] + p_ofee + km['ua'] + k_ufee
                     if cost1 < 0.995 or cost2 < 0.995:
                         best_c = min(cost1, cost2)
-                        desc = f"K O{km['strike']:.1f}@{km['oa']*100:.0f}¢ + P U@{pm_m['ua']*100:.0f}¢" if cost1 < cost2 else f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U@{km['ua']*100:.0f}¢"
+                        desc = f"K OVER {km['strike']:.1f}@{km['oa']*100:.0f}¢ + P UNDER@{pm_m['ua']*100:.0f}¢" if cost1 < cost2 else f"P OVER {pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K UNDER@{km['ua']*100:.0f}¢"
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"TOT_ARB_{km['strike']}", 'PICK_LABEL': desc, 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(best_c * 100, 1), 'EV_C': round((1.0 - best_c) * 100, 1), 'KELLY_U': 0.50, 'Q_MATE': 0, 'REAL_MONEY': 1, 'STAT_TYPE': 'ARB', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'NOTES': f"Guaranteed +{(1-best_c)*100:.1f}¢"})
                     elif abs(km['oa'] - pm_m['oa']) >= 0.05 and min(km['oa'], pm_m['oa']) >= 0.25 and max(km['oa'], pm_m['oa']) <= 0.75:
                         lo_v, lo_px = ('Kalshi', km['oa']) if km['oa'] < pm_m['oa'] else ('Poly', pm_m['oa'])
                         hi_px = max(km['oa'], pm_m['oa'])
-                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_LAG', 'PICK_KEY': f"TOT_LAG_O{km['strike']}", 'PICK_LABEL': f"O{km['strike']:.1f} {lo_v}@{lo_px*100:.0f}¢ vs {hi_px*100:.0f}¢", 'VENUE': lo_v, 'ACTION': 'LAG', 'PRICE_C': round(lo_px * 100, 1), 'EV_C': round((hi_px - lo_px) * 100, 1), 'KELLY_U': 0.0, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'LAG_OVER', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': round(hi_px * 100, 1), 'P_POST': round(hi_px * 100, 1), 'NOTES': f"Gap {(hi_px-lo_px)*100:.0f}¢"})
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_LAG', 'PICK_KEY': f"TOT_LAG_O{km['strike']}", 'PICK_LABEL': f"OVER {km['strike']:.1f} {lo_v}@{lo_px*100:.0f}¢ vs {hi_px*100:.0f}¢", 'VENUE': lo_v, 'ACTION': 'LAG', 'PRICE_C': round(lo_px * 100, 1), 'EV_C': round((hi_px - lo_px) * 100, 1), 'KELLY_U': 0.0, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'LAG_OVER', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': round(hi_px * 100, 1), 'P_POST': round(hi_px * 100, 1), 'NOTES': f"Gap {(hi_px-lo_px)*100:.0f}¢"})
                 elif 1.0 <= (pm_m['strike'] - km['strike']) <= 6.0:
                     m_res = eval_total_middle(km['strike'], pm_m['strike'], fair_tot, km['oa'], pm_m['ua'], k_ofee, p_ufee)
                     if m_res:
                         cost, ev, p_mid = m_res
-                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{km['strike']}_{pm_m['strike']}", 'PICK_LABEL': f"K O{km['strike']:.1f}@{km['oa']*100:.0f}¢ + P U{pm_m['strike']:.1f}@{pm_m['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': km['strike'], 'TEAM': str(pm_m['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{km['strike']}_{pm_m['strike']}", 'PICK_LABEL': f"K OVER {km['strike']:.1f}@{km['oa']*100:.0f}¢ + P UNDER {pm_m['strike']:.1f}@{pm_m['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': km['strike'], 'TEAM': str(pm_m['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
                 elif 1.0 <= (km['strike'] - pm_m['strike']) <= 6.0:
                     m_res = eval_total_middle(pm_m['strike'], km['strike'], fair_tot, pm_m['oa'], km['ua'], p_ofee, k_ufee)
                     if m_res:
                         cost, ev, p_mid = m_res
-                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{pm_m['strike']}_{km['strike']}", 'PICK_LABEL': f"P O{pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K U{km['strike']:.1f}@{km['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': pm_m['strike'], 'TEAM': str(km['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
+                        signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{pm_m['strike']}_{km['strike']}", 'PICK_LABEL': f"P OVER {pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K UNDER {km['strike']:.1f}@{km['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': pm_m['strike'], 'TEAM': str(km['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
 
         for ks in k_sp_map.get(kp, []):
             for ps in pm['spread'].get(kp, []):
@@ -3902,7 +3900,7 @@ def save_empty_todays_props(props_out_path):
     ]).to_csv(props_out_path, index=False)
 
 def run_alpha_scanner():
-    print("Starting v5.0 Props & Alpha Lab Scanner (Opponent Matchups + Q-Mate Guard + Micro-Kelly)...")
+    print("Starting v5.0 Props & Alpha Lab Scanner (OVER/UNDER + Direction Alignment + Matchups)...")
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -3963,7 +3961,6 @@ def run_alpha_scanner():
         out = []
         taker_r, maker_r = fetch_kalshi_fees(session, series_ticker)
         mkts = fetch_kalshi_markets(session, series_ticker, date_code, max_pages=14)
-        # Empirical execution rules: FG3M LIMIT-only; REB <=3c spread; others <=4c
         allow_buy = (stat_key != 'FG3M')
         max_lim_sp = 0.03 if stat_key == 'REB' else 0.04
 
@@ -3992,14 +3989,20 @@ def run_alpha_scanner():
             opp_mult = opp_factors.get(opp_team, {}).get(stat_key, 1.0)
             mu_adj = mu_base * g['PACE_MULT'] * b_mult * opp_mult
             p_yes = discrete_prob_ge(stat_key, thr, mu_adj, emp_sd)
+            line_val = thr - 0.5
+            lbl_over = f"{disp_name} OVER {line_val:.1f} {stat_key}"
+            lbl_under = f"{disp_name} UNDER {line_val:.1f} {stat_key}"
             yb, ya, nb, na = get_bbo(m)
             res = eval_prop_side(
                 p_yes, yb, ya, nb, na, taker_r, maker_r,
-                f"{disp_name} {thr}+ {stat_key}", f"{disp_name} <{thr} {stat_key}",
+                lbl_over, lbl_under,
                 bayes_w=0.40, min_ev_c=3.5, min_px=0.30, max_px=0.74,
                 max_limit_spread=max_lim_sp, allow_buy=allow_buy, allow_limit=True
             )
             if res:
+                aligned = (res['side_code'] == 'YES' and mu_adj > line_val) or (res['side_code'] == 'NO' and mu_adj < line_val)
+                if not aligned:
+                    continue
                 q_mates = q_mates_by_team.get(t_abb, [])
                 has_q_mate = 1 if (q_mates and res['side_code'] == 'NO') else 0
                 note_parts = [f"proj {mu_adj:.1f} ({prof['base_min']:.0f}m)"]
@@ -4032,7 +4035,6 @@ def run_alpha_scanner():
             except Exception:
                 pass
 
-    # Positive-EV Period Totals Watch (1H_TOT & 1Q_TOT only)
     for cat, series in PERIOD_WATCH_SERIES.items():
         pt_t, pt_m = fetch_kalshi_fees(session, series)
         tot_mult, tot_sd = (0.508, 11.2) if cat == '1H_TOT' else (0.258, 8.0)
@@ -4057,7 +4059,7 @@ def run_alpha_scanner():
             fair_pt = g['FAIR_TOT'] * tot_mult
             p_over = float(norm.sf((st - fair_pt) / tot_sd))
             yb, ya, nb, na = get_bbo(m)
-            res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} O{st:.1f}", f"{cat[:2]} U{st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
+            res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} OVER {st:.1f}", f"{cat[:2]} UNDER {st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
             if res:
                 signals.append({
                     'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
@@ -4076,12 +4078,10 @@ def run_alpha_scanner():
     rm_df = pd.DataFrame()
     pre_gids = {g['GAME_ID'] for g in pre_games.values()}
     if not new_df.empty:
-        # Prioritize BUY slightly over LIMIT for tiebreaking, then highest EV_C
         new_df['SORT_SCORE'] = new_df['EV_C'] + np.where(new_df['ACTION'] == 'BUY', 0.5, 0.0)
         new_df = new_df.sort_values('SORT_SCORE', ascending=False).drop(columns=['SORT_SCORE'])
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
 
-        # Real-Money Promoted Props: 1 prop per player, Q_MATE == 0, EV >= 4.5c, top 8
         rm_cands = new_df[new_df['CATEGORY'].astype(str).str.startswith('PROP_') & (new_df['REAL_MONEY'] == 1)].copy()
         if not rm_cands.empty:
             rm_df = rm_cands.drop_duplicates(subset=['GAME_ID', 'PLAYER']).head(8).reset_index(drop=True)
@@ -5104,4 +5104,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 6ae1ffeaae18dfef -->
+<!-- BUNDLE_HASH: 3dea881d2044298c -->
