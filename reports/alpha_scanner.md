@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
 
-**Updated:** 2026-12-31 • 11:19 PM CT | **Active Signals:** 23
+**Updated:** 2026-12-31 • 11:25 PM CT | **Active Signals:** 36
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=218 | Kalshi Mkts (Props=35, TeamTot=342, 1H/1Q=566, Lad=558) | Poly Lad=575*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=218 | Kalshi Mkts (Props=35, TeamTot=342, 1H/1Q=566, Lad=558) | Poly Lad=636*
 
 *All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
 
@@ -25,6 +25,24 @@
 | `PROP_REB` | 22W–13L | 62.9% | +4.00 | +22.2% | 0.190 |
 | `TEAM_TOT` | 12W–16L | 42.9% | -0.65 | -5.1% | 0.226 |
 
+### 🎯 Player Props Fill-Honesty Check (BUY vs. LIMIT)
+
+| Slice | W–L | Win % | Net ($) / 1c | ROI | Brier |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **ALL PROPS — BUY (Instant Fill)** | 37W–14L | 72.5% | +9.50 | +34.5% | 0.211 |
+| **ALL PROPS — LIMIT (Resting Bid)** | 76W–53L | 58.9% | +9.93 | +15.0% | 0.224 |
+| **ALL PROPS — Combined** | 113W–67L | 62.8% | +19.43 | +20.8% | 0.220 |
+| `PROP_AST` (BUY) | 7W–4L | 63.6% | +1.29 | +22.6% | 0.223 |
+| `PROP_AST` (LIMIT) | 13W–12L | 52.0% | +0.37 | +2.9% | 0.241 |
+| `PROP_FG3M` (BUY) | 2W–3L | 40.0% | -0.83 | -29.3% | 0.325 |
+| `PROP_FG3M` (LIMIT) | 21W–11L | 65.6% | +4.06 | +24.0% | 0.216 |
+| `PROP_PRA` (BUY) | 8W–2L | 80.0% | +2.14 | +36.5% | 0.193 |
+| `PROP_PRA` (LIMIT) | 19W–9L | 67.9% | +4.76 | +33.4% | 0.217 |
+| `PROP_PTS` (BUY) | 10W–3L | 76.9% | +3.12 | +45.3% | 0.222 |
+| `PROP_PTS` (LIMIT) | 11W–10L | 52.4% | +0.52 | +5.0% | 0.243 |
+| `PROP_REB` (BUY) | 10W–2L | 83.3% | +3.78 | +60.8% | 0.158 |
+| `PROP_REB` (LIMIT) | 12W–11L | 52.2% | +0.22 | +1.9% | 0.207 |
+
 *(`Net ($)` = $1 payout per contract won minus entry price; `ROI` = Net / Total Risked.)*
 
 ---
@@ -37,8 +55,8 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 32¢ | `+7.4¢` | proj 1.6 (22m) |
-| **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 60¢ | `+4.1¢` | proj 1.1 (32m) |
+| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 32¢ | `+7.1¢` | proj 1.6 (22m) |
+| **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 59¢ | `+4.5¢` | proj 1.1 (32m) |
 | **SAS @ CHA** | Stephon Castle 2+ FG3M | `LIMIT` 54¢ | `+3.5¢` | proj 2.1 (32m) |
 
 ### 🎯 Team Totals (Top 8 — Vegas-Anchored)
@@ -46,32 +64,37 @@
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **SAS @ CHA** | CHA O96.5 | `BUY` 61¢ | `+8.6¢` | proj 106.8 |
-| **MIL @ ATL** | ATL U116.5 | `BUY` 38¢ | `+8.2¢` | proj 114.2 |
-| **MIA @ OKC** | MIA U111.5 | `LIMIT` 40¢ | `+6.5¢` | proj 111.1 |
+| **MIL @ ATL** | ATL U116.5 | `BUY` 38¢ | `+7.9¢` | proj 114.3 |
+| **MIA @ OKC** | MIA U115.5 | `LIMIT` 55¢ | `+5.6¢` | proj 111.1 |
 | **LAC @ CLE** | CLE U119.5 | `LIMIT` 45¢ | `+5.5¢` | proj 118.0 |
 | **LAL @ NOP** | NOP O111.5 | `LIMIT` 33¢ | `+5.3¢` | proj 109.5 |
 | **DEN @ MIN** | DEN U115.5 | `LIMIT` 46¢ | `+4.8¢` | proj 114.2 |
 | **DEN @ MIN** | MIN U117.5 | `LIMIT` 58¢ | `+4.1¢` | proj 113.0 |
-| **MIL @ ATL** | MIL U113.5 | `LIMIT` 63¢ | `+4.1¢` | proj 107.4 |
+| **MIL @ ATL** | MIL U113.5 | `LIMIT` 63¢ | `+3.9¢` | proj 107.6 |
 
 ### ⏱️ 1st Half (1H) — No OT / No Garbage Time
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **SAS @ CHA** | 1H CHA +1.5 | `LIMIT` 34¢ | `+8.6¢` | proj +1.1 |
+| **DEN @ MIN** | 1H O115.5 | `LIMIT` 35¢ | `+7.2¢` | proj 115.4 |
 | **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+7.1¢` | proj 115.4 |
 | **LAL @ NOP** | 1H NOP +15.5 | `LIMIT` 75¢ | `+6.5¢` | proj +4.6 |
+| **LAC @ CLE** | 1H LAC +11.5 | `LIMIT` 65¢ | `+5.9¢` | proj +4.7 |
 | **SAS @ CHA** | 1H CHA ML | `LIMIT` 29¢ | `+5.9¢` | proj -1.1 |
+| **SAS @ CHA** | 1H O109.5 | `LIMIT` 39¢ | `+5.5¢` | proj 109.5 |
 | **MIL @ ATL** | 1H MIL +11.5 | `LIMIT` 70¢ | `+5.2¢` | proj +3.6 |
-| **MIA @ OKC** | 1H OKC +6.5 | `LIMIT` 73¢ | `+4.6¢` | proj -2.2 |
-| **MIA @ OKC** | 1H U117.5 | `LIMIT` 50¢ | `+4.1¢` | proj 114.9 |
-| **ORL @ IND** | 1H IND +6.5 | `LIMIT` 73¢ | `+3.9¢` | proj -1.4 |
 
 ### ⚡ 1st Quarter (1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | 1Q CHA +3.5 | `LIMIT` 53¢ | `+7.0¢` | proj +0.6 |
+| **DEN @ MIN** | 1Q O54.5 | `LIMIT` 55¢ | `+7.4¢` | proj 58.6 |
+| **LAC @ CLE** | 1Q O57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
+| **SAS @ CHA** | 1Q CHA +1.5 | `LIMIT` 43¢ | `+6.5¢` | proj +0.6 |
 | **LAL @ NOP** | 1Q NOP +4.5 | `LIMIT` 50¢ | `+5.9¢` | proj +2.4 |
+| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 39¢ | `+5.8¢` | proj 55.6 |
+| **SAS @ CHA** | 1Q CHA -1.5 | `LIMIT` 27¢ | `+5.0¢` | proj -0.6 |
+| **LAC @ CLE** | 1Q LAC +4.5 | `LIMIT` 53¢ | `+5.0¢` | proj +2.5 |
 | **SAS @ CHA** | 1Q CHA ML | `LIMIT` 33¢ | `+4.5¢` | proj -0.6 |
 

@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-26 11:53 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2026-12-30 11:25 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -4370,6 +4370,21 @@ def save_period_scores(outcomes: dict):
         comb = new_df
     comb.to_csv(p_path, index=False)
 
+def format_score_row(label: str, sub: pd.DataFrame) -> str | None:
+    if sub.empty:
+        return None
+    w = int((sub['RESULT'] == 'WIN').sum())
+    l = int(sub['RESULT'].isin(['LOSS', 'MISS']).sum())
+    tot = w + l
+    if tot == 0:
+        return None
+    pnl = float(sub['PNL'].sum())
+    risked = float((sub['PRICE_C'] / 100.0).sum())
+    roi = (pnl / risked * 100.0) if risked > 0 else 0.0
+    b_vals = sub['BRIER'].dropna() if 'BRIER' in sub.columns else pd.Series(dtype=float)
+    b_str = f"{b_vals.mean():.3f}" if not b_vals.empty else "—"
+    return f"| {label} | {w}W–{l}L | {w/tot*100:.1f}% | {pnl:+.2f} | {roi:+.1f}% | {b_str} |\n"
+
 def prepend_scorecard_to_report(log_df: pd.DataFrame):
     report_path = config.REPORTS_DIR / "alpha_scanner.md"
     graded = log_df[log_df['RESULT'].isin(['WIN', 'LOSS', 'MISS', 'PUSH'])].copy() if ('RESULT' in log_df.columns and not log_df.empty) else pd.DataFrame()
@@ -4382,24 +4397,34 @@ def prepend_scorecard_to_report(log_df: pd.DataFrame):
     else:
         sc.append("| Category | W–L | Win % | Net ($) / 1c | ROI | Brier |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n")
         for cat in sorted(graded['CATEGORY'].unique()):
-            sub = graded[graded['CATEGORY'] == cat]
-            w = int((sub['RESULT'] == 'WIN').sum())
-            l = int(sub['RESULT'].isin(['LOSS', 'MISS']).sum())
-            tot = w + l
-            if tot == 0:
-                continue
-            pnl = float(sub['PNL'].sum())
-            risked = float((sub['PRICE_C'] / 100.0).sum())
-            roi = (pnl / risked * 100.0) if risked > 0 else 0.0
-            b_vals = sub['BRIER'].dropna() if 'BRIER' in sub.columns else pd.Series(dtype=float)
-            b_str = f"{b_vals.mean():.3f}" if not b_vals.empty else "—"
-            sc.append(f"| `{cat}` | {w}W–{l}L | {w/tot*100:.1f}% | {pnl:+.2f} | {roi:+.1f}% | {b_str} |\n")
+            row_str = format_score_row(f"`{cat}`", graded[graded['CATEGORY'] == cat])
+            if row_str:
+                sc.append(row_str)
+
+        props = graded[graded['CATEGORY'].astype(str).str.startswith('PROP_')].copy()
+        if not props.empty and 'ACTION' in props.columns:
+            sc.append("\n### 🎯 Player Props Fill-Honesty Check (BUY vs. LIMIT)\n\n")
+            sc.append("| Slice | W–L | Win % | Net ($) / 1c | ROI | Brier |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n")
+            for lbl, sub in [
+                ("**ALL PROPS — BUY (Instant Fill)**", props[props['ACTION'].astype(str) == 'BUY']),
+                ("**ALL PROPS — LIMIT (Resting Bid)**", props[props['ACTION'].astype(str) == 'LIMIT']),
+                ("**ALL PROPS — Combined**", props),
+            ]:
+                r_str = format_score_row(lbl, sub)
+                if r_str:
+                    sc.append(r_str)
+            for cat in sorted(props['CATEGORY'].unique()):
+                for act in ['BUY', 'LIMIT']:
+                    r_str = format_score_row(f"`{cat}` ({act})", props[(props['CATEGORY'] == cat) & (props['ACTION'].astype(str) == act)])
+                    if r_str:
+                        sc.append(r_str)
+
         sc.append("\n*(`Net ($)` = $1 payout per contract won minus entry price; `ROI` = Net / Total Risked.)*\n\n---\n\n")
 
     scorecard_txt = "".join(sc)
     if report_path.exists():
         raw = report_path.read_text(encoding='utf-8')
-        raw = re.sub(r'### 📊 Live Paper-Trade P&L Scorecard[\s\S]*?---\n\n', '', raw)
+        raw = re.sub(r'### 📊 Live Paper-Trade P&L Scorecard[\s\S]*?---\n\n', '', raw, count=1)
         if "---\n\n" in raw:
             head, body = raw.split("---\n\n", 1)
             report_path.write_text(head + "---\n\n" + scorecard_txt + body, encoding='utf-8')
@@ -4922,4 +4947,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 5098865c5918394c -->
+<!-- BUNDLE_HASH: 64dded98255cd77c -->
