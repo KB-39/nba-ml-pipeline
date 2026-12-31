@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2026-12-31 • 12:46 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 36
+**Updated:** 2026-12-31 • 3:29 AM CT | **Real-Money Props:** 4 | **Paper Watch:** 5
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=432, 1H/1Q Tot=288, Lad=558) | Poly Lad=573*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=779, 1H/1Q Tot=288, Lad=558) | Poly Lad=575*
 
 ---
 
@@ -49,44 +49,31 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **MIL @ ATL** | Nate Ament UNDER 14.5 PRA | `LIMIT` 47¢ | `+6.4¢` | 0.48u | proj 12.2 (23m) |
-| **MIL @ ATL** | Onyeka Okongwu OVER 14.5 PTS | `LIMIT` 54¢ | `+6.4¢` | 0.50u | proj 17.7 (30m) • opp +3% |
-| **SAS @ CHA** | Naz Reid OVER 9.5 REB | `LIMIT` 33¢ | `+6.2¢` | 0.37u | proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | Tobias Harris OVER 5.5 REB | `BUY` 41¢ | `+5.6¢` | 0.39u | proj 6.5 (24m) • opp -5% |
-| **SAS @ CHA** | Carter Bryant OVER 0.5 FG3M | `LIMIT` 66¢ | `+5.7¢` | 0.50u | proj 1.6 (22m) • opp -3% |
-| **MIL @ ATL** | Nickeil Alexander-Walker UNDER 24.5 PTS | `LIMIT` 60¢ | `+5.4¢` | 0.50u | proj 20.4 (32m) • opp +3% |
-| **MIL @ ATL** | Tyler Herro UNDER 29.5 PRA | `LIMIT` 48¢ | `+5.4¢` | 0.42u | proj 26.4 (31m) |
-| **MIL @ ATL** | Brayden Burries UNDER 3.5 AST | `LIMIT` 43¢ | `+5.3¢` | 0.37u | proj 3.4 (32m) |
+| **SAS @ CHA** | Carter Bryant OVER 1.5 FG3M | `LIMIT` 33¢ | `+5.9¢` | 0.36u | proj 1.6 (22m) • opp -3% |
+| **LAC @ CLE** | Aaron Gordon OVER 14.5 PTS | `LIMIT` 46¢ | `+5.5¢` | 0.41u | proj 15.7 (27m) • opp +2% |
+| **MIL @ ATL** | Nate Ament UNDER 9.5 PTS | `LIMIT` 48¢ | `+5.5¢` | 0.42u | proj 7.7 (23m) |
+| **MIA @ OKC** | Bam Adebayo UNDER 1.5 FG3M | `LIMIT` 61¢ | `+5.0¢` | 0.50u | proj 1.0 (32m) • opp +6% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
-*No liquid signals above threshold.*
+| Matchup | Play | Act / Price | EV | Note |
+| :--- | :--- | :---: | :---: | :--- |
+| **ORL @ IND** | OVER 230.5 Poly@25¢ vs 32¢ | `LAG` 25¢ | `+7.0¢` | Gap 7¢ |
+| **LAL @ NOP** | OVER 238.5 Poly@27¢ vs 33¢ | `LAG` 27¢ | `+6.0¢` | Gap 6¢ |
+| **MIA @ OKC** | OVER 224.5 Poly@61¢ vs 66¢ | `LAG` 61¢ | `+5.0¢` | Gap 5¢ |
 
 ### 🏀 Full Props Paper Scan (Top 10)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **MIL @ ATL** | Nate Ament UNDER 14.5 PRA | `LIMIT` 47¢ | `+6.4¢` | proj 12.2 (23m) |
-| **MIL @ ATL** | Onyeka Okongwu OVER 14.5 PTS | `LIMIT` 54¢ | `+6.4¢` | proj 17.7 (30m) • opp +3% |
-| **SAS @ CHA** | Naz Reid OVER 9.5 REB | `LIMIT` 33¢ | `+6.2¢` | proj 9.5 (36m) • opp +2% |
-| **SAS @ CHA** | Tobias Harris OVER 14.5 PRA | `LIMIT` 61¢ | `+6.1¢` | proj 18.0 (24m) • opp -3% |
-| **SAS @ CHA** | Carter Bryant OVER 0.5 FG3M | `LIMIT` 66¢ | `+5.7¢` | proj 1.6 (22m) • opp -3% |
-| **SAS @ CHA** | Tobias Harris OVER 5.5 REB | `BUY` 41¢ | `+5.6¢` | proj 6.5 (24m) • opp -5% |
-| **SAS @ CHA** | Carter Bryant OVER 4.5 PTS | `LIMIT` 60¢ | `+5.6¢` | proj 8.0 (22m) • opp -3% |
-| **MIL @ ATL** | Nickeil Alexander-Walker UNDER 24.5 PTS | `LIMIT` 60¢ | `+5.4¢` | proj 20.4 (32m) • opp +3% |
-| **MIL @ ATL** | Onyeka Okongwu OVER 1.5 FG3M | `LIMIT` 64¢ | `+5.4¢` | proj 2.8 (30m) • opp +6% |
-| **MIL @ ATL** | Tyler Herro UNDER 29.5 PRA | `LIMIT` 48¢ | `+5.4¢` | proj 26.4 (31m) |
+| **SAS @ CHA** | Carter Bryant OVER 1.5 FG3M | `LIMIT` 33¢ | `+5.9¢` | proj 1.6 (22m) • opp -3% |
+| **LAC @ CLE** | Aaron Gordon OVER 14.5 PTS | `LIMIT` 46¢ | `+5.5¢` | proj 15.7 (27m) • opp +2% |
+| **MIL @ ATL** | Nate Ament UNDER 9.5 PTS | `LIMIT` 48¢ | `+5.5¢` | proj 7.7 (23m) |
+| **MIA @ OKC** | Bam Adebayo UNDER 1.5 FG3M | `LIMIT` 61¢ | `+5.0¢` | proj 1.0 (32m) • opp +6% |
+| **SAS @ CHA** | Dennis Schroder UNDER 5.5 AST | `LIMIT` 63¢ | `+4.3¢` | proj 4.2 (26m) • opp -3% |
+| **SAS @ CHA** | Victor Wembanyama OVER 39.5 PRA | `LIMIT` 61¢ | `+3.7¢` | proj 44.5 (33m) • opp -3% |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **LAC @ CLE** | 1H OVER 115.5 | `LIMIT` 35¢ | `+7.1¢` | proj 115.4 |
-| **DEN @ MIN** | 1H OVER 107.5 | `LIMIT` 64¢ | `+5.7¢` | proj 115.4 |
-| **DEN @ MIN** | 1Q OVER 54.5 | `LIMIT` 58¢ | `+5.5¢` | proj 58.6 |
-| **SAS @ CHA** | 1H OVER 109.5 | `LIMIT` 40¢ | `+4.8¢` | proj 109.3 |
-| **MIA @ OKC** | 1H UNDER 119.5 | `LIMIT` 56¢ | `+4.7¢` | proj 114.9 |
-| **MIL @ ATL** | 1Q OVER 57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
-| **BKN @ SAC** | 1H UNDER 117.5 | `LIMIT` 56¢ | `+4.1¢` | proj 113.5 |
-| **SAS @ CHA** | 1Q OVER 57.5 | `LIMIT` 32¢ | `+4.0¢` | proj 55.5 |
+*No liquid signals above threshold.*
 
