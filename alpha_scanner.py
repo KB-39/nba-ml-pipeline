@@ -684,7 +684,7 @@ def save_empty_todays_props(props_out_path):
     ]).to_csv(props_out_path, index=False)
 
 def run_alpha_scanner():
-    print("Starting v5.0 Props & Alpha Lab Scanner (OVER/UNDER + Direction Alignment + Matchups)...")
+    print("Starting v5.0 Props & Alpha Lab Scanner (BUY +1.5c Tiebreak + OVER/UNDER + Direction Alignment)...")
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -862,7 +862,7 @@ def run_alpha_scanner():
     rm_df = pd.DataFrame()
     pre_gids = {g['GAME_ID'] for g in pre_games.values()}
     if not new_df.empty:
-        new_df['SORT_SCORE'] = new_df['EV_C'] + np.where(new_df['ACTION'] == 'BUY', 0.5, 0.0)
+        new_df['SORT_SCORE'] = new_df['EV_C'] + np.where(new_df['ACTION'] == 'BUY', 1.5, 0.0)
         new_df = new_df.sort_values('SORT_SCORE', ascending=False).drop(columns=['SORT_SCORE'])
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
 
