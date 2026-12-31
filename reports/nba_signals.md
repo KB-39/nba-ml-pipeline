@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v4.5** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 11:33 PM CT &nbsp;|&nbsp; **7 Plays / 9 Games**
+🟢 **LIVE v4.5** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 11:57 PM CT &nbsp;|&nbsp; **7 Plays / 9 Games**
 
 ---
 
@@ -21,11 +21,11 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **MIL @ ATL** *(2:00 PM)* | 🛡️ **MIL +10.5** • Kalshi TAKE 52¢ (2.0u) ⭐ | 🔻 **U229.5** • Poly TAKE 52¢ (2.0u) 💎 | 👑 ATL 66% |
+| **MIL @ ATL** *(2:00 PM)* | 🛡️ **MIL +10.5** • Kalshi TAKE 52¢ (2.0u) ⭐ | 🔻 **U229.5** • Poly TAKE 51¢ (2.0u) 💎 | 👑 ATL 66% |
 | **SAS @ CHA** *(12:00 PM)* | — | 🔺 **O209.5** • Kalshi TAKE 47¢ (2.0u) 💎 | CHA 55% |
 | **LAL @ NOP** *(7:00 PM)* | 🛡️ **NOP +12.5** • Poly TAKE 52¢ (2.0u) ⭐ | — | 👑 LAL 71% |
-| **NYK @ PHX** *(8:00 PM)* | 🛡️ **PHX +2.5** • Poly LIM 48¢ (2.0u) 🟡 | 🔺 **O212.5** • Kalshi LIM 51¢ (2.0u) 🔥 | PHX 56% |
-| **DEN @ MIN** *(3:00 PM)* | — | 🔻 **U230.5** • Poly TAKE 50¢ (2.0u) 🔥 | DEN 52% |
+| **NYK @ PHX** *(8:00 PM)* | 🛡️ **PHX +2.5** • Poly LIM 50¢ (2.0u) 🟡 | 🔺 **O212.5** • Kalshi TAKE 52¢ (1.7u) 🔥 | PHX 56% |
+| **DEN @ MIN** *(3:00 PM)* | — | 🔻 **U230.5** • Poly TAKE 49¢ (2.0u) 🔥 | DEN 52% |
 | **MIA @ OKC** *(7:00 PM)* | ⚔️ **OKC -2.5** • Poly LIM 49¢ (1.6u) 🟡 | 🔻 **U229.5** • Poly TAKE 52¢ (1.5u) 🔥 | 👑 **OKC ML** • Kalshi LIM 55¢ (1.9u) |
 | **LAC @ CLE** *(2:00 PM)* | 🛡️ **LAC +11.5** • Poly TAKE 50¢ (2.0u) 🟡 | — | 👑 CLE 73% |
 
@@ -79,15 +79,15 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **MIL @ ATL** | BUY MIL +10.5 @ 52¢ (+6.9¢ • 2.0u) | BUY U229.5 @ 52¢ (+14.5¢ • 2.0u) | MIL 21¢ / ATL 80¢ | BUY MIL +10.5 @ 53¢ (+6.4¢ • 2.0u) | BUY U229.5 @ 52¢ (+15.0¢ • 2.0u) | MIL 21¢ / ATL 80¢ |
+| **MIL @ ATL** | BUY MIL +10.5 @ 52¢ (+6.9¢ • 2.0u) | BUY U229.5 @ 52¢ (+14.5¢ • 2.0u) | MIL 21¢ / ATL 80¢ | BUY MIL +10.5 @ 53¢ (+6.4¢ • 2.0u) | BUY U229.5 @ 51¢ (+16.0¢ • 2.0u) | MIL 21¢ / ATL 80¢ |
 | **SAS @ CHA** | BUY CHA +8.5 @ 48¢ (+18.6¢ • 2.0u) | BUY O209.5 @ 47¢ (+15.9¢ • 2.0u) | SAS 78¢ / CHA 23¢ | BUY CHA +8.5 @ 48¢ (+19.1¢ • 2.0u) | BUY O208.5 @ 50¢ (+15.7¢ • 2.0u) | SAS 78¢ / CHA 23¢ |
 | **LAL @ NOP** | BUY NOP +12.5 @ 52¢ (+7.4¢ • 2.0u) | Ask 51¢ (O226.5) | LAL 86¢ / NOP 15¢ | BUY NOP +12.5 @ 52¢ (+7.9¢ • 2.0u) | LIMIT O226.5 @ 50¢ (+3.0¢ • 0.9u) | LAL 86¢ / NOP 15¢ |
-| **NYK @ PHX** | LIMIT PHX +2.5 @ 51¢ (+6.8¢ • 2.0u) | LIMIT O212.5 @ 51¢ (+7.6¢ • 2.0u) | NYK 55¢ / PHX 46¢ | LIMIT PHX +2.5 @ 48¢ (+10.2¢ • 2.0u) | LIMIT O212.5 @ 52¢ (+7.1¢ • 2.0u) | NYK 56¢ / PHX 45¢ |
-| **DEN @ MIN** | Ask 52¢ (MIN +2.5) | BUY U231.5 @ 52¢ (+6.8¢ • 2.0u) | DEN 56¢ / MIN 45¢ | LIMIT MIN +2.5 @ 50¢ (+3.6¢ • 1.1u) | BUY U230.5 @ 50¢ (+6.9¢ • 2.0u) | DEN 55¢ / MIN 46¢ |
-| **MIA @ OKC** | BUY OKC -2.5 @ 49¢ (+3.8¢ • 1.2u) | BUY U230.5 @ 54¢ (+4.6¢ • 1.6u) | LIMIT OKC @ 55¢ (+5.5¢ • 1.9u) | LIMIT OKC -2.5 @ 49¢ (+5.6¢ • 1.6u) | BUY U229.5 @ 52¢ (+4.7¢ • 1.5u) | BUY OKC @ 55¢ (+4.5¢ • 1.5u) |
+| **NYK @ PHX** | LIMIT PHX +2.5 @ 52¢ (+5.8¢ • 1.8u) | BUY O212.5 @ 52¢ (+5.3¢ • 1.7u) | NYK 55¢ / PHX 47¢ | LIMIT PHX +2.5 @ 50¢ (+8.2¢ • 2.0u) | BUY O212.5 @ 54¢ (+3.8¢ • 1.3u) | NYK 54¢ / PHX 47¢ |
+| **DEN @ MIN** | LIMIT MIN +2.5 @ 50¢ (+3.2¢ • 1.0u) | BUY U231.5 @ 52¢ (+6.8¢ • 2.0u) | DEN 55¢ / MIN 46¢ | LIMIT MIN +2.5 @ 50¢ (+3.6¢ • 1.1u) | BUY U230.5 @ 49¢ (+7.9¢ • 2.0u) | DEN 55¢ / MIN 46¢ |
+| **MIA @ OKC** | BUY OKC -2.5 @ 49¢ (+3.8¢ • 1.2u) | BUY U230.5 @ 54¢ (+4.6¢ • 1.6u) | LIMIT OKC @ 55¢ (+5.7¢ • 1.9u) | LIMIT OKC -2.5 @ 49¢ (+5.6¢ • 1.6u) | BUY U229.5 @ 52¢ (+4.7¢ • 1.5u) | BUY OKC @ 55¢ (+4.5¢ • 1.5u) |
 | **LAC @ CLE** | BUY LAC +11.5 @ 50¢ (+6.1¢ • 1.9u) | LIMIT U229.5 @ 50¢ (+5.5¢ • 1.7u) | LAC 18¢ / CLE 83¢ | BUY LAC +11.5 @ 50¢ (+6.6¢ • 2.0u) | BUY U229.5 @ 51¢ (+3.7¢ • 1.1u) | LAC 18¢ / CLE 83¢ |
 | **ORL @ IND** | Ask 49¢ (ORL +2.5) | LIMIT O218.5 @ 47¢ (+3.9¢ • 1.1u) | ORL 44¢ / IND 57¢ | Ask 48¢ (ORL +2.5) | LIMIT O217.5 @ 50¢ (+3.8¢ • 1.1u) | ORL 44¢ / IND 57¢ |
-| **BKN @ SAC** | Ask 51¢ (SAC +4.5) | LIMIT U226.5 @ 53¢ (+3.2¢ • 1.0u) | BKN 63¢ / SAC 38¢ | LIMIT SAC +4.5 @ 49¢ (+3.3¢ • 1.0u) | O/U 224.5: 51¢/50¢ | BKN 64¢ / SAC 37¢ |
+| **BKN @ SAC** | Ask 51¢ (SAC +4.5) | LIMIT U226.5 @ 53¢ (+3.2¢ • 1.0u) | BKN 64¢ / SAC 37¢ | Ask 52¢ (SAC +4.5) | O/U 224.5: 51¢/50¢ | BKN 65¢ / SAC 36¢ |
 
 </details>
 
@@ -98,7 +98,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **MIL @ ATL** | 106.4 - 111.3 | 217.7 | 229.5 *(op 228.5)* | **U -11.8** | H +4.9 | ATL -10.5 | `MIL +331 / ATL -423` | 65.8% |
 | **SAS @ CHA** | 109.0 - 110.4 | 219.4 | 208.5 | **O +10.9** | H +1.4 | SAS -8.5 | `SAS -365 / CHA +290` | 54.6% |
-| **LAL @ NOP** | 117.5 - 110.9 | 228.4 | 226.5 | **O +1.9** | A +6.6 | LAL -12.5 | `LAL -680 / NOP +493` | 29.3% |
+| **LAL @ NOP** | 117.5 - 110.9 | 228.4 | 226.5 | **O +1.9** | A +6.6 | LAL -12.5 | `LAL -660 / NOP +479` | 29.3% |
 | **NYK @ PHX** | 108.2 - 110.0 | 218.2 | 212.5 | **O +5.7** | H +1.8 | NYK -2.5 | `NYK -131 / PHX +111` | 56.0% |
 | **DEN @ MIN** | 113.0 - 112.4 | 225.4 | 230.5 | **U -5.1** | A +0.6 | DEN -2.5 | `DEN -130 / MIN +110` | 48.0% |
 | **MIA @ OKC** | 109.8 - 114.7 | 224.5 | 229.5 | **U -5.0** | H +4.9 | OKC -2.5 | `MIA +107 / OKC -126` | 65.8% |
@@ -111,11 +111,9 @@
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2026-12-31 • 11:32 PM CT | **Active Signals:** 51
+**Updated:** 2026-12-31 • 11:57 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 18
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi Mkts (Props=178, TeamTot=342, 1H/1Q=566, Lad=558) | Poly Lad=634*
-
-*All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=329, 1H/1Q Tot=256, Lad=558) | Poly Lad=573*
 
 ---
 
@@ -158,64 +156,51 @@
 
 ---
 
+### 🎯 Promoted Real-Money Props (0.25u–0.50u • 1 Per Player)
+
+| Matchup | Prop | Act / Price | EV | Stake | Note |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | 0.40u | proj 3.9 (32m) • opp -5% |
+| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | 0.37u | proj 9.5 (36m) • opp +2% |
+| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | 0.36u | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | 0.29u | proj 26.9 (32m) • opp -3% |
+| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | 0.32u | proj 44.6 (33m) • opp -3% |
+| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | 0.50u | proj 2.3 (33m) • opp -6% |
+| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | 0.50u | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | 0.50u | proj 2.5 (23m) • opp +2% |
+
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ PHX** | O228.5 Kalshi@29¢ vs 34¢ | `LAG` 29¢ | `+5.0¢` | Gap 5¢ |
+| **NYK @ PHX** | O220.5 Kalshi@36¢ vs 42¢ | `LAG` 36¢ | `+6.0¢` | Gap 6¢ |
 
-### 🏀 Player Props (Top 10 — Min-Rate Proj + Tight Core Books)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | Tobias Harris 4+ REB | `LIMIT` 66¢ | `+10.2¢` | proj 6.9 (24m) |
-| **SAS @ CHA** | Tobias Harris 15+ PRA | `LIMIT` 61¢ | `+8.1¢` | proj 18.7 (24m) |
-| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 43¢ | `+7.9¢` | proj 12.7 (33m) |
-| **SAS @ CHA** | Victor Wembanyama 30+ PTS | `LIMIT` 41¢ | `+7.3¢` | proj 31.0 (33m) |
-| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 60¢ | `+6.5¢` | proj 2.5 (23m) |
-| **SAS @ CHA** | Carter Bryant 1+ FG3M | `LIMIT` 66¢ | `+5.9¢` | proj 1.6 (22m) |
-| **SAS @ CHA** | Victor Wembanyama <2 AST | `LIMIT` 27¢ | `+5.8¢` | proj 2.4 (33m) |
-| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 34¢ | `+5.3¢` | proj 9.3 (36m) |
-| **SAS @ CHA** | Julian Champagnie 4+ REB | `LIMIT` 70¢ | `+5.0¢` | proj 5.6 (31m) |
-| **SAS @ CHA** | Devin Vassell 10+ PTS | `LIMIT` 56¢ | `+4.7¢` | proj 11.5 (32m) |
-
-### 🎯 Team Totals (Top 8 — Vegas-Anchored)
+### 🏀 Full Props Paper Scan (Top 10)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | CHA O96.5 | `BUY` 62¢ | `+7.9¢` | proj 106.8 |
-| **MIL @ ATL** | ATL U116.5 | `BUY` 38¢ | `+7.9¢` | proj 114.3 |
-| **MIA @ OKC** | MIA U109.5 | `LIMIT` 34¢ | `+5.7¢` | proj 111.1 |
-| **LAC @ CLE** | CLE U119.5 | `LIMIT` 45¢ | `+5.5¢` | proj 118.0 |
-| **LAL @ NOP** | NOP O111.5 | `LIMIT` 33¢ | `+5.3¢` | proj 109.5 |
-| **DEN @ MIN** | DEN U115.5 | `LIMIT` 46¢ | `+4.8¢` | proj 114.2 |
-| **MIL @ ATL** | MIL U113.5 | `LIMIT` 63¢ | `+4.0¢` | proj 107.5 |
-| **LAL @ NOP** | LAL U113.5 | `LIMIT` 27¢ | `+3.9¢` | proj 118.2 |
+| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | proj 3.9 (32m) • opp -5% |
+| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | proj 9.5 (36m) • opp +2% |
+| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | proj 26.9 (32m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 59¢ | `+5.0¢` | proj 1.1 (32m) • opp -3% |
+| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | proj 44.6 (33m) • opp -3% |
+| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | proj 2.3 (33m) • opp -6% |
+| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | proj 2.5 (23m) • opp +2% |
+| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 44¢ | `+4.4¢` | proj 12.0 (33m) • opp -5% |
 
-### ⏱️ 1st Half (1H) — No OT / No Garbage Time
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | 1H CHA +4.5 | `LIMIT` 48¢ | `+7.8¢` | proj +1.1 |
-| **LAL @ NOP** | 1H NOP +13.5 | `LIMIT` 69¢ | `+7.2¢` | proj +4.6 |
-| **LAC @ CLE** | 1H O109.5 | `LIMIT` 56¢ | `+6.8¢` | proj 115.4 |
-| **DEN @ MIN** | 1H O113.5 | `LIMIT` 44¢ | `+6.0¢` | proj 115.4 |
-| **LAC @ CLE** | 1H LAC +11.5 | `LIMIT` 65¢ | `+5.9¢` | proj +4.7 |
-| **MIL @ ATL** | 1H MIL +9.5 | `LIMIT` 62¢ | `+5.8¢` | proj +3.6 |
-| **SAS @ CHA** | 1H O113.5 | `LIMIT` 26¢ | `+5.4¢` | proj 109.5 |
-| **SAS @ CHA** | 1H CHA ML | `LIMIT` 30¢ | `+5.2¢` | proj -1.1 |
-
-### ⚡ 1st Quarter (1Q)
+### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **DEN @ MIN** | 1Q O56.5 | `LIMIT` 46¢ | `+7.3¢` | proj 58.6 |
-| **SAS @ CHA** | 1Q CHA +5.5 | `LIMIT` 62¢ | `+7.3¢` | proj +0.6 |
-| **LAC @ CLE** | 1Q O57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
-| **SAS @ CHA** | 1Q CHA -1.5 | `LIMIT` 26¢ | `+6.0¢` | proj -0.6 |
-| **LAL @ NOP** | 1Q NOP +4.5 | `LIMIT` 50¢ | `+5.9¢` | proj +2.4 |
-| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 39¢ | `+5.8¢` | proj 55.6 |
-| **LAC @ CLE** | 1Q LAC +6.5 | `LIMIT` 62¢ | `+5.6¢` | proj +2.5 |
-| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 39¢ | `+5.2¢` | proj 57.2 |
+| **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+6.8¢` | proj 115.4 |
+| **LAC @ CLE** | 1Q O59.5 | `LIMIT` 32¢ | `+6.3¢` | proj 58.6 |
+| **DEN @ MIN** | 1H O111.5 | `LIMIT` 51¢ | `+6.0¢` | proj 115.4 |
+| **DEN @ MIN** | 1Q O58.5 | `LIMIT` 39¢ | `+5.2¢` | proj 58.6 |
+| **SAS @ CHA** | 1H O105.5 | `LIMIT` 54¢ | `+5.1¢` | proj 109.5 |
+| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 40¢ | `+5.0¢` | proj 55.6 |
+| **MIA @ OKC** | 1H U121.5 | `LIMIT` 62¢ | `+4.8¢` | proj 114.9 |
+| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
 
 </details>

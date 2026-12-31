@@ -1,10 +1,8 @@
-# 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
+# 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2026-12-31 • 11:32 PM CT | **Active Signals:** 51
+**Updated:** 2026-12-31 • 11:57 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 18
 
-*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi Mkts (Props=178, TeamTot=342, 1H/1Q=566, Lad=558) | Poly Lad=634*
-
-*All markets below are in **PAPER-TRADE** mode until ~100 graded signals prove real Win % & ROI.*
+*Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi (Props=329, 1H/1Q Tot=256, Lad=558) | Poly Lad=573*
 
 ---
 
@@ -47,63 +45,50 @@
 
 ---
 
+### 🎯 Promoted Real-Money Props (0.25u–0.50u • 1 Per Player)
+
+| Matchup | Prop | Act / Price | EV | Stake | Note |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | 0.40u | proj 3.9 (32m) • opp -5% |
+| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | 0.37u | proj 9.5 (36m) • opp +2% |
+| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | 0.36u | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | 0.29u | proj 26.9 (32m) • opp -3% |
+| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | 0.32u | proj 44.6 (33m) • opp -3% |
+| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | 0.50u | proj 2.3 (33m) • opp -6% |
+| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | 0.50u | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | 0.50u | proj 2.5 (23m) • opp +2% |
+
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ PHX** | O228.5 Kalshi@29¢ vs 34¢ | `LAG` 29¢ | `+5.0¢` | Gap 5¢ |
+| **NYK @ PHX** | O220.5 Kalshi@36¢ vs 42¢ | `LAG` 36¢ | `+6.0¢` | Gap 6¢ |
 
-### 🏀 Player Props (Top 10 — Min-Rate Proj + Tight Core Books)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | Tobias Harris 4+ REB | `LIMIT` 66¢ | `+10.2¢` | proj 6.9 (24m) |
-| **SAS @ CHA** | Tobias Harris 15+ PRA | `LIMIT` 61¢ | `+8.1¢` | proj 18.7 (24m) |
-| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 43¢ | `+7.9¢` | proj 12.7 (33m) |
-| **SAS @ CHA** | Victor Wembanyama 30+ PTS | `LIMIT` 41¢ | `+7.3¢` | proj 31.0 (33m) |
-| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 60¢ | `+6.5¢` | proj 2.5 (23m) |
-| **SAS @ CHA** | Carter Bryant 1+ FG3M | `LIMIT` 66¢ | `+5.9¢` | proj 1.6 (22m) |
-| **SAS @ CHA** | Victor Wembanyama <2 AST | `LIMIT` 27¢ | `+5.8¢` | proj 2.4 (33m) |
-| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 34¢ | `+5.3¢` | proj 9.3 (36m) |
-| **SAS @ CHA** | Julian Champagnie 4+ REB | `LIMIT` 70¢ | `+5.0¢` | proj 5.6 (31m) |
-| **SAS @ CHA** | Devin Vassell 10+ PTS | `LIMIT` 56¢ | `+4.7¢` | proj 11.5 (32m) |
-
-### 🎯 Team Totals (Top 8 — Vegas-Anchored)
+### 🏀 Full Props Paper Scan (Top 10)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | CHA O96.5 | `BUY` 62¢ | `+7.9¢` | proj 106.8 |
-| **MIL @ ATL** | ATL U116.5 | `BUY` 38¢ | `+7.9¢` | proj 114.3 |
-| **MIA @ OKC** | MIA U109.5 | `LIMIT` 34¢ | `+5.7¢` | proj 111.1 |
-| **LAC @ CLE** | CLE U119.5 | `LIMIT` 45¢ | `+5.5¢` | proj 118.0 |
-| **LAL @ NOP** | NOP O111.5 | `LIMIT` 33¢ | `+5.3¢` | proj 109.5 |
-| **DEN @ MIN** | DEN U115.5 | `LIMIT` 46¢ | `+4.8¢` | proj 114.2 |
-| **MIL @ ATL** | MIL U113.5 | `LIMIT` 63¢ | `+4.0¢` | proj 107.5 |
-| **LAL @ NOP** | LAL U113.5 | `LIMIT` 27¢ | `+3.9¢` | proj 118.2 |
+| **SAS @ CHA** | Stephon Castle <4 REB | `LIMIT` 34¢ | `+6.7¢` | proj 3.9 (32m) • opp -5% |
+| **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 33¢ | `+6.2¢` | proj 9.5 (36m) • opp +2% |
+| **SAS @ CHA** | Carter Bryant 2+ FG3M | `LIMIT` 33¢ | `+6.0¢` | proj 1.6 (22m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <25 PRA | `LIMIT` 28¢ | `+5.2¢` | proj 26.9 (32m) • opp -3% |
+| **SAS @ CHA** | Dylan Harper <2 FG3M | `LIMIT` 59¢ | `+5.0¢` | proj 1.1 (32m) • opp -3% |
+| **SAS @ CHA** | Victor Wembanyama 45+ PRA | `LIMIT` 39¢ | `+4.9¢` | proj 44.6 (33m) • opp -3% |
+| **SAS @ CHA** | Brandon Miller <4 FG3M | `LIMIT` 69¢ | `+4.9¢` | proj 2.3 (33m) • opp -6% |
+| **MIL @ ATL** | Onyeka Okongwu 2+ FG3M | `LIMIT` 65¢ | `+4.7¢` | proj 2.8 (30m) • opp +6% |
+| **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 63¢ | `+4.7¢` | proj 2.5 (23m) • opp +2% |
+| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 44¢ | `+4.4¢` | proj 12.0 (33m) • opp -5% |
 
-### ⏱️ 1st Half (1H) — No OT / No Garbage Time
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | 1H CHA +4.5 | `LIMIT` 48¢ | `+7.8¢` | proj +1.1 |
-| **LAL @ NOP** | 1H NOP +13.5 | `LIMIT` 69¢ | `+7.2¢` | proj +4.6 |
-| **LAC @ CLE** | 1H O109.5 | `LIMIT` 56¢ | `+6.8¢` | proj 115.4 |
-| **DEN @ MIN** | 1H O113.5 | `LIMIT` 44¢ | `+6.0¢` | proj 115.4 |
-| **LAC @ CLE** | 1H LAC +11.5 | `LIMIT` 65¢ | `+5.9¢` | proj +4.7 |
-| **MIL @ ATL** | 1H MIL +9.5 | `LIMIT` 62¢ | `+5.8¢` | proj +3.6 |
-| **SAS @ CHA** | 1H O113.5 | `LIMIT` 26¢ | `+5.4¢` | proj 109.5 |
-| **SAS @ CHA** | 1H CHA ML | `LIMIT` 30¢ | `+5.2¢` | proj -1.1 |
-
-### ⚡ 1st Quarter (1Q)
+### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **DEN @ MIN** | 1Q O56.5 | `LIMIT` 46¢ | `+7.3¢` | proj 58.6 |
-| **SAS @ CHA** | 1Q CHA +5.5 | `LIMIT` 62¢ | `+7.3¢` | proj +0.6 |
-| **LAC @ CLE** | 1Q O57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
-| **SAS @ CHA** | 1Q CHA -1.5 | `LIMIT` 26¢ | `+6.0¢` | proj -0.6 |
-| **LAL @ NOP** | 1Q NOP +4.5 | `LIMIT` 50¢ | `+5.9¢` | proj +2.4 |
-| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 39¢ | `+5.8¢` | proj 55.6 |
-| **LAC @ CLE** | 1Q LAC +6.5 | `LIMIT` 62¢ | `+5.6¢` | proj +2.5 |
-| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 39¢ | `+5.2¢` | proj 57.2 |
+| **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+6.8¢` | proj 115.4 |
+| **LAC @ CLE** | 1Q O59.5 | `LIMIT` 32¢ | `+6.3¢` | proj 58.6 |
+| **DEN @ MIN** | 1H O111.5 | `LIMIT` 51¢ | `+6.0¢` | proj 115.4 |
+| **DEN @ MIN** | 1Q O58.5 | `LIMIT` 39¢ | `+5.2¢` | proj 58.6 |
+| **SAS @ CHA** | 1H O105.5 | `LIMIT` 54¢ | `+5.1¢` | proj 109.5 |
+| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 40¢ | `+5.0¢` | proj 55.6 |
+| **MIA @ OKC** | 1H U121.5 | `LIMIT` 62¢ | `+4.8¢` | proj 114.9 |
+| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 40¢ | `+4.4¢` | proj 57.2 |
 
