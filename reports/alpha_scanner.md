@@ -1,6 +1,6 @@
 # 🧪 Phase 3 Alpha Lab Scanner (Paper-Trading)
 
-**Updated:** 2026-12-31 • 11:31 PM CT | **Active Signals:** 50
+**Updated:** 2026-12-31 • 11:32 PM CT | **Active Signals:** 51
 
 *Diagnostics (26DEC31): Pre-games=9 | Profiles=219 | Kalshi Mkts (Props=178, TeamTot=342, 1H/1Q=566, Lad=558) | Poly Lad=634*
 
@@ -57,40 +57,40 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 43¢ | `+8.2¢` | proj 12.7 (33m) |
+| **SAS @ CHA** | Tobias Harris 4+ REB | `LIMIT` 66¢ | `+10.2¢` | proj 6.9 (24m) |
 | **SAS @ CHA** | Tobias Harris 15+ PRA | `LIMIT` 61¢ | `+8.1¢` | proj 18.7 (24m) |
-| **SAS @ CHA** | Victor Wembanyama 30+ PTS | `LIMIT` 40¢ | `+8.0¢` | proj 31.0 (33m) |
+| **SAS @ CHA** | Victor Wembanyama 12+ REB | `LIMIT` 43¢ | `+7.9¢` | proj 12.7 (33m) |
+| **SAS @ CHA** | Victor Wembanyama 30+ PTS | `LIMIT` 41¢ | `+7.3¢` | proj 31.0 (33m) |
 | **SAS @ CHA** | Grant Williams <4 REB | `LIMIT` 60¢ | `+6.5¢` | proj 2.5 (23m) |
 | **SAS @ CHA** | Carter Bryant 1+ FG3M | `LIMIT` 66¢ | `+5.9¢` | proj 1.6 (22m) |
 | **SAS @ CHA** | Victor Wembanyama <2 AST | `LIMIT` 27¢ | `+5.8¢` | proj 2.4 (33m) |
 | **SAS @ CHA** | Naz Reid 10+ REB | `LIMIT` 34¢ | `+5.3¢` | proj 9.3 (36m) |
 | **SAS @ CHA** | Julian Champagnie 4+ REB | `LIMIT` 70¢ | `+5.0¢` | proj 5.6 (31m) |
-| **SAS @ CHA** | Julian Champagnie 10+ PTS | `LIMIT` 43¢ | `+4.7¢` | proj 9.9 (31m) |
 | **SAS @ CHA** | Devin Vassell 10+ PTS | `LIMIT` 56¢ | `+4.7¢` | proj 11.5 (32m) |
 
 ### 🎯 Team Totals (Top 8 — Vegas-Anchored)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **MIL @ ATL** | ATL U114.5 | `LIMIT` 31¢ | `+10.0¢` | proj 114.3 |
-| **SAS @ CHA** | CHA O96.5 | `BUY` 61¢ | `+8.6¢` | proj 106.8 |
+| **SAS @ CHA** | CHA O96.5 | `BUY` 62¢ | `+7.9¢` | proj 106.8 |
+| **MIL @ ATL** | ATL U116.5 | `BUY` 38¢ | `+7.9¢` | proj 114.3 |
 | **MIA @ OKC** | MIA U109.5 | `LIMIT` 34¢ | `+5.7¢` | proj 111.1 |
 | **LAC @ CLE** | CLE U119.5 | `LIMIT` 45¢ | `+5.5¢` | proj 118.0 |
 | **LAL @ NOP** | NOP O111.5 | `LIMIT` 33¢ | `+5.3¢` | proj 109.5 |
 | **DEN @ MIN** | DEN U115.5 | `LIMIT` 46¢ | `+4.8¢` | proj 114.2 |
-| **MIL @ ATL** | MIL U111.5 | `LIMIT` 56¢ | `+4.5¢` | proj 107.5 |
+| **MIL @ ATL** | MIL U113.5 | `LIMIT` 63¢ | `+4.0¢` | proj 107.5 |
 | **LAL @ NOP** | LAL U113.5 | `LIMIT` 27¢ | `+3.9¢` | proj 118.2 |
 
 ### ⏱️ 1st Half (1H) — No OT / No Garbage Time
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ CHA** | 1H CHA +8.5 | `LIMIT` 62¢ | `+8.1¢` | proj +1.1 |
-| **LAL @ NOP** | 1H NOP +15.5 | `LIMIT` 74¢ | `+7.2¢` | proj +4.6 |
-| **LAC @ CLE** | 1H O111.5 | `LIMIT` 49¢ | `+7.1¢` | proj 115.4 |
+| **SAS @ CHA** | 1H CHA +4.5 | `LIMIT` 48¢ | `+7.8¢` | proj +1.1 |
+| **LAL @ NOP** | 1H NOP +13.5 | `LIMIT` 69¢ | `+7.2¢` | proj +4.6 |
+| **LAC @ CLE** | 1H O109.5 | `LIMIT` 56¢ | `+6.8¢` | proj 115.4 |
 | **DEN @ MIN** | 1H O113.5 | `LIMIT` 44¢ | `+6.0¢` | proj 115.4 |
-| **MIL @ ATL** | 1H MIL +11.5 | `LIMIT` 69¢ | `+5.9¢` | proj +3.6 |
 | **LAC @ CLE** | 1H LAC +11.5 | `LIMIT` 65¢ | `+5.9¢` | proj +4.7 |
+| **MIL @ ATL** | 1H MIL +9.5 | `LIMIT` 62¢ | `+5.8¢` | proj +3.6 |
 | **SAS @ CHA** | 1H O113.5 | `LIMIT` 26¢ | `+5.4¢` | proj 109.5 |
 | **SAS @ CHA** | 1H CHA ML | `LIMIT` 30¢ | `+5.2¢` | proj -1.1 |
 
@@ -103,7 +103,7 @@
 | **LAC @ CLE** | 1Q O57.5 | `LIMIT` 41¢ | `+7.0¢` | proj 58.6 |
 | **SAS @ CHA** | 1Q CHA -1.5 | `LIMIT` 26¢ | `+6.0¢` | proj -0.6 |
 | **LAL @ NOP** | 1Q NOP +4.5 | `LIMIT` 50¢ | `+5.9¢` | proj +2.4 |
-| **SAS @ CHA** | 1Q O49.5 | `LIMIT` 68¢ | `+5.2¢` | proj 55.6 |
-| **MIL @ ATL** | 1Q O55.5 | `LIMIT` 49¢ | `+4.9¢` | proj 57.2 |
-| **LAC @ CLE** | 1Q LAC +6.5 | `LIMIT` 63¢ | `+4.9¢` | proj +2.5 |
+| **SAS @ CHA** | 1Q O55.5 | `LIMIT` 39¢ | `+5.8¢` | proj 55.6 |
+| **LAC @ CLE** | 1Q LAC +6.5 | `LIMIT` 62¢ | `+5.6¢` | proj +2.5 |
+| **MIL @ ATL** | 1Q O57.5 | `LIMIT` 39¢ | `+5.2¢` | proj 57.2 |
 
