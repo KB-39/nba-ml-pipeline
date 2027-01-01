@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v5.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 3:49 AM CT &nbsp;|&nbsp; **5 Plays / 6 Games**
+🟢 **LIVE v5.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 11:07 AM CT &nbsp;|&nbsp; **5 Plays / 6 Games**
 
 ---
 
@@ -22,11 +22,11 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **DAL @ HOU** *(7:30 PM)* | ⏳ **WAIT (Q)** • DAL +14.5 | — | HOU 61% |
-| **SAS @ WAS** *(4:00 PM)* | 🛡️ **WAS +12.5** • Poly TAKE 48¢ (2.0u) 💎 | 🔺 **O217.5** • Kalshi TAKE 52¢ (2.0u) 🔥 | SAS 59% |
-| **ORL @ DET** *(6:30 PM)* | 🛡️ **ORL +7.5** • Kalshi TAKE 53¢ (2.0u) ⭐ | 🔺 **O211.5** • Kalshi TAKE 46¢ (2.0u) 💎 | DET 55% |
-| **LAC @ TOR** *(6:30 PM)* | 🛡️ **LAC +8.5** • Poly TAKE 49¢ (2.0u) 💎 | 🔺 **O218.5** • Kalshi TAKE 48¢ (1.6u) 🔥 | TOR 55% |
-| **PHI @ MIL** *(7:00 PM)* | 🛡️ **MIL +11.5** • Poly TAKE 50¢ (2.0u) ⭐ | — | 👑 PHI 69% |
+| **DAL @ HOU** *(7:30 PM)* | ⏳ **WAIT (Q)** • DAL +13.5 | — | HOU 58% |
+| **SAS @ WAS** *(4:00 PM)* | 🛡️ **WAS +12.5** • Poly TAKE 50¢ (2.0u) 💎 | 🔺 **O217.5** • Poly TAKE 49¢ (2.0u) 🔥 | SAS 59% |
+| **ORL @ DET** *(6:30 PM)* | 🛡️ **ORL +7.5** • Poly TAKE 53¢ (2.0u) ⭐ | 🔺 **O211.5** • Poly TAKE 49¢ (2.0u) 💎 | DET 55% |
+| **LAC @ TOR** *(6:30 PM)* | 🛡️ **LAC +9.5** • Poly TAKE 49¢ (2.0u) 💎 | — | TOR 55% |
+| **PHI @ MIL** *(7:00 PM)* | 🛡️ **MIL +13.5** • Poly TAKE 51¢ (2.0u) 💎 | — | 👑 PHI 69% |
 
 > **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold
 
@@ -36,14 +36,14 @@
 
 | Matchup | Prop | Venue / Price | EV / Note |
 | :--- | :--- | :---: | :--- |
-| **SAS @ WAS** | **AJ Dybantsa UNDER 29.5 PRA** | Kalshi LIM 54¢ (0.50u) | `+8.9¢` • proj 25.2 (34m) • opp -3% |
-| **DAL @ HOU** | **Kevin Durant UNDER 3.5 REB** | Kalshi TAKE 41¢ (0.45u) | `+6.5¢` • proj 3.3 (33m) • opp -4% |
-| **PHI @ MIL** | **LeBron James OVER 14.5 PTS** | Kalshi TAKE 61¢ (0.50u) | `+6.3¢` • proj 19.1 (32m) • opp +3% |
-| **SAS @ WAS** | **Tre Johnson UNDER 9.5 PTS** | Kalshi LIM 37¢ (0.48u) | `+7.5¢` • proj 8.7 (20m) • opp -5% |
-| **SAS @ WAS** | **Bilal Coulibaly UNDER 1.5 FG3M** | Kalshi LIM 70¢ (0.50u) | `+7.3¢` • proj 0.6 (23m) • opp -8% |
-| **DAL @ HOU** | **Amen Thompson OVER 0.5 FG3M** | Kalshi LIM 36¢ (0.44u) | `+7.0¢` • proj 0.7 (33m) • opp +4% |
-| **LAC @ TOR** | **Brook Lopez OVER 1.5 FG3M** | Kalshi LIM 43¢ (0.48u) | `+6.9¢` • proj 2.0 (24m) • opp -4% |
-| **SAS @ WAS** | **Trae Young UNDER 19.5 PTS** | Kalshi LIM 59¢ (0.50u) | `+6.8¢` • proj 15.9 (34m) • opp -5% |
+| **SAS @ WAS** | **Bilal Coulibaly UNDER 3.5 REB** | Kalshi TAKE 47¢ (0.49u) | `+6.2¢` • proj 2.9 (23m) |
+| **PHI @ MIL** | **LeBron James OVER 14.5 PTS** | Kalshi TAKE 62¢ (0.50u) | `+6.1¢` • proj 19.2 (32m) • opp +3% |
+| **BOS @ UTA** | **Neemias Queta OVER 0.5 FG3M** | Kalshi LIM 32¢ (0.44u) | `+7.5¢` • proj 0.7 (23m) • opp +3% |
+| **ORL @ DET** | **Daniss Jenkins OVER 1.5 FG3M** | Kalshi LIM 54¢ (0.50u) | `+7.3¢` • proj 2.5 (32m) • opp -4% |
+| **SAS @ WAS** | **Tre Johnson UNDER 9.5 PTS** | Kalshi LIM 39¢ (0.46u) | `+7.0¢` • proj 8.7 (20m) • opp -5% |
+| **DAL @ HOU** | **Amen Thompson OVER 0.5 FG3M** | Kalshi LIM 38¢ (0.43u) | `+6.7¢` • proj 0.8 (33m) • opp +4% |
+| **SAS @ WAS** | **AJ Dybantsa UNDER 19.5 PTS** | Kalshi TAKE 59¢ (0.50u) | `+5.0¢` • proj 15.9 (34m) • opp -5% |
+| **DAL @ HOU** | **Alperen Sengun OVER 39.5 PRA** | Kalshi TAKE 41¢ (0.32u) | `+4.6¢` • proj 41.4 (35m) |
 
 ---
 
@@ -92,12 +92,12 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DAL @ HOU** | BUY DAL +14.5 @ 51¢ (+17.7¢ • ⏳Q) | Ask 50¢ (O221.5) | DAL 14¢ / HOU 87¢ | BUY DAL +14.5 @ 51¢ (+18.2¢ • ⏳Q) | O/U 220.5: 52¢/49¢ | DAL 14¢ / HOU 87¢ |
-| **SAS @ WAS** | BUY WAS +12.5 @ 48¢ (+18.4¢ • 2.0u) | BUY O217.5 @ 52¢ (+7.4¢ • 2.0u) | SAS 87¢ / WAS 14¢ | BUY WAS +12.5 @ 48¢ (+18.9¢ • 2.0u) | BUY O217.5 @ 53¢ (+6.9¢ • 2.0u) | SAS 87¢ / WAS 14¢ |
-| **ORL @ DET** | BUY ORL +7.5 @ 53¢ (+6.4¢ • 2.0u) | BUY O211.5 @ 46¢ (+14.6¢ • 2.0u) | ORL 32¢ / DET 70¢ | BUY ORL +7.5 @ 55¢ (+4.9¢ • 1.7u) | BUY O210.5 @ 50¢ (+13.4¢ • 2.0u) | ORL 32¢ / DET 69¢ |
-| **LAC @ TOR** | BUY LAC +8.5 @ 49¢ (+12.4¢ • 2.0u) | BUY O218.5 @ 48¢ (+5.5¢ • 1.6u) | LAC 26¢ / TOR 75¢ | BUY LAC +8.5 @ 49¢ (+12.9¢ • 2.0u) | LIMIT O217.5 @ 52¢ (+5.7¢ • 1.8u) | LAC 26¢ / TOR 75¢ |
-| **PHI @ MIL** | BUY MIL +11.5 @ 50¢ (+8.5¢ • 2.0u) | Ask 51¢ (U227.5) | PHI 85¢ / MIL 16¢ | BUY MIL +11.5 @ 50¢ (+9.0¢ • 2.0u) | LIMIT U226.5 @ 47¢ (+3.3¢ • 0.9u) | PHI 85¢ / MIL 16¢ |
-| **BOS @ UTA** | LIMIT UTA +8.5 @ 49¢ (+3.1¢ • ⏳Q) | LIMIT U226.5 @ 52¢ (+5.3¢ • ⏳Q) | BOS 77¢ / UTA 24¢ | LIMIT UTA +8.5 @ 49¢ (+3.5¢ • ⏳Q) | BUY U225.5 @ 50¢ (+4.0¢ • ⏳Q) | BOS 77¢ / UTA 24¢ |
+| **DAL @ HOU** | BUY DAL +13.5 @ 52¢ (+16.2¢ • ⏳Q) | BUY O219.5 @ 50¢ (+3.5¢ • ⏳Q) | DAL 15¢ / HOU 86¢ | BUY DAL +13.5 @ 52¢ (+16.7¢ • ⏳Q) | LIMIT O219.5 @ 50¢ (+5.3¢ • ⏳Q) | DAL 15¢ / HOU 86¢ |
+| **SAS @ WAS** | BUY WAS +12.5 @ 51¢ (+15.4¢ • 2.0u) | BUY O217.5 @ 49¢ (+10.4¢ • 2.0u) | SAS 86¢ / WAS 15¢ | BUY WAS +12.5 @ 50¢ (+16.9¢ • 2.0u) | BUY O217.5 @ 49¢ (+10.9¢ • 2.0u) | SAS 85¢ / WAS 16¢ |
+| **ORL @ DET** | BUY ORL +7.5 @ 53¢ (+6.4¢ • 2.0u) | BUY O211.5 @ 50¢ (+11.4¢ • 2.0u) | ORL 31¢ / DET 71¢ | BUY ORL +7.5 @ 53¢ (+6.9¢ • 2.0u) | BUY O211.5 @ 49¢ (+12.9¢ • 2.0u) | ORL 30¢ / DET 71¢ |
+| **LAC @ TOR** | BUY LAC +9.5 @ 49¢ (+14.2¢ • 2.0u) | LIMIT O220.5 @ 48¢ (+3.6¢ • 1.1u) | LAC 22¢ / TOR 79¢ | BUY LAC +9.5 @ 49¢ (+14.7¢ • 2.0u) | LIMIT O219.5 @ 49¢ (+5.5¢ • 1.6u) | LAC 23¢ / TOR 78¢ |
+| **PHI @ MIL** | BUY MIL +13.5 @ 51¢ (+11.2¢ • 2.0u) | BUY U229.5 @ 49¢ (+4.4¢ • 1.3u) | PHI 86¢ / MIL 15¢ | BUY MIL +13.5 @ 51¢ (+11.6¢ • 2.0u) | BUY U229.5 @ 50¢ (+3.9¢ • 1.2u) | PHI 86¢ / MIL 15¢ |
+| **BOS @ UTA** | LIMIT UTA +8.5 @ 49¢ (+3.1¢ • ⏳Q) | BUY U226.5 @ 51¢ (+5.0¢ • ⏳Q) | BOS 78¢ / UTA 24¢ | LIMIT UTA +8.5 @ 49¢ (+3.5¢ • ⏳Q) | BUY U225.5 @ 49¢ (+5.0¢ • ⏳Q) | BOS 77¢ / UTA 24¢ |
 
 </details>
 
@@ -106,21 +106,21 @@
 
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **DAL @ HOU** | 109.8 - 113.1 | 222.9 | 220.5 | **O +2.4** | H +3.3 | HOU -14.5 | `DAL +585 / HOU -850` | 60.8% |
-| **SAS @ WAS** | 113.6 - 110.9 | 224.5 | 217.5 | **O +7.0** | A +2.7 | SAS -12.5 | `SAS -740 / WAS +522` | 41.1% |
-| **ORL @ DET** | 109.1 - 110.7 | 219.8 | 210.5 | **O +9.3** | H +1.6 | DET -7.5 *(op DET -6.5)* | `ORL +197 / DET -239` | 55.3% |
-| **LAC @ TOR** | 110.4 - 111.9 | 222.3 | 217.5 | **O +4.8** | H +1.5 | TOR -8.5 | `LAC +262 / TOR -326` | 55.0% |
-| **PHI @ MIL** | 116.2 - 110.1 | 226.3 | 226.5 | **U -0.2** | A +6.1 | PHI -11.5 | `PHI -610 / MIL +446` | 30.8% |
-| **BOS @ UTA** | 114.7 - 107.5 | 222.2 | 225.5 | **U -3.3** | A +7.2 | BOS -8.5 | `BOS -336 / UTA +270` | 27.8% |
+| **DAL @ HOU** | 110.1 - 112.7 | 222.8 | 219.5 *(op 220.5)* | **O +3.3** | H +2.6 | HOU -13.5 *(op HOU -14.5)* | `DAL +531 / HOU -750` | 58.5% |
+| **SAS @ WAS** | 113.6 - 110.9 | 224.5 | 217.5 | **O +7.0** | A +2.7 | SAS -12.5 | `SAS -660 / WAS +481` | 41.1% |
+| **ORL @ DET** | 109.1 - 110.7 | 219.8 | 211.5 *(op 210.5)* | **O +8.3** | H +1.6 | DET -7.5 *(op DET -6.5)* | `ORL +212 / DET -259` | 55.3% |
+| **LAC @ TOR** | 110.4 - 111.9 | 222.3 | 219.5 *(op 217.5)* | **O +2.8** | H +1.5 | TOR -9.5 *(op TOR -8.5)* | `LAC +319 / TOR -405` | 55.0% |
+| **PHI @ MIL** | 116.2 - 110.1 | 226.3 | 229.5 *(op 226.5)* | **U -3.2** | A +6.1 | PHI -13.5 *(op PHI -11.5)* | `PHI -700 / MIL +503` | 30.8% |
+| **BOS @ UTA** | 114.7 - 107.5 | 222.2 | 225.5 | **U -3.3** | A +7.2 | BOS -8.5 | `BOS -348 / UTA +278` | 27.8% |
 
 </details>
 
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-01 • 3:49 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 95
+**Updated:** 2027-01-01 • 11:07 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 110
 
-*Diagnostics (27JAN01): Pre-games=6 | Profiles=221 | Kalshi (Props=1146, 1H/1Q Tot=192, Lad=372) | Poly Lad=385*
+*Diagnostics (27JAN01): Pre-games=6 | Profiles=221 | Kalshi (Props=1187, 1H/1Q Tot=192, Lad=372) | Poly Lad=389*
 
 ---
 
@@ -167,14 +167,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **SAS @ WAS** | AJ Dybantsa UNDER 29.5 PRA | `LIMIT` 54¢ | `+8.9¢` | 0.50u | proj 25.2 (34m) • opp -3% |
-| **DAL @ HOU** | Kevin Durant UNDER 3.5 REB | `BUY` 41¢ | `+6.5¢` | 0.45u | proj 3.3 (33m) • opp -4% |
-| **PHI @ MIL** | LeBron James OVER 14.5 PTS | `BUY` 61¢ | `+6.3¢` | 0.50u | proj 19.1 (32m) • opp +3% |
-| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 37¢ | `+7.5¢` | 0.48u | proj 8.7 (20m) • opp -5% |
-| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 70¢ | `+7.3¢` | 0.50u | proj 0.6 (23m) • opp -8% |
-| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | 0.44u | proj 0.7 (33m) • opp +4% |
-| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 43¢ | `+6.9¢` | 0.48u | proj 2.0 (24m) • opp -4% |
-| **SAS @ WAS** | Trae Young UNDER 19.5 PTS | `LIMIT` 59¢ | `+6.8¢` | 0.50u | proj 15.9 (34m) • opp -5% |
+| **SAS @ WAS** | Bilal Coulibaly UNDER 3.5 REB | `BUY` 47¢ | `+6.2¢` | 0.49u | proj 2.9 (23m) |
+| **PHI @ MIL** | LeBron James OVER 14.5 PTS | `BUY` 62¢ | `+6.1¢` | 0.50u | proj 19.2 (32m) • opp +3% |
+| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 32¢ | `+7.5¢` | 0.44u | proj 0.7 (23m) • opp +3% |
+| **ORL @ DET** | Daniss Jenkins OVER 1.5 FG3M | `LIMIT` 54¢ | `+7.3¢` | 0.50u | proj 2.5 (32m) • opp -4% |
+| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 39¢ | `+7.0¢` | 0.46u | proj 8.7 (20m) • opp -5% |
+| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 38¢ | `+6.7¢` | 0.43u | proj 0.8 (33m) • opp +4% |
+| **SAS @ WAS** | AJ Dybantsa UNDER 19.5 PTS | `BUY` 59¢ | `+5.0¢` | 0.50u | proj 15.9 (34m) • opp -5% |
+| **DAL @ HOU** | Alperen Sengun OVER 39.5 PRA | `BUY` 41¢ | `+4.6¢` | 0.32u | proj 41.4 (35m) |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -184,25 +184,26 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **SAS @ WAS** | AJ Dybantsa UNDER 29.5 PRA | `LIMIT` 54¢ | `+8.9¢` | proj 25.2 (34m) • opp -3% |
-| **SAS @ WAS** | AJ Dybantsa UNDER 19.5 PTS | `LIMIT` 58¢ | `+7.7¢` | proj 15.9 (34m) • opp -5% |
-| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 53¢ | `+7.5¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
+| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 32¢ | `+7.5¢` | proj 0.7 (23m) • opp +3% |
 | **DAL @ HOU** | Naji Marshall UNDER 1.5 FG3M | `LIMIT` 61¢ | `+7.5¢` | proj 0.9 (19m) • opp -3% • ⏳Q:Flagg |
-| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 37¢ | `+7.5¢` | proj 8.7 (20m) • opp -5% |
-| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 70¢ | `+7.3¢` | proj 0.6 (23m) • opp -8% |
-| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | proj 0.7 (33m) • opp +4% |
-| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 43¢ | `+6.9¢` | proj 2.0 (24m) • opp -4% |
-| **SAS @ WAS** | Trae Young UNDER 19.5 PTS | `LIMIT` 59¢ | `+6.8¢` | proj 15.9 (34m) • opp -5% |
-| **DAL @ HOU** | Morez Johnson Jr. UNDER 14.5 PTS | `LIMIT` 64¢ | `+6.8¢` | proj 10.2 (29m) • ⏳Q:Flagg |
+| **ORL @ DET** | Daniss Jenkins OVER 1.5 FG3M | `LIMIT` 54¢ | `+7.3¢` | proj 2.5 (32m) • opp -4% |
+| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 54¢ | `+7.1¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
+| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 39¢ | `+7.0¢` | proj 8.7 (20m) • opp -5% |
+| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 71¢ | `+6.9¢` | proj 0.6 (23m) • opp -8% |
+| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 38¢ | `+6.7¢` | proj 0.8 (33m) • opp +4% |
+| **LAC @ TOR** | RJ Barrett UNDER 1.5 FG3M | `LIMIT` 44¢ | `+6.6¢` | proj 1.4 (34m) • ⏳Q:Quickley |
+| **LAC @ TOR** | Ja'Kobe Walter UNDER 14.5 PTS | `LIMIT` 65¢ | `+6.5¢` | proj 10.1 (30m) • ⏳Q:Quickley |
+| **SAS @ WAS** | Bilal Coulibaly UNDER 3.5 REB | `BUY` 47¢ | `+6.2¢` | proj 2.9 (23m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ TOR** | 1H OVER 105.5 | `BUY` 51¢ | `+7.5¢` | proj 112.1 |
-| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 32¢ | `+7.2¢` | proj 56.9 |
-| **ORL @ DET** | 1H OVER 105.5 | `LIMIT` 56¢ | `+4.9¢` | proj 110.0 |
-| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 47¢ | `+4.7¢` | proj 55.9 |
-| **BOS @ UTA** | 1H UNDER 121.5 | `LIMIT` 68¢ | `+4.3¢` | proj 113.5 |
+| **LAC @ TOR** | 1H OVER 111.5 | `BUY` 33¢ | `+7.3¢` | proj 112.4 |
+| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 35¢ | `+6.2¢` | proj 57.1 |
+| **PHI @ MIL** | 1H UNDER 120.5 | `LIMIT` 56¢ | `+5.3¢` | proj 115.5 |
+| **ORL @ DET** | 1Q OVER 56.5 | `LIMIT` 38¢ | `+4.5¢` | proj 56.0 |
+| **BOS @ UTA** | 1H UNDER 119.5 | `LIMIT` 62¢ | `+4.1¢` | proj 113.5 |
+| **ORL @ DET** | 1H OVER 101.5 | `LIMIT` 70¢ | `+3.9¢` | proj 110.2 |
 
 </details>
