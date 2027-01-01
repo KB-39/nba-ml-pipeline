@@ -1,9 +1,9 @@
 GAME_DATE,GAME_ID,MATCHUP,CATEGORY,PICK_LABEL,VENUE,ACTION,PRICE_C,EV_C,KELLY_U,TEAM,PLAYER,NOTES
-2027-01-01,401910235,SAS @ WAS,PROP_REB,Bilal Coulibaly UNDER 3.5 REB,Kalshi,BUY,47.0,6.2,0.49,WAS,Bilal Coulibaly,proj 2.9 (23m)
+2027-01-01,401910235,SAS @ WAS,PROP_REB,Bilal Coulibaly UNDER 3.5 REB,Kalshi,BUY,47.0,6.4,0.5,WAS,Bilal Coulibaly,proj 2.8 (23m)
+2027-01-01,401910235,SAS @ WAS,PROP_PRA,AJ Dybantsa UNDER 29.5 PRA,Kalshi,BUY,55.0,6.3,0.5,WAS,AJ Dybantsa,proj 25.0 (34m) • opp -3%
+2027-01-01,401910235,SAS @ WAS,PROP_PTS,Tre Johnson UNDER 9.5 PTS,Kalshi,BUY,35.0,6.3,0.4,WAS,Tre Johnson,proj 8.7 (20m) • opp -5%
+2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Payton Pritchard UNDER 2.5 FG3M,Kalshi,LIMIT,40.0,7.7,0.5,BOS,Payton Pritchard,proj 2.3 (31m) • Bump:Tatum • opp +3%
 2027-01-01,401910238,PHI @ MIL,PROP_PTS,LeBron James OVER 14.5 PTS,Kalshi,BUY,62.0,6.1,0.5,PHI,LeBron James,proj 19.2 (32m) • opp +3%
-2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Neemias Queta OVER 0.5 FG3M,Kalshi,LIMIT,32.0,7.5,0.44,BOS,Neemias Queta,proj 0.7 (23m) • opp +3%
-2027-01-01,401910236,ORL @ DET,PROP_FG3M,Daniss Jenkins OVER 1.5 FG3M,Kalshi,LIMIT,54.0,7.3,0.5,DET,Daniss Jenkins,proj 2.5 (32m) • opp -4%
-2027-01-01,401910235,SAS @ WAS,PROP_PTS,Tre Johnson UNDER 9.5 PTS,Kalshi,LIMIT,39.0,7.0,0.46,WAS,Tre Johnson,proj 8.7 (20m) • opp -5%
-2027-01-01,401910239,DAL @ HOU,PROP_FG3M,Amen Thompson OVER 0.5 FG3M,Kalshi,LIMIT,38.0,6.7,0.43,HOU,Amen Thompson,proj 0.8 (33m) • opp +4%
-2027-01-01,401910235,SAS @ WAS,PROP_PTS,AJ Dybantsa UNDER 19.5 PTS,Kalshi,BUY,59.0,5.0,0.5,WAS,AJ Dybantsa,proj 15.9 (34m) • opp -5%
-2027-01-01,401910239,DAL @ HOU,PROP_PRA,Alperen Sengun OVER 39.5 PRA,Kalshi,BUY,41.0,4.6,0.32,HOU,Alperen Sengun,proj 41.4 (35m)
+2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Neemias Queta OVER 0.5 FG3M,Kalshi,LIMIT,33.0,7.3,0.43,BOS,Neemias Queta,proj 0.7 (23m) • Bump:Tatum • opp +3%
+2027-01-01,401910235,SAS @ WAS,PROP_PTS,Dylan Harper UNDER 19.5 PTS,Kalshi,BUY,38.0,5.8,0.38,SAS,Dylan Harper,proj 17.9 (32m)
+2027-01-01,401910239,DAL @ HOU,PROP_FG3M,Amen Thompson OVER 0.5 FG3M,Kalshi,LIMIT,38.0,7.0,0.45,HOU,Amen Thompson,proj 0.8 (33m) • opp +4%
