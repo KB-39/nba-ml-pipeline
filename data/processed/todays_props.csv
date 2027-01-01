@@ -1,9 +1,9 @@
 GAME_DATE,GAME_ID,MATCHUP,CATEGORY,PICK_LABEL,VENUE,ACTION,PRICE_C,EV_C,KELLY_U,TEAM,PLAYER,NOTES
-2027-01-01,401910235,SAS @ WAS,PROP_REB,Bilal Coulibaly UNDER 3.5 REB,Kalshi,BUY,47.0,6.4,0.5,WAS,Bilal Coulibaly,proj 2.8 (23m)
-2027-01-01,401910235,SAS @ WAS,PROP_PRA,AJ Dybantsa UNDER 29.5 PRA,Kalshi,BUY,55.0,6.3,0.5,WAS,AJ Dybantsa,proj 25.0 (34m) • opp -3%
-2027-01-01,401910235,SAS @ WAS,PROP_PTS,Tre Johnson UNDER 9.5 PTS,Kalshi,BUY,35.0,6.3,0.4,WAS,Tre Johnson,proj 8.7 (20m) • opp -5%
-2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Payton Pritchard UNDER 2.5 FG3M,Kalshi,LIMIT,40.0,7.7,0.5,BOS,Payton Pritchard,proj 2.3 (31m) • Bump:Tatum • opp +3%
-2027-01-01,401910238,PHI @ MIL,PROP_PTS,LeBron James OVER 14.5 PTS,Kalshi,BUY,62.0,6.1,0.5,PHI,LeBron James,proj 19.2 (32m) • opp +3%
-2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Neemias Queta OVER 0.5 FG3M,Kalshi,LIMIT,33.0,7.3,0.43,BOS,Neemias Queta,proj 0.7 (23m) • Bump:Tatum • opp +3%
-2027-01-01,401910235,SAS @ WAS,PROP_PTS,Dylan Harper UNDER 19.5 PTS,Kalshi,BUY,38.0,5.8,0.38,SAS,Dylan Harper,proj 17.9 (32m)
-2027-01-01,401910239,DAL @ HOU,PROP_FG3M,Amen Thompson OVER 0.5 FG3M,Kalshi,LIMIT,38.0,7.0,0.45,HOU,Amen Thompson,proj 0.8 (33m) • opp +4%
+2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Allen Graves UNDER 1.5 FG3M,Kalshi,LIMIT,66.0,8.9,0.5,TOR,Allen Graves,proj 0.6 (25m)
+2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Neemias Queta OVER 0.5 FG3M,Kalshi,LIMIT,29.0,8.8,0.5,BOS,Neemias Queta,proj 0.7 (23m) • Bump:Tatum • opp +3%
+2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Payton Pritchard UNDER 2.5 FG3M,Kalshi,LIMIT,40.0,8.0,0.5,BOS,Payton Pritchard,proj 2.3 (31m) • Bump:Tatum • opp +3%
+2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Brook Lopez OVER 1.5 FG3M,Kalshi,LIMIT,41.0,7.6,0.5,LAC,Brook Lopez,proj 2.0 (24m) • opp -4%
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,Brandon Ingram UNDER 24.5 PRA,Kalshi,BUY,44.0,5.4,0.4,LAC,Brandon Ingram,proj 21.8 (29m)
+2027-01-01,401910236,ORL @ DET,PROP_FG3M,Daniss Jenkins OVER 1.5 FG3M,Kalshi,LIMIT,56.0,6.6,0.5,DET,Daniss Jenkins,proj 2.5 (32m) • opp -4%
+2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Ja'Kobe Walter UNDER 2.5 FG3M,Kalshi,LIMIT,55.0,6.6,0.5,TOR,Ja'Kobe Walter,proj 1.9 (30m)
+2027-01-01,401910239,DAL @ HOU,PROP_FG3M,Amen Thompson OVER 0.5 FG3M,Kalshi,LIMIT,39.0,6.6,0.44,HOU,Amen Thompson,proj 0.8 (33m) • opp +4%

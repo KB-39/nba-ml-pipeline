@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2027-01-01 • 3:14 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 130
+**Updated:** 2027-01-01 • 5:46 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 114
 
-*Diagnostics (27JAN01): Pre-games=6 | Profiles=221 | Kalshi (Props=1230, 1H/1Q Tot=192, Lad=372) | Poly Lad=391*
+*Diagnostics (27JAN01): Pre-games=5 | Profiles=221 | Kalshi (Props=1425, 1H/1Q Tot=160, Lad=372) | Poly Lad=391*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **SAS @ WAS** | Bilal Coulibaly UNDER 3.5 REB | `BUY` 47¢ | `+6.4¢` | 0.50u | proj 2.8 (23m) |
-| **SAS @ WAS** | AJ Dybantsa UNDER 29.5 PRA | `BUY` 55¢ | `+6.3¢` | 0.50u | proj 25.0 (34m) • opp -3% |
-| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `BUY` 35¢ | `+6.3¢` | 0.40u | proj 8.7 (20m) • opp -5% |
-| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 40¢ | `+7.7¢` | 0.50u | proj 2.3 (31m) • Bump:Tatum • opp +3% |
-| **PHI @ MIL** | LeBron James OVER 14.5 PTS | `BUY` 62¢ | `+6.1¢` | 0.50u | proj 19.2 (32m) • opp +3% |
-| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 33¢ | `+7.3¢` | 0.43u | proj 0.7 (23m) • Bump:Tatum • opp +3% |
-| **SAS @ WAS** | Dylan Harper UNDER 19.5 PTS | `BUY` 38¢ | `+5.8¢` | 0.38u | proj 17.9 (32m) |
-| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 38¢ | `+7.0¢` | 0.45u | proj 0.8 (33m) • opp +4% |
+| **LAC @ TOR** | Allen Graves UNDER 1.5 FG3M | `LIMIT` 66¢ | `+8.9¢` | 0.50u | proj 0.6 (25m) |
+| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 29¢ | `+8.8¢` | 0.50u | proj 0.7 (23m) • Bump:Tatum • opp +3% |
+| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 40¢ | `+8.0¢` | 0.50u | proj 2.3 (31m) • Bump:Tatum • opp +3% |
+| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 41¢ | `+7.6¢` | 0.50u | proj 2.0 (24m) • opp -4% |
+| **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+5.4¢` | 0.40u | proj 21.8 (29m) |
+| **ORL @ DET** | Daniss Jenkins OVER 1.5 FG3M | `LIMIT` 56¢ | `+6.6¢` | 0.50u | proj 2.5 (32m) • opp -4% |
+| **LAC @ TOR** | Ja'Kobe Walter UNDER 2.5 FG3M | `LIMIT` 55¢ | `+6.6¢` | 0.50u | proj 1.9 (30m) |
+| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 39¢ | `+6.6¢` | 0.44u | proj 0.8 (33m) • opp +4% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,25 +66,24 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 40¢ | `+7.7¢` | proj 2.3 (31m) • Bump:Tatum • opp +3% |
+| **LAC @ TOR** | Allen Graves UNDER 1.5 FG3M | `LIMIT` 66¢ | `+8.9¢` | proj 0.6 (25m) |
+| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 29¢ | `+8.8¢` | proj 0.7 (23m) • Bump:Tatum • opp +3% |
+| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 40¢ | `+8.0¢` | proj 2.3 (31m) • Bump:Tatum • opp +3% |
+| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 41¢ | `+7.6¢` | proj 2.0 (24m) • opp -4% |
+| **DAL @ HOU** | Morez Johnson Jr. UNDER 0.5 FG3M | `LIMIT` 65¢ | `+7.6¢` | proj 0.2 (29m) • opp -3% • ⏳Q:Flagg |
 | **DAL @ HOU** | Naji Marshall UNDER 1.5 FG3M | `LIMIT` 61¢ | `+7.5¢` | proj 0.9 (19m) • opp -3% • ⏳Q:Flagg |
-| **BOS @ UTA** | Neemias Queta OVER 0.5 FG3M | `LIMIT` 33¢ | `+7.3¢` | proj 0.7 (23m) • Bump:Tatum • opp +3% |
-| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 70¢ | `+7.1¢` | proj 0.6 (23m) • opp -8% |
-| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 38¢ | `+7.0¢` | proj 0.8 (33m) • opp +4% |
-| **LAC @ TOR** | Ja'Kobe Walter UNDER 19.5 PRA | `LIMIT` 58¢ | `+6.8¢` | proj 15.1 (30m) • opp +2% • ⏳Q:Quickley |
-| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 55¢ | `+6.7¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
 | **ORL @ DET** | Daniss Jenkins OVER 1.5 FG3M | `LIMIT` 56¢ | `+6.6¢` | proj 2.5 (32m) • opp -4% |
-| **LAC @ TOR** | Ja'Kobe Walter UNDER 2.5 FG3M | `LIMIT` 55¢ | `+6.6¢` | proj 1.9 (30m) • ⏳Q:Quickley |
-| **SAS @ WAS** | Devin Vassell UNDER 14.5 PTS | `LIMIT` 55¢ | `+6.5¢` | proj 12.1 (32m) |
+| **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 39¢ | `+6.6¢` | proj 0.8 (33m) • opp +4% |
+| **LAC @ TOR** | Ja'Kobe Walter UNDER 2.5 FG3M | `LIMIT` 55¢ | `+6.6¢` | proj 1.9 (30m) |
+| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 56¢ | `+6.3¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ TOR** | 1H OVER 107.5 | `BUY` 46¢ | `+6.3¢` | proj 111.8 |
-| **PHI @ MIL** | 1H UNDER 120.5 | `LIMIT` 56¢ | `+5.6¢` | proj 115.5 |
-| **LAC @ TOR** | 1Q OVER 52.5 | `BUY` 55¢ | `+5.0¢` | proj 56.8 |
+| **LAC @ TOR** | 1H OVER 109.5 | `BUY` 40¢ | `+6.2¢` | proj 111.8 |
+| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 35¢ | `+5.5¢` | proj 56.8 |
+| **PHI @ MIL** | 1H UNDER 120.5 | `LIMIT` 56¢ | `+5.5¢` | proj 115.6 |
 | **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 48¢ | `+4.8¢` | proj 56.1 |
-| **BOS @ UTA** | 1H UNDER 113.5 | `LIMIT` 45¢ | `+4.1¢` | proj 112.5 |
-| **ORL @ DET** | 1H OVER 103.5 | `LIMIT` 66¢ | `+3.7¢` | proj 110.5 |
+| **BOS @ UTA** | 1H UNDER 117.5 | `LIMIT` 58¢ | `+4.7¢` | proj 112.3 |
 
