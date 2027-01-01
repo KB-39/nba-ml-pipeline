@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.0)
 
-**Updated:** 2027-01-01 • 1:12 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 48
+**Updated:** 2027-01-01 • 3:49 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 95
 
-*Diagnostics (27JAN01): Pre-games=6 | Profiles=221 | Kalshi (Props=577, 1H/1Q Tot=192, Lad=372) | Poly Lad=385*
+*Diagnostics (27JAN01): Pre-games=6 | Profiles=221 | Kalshi (Props=1146, 1H/1Q Tot=192, Lad=372) | Poly Lad=385*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
+| **SAS @ WAS** | AJ Dybantsa UNDER 29.5 PRA | `LIMIT` 54¢ | `+8.9¢` | 0.50u | proj 25.2 (34m) • opp -3% |
+| **DAL @ HOU** | Kevin Durant UNDER 3.5 REB | `BUY` 41¢ | `+6.5¢` | 0.45u | proj 3.3 (33m) • opp -4% |
+| **PHI @ MIL** | LeBron James OVER 14.5 PTS | `BUY` 61¢ | `+6.3¢` | 0.50u | proj 19.1 (32m) • opp +3% |
+| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 37¢ | `+7.5¢` | 0.48u | proj 8.7 (20m) • opp -5% |
+| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 70¢ | `+7.3¢` | 0.50u | proj 0.6 (23m) • opp -8% |
 | **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | 0.44u | proj 0.7 (33m) • opp +4% |
-| **BOS @ UTA** | Svi Mykhailiuk UNDER 3.5 REB | `BUY` 63¢ | `+4.8¢` | 0.50u | proj 2.0 (24m) • opp -2% |
-| **DAL @ HOU** | Kevin Durant UNDER 1.5 FG3M | `LIMIT` 49¢ | `+6.2¢` | 0.49u | proj 1.3 (33m) • opp +4% |
-| **BOS @ UTA** | Brice Sensabaugh UNDER 19.5 PRA | `BUY` 51¢ | `+4.7¢` | 0.40u | proj 15.9 (20m) • opp -3% |
-| **SAS @ WAS** | AJ Dybantsa UNDER 1.5 FG3M | `LIMIT` 67¢ | `+5.5¢` | 0.50u | proj 0.8 (34m) • opp -8% |
-| **SAS @ WAS** | Stephon Castle OVER 1.5 FG3M | `LIMIT` 58¢ | `+5.0¢` | 0.47u | proj 2.5 (32m) • opp +3% |
-| **SAS @ WAS** | Victor Wembanyama OVER 29.5 PTS | `LIMIT` 49¢ | `+4.9¢` | 0.38u | proj 31.4 (32m) |
-| **SAS @ WAS** | Tre Johnson UNDER 2.5 FG3M | `LIMIT` 63¢ | `+4.9¢` | 0.50u | proj 1.7 (20m) • opp -8% |
+| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 43¢ | `+6.9¢` | 0.48u | proj 2.0 (24m) • opp -4% |
+| **SAS @ WAS** | Trae Young UNDER 19.5 PTS | `LIMIT` 59¢ | `+6.8¢` | 0.50u | proj 15.9 (34m) • opp -5% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,16 +66,16 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
+| **SAS @ WAS** | AJ Dybantsa UNDER 29.5 PRA | `LIMIT` 54¢ | `+8.9¢` | proj 25.2 (34m) • opp -3% |
+| **SAS @ WAS** | AJ Dybantsa UNDER 19.5 PTS | `LIMIT` 58¢ | `+7.7¢` | proj 15.9 (34m) • opp -5% |
+| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 53¢ | `+7.5¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
 | **DAL @ HOU** | Naji Marshall UNDER 1.5 FG3M | `LIMIT` 61¢ | `+7.5¢` | proj 0.9 (19m) • opp -3% • ⏳Q:Flagg |
-| **DAL @ HOU** | Max Christie UNDER 2.5 FG3M | `LIMIT` 54¢ | `+7.1¢` | proj 1.9 (19m) • opp -3% • ⏳Q:Flagg |
+| **SAS @ WAS** | Tre Johnson UNDER 9.5 PTS | `LIMIT` 37¢ | `+7.5¢` | proj 8.7 (20m) • opp -5% |
+| **SAS @ WAS** | Bilal Coulibaly UNDER 1.5 FG3M | `LIMIT` 70¢ | `+7.3¢` | proj 0.6 (23m) • opp -8% |
 | **DAL @ HOU** | Amen Thompson OVER 0.5 FG3M | `LIMIT` 36¢ | `+7.0¢` | proj 0.7 (33m) • opp +4% |
+| **LAC @ TOR** | Brook Lopez OVER 1.5 FG3M | `LIMIT` 43¢ | `+6.9¢` | proj 2.0 (24m) • opp -4% |
+| **SAS @ WAS** | Trae Young UNDER 19.5 PTS | `LIMIT` 59¢ | `+6.8¢` | proj 15.9 (34m) • opp -5% |
 | **DAL @ HOU** | Morez Johnson Jr. UNDER 14.5 PTS | `LIMIT` 64¢ | `+6.8¢` | proj 10.2 (29m) • ⏳Q:Flagg |
-| **DAL @ HOU** | Kevin Durant UNDER 1.5 FG3M | `LIMIT` 49¢ | `+6.2¢` | proj 1.3 (33m) • opp +4% |
-| **DAL @ HOU** | Santi Aldama UNDER 14.5 PTS | `BUY` 48¢ | `+6.0¢` | proj 10.9 (25m) • ⏳Q:Flagg |
-| **BOS @ UTA** | Paul George UNDER 5.5 AST | `LIMIT` 67¢ | `+6.0¢` | proj 3.6 (33m) • opp +2% • ⏳Q:Tatum |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 1.5 FG3M | `LIMIT` 52¢ | `+6.0¢` | proj 1.2 (28m) • opp -3% • ⏳Q:Flagg |
-| **BOS @ UTA** | Derrick White UNDER 5.5 AST | `LIMIT` 47¢ | `+5.9¢` | proj 5.1 (32m) • opp +2% • ⏳Q:Tatum |
-| **DAL @ HOU** | Santi Aldama UNDER 3.5 AST | `BUY` 59¢ | `+5.9¢` | proj 2.2 (25m) • opp -3% • ⏳Q:Flagg |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
@@ -83,7 +83,7 @@
 | :--- | :--- | :---: | :---: | :--- |
 | **LAC @ TOR** | 1H OVER 105.5 | `BUY` 51¢ | `+7.5¢` | proj 112.1 |
 | **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 32¢ | `+7.2¢` | proj 56.9 |
-| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 46¢ | `+5.1¢` | proj 55.9 |
 | **ORL @ DET** | 1H OVER 105.5 | `LIMIT` 56¢ | `+4.9¢` | proj 110.0 |
-| **BOS @ UTA** | 1H UNDER 117.5 | `LIMIT` 56¢ | `+4.2¢` | proj 113.5 |
+| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 47¢ | `+4.7¢` | proj 55.9 |
+| **BOS @ UTA** | 1H UNDER 121.5 | `LIMIT` 68¢ | `+4.3¢` | proj 113.5 |
 
