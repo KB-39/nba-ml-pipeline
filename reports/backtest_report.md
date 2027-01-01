@@ -6,7 +6,7 @@
 
 | Book Total Bucket | Games | Mean Book | Mean Model | Mean Actual | Model-Book Bias |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| < 218.0 | 48 | 213.6 | 221.9 | 215.5 | +8.4 |
+| < 218.0 | 49 | 213.5 | 221.8 | 215.7 | +8.3 |
 | 218.0 – 225.5 | 87 | 222.2 | 223.6 | 224.3 | +1.4 |
 | 226.0 – 232.5 | 56 | 229.1 | 225.1 | 226.5 | -4.0 |
 | 233.0+ | 18 | 235.4 | 226.7 | 235.3 | -8.8 |
@@ -16,20 +16,20 @@
 | Segment | Record | Win % | Net Units | Avg Actual - Book |
 | :--- | :---: | :---: | :---: | :---: |
 | SHOOTOUT_WARN (U233+) | 0W–1L | 0.0% | -1.10u | +16.5 |
-| Non-Warn Totals (4.5+) | 62W–35L | 63.9% | +23.50u | +1.0 |
+| Non-Warn Totals (4.5+) | 63W–35L | 64.3% | +24.50u | +1.1 |
 | All 233+ Book Totals (Under edge 4.5+) | 9W–7L | 56.2% | +1.30u | -0.9 |
-| All <218 Book Totals (Over edge 4.5+) | 25W–15L | 62.5% | +8.50u | +4.1 |
+| All <218 Book Totals (Over edge 4.5+) | 26W–15L | 63.4% | +9.50u | +4.2 |
 
 ## 2. Raw vs. Residual Totals Model Bake-Off
 
 | Experiment | 25-26 RMSE | 26-27 (Wk) RMSE | 26-27 Wk Bias | 26-27 Pred Width (P95-P5) |
 | :--- | :---: | :---: | :---: | :---: |
-| *Actual 2026-27 Totals* | *—* | *—* | *—* | *63.0 pts* |
-| v3.5 Raw Ridge (Current) | 15.270 | 19.338 | -4.11 | 14.3 pts |
-| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.176 | -1.55 | 19.3 pts |
-| Raw Ridge + Win + OREB% + Rest | 14.990 | 18.952 | -1.98 | 16.9 pts |
-| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 18.931 | -1.94 | 16.3 pts |
-| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.227 | +1.68 | 44.4 pts |
-| Residual Ridge (y - TOT_PROJ) | 17.132 | 26.097 | +3.39 | 48.5 pts |
-| Residual Ridge + 2.5x Recency Wt | 17.132 | 25.993 | +2.86 | 48.4 pts |
+| *Actual 2026-27 Totals* | *—* | *—* | *—* | *62.1 pts* |
+| v3.5 Raw Ridge (Current) | 15.270 | 19.283 | -3.87 | 14.5 pts |
+| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.124 | -1.35 | 19.2 pts |
+| Raw Ridge + Win + OREB% + Rest | 14.990 | 18.902 | -1.78 | 16.8 pts |
+| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 18.884 | -1.73 | 16.3 pts |
+| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.203 | +1.92 | 43.8 pts |
+| Residual Ridge (y - TOT_PROJ) | 17.132 | 26.000 | +3.61 | 47.7 pts |
+| Residual Ridge + 2.5x Recency Wt | 17.132 | 25.895 | +3.09 | 47.8 pts |
 
