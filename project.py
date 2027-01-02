@@ -34,7 +34,7 @@ MIN_POLY_NOTIONAL = 2.0
 MAX_SLATE_GAME_UNITS = 7.00
 MAX_GAME_TOTAL_UNITS = 2.75
 SAME_GAME_CORR_DISCOUNT = 0.85
-MIN_PORTFOLIO_BET_UNITS = 0.50
+MIN_PORTFOLIO_BET_UNITS = 0.25
 
 PRIOR_WEIGHT = 30.0
 PRIOR_EFF = 114.0
@@ -165,15 +165,26 @@ def format_player_short_name(full_name: str) -> str:
     return str(full_name)
 
 
-def format_exch_action(ev_d: dict, q_lock: bool = False, custom_kelly_u: float = None) -> str:
+def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
     act = ev_d['action']
     if act in ['BUY', 'LIMIT']:
         px = ev_d['ask_c'] if act == 'BUY' else ev_d['limit_c']
-        u_show = custom_kelly_u if (custom_kelly_u is not None and custom_kelly_u > 0) else ev_d.get('kelly_u', 0.0)
         if q_lock:
             return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • ⏳Q)"
-        return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {u_show:.1f}u)"
+        return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {ev_d['kelly_u']:.1f}u)"
     return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d.get('ask_c')) else "—"
+
+
+def rescale_exch_str_units(raw_s: str, factor: float) -> str:
+    s = str(raw_s)
+    if factor >= 0.999 or '•' not in s or 'u)' not in s:
+        return s
+
+    def _repl(m):
+        u_new = max(MIN_PORTFOLIO_BET_UNITS, round(float(m.group(2)) * factor, 2))
+        return f"{m.group(1)}{u_new:.1f}{m.group(3)}"
+
+    return re.sub(r'(•\s+)([0-9.]+)(u\))', _repl, s)
 
 
 def parse_valid_american_odds(val) -> float:
@@ -925,36 +936,45 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
 
 def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], float, float]:
     """
-    Applies Stage 1 within-game correlation discounting & single-game cap (2.75u),
+    Applies Stage 1 within-game correlation discounting (0.85x) & single-game cap (2.75u),
     and Stage 2 slate-level portfolio capital budget scaling (7.00u max game-market risk).
+    Also rescales displayed exchange action unit tags so UI strings match budgeted units.
     """
     pre_games = [r for r in game_rows if r.get('GAME_STATE') == 'pre' and not r.get('Q_LOCK', 0)]
     if not pre_games:
+        for r in game_rows:
+            r['PORTFOLIO_SCALE'] = 1.0
+            r['SLATE_RISK_U'] = 0.0
         return game_rows, 0.0, 1.0
 
     # Stage 1: Within-Game Correlation Discounting & Combined Game Cap
+    game_factors = {}
     for r in pre_games:
+        gid = str(r.get('GAME_ID', ''))
         sp_u = float(r.get('SPREAD_KELLY_U', 0.0) or 0.0)
         tot_u = float(r.get('TOT_KELLY_U', 0.0) or 0.0)
         ml_u = float(r.get('ML_KELLY_U', 0.0) or 0.0)
 
-        # Bivariate discount when both Spread and Total fire on the same game
+        g_factor = 1.0
         is_bivariate = (sp_u > 0 and tot_u > 0)
         if is_bivariate:
             sp_u = round(sp_u * SAME_GAME_CORR_DISCOUNT, 2)
             tot_u = round(tot_u * SAME_GAME_CORR_DISCOUNT, 2)
+            g_factor *= SAME_GAME_CORR_DISCOUNT
 
         game_tot_u = sp_u + tot_u + ml_u
         if game_tot_u > MAX_GAME_TOTAL_UNITS:
-            scale_g = MAX_GAME_TOTAL_UNITS / game_tot_u
-            sp_u = round(sp_u * scale_g, 2)
-            tot_u = round(tot_u * scale_g, 2)
-            ml_u = round(ml_u * scale_g, 2)
+            cap_scale = MAX_GAME_TOTAL_UNITS / game_tot_u
+            sp_u = round(sp_u * cap_scale, 2)
+            tot_u = round(tot_u * cap_scale, 2)
+            ml_u = round(ml_u * cap_scale, 2)
+            g_factor *= cap_scale
 
         r['SPREAD_KELLY_U'] = sp_u
         r['TOT_KELLY_U'] = tot_u
         r['ML_KELLY_U'] = ml_u
         r['SAME_GAME_CORR'] = int(is_bivariate)
+        game_factors[gid] = g_factor
 
     # Stage 2: Slate-Level Capital Budget
     unconstrained_sum = sum(
@@ -973,13 +993,26 @@ def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], f
                 if val > 0:
                     r[k_field] = max(MIN_PORTFOLIO_BET_UNITS, round(val * slate_scale, 2))
 
-    final_slate_risk = sum(
+    # Rescale exchange action unit strings to reflect combined within-game + slate factor
+    for r in pre_games:
+        comb_factor = game_factors.get(str(r.get('GAME_ID', '')), 1.0) * slate_scale
+        if comb_factor < 0.999:
+            for s_col in ('KALSHI_SP_STR', 'KALSHI_TOT_STR', 'KALSHI_ML_STR', 'POLY_SP_STR', 'POLY_TOT_STR', 'POLY_ML_STR'):
+                if s_col in r:
+                    r[s_col] = rescale_exch_str_units(r[s_col], comb_factor)
+
+    final_slate_risk = round(sum(
         float(r.get('SPREAD_KELLY_U', 0.0) or 0.0) +
         float(r.get('TOT_KELLY_U', 0.0) or 0.0) +
         float(r.get('ML_KELLY_U', 0.0) or 0.0)
         for r in pre_games
-    )
-    return game_rows, round(final_slate_risk, 2), round(slate_scale, 3)
+    ), 2)
+
+    for r in game_rows:
+        r['PORTFOLIO_SCALE'] = slate_scale
+        r['SLATE_RISK_U'] = final_slate_risk
+
+    return game_rows, final_slate_risk, slate_scale
 
 
 def generate_projections():
@@ -1153,6 +1186,7 @@ def generate_projections():
         raw_1q_tots = model_1q_tot.predict(pred_df[q1_cols]) if model_1q_tot is not None else (0.258 * raw_totals)
         raw_1h_tots = model_1h_tot.predict(pred_df[h1_cols]) if model_1h_tot is not None else (0.508 * raw_totals)
 
+        scored_pre_games = []
         for i, row in pred_df.iterrows():
             home_abb, away_abb = row['HOME_TEAM'], row['AWAY_TEAM']
             home_ded, home_notes = calculate_injury_impact(home_abb, injuries_df)
@@ -1167,7 +1201,6 @@ def generate_projections():
             inj_sp_effect = away_net_inj - home_net_inj
             inj_tot_effect = (home_ret + away_ret) - (home_ded + away_ded)
 
-            # Empirical injury regression adjustment (replaces hardcoded 1.25 / 0.55)
             adj_spread = raw_spreads[i] + cal['mult_spread_inj'] * inj_sp_effect
             b_sp = row['BOOK_HOME_SPREAD']
             has_book_sp = pd.notna(b_sp) and str(row['BOOK_SPREAD_STR']) not in ['N/A', 'nan', 'None']
@@ -1189,7 +1222,6 @@ def generate_projections():
             tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
 
-            # Learned 5-fold CV market-vs-model centers (Same-SU vs SU-Flip dynamic weighting)
             if has_book_sp:
                 b_sp_f = float(b_sp)
                 is_su_flip_any = (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0)
@@ -1271,7 +1303,7 @@ def generate_projections():
 
             fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
 
-            # --- KALSHI LIVE SYNC (Student-t Spreads + OT-Mixture Totals + Learned ML Blend) ---
+            # --- KALSHI LIVE SYNC ---
             pair = (away_abb, home_abb)
             k_sp_str = k_tot_str = k_ml_str = "—"
             k_sp_act = k_tot_act = k_ml_act = "PASS"
@@ -1428,7 +1460,7 @@ def generate_projections():
             if home_q_notes:
                 q_parts.append(f"{home_abb}: {home_q_notes}")
 
-            pre_game_batch.append({
+            scored_pre_games.append({
                 'GAME_DATE': row['GAME_DATE'], 'GAME_ID': row['GAME_ID'], 'MATCHUP': row['MATCHUP'],
                 'TIP_TIME': row['TIP_TIME'], 'GAME_STATE': row['GAME_STATE'], 'SORT_TS': row['SORT_TS'],
                 'HOME_TEAM': home_abb, 'AWAY_TEAM': away_abb,
@@ -1464,10 +1496,9 @@ def generate_projections():
                 'INJURY_NOTES': " ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts"
             })
 
-        # Apply Portfolio-Level Risk Budgeting & Correlation Discounting
-        pre_game_batch, slate_risk_u, slate_scale_f = apply_portfolio_risk_budgeting(pre_game_batch)
+        scored_pre_games, slate_risk_u, slate_scale_f = apply_portfolio_risk_budgeting(scored_pre_games)
         print(f"Portfolio Slate Budget: Total Risk={slate_risk_u:.2f}u (Scale={slate_scale_f:.3f} | Cap={MAX_SLATE_GAME_UNITS:.1f}u)")
-        final_rows.extend(pre_game_batch)
+        final_rows.extend(scored_pre_games)
 
     if not final_rows:
         return
