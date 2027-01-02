@@ -1,9 +1,9 @@
 GAME_DATE,GAME_ID,MATCHUP,CATEGORY,PICK_LABEL,VENUE,ACTION,PRICE_C,EV_C,KELLY_U,TEAM,PLAYER,NOTES
-2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Allen Graves UNDER 1.5 FG3M,Kalshi,LIMIT,66.0,8.9,0.5,TOR,Allen Graves,proj 0.6 (25m)
-2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Neemias Queta OVER 0.5 FG3M,Kalshi,LIMIT,29.0,8.8,0.5,BOS,Neemias Queta,proj 0.7 (23m) • Bump:Tatum • opp +3%
-2027-01-01,401910240,BOS @ UTA,PROP_FG3M,Payton Pritchard UNDER 2.5 FG3M,Kalshi,LIMIT,40.0,8.0,0.5,BOS,Payton Pritchard,proj 2.3 (31m) • Bump:Tatum • opp +3%
-2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Brook Lopez OVER 1.5 FG3M,Kalshi,LIMIT,41.0,7.6,0.5,LAC,Brook Lopez,proj 2.0 (24m) • opp -4%
-2027-01-01,401910237,LAC @ TOR,PROP_PRA,Brandon Ingram UNDER 24.5 PRA,Kalshi,BUY,44.0,5.4,0.4,LAC,Brandon Ingram,proj 21.8 (29m)
-2027-01-01,401910236,ORL @ DET,PROP_FG3M,Daniss Jenkins OVER 1.5 FG3M,Kalshi,LIMIT,56.0,6.6,0.5,DET,Daniss Jenkins,proj 2.5 (32m) • opp -4%
-2027-01-01,401910237,LAC @ TOR,PROP_FG3M,Ja'Kobe Walter UNDER 2.5 FG3M,Kalshi,LIMIT,55.0,6.6,0.5,TOR,Ja'Kobe Walter,proj 1.9 (30m)
-2027-01-01,401910239,DAL @ HOU,PROP_FG3M,Amen Thompson OVER 0.5 FG3M,Kalshi,LIMIT,39.0,6.6,0.44,HOU,Amen Thompson,proj 0.8 (33m) • opp +4%
+2027-01-01,401910240,BOS @ UTA,PROP_PRA,Payton Pritchard UNDER 24.5 PRA,Kalshi,BUY,35.0,10.7,0.5,BOS,Payton Pritchard,proj 23.7 (31m) • Bump:Tatum • opp +2%
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,Brandon Ingram UNDER 24.5 PRA,Kalshi,BUY,44.0,9.9,0.5,LAC,Brandon Ingram,proj 21.9 (29m)
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,Keaton Wagler UNDER 24.5 PRA,Kalshi,LIMIT,59.0,10.8,0.5,LAC,Keaton Wagler,proj 18.9 (24m)
+2027-01-01,401910240,BOS @ UTA,PROP_PRA,Paul George UNDER 29.5 PRA,Kalshi,BUY,38.0,9.3,0.5,BOS,Paul George,proj 28.3 (33m) • Bump:Tatum • opp +2%
+2027-01-01,401910239,DAL @ HOU,PROP_PRA,Alperen Sengun OVER 39.5 PRA,Kalshi,BUY,41.0,8.9,0.5,HOU,Alperen Sengun,proj 41.3 (35m)
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,Ja'Kobe Walter UNDER 19.5 PRA,Kalshi,BUY,59.0,7.8,0.5,TOR,Ja'Kobe Walter,proj 15.2 (30m) • opp +2%
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,RJ Barrett UNDER 34.5 PRA,Kalshi,BUY,52.0,7.3,0.5,TOR,RJ Barrett,proj 30.6 (34m) • opp +2%
+2027-01-01,401910240,BOS @ UTA,PROP_REB,Svi Mykhailiuk UNDER 3.5 REB,Kalshi,BUY,64.0,6.6,0.5,UTA,Svi Mykhailiuk,proj 2.0 (24m) • opp -2%

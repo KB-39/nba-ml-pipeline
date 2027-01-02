@@ -30,7 +30,6 @@ DAL,Tobi Lawal,BAKED IN,0.0,0.0,0.0,lawal (ankle) has been ruled out for friday'
 DEN,Derrick Jones Jr.,OUT,0.8,0.0,0.0,jones (adductor) is listed as out for saturday's game versus the knicks.
 DEN,Rui Hachimura,OUT,0.3,0.0,0.0,hachimura (illness) is listed as out for saturday's game versus new york.
 DEN,Spencer Jones,OUT,0.1,0.0,0.0,jones (thumb) has been ruled out for monday's game against the timberwolves.
-DEN,Trevon Brazile,OUT,0.1,0.0,0.0,brazile (thumb) has been ruled out for monday's game against minnesota.
 DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) has progressed to on-court basketball activity, and his status"
 DET,John Collins,OUT,0.8,0.0,0.0,pistons head coach j.b. bickerstaff indicated tuesday that collins (ankle) will 
 DET,Taurean Prince,BAKED IN,0.0,0.0,0.0,prince (knee) has been ruled out for sunday's game against the trail blazers.
@@ -92,9 +91,9 @@ ORL,Noah Penda,BAKED IN,0.0,0.0,0.0,orlando recalled penda (hamstring) from the 
 ORL,Paolo Banchero,BAKED IN,0.0,0.0,0.0,banchero (ankle) has been ruled out for tuesday's game at charlotte.
 PHI,Ariel Hukporti,BAKED IN,0.0,0.0,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams"
 PHI,Joel Embiid,RETURNING,0.0,0.0,1.0,"Lag recovery (wt=0.56, imp=2.8)"
-PHI,Kentavious Caldwell-Pope,QUESTIONABLE,0.0,0.4,0.0,caldwell-pope (toe) is listed as questionable for friday's game against the buck
+PHI,Kentavious Caldwell-Pope,OUT,0.4,0.0,0.0,"caldwell-pope (toe) is out for friday's game versus the bucks, adam aaronson of "
 PHI,LeBron James,RETURNING,0.0,0.0,1.0,"Lag recovery (wt=0.62, imp=3.2)"
-PHI,VJ Edgecombe,QUESTIONABLE,0.0,1.1,0.0,edgecombe (lumbar spine contusion) is questionable for friday's game in milwauke
+PHI,VJ Edgecombe,OUT,1.1,0.0,0.0,edgecombe (back) is listed as out for friday's game in milwaukee.
 PHX,Dejounte Murray,QUESTIONABLE,0.0,0.4,0.0,"murray (illness) is listed as out for thursday's game versus new york, duane ran"
 PHX,Dillon Brooks,OUT,0.7,0.0,0.0,brooks (knee) is out for wednesday's game against the 76ers.
 PHX,Koa Peat,OUT,0.0,0.0,0.0,peat (ankle) remains on the inactive list for wednesday's game against the 76ers
