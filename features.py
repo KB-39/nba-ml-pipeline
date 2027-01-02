@@ -57,19 +57,24 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Merges multi-season Q1/1H scores and builds strictly pre-game (.shift(1)) shrunk period features."""
+    """Merges multi-season Q1/1H/OT scores and builds strictly pre-game (.shift(1)) shrunk period features."""
     period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     if period_path.exists():
         per_df = pd.read_csv(period_path)
         per_df['GAME_ID'] = per_df['GAME_ID'].astype(str)
-        per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']
+        per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']
         per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
         df = pd.merge(df, per_df, on='GAME_ID', how='left')
     else:
         for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
             df[c] = np.nan
+        df['IS_OT'] = 0
+
+    if 'IS_OT' not in df.columns:
+        df['IS_OT'] = 0
+    df['IS_OT'] = pd.to_numeric(df['IS_OT'], errors='coerce').fillna(0).astype(int)
 
     is_home = df['HOME_GAME'] == 1
     df['TEAM_Q1'] = np.where(is_home, df['HOME_Q1'], df['AWAY_Q1'])
@@ -238,10 +243,14 @@ def build_matchup_dataset(df: pd.DataFrame) -> pd.DataFrame:
     matchup_df['TARGET_SPREAD'] = matchup_df['HOME_PTS'] - matchup_df['AWAY_PTS']
     matchup_df['TARGET_1Q_TOTAL'] = matchup_df['HOME_TEAM_Q1'] + matchup_df['AWAY_TEAM_Q1']
     matchup_df['TARGET_1H_TOTAL'] = matchup_df['HOME_TEAM_1H'] + matchup_df['AWAY_TEAM_1H']
+    matchup_df['IS_OT'] = np.maximum(
+        matchup_df.get('HOME_IS_OT', 0),
+        matchup_df.get('AWAY_IS_OT', 0)
+    ).astype(int)
 
     cols_to_drop = [
         'HOME_HOME_GAME', 'AWAY_HOME_GAME', 'HOME_MATCHUP', 'AWAY_MATCHUP',
-        'HOME_PREV_GAME_DATE', 'AWAY_PREV_GAME_DATE'
+        'HOME_PREV_GAME_DATE', 'AWAY_PREV_GAME_DATE', 'HOME_IS_OT', 'AWAY_IS_OT'
     ]
     matchup_df = matchup_df.drop(columns=[c for c in cols_to_drop if c in matchup_df.columns])
     return matchup_df
@@ -262,7 +271,8 @@ def main():
     output_path = config.PROCESSED_DATA_DIR / "nba_features.csv"
     matchup_df.to_csv(output_path, index=False)
     q1_valid = int(matchup_df['TARGET_1Q_TOTAL'].notna().sum()) if 'TARGET_1Q_TOTAL' in matchup_df.columns else 0
-    print(f"v4.5 + Period features saved ({len(matchup_df)} real matchups | {q1_valid} with Q1/1H targets).")
+    ot_cnt = int(matchup_df['IS_OT'].sum()) if 'IS_OT' in matchup_df.columns else 0
+    print(f"v4.5 + Period features saved ({len(matchup_df)} real matchups | {q1_valid} with Q1/1H targets | {ot_cnt} OT games).")
 
 
 if __name__ == "__main__":
