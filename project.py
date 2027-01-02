@@ -75,7 +75,8 @@ def load_calibration_params() -> dict:
         'sp_df': 18.0, 'sp_scale': 12.8,
         'p_ot': 0.058, 'ot_mean_add': 22.0,
         'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
-        'w_sp': 0.40, 'w_tot': 0.45, 'w_ml': 0.40,
+        'w_sp': 0.40, 'w_sp_same_su': 0.50, 'w_sp_su_flip': 0.10,
+        'w_tot': 0.45, 'w_ml': 0.15,
         'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
     }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
@@ -94,9 +95,8 @@ def load_calibration_params() -> dict:
     cal['reg_tot_scale'] = max(cal['reg_tot_scale'], 9.0)
     cal['ot_tot_sd'] = max(cal['ot_tot_sd'], 10.0)
     cal['p_ot'] = float(np.clip(cal['p_ot'], 0.01, 0.12))
-    cal['w_sp'] = float(np.clip(cal['w_sp'], 0.05, 0.85))
-    cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
-    cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
+    for wk in ['w_sp', 'w_sp_same_su', 'w_sp_su_flip', 'w_tot', 'w_ml']:
+        cal[wk] = float(np.clip(cal[wk], 0.05, 0.85))
     return cal
 
 def prob_spread_cover(fair_margin: float, line: float, cal: dict) -> float:
@@ -831,11 +831,11 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Learned Market Weights)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Same-SU/SU-Flip Learned Weights)...")
     cal = load_calibration_params()
     print(
-        f"Loaded Calibration -> w_sp={cal['w_sp']:.2f}, w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
-        f"SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}% (+{cal['ot_mean_add']:.1f})"
+        f"Loaded Calibration -> w_sp_same={cal['w_sp_same_su']:.2f}, w_sp_flip={cal['w_sp_su_flip']:.2f}, "
+        f"w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}%"
     )
 
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
@@ -995,16 +995,14 @@ def generate_projections():
             tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
 
-            # Learned 5-fold CV market-vs-model centers (zero hardcoded 0.65!)
-            fair_sp = (float(b_sp) + cal['w_sp'] * (final_sp - float(b_sp))) if has_book_sp else (final_sp * cal['w_sp'])
+            # Learned 5-fold CV market-vs-model centers (Same-SU vs SU-Flip weight!)
+            is_same_su = has_book_sp and (((float(b_sp) > 0) and (final_sp > 0)) or ((float(b_sp) < 0) and (final_sp < 0)))
+            is_su_flip = has_book_sp and (((float(b_sp) > 0) and (final_sp < 0)) or ((float(b_sp) < 0) and (final_sp > 0)))
+            w_sp_use = cal['w_sp_same_su'] if is_same_su else (cal['w_sp_su_flip'] if is_su_flip else cal['w_sp'])
+            fair_sp = (float(b_sp) + w_sp_use * (final_sp - float(b_sp))) if has_book_sp else (final_sp * cal['w_sp'])
             fair_tot = (float(b_tot) + cal['w_tot'] * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
-            is_su_flip_big = False
-            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and has_book_sp:
-                b_sp_f = float(b_sp)
-                if abs(b_sp_f) >= SU_FLIP_LINE_CUTOFF:
-                    if (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0):
-                        is_su_flip_big = True
+            is_su_flip_big = bool(pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and is_su_flip and abs(float(b_sp)) >= SU_FLIP_LINE_CUTOFF)
 
             max_q_risk = max(home_q_risk, away_q_risk)
             max_abs_edge = max(
@@ -1068,9 +1066,7 @@ def generate_projections():
             else:
                 ml_str, ml_pick, ml_edge = "N/A", "N/A", np.nan
 
-            fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
-
-            # --- KALSHI LIVE SYNC (Student-t Spreads + OT-Mixture Totals + Learned ML Blend) ---
+            # --- KALSHI LIVE SYNC ---
             pair = (away_abb, home_abb)
             k_sp_str = k_tot_str = k_ml_str = "—"
             k_sp_act = k_tot_act = k_ml_act = "PASS"
