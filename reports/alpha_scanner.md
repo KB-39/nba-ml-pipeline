@@ -1,8 +1,8 @@
-# 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.5)
+# 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-01 • 6:16 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 118
+**Updated:** 2027-01-01 • 6:19 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 113
 
-*Diagnostics (27JAN01): Pre-games=5 | Profiles=221 | Kalshi (Props=1422, 1H/1Q Tot=160, Lad=372) | Poly Lad=391 | Learned w: global=0.50 (AST=0.60, FG3M=0.20, PRA=0.65, PTS=0.42, REB=0.50)*
+*Diagnostics (27JAN01): Pre-games=5 | Profiles=221 | Kalshi (Props=1420, 1H/1Q Tot=160, Lad=372) | Poly Lad=391 | Learned w: global=0.47 (AST=0.55, FG3M=0.25, PRA=0.55, PTS=0.42, REB=0.47)*
 
 ---
 
@@ -45,18 +45,18 @@
 
 ---
 
-### 🎯 Promoted Real-Money Props (0.25u–0.50u • 1 Per Player)
+### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+11.8¢` | 0.50u | proj 17.6 (25m) • opp -2% |
-| **BOS @ UTA** | Payton Pritchard UNDER 29.5 PRA | `BUY` 57¢ | `+10.9¢` | 0.50u | proj 23.7 (31m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+10.0¢` | 0.50u | proj 10.0 (19m) • opp -2% |
-| **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+9.9¢` | 0.50u | proj 21.9 (29m) |
-| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+9.3¢` | 0.50u | proj 28.3 (33m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 19.5 PRA | `BUY` 51¢ | `+8.9¢` | 0.50u | proj 16.3 (28m) • opp -2% |
-| **DAL @ HOU** | Morez Johnson Jr. UNDER 19.5 PRA | `BUY` 35¢ | `+8.6¢` | 0.50u | proj 19.3 (29m) • opp -2% |
-| **LAC @ TOR** | Ja'Kobe Walter UNDER 19.5 PRA | `BUY` 59¢ | `+7.8¢` | 0.50u | proj 15.2 (30m) • opp +2% |
+| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+9.7¢` | 0.50u | proj 17.6 (25m) • opp -2% |
+| **BOS @ UTA** | Payton Pritchard UNDER 29.5 PRA | `BUY` 57¢ | `+8.8¢` | 0.50u | proj 23.7 (31m) • Bump:Tatum • opp +2% |
+| **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+8.1¢` | 0.50u | proj 21.8 (29m) |
+| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+8.0¢` | 0.50u | proj 10.1 (19m) • opp -2% |
+| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+7.3¢` | 0.49u | proj 28.4 (33m) • Bump:Tatum • opp +2% |
+| **PHI @ MIL** | Anfernee Simons UNDER 1.5 AST | `BUY` 48¢ | `+6.9¢` | 0.50u | proj 1.3 (22m) • Ret:Embiid/James • opp +6% |
+| **LAC @ TOR** | Keaton Wagler UNDER 24.5 PRA | `LIMIT` 61¢ | `+8.2¢` | 0.50u | proj 18.8 (24m) |
+| **PHI @ MIL** | Tyrese Maxey UNDER 3.5 REB | `BUY` 54¢ | `+4.7¢` | 0.43u | proj 2.8 (34m) • Ret:Embiid/James • opp +2% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,26 +66,24 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+11.8¢` | proj 17.6 (25m) • opp -2% |
-| **BOS @ UTA** | Payton Pritchard UNDER 29.5 PRA | `BUY` 57¢ | `+10.9¢` | proj 23.7 (31m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+10.0¢` | proj 10.0 (19m) • opp -2% |
-| **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+9.9¢` | proj 21.9 (29m) |
-| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+9.3¢` | proj 28.3 (33m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 19.5 PRA | `BUY` 51¢ | `+8.9¢` | proj 16.3 (28m) • opp -2% |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 1.5 AST | `BUY` 51¢ | `+8.6¢` | proj 1.1 (28m) • opp -3% |
-| **DAL @ HOU** | Morez Johnson Jr. UNDER 19.5 PRA | `BUY` 35¢ | `+8.6¢` | proj 19.3 (29m) • opp -2% |
-| **PHI @ MIL** | Anfernee Simons UNDER 14.5 PRA | `LIMIT` 49¢ | `+8.5¢` | proj 12.5 (22m) • Ret:Embiid/James • opp +3% |
-| **DAL @ HOU** | Santi Aldama UNDER 5.5 REB | `BUY` 47¢ | `+7.9¢` | proj 4.7 (25m) • opp -4% |
+| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+9.7¢` | proj 17.6 (25m) • opp -2% |
+| **BOS @ UTA** | Payton Pritchard UNDER 29.5 PRA | `BUY` 57¢ | `+8.8¢` | proj 23.7 (31m) • Bump:Tatum • opp +2% |
+| **LAC @ TOR** | Keaton Wagler UNDER 24.5 PRA | `LIMIT` 61¢ | `+8.2¢` | proj 18.8 (24m) |
+| **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+8.1¢` | proj 21.8 (29m) |
+| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+8.0¢` | proj 10.1 (19m) • opp -2% |
+| **DAL @ HOU** | Reed Sheppard UNDER 3.5 AST | `LIMIT` 66¢ | `+7.7¢` | proj 2.2 (21m) |
+| **DAL @ HOU** | Zaccharie Risacher UNDER 1.5 AST | `BUY` 51¢ | `+7.7¢` | proj 1.1 (28m) • opp -3% |
+| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+7.3¢` | proj 28.4 (33m) • Bump:Tatum • opp +2% |
+| **DAL @ HOU** | Santi Aldama UNDER 5.5 REB | `BUY` 47¢ | `+7.3¢` | proj 4.7 (25m) • opp -4% |
+| **DAL @ HOU** | Reed Sheppard UNDER 14.5 PRA | `LIMIT` 46¢ | `+7.2¢` | proj 13.0 (21m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **LAC @ TOR** | 1H OVER 109.5 | `BUY` 40¢ | `+6.2¢` | proj 111.8 |
-| **PHI @ MIL** | 1H UNDER 116.5 | `LIMIT` 42¢ | `+5.7¢` | proj 115.3 |
-| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 36¢ | `+5.1¢` | proj 56.8 |
-| **BOS @ UTA** | 1H UNDER 117.5 | `LIMIT` 58¢ | `+4.7¢` | proj 112.3 |
-| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 49¢ | `+4.4¢` | proj 56.1 |
-| **ORL @ DET** | 1H OVER 111.5 | `LIMIT` 40¢ | `+3.5¢` | proj 110.5 |
-| **DAL @ HOU** | 1H UNDER 117.5 | `LIMIT` 64¢ | `+3.5¢` | proj 111.2 |
+| **LAC @ TOR** | 1H OVER 113.5 | `BUY` 27¢ | `+5.7¢` | proj 111.6 |
+| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 36¢ | `+4.9¢` | proj 56.7 |
+| **PHI @ MIL** | 1H UNDER 122.5 | `LIMIT` 63¢ | `+4.6¢` | proj 115.7 |
+| **BOS @ UTA** | 1H UNDER 117.5 | `LIMIT` 58¢ | `+4.3¢` | proj 112.6 |
+| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 49¢ | `+3.8¢` | proj 55.9 |
 

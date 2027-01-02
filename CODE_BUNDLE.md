@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 06:16 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 06:19 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -3463,22 +3463,20 @@ KALSHI_TAKER_BASE = 0.07
 KALSHI_MAKER_BASE = 0.0175
 POLY_TAKER_RATE = 0.05
 MIN_POLY_NOTIONAL = 2.0
-EMPIRICAL_TOT_SD = 16.22
 
 PROP_KELLY_MULT = 0.04
 MIN_PROP_UNIT = 0.25
 MAX_PROP_UNIT = 0.50
 REAL_MONEY_MIN_EV_C = 4.5
+MAX_PROPS_PER_GAME = 2
 PRIOR_3PA_COUNT = 35.0
 
-# Empirical NBA overdispersion priors (var / mean) for discrete count stats
 OVERDISPERSION_PRIOR = {
     'FG3M': 1.32,
     'REB': 1.25,
     'AST': 1.28,
 }
 
-# Stat-specific (L10_weight, Season_weight) reflecting true signal-to-noise speed
 RATE_BLEND_WEIGHTS = {
     'PTS': (0.50, 0.50),
     'REB': (0.60, 0.40),
@@ -3531,6 +3529,17 @@ SORTED_TEAM_PATTERNS = [
     for k, v in sorted(NAME_TO_ABB.items(), key=lambda kv: len(kv[0]), reverse=True)
 ]
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
+
+def load_empirical_tot_sd() -> float:
+    p = config.MODELS_DIR / "calibration_stats.json"
+    if p.exists():
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            return max(float(d.get("prod_total_sd", 16.22)), 12.0)
+        except Exception:
+            pass
+    return 16.22
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -3590,7 +3599,7 @@ def create_session() -> requests.Session:
     return s
 
 def fit_bayes_weights(log_path) -> tuple[float, dict]:
-    """Learns regularized Brier-optimal model-vs-market Bayes weight from graded Kalshi props."""
+    """Learns regularized Brier-optimal model-vs-market Bayes weight bounded cleanly to [0.25, 0.55]."""
     default_w = 0.40
     cat_weights = {f"PROP_{sk}": default_w for sk in PROP_SERIES.values()}
     if not log_path.exists():
@@ -3613,19 +3622,19 @@ def fit_bayes_weights(log_path) -> tuple[float, dict]:
             mm = np.clip((pp - 0.40 * pm) / 0.60, 0.15, 0.85)
         y = (p_df['RESULT'] == 'WIN').astype(float).values
 
-        grid = np.linspace(0.20, 0.65, 19)
+        grid = np.linspace(0.25, 0.55, 13)
 
-        def best_w(mask, anchor_w: float, reg: float = 0.004) -> float:
+        def best_w(mask, anchor_w: float, reg: float = 0.008) -> float:
             pm_s, mm_s, y_s = pm[mask], mm[mask], y[mask]
             if len(y_s) < 25:
                 return anchor_w
             losses = [float(np.mean((w * pm_s + (1.0 - w) * mm_s - y_s) ** 2)) + reg * ((w - anchor_w) ** 2) for w in grid]
             return round(float(grid[int(np.argmin(losses))]), 3)
 
-        global_w = best_w(np.ones(len(y), dtype=bool), default_w, reg=0.003)
+        global_w = best_w(np.ones(len(y), dtype=bool), default_w, reg=0.008)
         for cat in cat_weights:
             c_mask = (p_df['CATEGORY'].astype(str) == cat).values
-            cat_weights[cat] = best_w(c_mask, global_w, reg=0.006)
+            cat_weights[cat] = best_w(c_mask, global_w, reg=0.012)
         return global_w, cat_weights
     except Exception:
         return default_w, cat_weights
@@ -3742,7 +3751,6 @@ def eval_prop_side(
     return best
 
 def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_games: int = 10) -> float:
-    """Overdispersed Negative Binomial for ALL discrete count stats (FG3M, REB, AST) + continuity-corrected Normal for PTS/PRA."""
     if mu <= 0.05:
         return 0.01
     if threshold <= 0:
@@ -3824,7 +3832,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         p_df['FG3A'] = p_df['FG3M'] * 2.75
     p_df['NORM_NAME'] = p_df['PLAYER_NAME'].map(normalize_name)
 
-    # Real 2026-27 league 3P% prior for empirical-Bayes shrinkage
     tot_3a = float(p_df['FG3A'].sum())
     tot_3m = float(p_df['FG3M'].sum())
     lg_fg3_pct = float(np.clip(tot_3m / tot_3a, 0.30, 0.42)) if tot_3a > 100.0 else 0.36
@@ -3879,7 +3886,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         bump_tags = []
         ret_tags = []
 
-        # 1. Teammate-OUT usage/rebound redistribution
         for mate in out_stars_by_team.get(t_abb, []):
             if mate == n_name:
                 continue
@@ -3895,7 +3901,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
                 if stat_mults['PTS'] >= 1.05 or stat_mults['AST'] >= 1.07 or stat_mults['REB'] >= 1.07:
                     bump_tags.append(mate.split()[-1].title())
 
-        # 2. Symmetric Returning-Star (🚀) teammate adjustment
         for ret_star in ret_stars_by_team.get(t_abb, []):
             if ret_star == n_name:
                 continue
@@ -3935,7 +3940,6 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
             raw_sd = float(grp.head(15)[sk].std(ddof=1)) if len(grp) >= 4 else max(mu * 0.45, 1.5)
             stats[sk] = (mu_adj, raw_sd * min_scale, len(grp))
 
-        # Decomposed FG3M = proj_min * (3PA/min) * (Empirical-Bayes shrunk 3P%)
         w_3a_l10, w_3a_s = RATE_BLEND_WEIGHTS['FG3A']
         fg3a_l10_r = float(l10['FG3A'].sum()) / l10_min_sum
         fg3a_s_r = float(grp['FG3A'].sum()) / seas_min_sum
@@ -4087,19 +4091,19 @@ def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
         print(f"Poly ladder notice: {e}")
     return book
 
-def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float, ua: float, o_fee: float, u_fee: float) -> tuple[float, float, float] | None:
+def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float, ua: float, o_fee: float, u_fee: float, tot_sd: float) -> tuple[float, float, float] | None:
     if oa < 0.15 or ua < 0.15 or oa > 0.85 or ua > 0.85:
         return None
     cost = oa + o_fee + ua + u_fee
     if cost > 1.04:
         return None
-    p_mid = float(norm.cdf((high_st - fair_tot) / EMPIRICAL_TOT_SD) - norm.cdf((low_st - fair_tot) / EMPIRICAL_TOT_SD))
+    p_mid = float(norm.cdf((high_st - fair_tot) / tot_sd) - norm.cdf((low_st - fair_tot) / tot_sd))
     ev = p_mid - (cost - 1.0)
     if ev < 0.02:
         return None
     return cost, ev, p_mid
 
-def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict) -> tuple[list[dict], int, int]:
+def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict, tot_sd: float) -> tuple[list[dict], int, int]:
     signals = []
     k_tot_t, _ = fetch_kalshi_fees(session, 'KXNBATOTAL')
     k_sp_t, _ = fetch_kalshi_fees(session, 'KXNBASPREAD')
@@ -4172,12 +4176,12 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                         hi_px = max(km['oa'], pm_m['oa'])
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_LAG', 'PICK_KEY': f"TOT_LAG_O{km['strike']}", 'PICK_LABEL': f"OVER {km['strike']:.1f} {lo_v}@{lo_px*100:.0f}¢ vs {hi_px*100:.0f}¢", 'VENUE': lo_v, 'ACTION': 'LAG', 'PRICE_C': round(lo_px * 100, 1), 'EV_C': round((hi_px - lo_px) * 100, 1), 'KELLY_U': 0.0, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'LAG_OVER', 'THRESHOLD': km['strike'], 'TEAM': '', 'PLAYER': '', 'P_MODEL': round(hi_px * 100, 1), 'P_POST': round(hi_px * 100, 1), 'MARKET_MID': round(lo_px * 100, 2), 'NOTES': f"Gap {(hi_px-lo_px)*100:.0f}¢"})
                 elif 1.0 <= (pm_m['strike'] - km['strike']) <= 6.0:
-                    m_res = eval_total_middle(km['strike'], pm_m['strike'], fair_tot, km['oa'], pm_m['ua'], k_ofee, p_ufee)
+                    m_res = eval_total_middle(km['strike'], pm_m['strike'], fair_tot, km['oa'], pm_m['ua'], k_ofee, p_ufee, tot_sd)
                     if m_res:
                         cost, ev, p_mid = m_res
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{km['strike']}_{pm_m['strike']}", 'PICK_LABEL': f"K OVER {km['strike']:.1f}@{km['oa']*100:.0f}¢ + P UNDER {pm_m['strike']:.1f}@{pm_m['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': km['strike'], 'TEAM': str(pm_m['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'MARKET_MID': round(cost * 100, 2), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
                 elif 1.0 <= (km['strike'] - pm_m['strike']) <= 6.0:
-                    m_res = eval_total_middle(pm_m['strike'], km['strike'], fair_tot, pm_m['oa'], km['ua'], p_ofee, k_ufee)
+                    m_res = eval_total_middle(pm_m['strike'], km['strike'], fair_tot, pm_m['oa'], km['ua'], p_ofee, k_ufee, tot_sd)
                     if m_res:
                         cost, ev, p_mid = m_res
                         signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_MID', 'PICK_KEY': f"MID_{pm_m['strike']}_{km['strike']}", 'PICK_LABEL': f"P OVER {pm_m['strike']:.1f}@{pm_m['oa']*100:.0f}¢ + K UNDER {km['strike']:.1f}@{km['ua']*100:.0f}¢", 'VENUE': 'K+P', 'ACTION': 'MID', 'PRICE_C': round(cost * 100, 1), 'EV_C': round(ev * 100, 1), 'KELLY_U': 0.25, 'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': 'MID_TOT', 'THRESHOLD': pm_m['strike'], 'TEAM': str(km['strike']), 'PLAYER': '', 'P_MODEL': round(p_mid * 100, 1), 'P_POST': round(p_mid * 100, 1), 'MARKET_MID': round(cost * 100, 2), 'NOTES': f"P(mid) {p_mid*100:.1f}% • cost {cost*100:.1f}¢"})
@@ -4194,7 +4198,7 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
 def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df: pd.DataFrame, diag: str):
     report_path = config.REPORTS_DIR / "alpha_scanner.md"
     md = [
-        "# 🧪 Phase 3 Alpha Lab & Real-Money Props (v5.5)\n\n",
+        "# 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)\n\n",
         f"**Updated:** {today_str} • {now_ct} | **Real-Money Props:** {len(rm_df)} | **Paper Watch:** {len(new_df) - len(rm_df)}\n\n",
         f"*{diag}*\n\n",
         "---\n\n"
@@ -4202,7 +4206,7 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
     if new_df.empty:
         md.append("> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.\n")
     else:
-        md.append("### 🎯 Promoted Real-Money Props (0.25u–0.50u • 1 Per Player)\n\n")
+        md.append("### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)\n\n")
         if rm_df.empty:
             md.append("*No props cleared the +4.5¢ EV & Q-Mate guard yet.*\n\n")
         else:
@@ -4235,7 +4239,8 @@ def save_empty_todays_props(props_out_path):
     ]).to_csv(props_out_path, index=False)
 
 def run_alpha_scanner():
-    print("Starting v5.5 Root-Cause Props Engine (Overdispersed NegBin + Shrunk 3P% + Learned Bayes + Ret Splits)...")
+    print("Starting v6.0 Props & Alpha Lab Scanner (Bounded Bayes [0.25-0.55] + Max 2/Game + Overdispersed NegBin)...")
+    tot_sd = load_empirical_tot_sd()
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -4271,8 +4276,8 @@ def run_alpha_scanner():
         b_tot = float(r['BOOK_TOTAL'])
         m_sp = float(r['PROJ_SPREAD'])
         m_tot = float(r['PROJ_TOTAL'])
-        fair_sp = b_sp + 0.65 * (m_sp - b_sp)
-        fair_tot = b_tot + 0.65 * (m_tot - b_tot)
+        fair_sp = b_sp + 0.50 * (m_sp - b_sp)
+        fair_tot = b_tot + 0.50 * (m_tot - b_tot)
         pre_games[tuple(sorted([h_t, a_t]))] = {
             'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
             'HOME': h_t, 'AWAY': a_t,
@@ -4378,7 +4383,7 @@ def run_alpha_scanner():
 
     for cat, series in PERIOD_WATCH_SERIES.items():
         pt_t, pt_m = fetch_kalshi_fees(session, series)
-        tot_mult, tot_sd = (0.508, 11.2) if cat == '1H_TOT' else (0.258, 8.0)
+        tot_mult, tot_sd_p = (0.508, 11.2) if cat == '1H_TOT' else (0.258, 8.0)
         p_mkts = fetch_kalshi_markets(session, series, date_code, max_pages=6)
         period_mkts_seen += len(p_mkts)
         for m in p_mkts:
@@ -4398,7 +4403,7 @@ def run_alpha_scanner():
             except Exception:
                 continue
             fair_pt = g['FAIR_TOT'] * tot_mult
-            p_over = float(norm.sf((st - fair_pt) / tot_sd))
+            p_over = float(norm.sf((st - fair_pt) / tot_sd_p))
             yb, ya, nb, na = get_bbo(m)
             res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} OVER {st:.1f}", f"{cat[:2]} UNDER {st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
             if res:
@@ -4413,7 +4418,7 @@ def run_alpha_scanner():
                     'NOTES': f"proj {fair_pt:.1f}"
                 })
 
-    alt_sigs, k_lad_cnt, p_lad_cnt = scan_alt_ladders(session, date_code, today_str, pre_games)
+    alt_sigs, k_lad_cnt, p_lad_cnt = scan_alt_ladders(session, date_code, today_str, pre_games, tot_sd)
     signals.extend(alt_sigs)
 
     new_df = pd.DataFrame(signals)
@@ -4424,9 +4429,11 @@ def run_alpha_scanner():
         new_df = new_df.sort_values('SORT_SCORE', ascending=False).drop(columns=['SORT_SCORE'])
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
 
+        # Real-Money Props: 1 per player + max 2 per game (correlation diversity guard!)
         rm_cands = new_df[new_df['CATEGORY'].astype(str).str.startswith('PROP_') & (new_df['REAL_MONEY'] == 1)].copy()
         if not rm_cands.empty:
-            rm_df = rm_cands.drop_duplicates(subset=['GAME_ID', 'PLAYER']).head(8).reset_index(drop=True)
+            rm_cands = rm_cands.drop_duplicates(subset=['GAME_ID', 'PLAYER'])
+            rm_df = rm_cands.groupby('GAME_ID', sort=False, group_keys=False).head(MAX_PROPS_PER_GAME).head(8).reset_index(drop=True)
             rm_cols = ['GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL', 'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES']
             rm_df[rm_cols].to_csv(props_out_path, index=False)
         else:
@@ -4454,7 +4461,7 @@ def run_alpha_scanner():
         f"Learned w: global={global_w:.2f} ({w_summary})"
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
-    print(f"v5.5 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
+    print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
 
 if __name__ == "__main__":
     try:
@@ -5448,4 +5455,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 15b4481e152a431b -->
+<!-- BUNDLE_HASH: 6e192bfadb810cf8 -->
