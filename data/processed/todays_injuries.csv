@@ -9,7 +9,7 @@ BKN,Nolan Traore,OUT,0.1,0.0,0.0,traore will be re-evaluated in approximately 8-
 BOS,Devin Carter,QUESTIONABLE,0.0,0.0,0.0,"carter (right wrist sprain) is out for friday's game against the jazz, jack simo",ESPN
 BOS,Jayson Tatum,QUESTIONABLE,0.0,3.0,0.0,"tatum (rest) is out for friday's game against the jazz, bobby krivitsky of forbe",ESPN
 BOS,Mitchell Robinson,QUESTIONABLE,0.0,0.8,0.0,"robinson (rest) is out for friday's game against the jazz, bobby krivitsky of fo",ESPN
-BOS,Paul George,QUESTIONABLE,0.0,2.0,0.0,george (arm) did not return to friday's 121-107 win over the jazz. he finished w,ESPN
+BOS,Paul George,QUESTIONABLE,0.0,2.0,0.0,"george stated his arm feels ""fine"" after exiting friday's 121-107 win over utah,",ESPN
 CHA,Coby White,OUT,1.0,0.0,0.0,"white (groin strain) will be re-evaluated in two weeks, per nick carboni of wcnc",ESPN
 CHA,Kon Knueppel,BAKED IN,0.0,0.0,0.0,knueppel (hamstring) is now practicing with the hornets after progressing from i,ESPN
 CHI,Jalen Smith,OUT,0.5,0.0,0.0,"smith (calf) will be re-evaluated in one week, k.c. johnson of chicago sports ne",ESPN
@@ -117,11 +117,11 @@ TOR,Jakob Poeltl,QUESTIONABLE,0.0,1.2,0.0,"poeltl (rib) is out for friday's game
 TOR,Kawhi Leonard,BAKED IN,0.0,0.0,0.0,leonard (knee) will be sidelined until at least the all-star break after undergo,ESPN
 TOR,Scottie Barnes,OUT,0.9,0.0,0.0,barnes (right knee strain) has resumed on-court activities as part of his return,ESPN
 TOR,Trayce Jackson-Davis,OUT,0.1,0.0,0.0,"jackson-davis (ankle) has been ruled out for monday's game against new orleans, ",ESPN
-UTA,Ace Bailey,QUESTIONABLE,0.0,1.6,0.0,bailey (hip) won't play in friday's game against the celtics.,ESPN
+UTA,Ace Bailey,OUT,1.6,0.0,0.0,bailey (hip) won't play in friday's game against the celtics.,ESPN
 UTA,Chucky Hepburn,QUESTIONABLE,0.0,0.0,0.0,"the raptors waived hepburn (hamstring) on monday, per ryan wolstat of the toront",ESPN
 UTA,Darryn Peterson,OUT,0.3,0.0,0.0,peterson (adductor) will be re-evaluated in one week.,ESPN
 UTA,Harrison Ingram,QUESTIONABLE,0.0,0.0,0.0,"ingram was converted to a two-way contract by the jazz on saturday, keith smith ",ESPN
-UTA,Jaxson Hayes,QUESTIONABLE,0.0,1.0,0.0,hayes (knee) has been ruled out for friday's game against the celtics.,ESPN
+UTA,Jaxson Hayes,OUT,1.0,0.0,0.0,hayes (knee) has been ruled out for friday's game against the celtics.,ESPN
 UTA,Josh Green,OUT,0.1,0.0,0.0,green (ankle) has been ruled out for friday's game against the celtics.,ESPN
 UTA,Jusuf Nurkic,OUT,0.5,0.0,0.0,nurkic (foot) has been ruled out for friday's game against the celtics.,ESPN
 WAS,Anthony Davis,OUT,1.6,0.0,0.0,"Traded to GSW (wt=0.48, imp=3.3)",ROSTER_SYNC
