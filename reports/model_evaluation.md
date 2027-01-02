@@ -16,9 +16,9 @@
 - **+15 pt Right-Tail Log-Loss:** Gaussian `0.4491` vs OT-Mixture `0.4525`
 
 ### Dedicated Period Totals (`1Q_TOT` & `1H_TOT` RidgeCV)
-- **Period Sample:** 402 real games
-- **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `None` -> Dedicated `1Q_TOT` RMSE `None` (MAE: `None` | OOF SD: `8.095` | t df=`28.94`, scale=`7.801`)
-- **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `None` -> Dedicated `1H_TOT` RMSE `None` (MAE: `None` | OOF SD: `11.679` | t df=`16.89`, scale=`10.959`)
+- **Period Sample:** 490 real games
+- **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `None` -> Dedicated `1Q_TOT` RMSE `None` (MAE: `None` | OOF SD: `8.097` | t df=`50.0`, scale=`8.008`)
+- **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `None` -> Dedicated `1H_TOT` RMSE `None` (MAE: `None` | OOF SD: `11.666` | t df=`50.0`, scale=`11.482`)
 
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
 - **Spread (`n=319`):** `w_sp = 0.215` *(MSE Book: `195.39` -> Blend: `194.52`)* | Diagnostic: Same-SU `0.495` vs SU-Flip `0.055`
