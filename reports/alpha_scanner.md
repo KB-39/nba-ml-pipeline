@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-01 • 10:42 PM CT | **Real-Money Props:** 0 | **Paper Watch:** 0
+**Updated:** 2027-01-02 • 11:05 PM CT | **Real-Money Props:** 6 | **Paper Watch:** 15
 
-*Diagnostics: Off-day (0 games in todays_projections.csv).*
+*Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=606, 1H/1Q Tot=0, Lad=558) | Poly Lad=634 | Learned w: global=0.33 (AST=0.35, FG3M=0.25, PRA=0.55, PTS=0.25, REB=0.40) | 1Q s=8.31*
 
 ---
 
@@ -12,37 +12,70 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `1H_ML` | 2W–5L | 28.6% | -0.05 | -2.4% | 0.200 |
 | `1H_SP` | 16W–13L | 55.2% | -1.61 | -9.1% | 0.222 |
-| `1H_TOT` | 11W–9L | 55.0% | +1.25 | +12.8% | 0.216 |
+| `1H_TOT` | 11W–10L | 52.4% | +0.82 | +8.1% | 0.216 |
 | `1Q_ML` | 1W–0L | 100.0% | +0.70 | +233.3% | 0.433 |
 | `1Q_SP` | 15W–12L | 55.6% | -2.43 | -13.9% | 0.240 |
 | `1Q_TOT` | 14W–5L | 73.7% | +5.72 | +69.1% | 0.234 |
-| `PROP_AST` | 33W–25L | 56.9% | +2.48 | +8.1% | 0.230 |
-| `PROP_FG3M` | 30W–26L | 53.6% | +0.39 | +1.3% | 0.240 |
-| `PROP_PRA` | 36W–19L | 65.5% | +7.03 | +24.3% | 0.238 |
-| `PROP_PTS` | 29W–26L | 52.7% | +0.05 | +0.2% | 0.251 |
-| `PROP_REB` | 31W–24L | 56.4% | +1.69 | +5.8% | 0.224 |
+| `PROP_AST` | 35W–29L | 54.7% | +0.91 | +2.7% | 0.234 |
+| `PROP_FG3M` | 34W–28L | 54.8% | +1.45 | +4.5% | 0.237 |
+| `PROP_PRA` | 38W–23L | 62.3% | +6.06 | +19.0% | 0.236 |
+| `PROP_PTS` | 33W–28L | 54.1% | +0.64 | +2.0% | 0.241 |
+| `PROP_REB` | 34W–30L | 53.1% | -0.60 | -1.7% | 0.234 |
 | `TEAM_TOT` | 13W–16L | 44.8% | -0.08 | -0.6% | 0.228 |
 
 ### 🎯 Player Props Fill-Honesty Check (BUY vs. LIMIT)
 
 | Slice | W–L | Win % | Net ($) / 1c | ROI | Brier |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ALL PROPS — BUY (Instant Fill)** | 57W–34L | 62.6% | +7.95 | +16.2% | 0.234 |
-| **ALL PROPS — LIMIT (Resting Bid)** | 102W–86L | 54.3% | +3.69 | +3.8% | 0.238 |
-| **ALL PROPS — Combined** | 159W–120L | 57.0% | +11.64 | +7.9% | 0.237 |
-| `PROP_AST` (BUY) | 13W–7L | 65.0% | +2.05 | +18.7% | 0.216 |
-| `PROP_AST` (LIMIT) | 20W–18L | 52.6% | +0.43 | +2.2% | 0.237 |
+| **ALL PROPS — BUY (Instant Fill)** | 64W–46L | 58.2% | +4.19 | +7.0% | 0.238 |
+| **ALL PROPS — LIMIT (Resting Bid)** | 110W–92L | 54.5% | +4.27 | +4.0% | 0.235 |
+| **ALL PROPS — Combined** | 174W–138L | 55.8% | +8.46 | +5.1% | 0.236 |
+| `PROP_AST` (BUY) | 14W–9L | 60.9% | +1.16 | +9.0% | 0.230 |
+| `PROP_AST` (LIMIT) | 21W–20L | 51.2% | -0.25 | -1.2% | 0.236 |
 | `PROP_FG3M` (BUY) | 2W–4L | 33.3% | -1.45 | -42.0% | 0.350 |
-| `PROP_FG3M` (LIMIT) | 28W–22L | 56.0% | +1.84 | +7.0% | 0.227 |
-| `PROP_PRA` (BUY) | 14W–6L | 70.0% | +3.23 | +30.0% | 0.237 |
-| `PROP_PRA` (LIMIT) | 22W–13L | 62.9% | +3.80 | +20.9% | 0.239 |
-| `PROP_PTS` (BUY) | 15W–11L | 57.7% | +1.23 | +8.9% | 0.249 |
-| `PROP_PTS` (LIMIT) | 14W–15L | 48.3% | -1.18 | -7.8% | 0.253 |
-| `PROP_REB` (BUY) | 13W–6L | 68.4% | +2.89 | +28.6% | 0.191 |
-| `PROP_REB` (LIMIT) | 18W–18L | 50.0% | -1.20 | -6.3% | 0.241 |
+| `PROP_FG3M` (LIMIT) | 32W–24L | 57.1% | +2.90 | +10.0% | 0.224 |
+| `PROP_PRA` (BUY) | 15W–10L | 60.0% | +1.82 | +13.8% | 0.234 |
+| `PROP_PRA` (LIMIT) | 23W–13L | 63.9% | +4.24 | +22.6% | 0.237 |
+| `PROP_PTS` (BUY) | 18W–12L | 60.0% | +1.81 | +11.2% | 0.236 |
+| `PROP_PTS` (LIMIT) | 15W–16L | 48.4% | -1.17 | -7.2% | 0.246 |
+| `PROP_REB` (BUY) | 15W–11L | 57.7% | +0.85 | +6.0% | 0.226 |
+| `PROP_REB` (LIMIT) | 19W–19L | 50.0% | -1.45 | -7.1% | 0.239 |
 
 *(`Net ($)` = $1 payout per contract won minus entry price; `ROI` = Net / Total Risked.)*
 
 ---
 
-> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.
+### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)
+
+| Matchup | Prop | Act / Price | EV | Stake | Note |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+8.0¢` | 0.50u | proj 23.2 (31m) |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+6.5¢` | 0.43u | proj 29.7 (36m) |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 13.5 REB | `BUY` 46¢ | `+5.0¢` | 0.38u | proj 15.0 (35m) • opp +2% |
+| **CLE @ CHA** | James Harden OVER 29.5 PRA | `LIMIT` 49¢ | `+6.2¢` | 0.49u | proj 31.3 (36m) • opp -3% |
+| **CLE @ CHA** | Grant Williams UNDER 3.5 REB | `LIMIT` 60¢ | `+5.7¢` | 0.50u | proj 2.5 (23m) |
+| **NYK @ DEN** | Jamal Murray OVER 34.5 PRA | `LIMIT` 55¢ | `+4.9¢` | 0.43u | proj 38.2 (35m) |
+
+### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
+
+*No liquid signals above threshold.*
+
+### 🏀 Full Props Paper Scan (Top 10)
+
+| Matchup | Play | Act / Price | EV | Note |
+| :--- | :--- | :---: | :---: | :--- |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+8.0¢` | proj 23.2 (31m) |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+6.5¢` | proj 29.7 (36m) |
+| **CLE @ CHA** | James Harden OVER 29.5 PRA | `LIMIT` 49¢ | `+6.2¢` | proj 31.3 (36m) • opp -3% |
+| **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.7¢` | proj 10.0 (30m) |
+| **CLE @ CHA** | Grant Williams UNDER 3.5 REB | `LIMIT` 60¢ | `+5.7¢` | proj 2.5 (23m) |
+| **MIN @ IND** | Aaron Nesmith OVER 14.5 PTS | `LIMIT` 46¢ | `+5.2¢` | proj 16.8 (31m) |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 13.5 REB | `BUY` 46¢ | `+5.0¢` | proj 15.0 (35m) • opp +2% |
+| **NYK @ DEN** | Jamal Murray OVER 34.5 PRA | `LIMIT` 55¢ | `+4.9¢` | proj 38.2 (35m) |
+| **CLE @ CHA** | Christian Anderson OVER 9.5 PRA | `LIMIT` 73¢ | `+4.7¢` | proj 15.8 (23m) |
+| **MIN @ IND** | Obi Toppin OVER 9.5 PTS | `LIMIT` 54¢ | `+4.2¢` | proj 12.2 (20m) |
+
+### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
+
+*No liquid signals above threshold.*
+
