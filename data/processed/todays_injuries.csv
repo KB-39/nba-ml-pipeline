@@ -1,25 +1,41 @@
 TEAM_ABBREVIATION,PLAYER_NAME,STATUS,POINT_IMPACT,Q_RISK,RETURN_BOOST,DESCRIPTION,SOURCE
-ATL,Aaron Wiggins,BAKED IN,0.0,0.0,0.0,wiggins (left achilles tendinitis) is progressing in his rehabilitation and will,ESPN
-ATL,Asa Newell,BAKED IN,0.0,0.0,0.0,"newell underwent surgery tuesday for a plantar plate tear in his left great toe,",ESPN
-ATL,Henri Veesaar,BAKED IN,0.0,0.0,0.0,veesaar was diagnosed with a torn right acl and is expected to miss the 2026-27 ,ESPN
-ATL,Jalen Johnson,OUT,0.4,0.0,0.0,johnson (ankle) has progressed to on-court activities and he'll be re-evaluated ,ESPN
-ATL,Jock Landale,OUT,0.6,0.0,0.0,landale (knee) is listed as out ahead of saturday's game against dallas.,ESPN
-ATL,Mouhamed Gueye,BAKED IN,0.0,0.0,0.0,"gueye (foot) will be re-evaluated in approximately two weeks, brad rowland of th",ESPN
-BKN,Nolan Traore,OUT,0.1,0.0,0.0,traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring,ESPN
+ATL,Aaron Wiggins,BAKED IN,0.0,0.0,0.0,injury/illness - left achilles tendinitis,NBA_OFFICIAL
+ATL,Asa Newell,BAKED IN,0.0,0.0,0.0,injury/illness - left great toe surgery,NBA_OFFICIAL
+ATL,Henri Veesaar,BAKED IN,0.0,0.0,0.0,injury/illness - right acl repair / surgery,NBA_OFFICIAL
+ATL,Jalen Johnson,OUT,0.4,0.0,0.0,injury/illness - left ankle sprain,NBA_OFFICIAL
+ATL,Jalen Wilson,QUESTIONABLE,0.0,0.3,0.0,g league - two - way,NBA_OFFICIAL
+ATL,Jock Landale,OUT,0.6,0.0,0.0,injury/illness - left knee inflammation,NBA_OFFICIAL
+ATL,Mouhamed Gueye,BAKED IN,0.0,0.0,0.0,injury/illness - left foot fracture,NBA_OFFICIAL
+ATL,Rafael Castro,QUESTIONABLE,0.0,0.1,0.0,g league - two - way,NBA_OFFICIAL
+ATL,Ray J Dennis,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+BKN,Ben Saraf,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+BKN,Brandin Podziemski,BAKED IN,0.0,0.0,0.0,[New Team Imp 2.3] injury/illness - left oblique tear,NBA_OFFICIAL
+BKN,Chaney Johnson,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
+BKN,De'Anthony Melton,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.6] / bone bruise injury/illness - left knee injury management,NBA_OFFICIAL
+BKN,Drake Powell,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+BKN,Gary Payton II,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.5] injury/illness - left knee injury management,NBA_OFFICIAL
+BKN,Nolan Traore,OUT,0.1,0.0,0.0,injury/illness - right hamstring strain,NBA_OFFICIAL
+BKN,Stephen Curry,RETURNING,0.0,0.0,4.0,New-team cleared debut (imp=4.7),NBA_OFFICIAL
 BOS,Devin Carter,QUESTIONABLE,0.0,0.0,0.0,"carter (right wrist sprain) is out for friday's game against the jazz, jack simo",ESPN
 BOS,Jayson Tatum,QUESTIONABLE,0.0,3.0,0.0,"tatum (rest) is out for friday's game against the jazz, bobby krivitsky of forbe",ESPN
 BOS,Mitchell Robinson,QUESTIONABLE,0.0,0.8,0.0,"robinson (rest) is out for friday's game against the jazz, bobby krivitsky of fo",ESPN
 BOS,Paul George,QUESTIONABLE,0.0,2.0,0.0,"george stated his arm feels ""fine"" after exiting friday's 121-107 win over utah,",ESPN
-CHA,Coby White,OUT,1.0,0.0,0.0,"white (groin strain) will be re-evaluated in two weeks, per nick carboni of wcnc",ESPN
-CHA,Kon Knueppel,BAKED IN,0.0,0.0,0.0,knueppel (hamstring) is now practicing with the hornets after progressing from i,ESPN
-CHI,Jalen Smith,OUT,0.5,0.0,0.0,"smith (calf) will be re-evaluated in one week, k.c. johnson of chicago sports ne",ESPN
-CHI,Josh Giddey,QUESTIONABLE,0.0,1.0,0.0,giddey (right low back spasms) is questionable for saturday's game against the l,ESPN
-CHI,Tobe Awaka,QUESTIONABLE,0.0,0.1,0.0,awaka did not see the floor in saturday's 115-106 loss to the pistons.,ESPN
-CLE,Craig Porter Jr.,QUESTIONABLE,0.0,0.3,0.0,porter (illness) has been downgraded to questionable for saturday's game against,ESPN
-CLE,Ernest Udeh Jr.,BAKED IN,0.0,0.0,0.0,"{'fantasystatus': {'description': 'gtd', 'abbreviation': 'gtd'}, 'type': 'person",ESPN
-CLE,Jarrett Allen,QUESTIONABLE,0.0,2.2,0.0,allen (right knee injury management) is questionable for saturday's game against,ESPN
-CLE,Jaylon Tyson,OUT,0.1,0.0,0.0,tyson (right ankle injury management) is questionable for saturday's game agains,ESPN
-CLE,Nae'Qwan Tomlin,BAKED IN,0.0,0.0,0.0,tomlin (back) has been ruled out for tuesday's game against the spurs.,ESPN
+CHA,Coby White,OUT,1.0,0.0,0.0,injury/illness - left groin strain,NBA_OFFICIAL
+CHA,Kon Knueppel,BAKED IN,0.0,0.0,0.0,injury/illness - left hamstring strain,NBA_OFFICIAL
+CHA,Michael Ajayi,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CHA,PJ Hall,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CHI,Dailyn Swain,OUT,0.1,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+CHI,Jalen Smith,OUT,0.5,0.0,0.0,injury/illness - left calf strain,NBA_OFFICIAL
+CHI,Jaylin Sellers,OUT,0.2,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CHI,Josh Giddey,QUESTIONABLE,0.0,1.0,0.0,injury/illness - right low back spasms,NBA_OFFICIAL
+CHI,Tobe Awaka,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CLE,Craig Porter Jr.,QUESTIONABLE,0.0,0.3,0.0,injury/illness - illness,NBA_OFFICIAL
+CLE,Ernest Udeh Jr.,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CLE,Jarrett Allen,QUESTIONABLE,0.0,2.2,0.0,management,NBA_OFFICIAL
+CLE,Jaylon Tyson,QUESTIONABLE,0.0,0.1,0.0,injury/illness - right ankle injury management,NBA_OFFICIAL
+CLE,Nae'Qwan Tomlin,BAKED IN,0.0,0.0,0.0,injury/illness - low back stress reaction,NBA_OFFICIAL
+CLE,Norchad Omier,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
+CLE,Zack Austin,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
 DAL,Caleb Martin,QUESTIONABLE,0.0,1.0,0.0,martin (ankle) has been ruled out for friday's game against houston.,ESPN
 DAL,Cooper Flagg,QUESTIONABLE,0.0,5.1,0.0,flagg (arm) won't play in friday's game against houston.,ESPN
 DAL,Daniel Gafford,QUESTIONABLE,0.0,1.5,0.0,gafford (knee) is listed as out for friday's game against the rockets.,ESPN
@@ -28,24 +44,17 @@ DAL,Jett Howard,BAKED IN,0.0,0.0,0.0,howard (knee) has been ruled out for wednes
 DAL,Kyrie Irving,OUT,0.5,0.0,0.0,"irving (knee) has been ruled out for friday's game at houston, mike curtis of th",ESPN
 DAL,P.J. Washington,OUT,0.4,0.0,0.0,washington (finger) will remain on the inactive list for tuesday's game against ,ESPN
 DAL,Tobi Lawal,BAKED IN,0.0,0.0,0.0,lawal (ankle) has been ruled out for friday's game against the rockets.,ESPN
-DEN,Derrick Jones Jr.,OUT,0.8,0.0,0.0,jones (adductor) is listed as out for saturday's game versus the knicks.,ESPN
-DEN,Rui Hachimura,OUT,0.3,0.0,0.0,hachimura (illness) is listed as out for saturday's game versus new york.,ESPN
-DEN,Spencer Jones,OUT,0.1,0.0,0.0,jones (thumb) has been ruled out for monday's game against the timberwolves.,ESPN
-DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) has progressed to on-court basketball activity, and his status",ESPN
+DET,Cade Cunningham,OUT,0.4,0.0,0.0,"cunningham (knee) has progressed to on - court basketball activity, and his stat",ESPN
 DET,John Collins,OUT,0.7,0.0,0.0,pistons head coach j.b. bickerstaff indicated tuesday that collins (ankle) will ,ESPN
 DET,Paul Reed,QUESTIONABLE,0.0,1.2,0.0,"reed will not return to friday's game against the magic due to a head injury, co",ESPN
 DET,Taurean Prince,BAKED IN,0.0,0.0,0.0,prince (knee) has been ruled out for sunday's game against the trail blazers.,ESPN
-DET,Ugonna Onyenso,BAKED IN,0.0,0.0,0.0,onyenso agreed to a two-way contract with the pistons on thursday.,ESPN
-GSW,Brandin Podziemski,OUT,2.3,0.0,0.0,podziemski is expected to miss at least two weeks after being diagnosed with an ,ESPN
-GSW,De'Anthony Melton,OUT,0.1,0.0,0.0,melton (knee) has been ruled out for saturday's game against brooklyn.,ESPN
-GSW,Gary Payton II,OUT,0.4,0.0,0.0,payton (knee) has been ruled out for saturday's game against the nets.,ESPN
-GSW,Jimmy Butler III,BAKED IN,0.0,0.0,0.0,butler (knee) has been gradually increasing the intensity of his on-court workou,ESPN
-GSW,Stephen Curry,QUESTIONABLE,0.0,2.8,0.0,"head coach steve kerr said friday that curry ""should play"" in saturday's game ag",ESPN
+DET,Ugonna Onyenso,BAKED IN,0.0,0.0,0.0,onyenso agreed to a two - way contract with the pistons on thursday.,ESPN
+GSW,Jimmy Butler III,BAKED IN,0.0,0.0,0.0,butler (knee) has been gradually increasing the intensity of his on - court work,ESPN
 HOU,Julian Phillips,QUESTIONABLE,0.0,0.1,0.0,"phillips was recalled from the g league's rio grande valley vipers on wednesday,",ESPN
 HOU,Marcus Smart,QUESTIONABLE,0.0,0.7,0.0,"smart (illness) has been ruled out for friday's game against the mavericks, per ",ESPN
-IND,Ben Sheppard,BAKED IN,0.0,0.0,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s",ESPN
-IND,Quenton Jackson,OUT,0.2,0.0,0.0,"jackson, who's been sidelined since dec. 4 with a jones fracture in his left foo",ESPN
-IND,Tyrese Haliburton,OUT,0.4,0.0,0.0,"haliburton (hamstring) will be re-evaluated in approximately three weeks, tony e",ESPN
+IND,Ben Sheppard,BAKED IN,0.0,0.0,0.0,injury/illness - left meniscus surgery,NBA_OFFICIAL
+IND,Quenton Jackson,OUT,0.2,0.0,0.0,injury/illness - left 5th metatarsal fracture (jones fracture),NBA_OFFICIAL
+IND,Tyrese Haliburton,OUT,0.4,0.0,0.0,injury/illness - left hamstring strain,NBA_OFFICIAL
 LAC,Baba Miller,QUESTIONABLE,0.0,0.2,0.0,miller (foot) is out for friday's game against toronto.,ESPN
 LAC,Bradley Beal,BAKED IN,0.0,0.0,0.0,"beal (knee) will not be ready for the start of the regular season, nba writer ju",ESPN
 LAC,Darius Garland,OUT,0.7,0.0,0.0,garland has been ruled out for friday's game against the raptors due to a left a,ESPN
@@ -55,59 +64,68 @@ LAL,Chris Manon,BAKED IN,0.0,0.0,0.0,"manon recorded 12 points (2-3 fg, 8-10 ft)
 LAL,Luka Doncic,RETURNING,0.0,0.0,1.3,"Lag recovery (wt=0.65, imp=4.2)",ROSTER_SYNC
 LAL,Walker Kessler,QUESTIONABLE,0.0,1.8,0.0,kessler (illness) is listed as questionable for saturday's game in chicago.,ESPN
 MEM,GG Jackson,BAKED IN,0.0,0.0,0.0,jackson underwent a procedure wednesday to repair a broken fifth metatarsal in h,ESPN
-MEM,Karim Lopez,BAKED IN,0.0,0.0,0.0,lopez underwent successful surgery to repair a high-grade musculotendinous right,ESPN
+MEM,Karim Lopez,BAKED IN,0.0,0.0,0.0,lopez underwent successful surgery to repair a high - grade musculotendinous rig,ESPN
 MEM,Kris Murray,QUESTIONABLE,0.0,0.9,0.0,murray (back) has been ruled out for tuesday's game against the spurs.,ESPN
 MEM,Lawson Lovering,BAKED IN,0.0,0.0,0.0,lovering will come off the bench in tuesday's tilt with the 76ers.,ESPN
 MEM,Quinten Post,OUT,0.1,0.0,0.0,post (ankle) has been ruled out for tuesday's game against the spurs.,ESPN
-MEM,Richie Saunders,BAKED IN,0.0,0.0,0.0,"saunders signed a two-way contract with the grizzlies on saturday, shams charani",ESPN
+MEM,Richie Saunders,BAKED IN,0.0,0.0,0.0,"saunders signed a two - way contract with the grizzlies on saturday, shams chara",ESPN
 MEM,Ty Jerome,OUT,0.3,0.0,0.0,"jerome will miss at least three weeks due to a moderate right hamstring strain, ",ESPN
-MIA,Tim Hardaway Jr.,QUESTIONABLE,0.0,0.2,0.0,hardaway (illness) is listed as out for thursday's game versus the thunder.,ESPN
+MIA,Tim Hardaway Jr.,QUESTIONABLE,0.0,0.2,0.0,injury/illness - head illness,NBA_OFFICIAL
+MIA,Tre Donaldson,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+MIA,Vladislav Goldin,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
 MIL,Jaime Jaquez Jr.,OUT,0.1,0.0,0.0,jaquez (ankle) has been ruled out for tuesday's game against the thunder.,ESPN
 MIL,Kyle Kuzma,OUT,0.2,0.0,0.0,kuzma (right external oblique muscle strain) is out for friday's game against th,ESPN
 MIL,Myles Turner,OUT,0.1,0.0,0.0,the bucks announced monday that turner sustained a sprained right mcl sprain acc,ESPN
 MIL,Ryan Rollins,OUT,0.6,0.0,0.0,rollins (lumbar spine spasm) is out for friday's game against philadelphia.,ESPN
-MIN,Anthony Edwards,BAKED IN,0.0,0.0,0.0,"edwards (knee) is aiming for a mid-to-late january return, shams charania of esp",ESPN
-MIN,Bones Hyland,OUT,0.9,0.0,0.0,hyland (ankle) is out for saturday's game against the pacers.,ESPN
-MIN,Jaylen Clark,OUT,0.2,0.0,0.0,clark (hamstring) is out for thursday's game against denver.,ESPN
-MIN,Joan Beringer,OUT,0.3,0.0,0.0,beringer (knee) has been ruled out for monday's game at denver.,ESPN
-MIN,Jonathan Kuminga,OUT,0.6,0.0,0.0,kuminga (right shoulder ac joint sprain) is expected to miss three to four weeks,ESPN
-MIN,Terrence Shannon Jr.,OUT,0.3,0.0,0.0,shannon (wrist) is listed as questionable for saturday's game versus the pacers.,ESPN
-NOP,Herbert Jones,QUESTIONABLE,0.0,0.3,0.0,jones (ankle) is listed as questionable for saturday's game against the heat.,ESPN
-NOP,Michael Porter Jr.,QUESTIONABLE,0.0,0.5,0.0,porter (illness) is listed as questionable for saturday's game against miami.,ESPN
-NYK,Jordan Clarkson,OUT,0.2,0.0,0.0,clarkson (foot) is out for saturday's game versus the nuggets.,ESPN
-NYK,Landry Shamet,QUESTIONABLE,0.0,0.6,0.0,shamet (shoulder) is listed as doubtful for saturday's game against the nuggets.,ESPN
-NYK,Miles McBride,OUT,0.1,0.0,0.0,mcbride (groin) will not travel with the knicks for the entirety of an upcoming ,ESPN
-NYK,Mohamed Diawara,OUT,0.1,0.0,0.0,diawara (calf) has been ruled out for wednesday's game against the jazz.,ESPN
-NYK,OG Anunoby,QUESTIONABLE,0.0,1.4,0.0,anunoby (toe) is listed as questionable for saturday's game versus denver.,ESPN
-NYK,Tyler Nickel,BAKED IN,0.0,0.0,0.0,"nickel recorded 11 points (3-11 fg, 1-9 3pt, 4-5 ft), two rebounds and two steal",ESPN
-OKC,Ajay Mitchell,BAKED IN,0.0,0.0,0.0,the thunder announced that mitchell suffered a torn acl and mcl in his left knee,ESPN
-OKC,Cason Wallace,BAKED IN,0.0,0.0,0.0,wallace underwent surgery friday to repair a torn labrum in his left shoulder an,ESPN
-OKC,Chet Holmgren,BAKED IN,0.0,0.0,0.0,holmgren (knee) is out for thursday's game against the heat.,ESPN
-OKC,Jalen Williams,BAKED IN,0.0,0.0,0.0,"williams (ankle) has been ruled out for monday's game against the pacers, accord",ESPN
-OKC,Thomas Sorber,BAKED IN,0.0,0.0,0.0,sorber underwent an arthroscopic knee procedure tuesday to address inflammation ,ESPN
+MIN,Anthony Edwards,BAKED IN,0.0,0.0,0.0,injury/illness - right knee,NBA_OFFICIAL
+MIN,Jaylen Clark,OUT,0.2,0.0,0.0,injury/illness - right hamstring strain,NBA_OFFICIAL
+MIN,Joan Beringer,OUT,0.3,0.0,0.0,injury/illness - left knee sprain,NBA_OFFICIAL
+MIN,Jonathan Kuminga,OUT,0.6,0.0,0.0,injury/illness - right shoulder sprain,NBA_OFFICIAL
+MIN,Terrence Shannon Jr,QUESTIONABLE,0.0,0.3,0.0,injury/illness - left wrist contusion,NBA_OFFICIAL
+NOP,AJ Johnson,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+NOP,Herbert Jones,QUESTIONABLE,0.0,0.3,0.0,injury/illness - right ankle sprain,NBA_OFFICIAL
+NOP,Jaron Pierre Jr.,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+NOP,Julian Reese,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+NOP,Malik Dia,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
+NOP,Michael Porter Jr.,QUESTIONABLE,0.0,0.5,0.0,injury/illness - illness,NBA_OFFICIAL
+NYK,Derrick Jones Jr.,BAKED IN,0.0,0.0,0.0,[New Team Imp 1.5] injury/illness - right adductor strain,NBA_OFFICIAL
+NYK,Jordan Clarkson,OUT,0.2,0.0,0.0,injury/illness - right foot soreness,NBA_OFFICIAL
+NYK,Landry Shamet,DOUBTFUL,0.4,0.0,0.0,injury/illness - right shoulder,NBA_OFFICIAL
+NYK,Miles Mc Bride,BAKED IN,0.0,0.0,0.0,injury/illness - left athletic pubalgia,NBA_OFFICIAL
+NYK,Mohamed Diawara,OUT,0.1,0.0,0.0,injury/illness - left calf strain,NBA_OFFICIAL
+NYK,OG Anunoby,QUESTIONABLE,0.0,1.4,0.0,injury/illness - left toe sprain,NBA_OFFICIAL
+NYK,Rui Hachimura,BAKED IN,0.0,0.0,0.0,[New Team Imp 1.4] injury/illness - illness,NBA_OFFICIAL
+NYK,Spencer Jones,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.4] injury/illness - left thumb sprain,NBA_OFFICIAL
+OKC,Ajay Mitchell,BAKED IN,0.0,0.0,0.0,injury/illness - left knee/ torn acl- mcl,NBA_OFFICIAL
+OKC,Cason Wallace,BAKED IN,0.0,0.0,0.0,injury/illness - left shoulder surgery,NBA_OFFICIAL
+OKC,Chet Holmgren,BAKED IN,0.0,0.0,0.0,recovery,NBA_OFFICIAL
+OKC,Jalen Williams,BAKED IN,0.0,0.0,0.0,injury/illness - left ankle surgery,NBA_OFFICIAL
+OKC,Thomas Sorber,BAKED IN,0.0,0.0,0.0,injury/illness - right knee surgery,NBA_OFFICIAL
 ORL,Franz Wagner,OUT,0.7,0.0,0.0,wagner (ankle) is out for thursday's game against the pacers.,ESPN
 ORL,Goga Bitadze,OUT,0.2,0.0,0.0,bitadze was diagnosed with a ruptured left pectoral tendon and will miss the rem,ESPN
 ORL,Izaiyah Nelson,BAKED IN,0.0,0.0,0.0,nelson recently underwent a second surgery on his left ankle and is without a ti,ESPN
 ORL,Jonathan Isaac,BAKED IN,0.0,0.0,0.0,isaac (knee) is out for tuesday's game against charlotte.,ESPN
 ORL,Noah Penda,BAKED IN,0.0,0.0,0.0,orlando recalled penda (hamstring) from the g league's osceola magic on tuesday.,ESPN
 ORL,Paolo Banchero,BAKED IN,0.0,0.0,0.0,banchero (ankle) has been ruled out for tuesday's game at charlotte.,ESPN
-PHI,Ariel Hukporti,BAKED IN,0.0,0.0,0.0,"hukporti has sustained a season-ending ruptured right achilles tendon, per shams",ESPN
+PHI,Ariel Hukporti,BAKED IN,0.0,0.0,0.0,"hukporti has sustained a season - ending ruptured right achilles tendon, per sha",ESPN
 PHI,Joel Embiid,RETURNING,0.0,0.0,0.9,"Lag recovery (wt=0.62, imp=2.9)",ROSTER_SYNC
-PHI,Kentavious Caldwell-Pope,QUESTIONABLE,0.0,0.4,0.0,"caldwell-pope (toe) is out for friday's game versus the bucks, adam aaronson of ",ESPN
+PHI,Kentavious Caldwell-Pope,QUESTIONABLE,0.0,0.4,0.0,"caldwell - pope (toe) is out for friday's game versus the bucks, adam aaronson o",ESPN
 PHI,LeBron James,RETURNING,0.0,0.0,0.8,"Lag recovery (wt=0.68, imp=3.1)",ROSTER_SYNC
 PHI,VJ Edgecombe,QUESTIONABLE,0.0,1.0,0.0,edgecombe (back) is listed as out for friday's game in milwaukee.,ESPN
-PHX,Dillon Brooks,OUT,0.7,0.0,0.0,brooks (knee) is out for wednesday's game against the 76ers.,ESPN
-PHX,Koa Peat,OUT,0.0,0.0,0.0,peat (ankle) remains on the inactive list for wednesday's game against the 76ers,ESPN
-PHX,Mark Williams,BAKED IN,0.0,0.0,0.0,williams underwent surgery thursday to repair a torn labrum in his left shoulder,ESPN
-POR,Chris Youngblood,QUESTIONABLE,0.0,0.1,0.0,"youngblood (heel) contributed zero points (0-2 fg, 0-2 3pt) and two rebounds ove",ESPN
+PHX,Dillon Brooks,OUT,0.7,0.0,0.0,strain,NBA_OFFICIAL
+PHX,Koa Peat,OUT,0.0,0.0,0.0,injury/illness - left ankle boney edema,NBA_OFFICIAL
+PHX,Mark Williams,BAKED IN,0.0,0.0,0.0,injury/illness - left shoulder surgery,NBA_OFFICIAL
+POR,Branden Carlson,QUESTIONABLE,0.0,0.1,0.0,g league - on assignment,NBA_OFFICIAL
+POR,Chris Youngblood,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
 POR,Damian Lillard,RETURNING,0.0,0.0,1.9,"Lag recovery (wt=0.25, imp=2.9)",ROSTER_SYNC
-POR,Ja Morant,QUESTIONABLE,0.0,1.2,0.0,morant (illness) is listed as questionable for saturday's game versus boston.,ESPN
-POR,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,"sharpe suffered a torn meniscus in his knee and is expected to miss six months, ",ESPN
-POR,Vit Krejci,BAKED IN,0.0,0.0,0.0,krejci underwent surgery on his fractured left ankle wednesday and will be re-ev,ESPN
-SAC,Ben Simmons,BAKED IN,0.0,0.0,0.0,simmons underwent successful surgery tuesday to repair a torn right achilles ten,ESPN
-SAC,De'Andre Hunter,QUESTIONABLE,0.0,0.3,0.0,hunter (hip) is listed as questionable for saturday's game against the suns.,ESPN
-SAC,Gabe Vincent,OUT,0.3,0.0,0.0,vincent (knee) is on the inactive list for thursday's game against the nets.,ESPN
-SAC,Leaky Black,OUT,0.2,0.0,0.0,black (foot) will remain on the inactive list for thursday's game versus the net,ESPN
+POR,Hansen Yang,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+POR,Ja Morant,QUESTIONABLE,0.0,1.2,0.0,injury/illness - illness,NBA_OFFICIAL
+POR,John Tonje,QUESTIONABLE,0.0,0.1,0.0,g league - two - way,NBA_OFFICIAL
+POR,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,injury/illness - right meniscus surgery,NBA_OFFICIAL
+SAC,Ben Simmons,BAKED IN,0.0,0.0,0.0,injury/illness - right achilles tendon,NBA_OFFICIAL
+SAC,De'Andre Hunter,QUESTIONABLE,0.0,0.3,0.0,injury/illness - right hip soreness / tightness,NBA_OFFICIAL
+SAC,Gabe Vincent,OUT,0.3,0.0,0.0,injury/illness - right mcl sprain,NBA_OFFICIAL
+SAC,Leaky Black,OUT,0.2,0.0,0.0,injury/illness - left plantar fasciitis,NBA_OFFICIAL
 SAS,De'Aaron Fox,OUT,0.2,0.0,0.0,"fox is expected to miss several weeks due to a right hamstring strain, shams cha",ESPN
 SAS,Jayden Quaintance,BAKED IN,0.0,0.0,0.0,quaintance (knee) remains on the inactive list for thursday's game against the h,ESPN
 SAS,Julian Champagnie,QUESTIONABLE,0.0,0.9,0.0,champagnie is out for friday's game against the wizards due to rest.,ESPN
@@ -115,13 +133,13 @@ SAS,Keldon Johnson,OUT,0.1,0.0,0.0,johnson (hamstring) is out for friday's game 
 SAS,Maliq Brown,QUESTIONABLE,0.0,0.1,0.0,"brown (back) scored eight points (3-3 fg, 2-2 3pt) and added a rebound across 10",ESPN
 SAS,Stephon Castle,QUESTIONABLE,0.0,2.6,0.0,castle is out for friday's game against the wizards due to rest.,ESPN
 TOR,Jakob Poeltl,QUESTIONABLE,0.0,1.2,0.0,"poeltl (rib) is out for friday's game against the clippers, michael grange of sp",ESPN
-TOR,Kawhi Leonard,BAKED IN,0.0,0.0,0.0,leonard (knee) will be sidelined until at least the all-star break after undergo,ESPN
-TOR,Scottie Barnes,OUT,0.9,0.0,0.0,barnes (right knee strain) has resumed on-court activities as part of his return,ESPN
-TOR,Trayce Jackson-Davis,OUT,0.1,0.0,0.0,"jackson-davis (ankle) has been ruled out for monday's game against new orleans, ",ESPN
+TOR,Kawhi Leonard,BAKED IN,0.0,0.0,0.0,leonard (knee) will be sidelined until at least the all - star break after under,ESPN
+TOR,Scottie Barnes,OUT,0.9,0.0,0.0,barnes (right knee strain) has resumed on - court activities as part of his retu,ESPN
+TOR,Trayce Jackson-Davis,OUT,0.1,0.0,0.0,jackson - davis (ankle) has been ruled out for monday's game against new orleans,ESPN
 UTA,Ace Bailey,QUESTIONABLE,0.0,1.6,0.0,bailey (hip) won't play in friday's game against the celtics.,ESPN
 UTA,Chucky Hepburn,QUESTIONABLE,0.0,0.0,0.0,"the raptors waived hepburn (hamstring) on monday, per ryan wolstat of the toront",ESPN
-UTA,Darryn Peterson,OUT,0.3,0.0,0.0,peterson (adductor) will be re-evaluated in one week.,ESPN
-UTA,Harrison Ingram,QUESTIONABLE,0.0,0.0,0.0,"ingram was converted to a two-way contract by the jazz on saturday, keith smith ",ESPN
+UTA,Darryn Peterson,OUT,0.3,0.0,0.0,peterson (adductor) will be re - evaluated in one week.,ESPN
+UTA,Harrison Ingram,QUESTIONABLE,0.0,0.0,0.0,"ingram was converted to a two - way contract by the jazz on saturday, keith smit",ESPN
 UTA,Jaxson Hayes,QUESTIONABLE,0.0,1.0,0.0,hayes (knee) has been ruled out for friday's game against the celtics.,ESPN
 UTA,Josh Green,OUT,0.1,0.0,0.0,green (ankle) has been ruled out for friday's game against the celtics.,ESPN
 UTA,Jusuf Nurkic,OUT,0.5,0.0,0.0,nurkic (foot) has been ruled out for friday's game against the celtics.,ESPN
