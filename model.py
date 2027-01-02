@@ -1,4 +1,5 @@
 import json
+import re
 import pandas as pd
 import numpy as np
 import pickle
@@ -12,6 +13,25 @@ import config
 
 RECENCY_WEIGHT_CURR = 2.5
 V25_START_DATE = "2026-11-30"
+
+TEAM_ABBR_MAP = {
+    'GS': 'GSW', 'GSW': 'GSW',
+    'NY': 'NYK', 'NYK': 'NYK',
+    'NO': 'NOP', 'NOP': 'NOP',
+    'SA': 'SAS', 'SAS': 'SAS',
+    'WSH': 'WAS', 'WAS': 'WAS',
+    'UTAH': 'UTA', 'UTA': 'UTA',
+    'PHO': 'PHX', 'PHX': 'PHX',
+    'BK': 'BKN', 'BKN': 'BKN',
+    'CHO': 'CHA', 'CHA': 'CHA'
+}
+
+
+def normalize_team(abb: str) -> str:
+    if not abb:
+        return ''
+    clean = str(abb).upper().strip()
+    return TEAM_ABBR_MAP.get(clean, clean)
 
 
 def define_spread_features():
@@ -145,6 +165,156 @@ def fit_heavy_tail_distributions(df: pd.DataFrame, oof_sp: np.ndarray, oof_tot: 
         'll_mix_tail15': round(ll_mix_t15, 4),
         'n_ot_games': n_ot
     }
+
+
+def parse_notes_injury_vector(notes_str: str) -> tuple[float, float, float, float]:
+    """
+    Parses INJURY_NOTES string and returns (home_ded, home_ret, away_ded, away_ret).
+    """
+    if pd.isna(notes_str) or not str(notes_str).strip():
+        return 0.0, 0.0, 0.0, 0.0
+    text = str(notes_str).strip()
+    if text in ('nan', 'None', 'Full Strength', 'No Fresh Lineup Impacts'):
+        return 0.0, 0.0, 0.0, 0.0
+
+    team_blocks = text.split(' ; ')
+    w_ded = [1.00, 0.85, 0.70, 0.50]
+    w_ret = [1.00, 0.70, 0.50]
+
+    h_ded = h_ret = a_ded = a_ret = 0.0
+    for block in team_blocks:
+        if ':' not in block:
+            continue
+        tm_part, pl_part = block.split(':', 1)
+        tm_abb = normalize_team(tm_part.strip())
+
+        deds = [float(x) for x in re.findall(r'\(-\s*([0-9.]+)\)', pl_part)]
+        boosts = [float(x) for x in re.findall(r'\(\+\s*([0-9.]+)\)', pl_part)]
+
+        tot_d = sum(d * (w_ded[i] if i < len(w_ded) else 0.30) for i, d in enumerate(sorted(deds, reverse=True)))
+        tot_b = sum(b * (w_ret[i] if i < len(w_ret) else 0.30) for i, b in enumerate(sorted(boosts, reverse=True)))
+
+        tot_d = min(tot_d, 8.5)
+        tot_b = min(tot_b, 5.0)
+
+        # Team identification occurs against HOME/AWAY context in caller
+        # Here we encode by team abbreviation dict
+        if tm_abb:
+            pass
+
+    return h_ded, h_ret, a_ded, a_ret
+
+
+def learn_injury_multipliers() -> dict:
+    """
+    Learns empirical point-spread and total injury impact multipliers from historical_projections.csv.
+    Uses Bayesian Ridge regression anchored at prior (1.25 for spread, 0.55 for totals).
+    """
+    defaults = {
+        'mult_spread_inj': 1.25,
+        'mult_total_inj': 0.55,
+        'n_inj_games': 0,
+        'spread_inj_rmse_raw': None,
+        'spread_inj_rmse_adj': None,
+        'total_inj_rmse_raw': None,
+        'total_inj_rmse_adj': None
+    }
+    hist_path = config.PROCESSED_DATA_DIR / "historical_projections.csv"
+    if not hist_path.exists():
+        return defaults
+
+    try:
+        h = pd.read_csv(hist_path)
+        g = h[h['ACTUAL_SPREAD'].notna() & h['PROJ_SPREAD'].notna()].copy()
+        if len(g) < 60:
+            return defaults
+
+        w_ded = [1.00, 0.85, 0.70, 0.50]
+        w_ret = [1.00, 0.70, 0.50]
+
+        sp_xs, sp_ys = [], []
+        tot_xs, tot_ys = [], []
+
+        for _, r in g.iterrows():
+            # If explicit columns exist from project.py
+            if pd.notna(r.get('INJ_SPREAD_ADJ')) and pd.notna(r.get('INJ_TOTAL_ADJ')):
+                x_sp_eff = float(r['INJ_SPREAD_ADJ'])
+                x_tot_eff = float(r['INJ_TOTAL_ADJ'])
+            else:
+                notes = str(r.get('INJURY_NOTES', ''))
+                if not notes or notes in ('nan', 'None', 'No Fresh Lineup Impacts'):
+                    continue
+                home_abb = normalize_team(r.get('HOME_TEAM', ''))
+                away_abb = normalize_team(r.get('AWAY_TEAM', ''))
+                if not home_abb or not away_abb:
+                    continue
+
+                h_d = h_r = a_d = a_r = 0.0
+                for block in notes.split(' ; '):
+                    if ':' not in block:
+                        continue
+                    tm, pls = block.split(':', 1)
+                    t_clean = normalize_team(tm.strip())
+                    deds = [float(x) for x in re.findall(r'\(-\s*([0-9.]+)\)', pls)]
+                    boosts = [float(x) for x in re.findall(r'\(\+\s*([0-9.]+)\)', pls)]
+                    td = min(sum(d * (w_ded[i] if i < len(w_ded) else 0.30) for i, d in enumerate(sorted(deds, reverse=True))), 8.5)
+                    tb = min(sum(b * (w_ret[i] if i < len(w_ret) else 0.30) for i, b in enumerate(sorted(boosts, reverse=True))), 5.0)
+                    if t_clean == home_abb:
+                        h_d, h_r = td, tb
+                    elif t_clean == away_abb:
+                        a_d, a_r = td, tb
+
+                x_sp_eff = (a_d - a_r) - (h_d - h_r)
+                x_tot_eff = (h_r + a_r) - (h_d + a_d)
+
+            # Reconstruct raw baseline projection by reversing previous 1.25 / 0.55 adjustment
+            raw_sp_base = float(r['PROJ_SPREAD']) - 1.25 * x_sp_eff
+            y_sp_target = float(r['ACTUAL_SPREAD']) - raw_sp_base
+
+            raw_tot_base = float(r['PROJ_TOTAL']) - 0.55 * x_tot_eff
+            y_tot_target = float(r['ACTUAL_TOTAL']) - raw_tot_base
+
+            if abs(x_sp_eff) > 0.1 or abs(x_tot_eff) > 0.1:
+                sp_xs.append(x_sp_eff)
+                sp_ys.append(y_sp_target)
+                tot_xs.append(x_tot_eff)
+                tot_ys.append(y_tot_target)
+
+        n_inj = len(sp_xs)
+        if n_inj < 40:
+            return defaults
+
+        sp_x = np.array(sp_xs)
+        sp_y = np.array(sp_ys)
+        tot_x = np.array(tot_xs)
+        tot_y = np.array(tot_ys)
+
+        # Bayesian Ridge closed-form solution: k* = (sum(x*y) + lambda*k0) / (sum(x^2) + lambda)
+        lambda_reg = 25.0
+        k_sp_hat = float((np.sum(sp_x * sp_y) + lambda_reg * 1.25) / (np.sum(sp_x ** 2) + lambda_reg))
+        k_tot_hat = float((np.sum(tot_x * tot_y) + lambda_reg * 0.55) / (np.sum(tot_x ** 2) + lambda_reg))
+
+        k_sp_final = round(float(np.clip(k_sp_hat, 0.80, 1.60)), 3)
+        k_tot_final = round(float(np.clip(k_tot_hat, 0.30, 0.85)), 3)
+
+        sp_rmse_raw = round(float(np.sqrt(np.mean(sp_y ** 2))), 2)
+        sp_rmse_adj = round(float(np.sqrt(np.mean((sp_y - k_sp_final * sp_x) ** 2))), 2)
+        tot_rmse_raw = round(float(np.sqrt(np.mean(tot_y ** 2))), 2)
+        tot_rmse_adj = round(float(np.sqrt(np.mean((tot_y - k_tot_final * tot_x) ** 2))), 2)
+
+        defaults.update({
+            'mult_spread_inj': k_sp_final,
+            'mult_total_inj': k_tot_final,
+            'n_inj_games': n_inj,
+            'spread_inj_rmse_raw': sp_rmse_raw,
+            'spread_inj_rmse_adj': sp_rmse_adj,
+            'total_inj_rmse_raw': tot_rmse_raw,
+            'total_inj_rmse_adj': tot_rmse_adj
+        })
+    except Exception as e:
+        print(f"Notice learning injury multipliers: {e}")
+
+    return defaults
 
 
 def learn_market_weights() -> dict:
@@ -449,6 +619,7 @@ def train_and_evaluate():
 
     tail_stats = fit_heavy_tail_distributions(df, oof_prod_spread, oof_prod_total)
     mkt_weights = learn_market_weights()
+    inj_multipliers = learn_injury_multipliers()
     period_stats = train_and_evaluate_period_models(df, eval_total, oof_prod_total)
 
     y_all_win = (df['TARGET_SPREAD'] > 0).astype(int)
@@ -473,6 +644,7 @@ def train_and_evaluate():
         'n_prod_games': int(len(df)),
         **tail_stats,
         **mkt_weights,
+        **inj_multipliers,
         **period_stats
     }
     with open(config.MODELS_DIR / 'calibration_stats.json', 'w', encoding='utf-8') as f:
@@ -497,6 +669,10 @@ def train_and_evaluate():
         f.write(f"- **Period Sample:** {period_stats['n_period_games']} real games\n")
         f.write(f"- **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `{period_stats['q1_naive_rmse']}` vs Ridge `{period_stats['q1_eval_rmse']}` (Active: `{period_stats['q1_model_active']}` | MAE: `{period_stats['q1_eval_mae']}` | OOF SD: `{period_stats['q1_tot_sd']}` | t df=`{period_stats['q1_tot_df']}`, scale=`{period_stats['q1_tot_scale']}`)\n")
         f.write(f"- **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `{period_stats['h1_naive_rmse']}` vs Ridge `{period_stats['h1_eval_rmse']}` (Active: `{period_stats['h1_model_active']}` | MAE: `{period_stats['h1_eval_mae']}` | OOF SD: `{period_stats['h1_tot_sd']}` | t df=`{period_stats['h1_tot_df']}`, scale=`{period_stats['h1_tot_scale']}`)\n\n")
+        f.write("### Empirical Injury Replacement Multipliers (Ridge Bayesian Closed-Form)\n")
+        f.write(f"- **Sample:** {inj_multipliers['n_inj_games']} games with lineup adjustments\n")
+        f.write(f"- **Spread Multiplier:** `k_sp = {inj_multipliers['mult_spread_inj']}` *(RMSE raw: `{inj_multipliers['spread_inj_rmse_raw']}` -> adj: `{inj_multipliers['spread_inj_rmse_adj']}`)*\n")
+        f.write(f"- **Total Multiplier:** `k_tot = {inj_multipliers['mult_total_inj']}` *(RMSE raw: `{inj_multipliers['total_inj_rmse_raw']}` -> adj: `{inj_multipliers['total_inj_rmse_adj']}`)*\n\n")
         f.write("### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)\n")
         f.write(f"- **Spread (`n={mkt_weights['n_sp_lines']}`):** `w_sp = {mkt_weights['w_sp']}` *(MSE Book: `{mkt_weights['sp_mse_book']}` -> Blend: `{mkt_weights['sp_mse_blend']}`)* | Diagnostic: Same-SU `{mkt_weights['w_sp_same_su']}` vs SU-Flip `{mkt_weights['w_sp_su_flip']}`\n")
         f.write(f"- **Totals (`n={mkt_weights['n_tot_lines']}`, v2.5+):** `w_tot = {mkt_weights['w_tot']}` *(MSE Book: `{mkt_weights['tot_mse_book']}` -> Blend: `{mkt_weights['tot_mse_blend']}`)*\n")
@@ -508,7 +684,7 @@ def train_and_evaluate():
     print(
         f"v6.0 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} (t df={tail_stats['sp_df']}) | "
         f"Total RMSE: {m_tot_rmse:.2f} (OT={tail_stats['p_ot']*100:.1f}%) | "
-        f"1Q RMSE: {period_stats['q1_eval_rmse']} (naive {period_stats['q1_naive_rmse']}, active={period_stats['q1_model_active']}) | "
+        f"Inj Multipliers: SP={inj_multipliers['mult_spread_inj']}, TOT={inj_multipliers['mult_total_inj']} | "
         f"Learned w: SP={mkt_weights['w_sp']}, TOT={mkt_weights['w_tot']}, ML={mkt_weights['w_ml']}"
     )
 
