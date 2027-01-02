@@ -12,6 +12,25 @@ PRIOR_Q1_SHARE = 0.256
 PRIOR_H1_SHARE = 0.506
 PERIOD_SHRINK_K = 8.0
 
+TEAM_ABBR_MAP = {
+    'GS': 'GSW', 'GSW': 'GSW',
+    'NY': 'NYK', 'NYK': 'NYK',
+    'NO': 'NOP', 'NOP': 'NOP',
+    'SA': 'SAS', 'SAS': 'SAS',
+    'WSH': 'WAS', 'WAS': 'WAS',
+    'UTAH': 'UTA', 'UTA': 'UTA',
+    'PHO': 'PHX', 'PHX': 'PHX',
+    'BK': 'BKN', 'BKN': 'BKN',
+    'CHO': 'CHA', 'CHA': 'CHA'
+}
+
+
+def normalize_team(abb: str) -> str:
+    if not abb:
+        return ''
+    clean = str(abb).upper().strip()
+    return TEAM_ABBR_MAP.get(clean, clean)
+
 
 def clean_game_id_series(s: pd.Series) -> pd.Series:
     return s.astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
@@ -61,37 +80,62 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Merges multi-season Q1/1H/OT scores and builds strictly pre-game (.shift(1)) shrunk period features."""
+    """
+    Merges multi-season Q1/1H/OT scores by GAME_ID first, then falls back to
+    (GAME_DATE, TEAM_ABBREVIATION) so legacy IDs match period_scores.csv cleanly.
+    """
     period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
     df['GAME_ID'] = clean_game_id_series(df['GAME_ID'])
+    df['GAME_DATE_STR'] = pd.to_datetime(df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    df['TEAM_NORM'] = df['TEAM_ABBREVIATION'].map(normalize_team)
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+
+    df['TEAM_Q1'] = np.nan
+    df['OPP_Q1'] = np.nan
+    df['TEAM_1H'] = np.nan
+    df['OPP_1H'] = np.nan
+    df['IS_OT'] = 0
 
     if period_path.exists():
         per_df = pd.read_csv(period_path)
         per_df['GAME_ID'] = clean_game_id_series(per_df['GAME_ID'])
-        per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']
-        per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
-        overlap = len(set(df['GAME_ID']) & set(per_df['GAME_ID']))
-        print(
-            f"Period merge: {overlap}/{df['GAME_ID'].nunique()} games matched "
-            f"(df ex={df['GAME_ID'].head(2).tolist()}, per ex={per_df['GAME_ID'].head(2).tolist()})"
-        )
-        df = pd.merge(df, per_df, on='GAME_ID', how='left')
-    else:
-        for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
-            df[c] = np.nan
-        df['IS_OT'] = 0
+        per_df['GAME_DATE_STR'] = pd.to_datetime(per_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+        per_df['HOME_NORM'] = per_df['HOME_TEAM'].map(normalize_team)
+        per_df['AWAY_NORM'] = per_df['AWAY_TEAM'].map(normalize_team)
+        if 'IS_OT' not in per_df.columns:
+            per_df['IS_OT'] = 0
+        per_df['IS_OT'] = pd.to_numeric(per_df['IS_OT'], errors='coerce').fillna(0).astype(int)
 
-    if 'IS_OT' not in df.columns:
-        df['IS_OT'] = 0
-    df['IS_OT'] = pd.to_numeric(df['IS_OT'], errors='coerce').fillna(0).astype(int)
+        # 1. Direct GAME_ID merge
+        by_id = per_df[['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']].drop_duplicates(subset=['GAME_ID'])
+        m1 = pd.merge(df[['GAME_ID', 'HOME_GAME']], by_id, on='GAME_ID', how='left')
+        is_home = m1['HOME_GAME'] == 1
+        id_tq1 = np.where(is_home, m1['HOME_Q1'], m1['AWAY_Q1'])
+        id_oq1 = np.where(is_home, m1['AWAY_Q1'], m1['HOME_Q1'])
+        id_t1h = np.where(is_home, m1['HOME_1H'], m1['AWAY_1H'])
+        id_o1h = np.where(is_home, m1['AWAY_1H'], m1['HOME_1H'])
+        id_ot = m1['IS_OT'].fillna(0).astype(int).values
 
-    is_home = df['HOME_GAME'] == 1
-    df['TEAM_Q1'] = np.where(is_home, df['HOME_Q1'], df['AWAY_Q1'])
-    df['OPP_Q1'] = np.where(is_home, df['AWAY_Q1'], df['HOME_Q1'])
-    df['TEAM_1H'] = np.where(is_home, df['HOME_1H'], df['AWAY_1H'])
-    df['OPP_1H'] = np.where(is_home, df['AWAY_1H'], df['HOME_1H'])
-    df = df.drop(columns=['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H'])
+        # 2. Natural-key (GAME_DATE_STR, TEAM_NORM) fallback for legacy IDs
+        home_side = per_df[['GAME_DATE_STR', 'HOME_NORM', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']].rename(columns={
+            'HOME_NORM': 'TEAM_NORM', 'HOME_Q1': 'FB_TQ1', 'AWAY_Q1': 'FB_OQ1', 'HOME_1H': 'FB_T1H', 'AWAY_1H': 'FB_O1H', 'IS_OT': 'FB_OT'
+        })
+        away_side = per_df[['GAME_DATE_STR', 'AWAY_NORM', 'AWAY_Q1', 'HOME_Q1', 'AWAY_1H', 'HOME_1H', 'IS_OT']].rename(columns={
+            'AWAY_NORM': 'TEAM_NORM', 'AWAY_Q1': 'FB_TQ1', 'HOME_Q1': 'FB_OQ1', 'AWAY_1H': 'FB_T1H', 'HOME_1H': 'FB_O1H', 'IS_OT': 'FB_OT'
+        })
+        per_team = pd.concat([home_side, away_side], ignore_index=True).drop_duplicates(subset=['GAME_DATE_STR', 'TEAM_NORM'])
+        m2 = pd.merge(df[['GAME_DATE_STR', 'TEAM_NORM']], per_team, on=['GAME_DATE_STR', 'TEAM_NORM'], how='left')
+
+        df['TEAM_Q1'] = np.where(pd.notna(id_tq1), id_tq1, m2['FB_TQ1'].values)
+        df['OPP_Q1'] = np.where(pd.notna(id_oq1), id_oq1, m2['FB_OQ1'].values)
+        df['TEAM_1H'] = np.where(pd.notna(id_t1h), id_t1h, m2['FB_T1H'].values)
+        df['OPP_1H'] = np.where(pd.notna(id_o1h), id_o1h, m2['FB_O1H'].values)
+        df['IS_OT'] = np.where(pd.notna(id_tq1), id_ot, m2['FB_OT'].fillna(0).astype(int).values)
+
+        matched_games = int(df.loc[df['TEAM_Q1'].notna(), 'GAME_ID'].nunique())
+        print(f"Period merge (ID + Date/Team): {matched_games}/{df['GAME_ID'].nunique()} games matched.")
+
+    df = df.drop(columns=['GAME_DATE_STR', 'TEAM_NORM'])
 
     comb_pts = (df['PTS'] + df['OPP_PTS']).replace(0, np.nan)
     df['Q1_SHARE_RAW'] = ((df['TEAM_Q1'] + df['OPP_Q1']) / comb_pts).clip(0.18, 0.34)
