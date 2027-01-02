@@ -365,7 +365,7 @@ def fetch_real_season(season: str, start_str: str, end_str: str, extract_players
     print(f"Scanning {len(dates_list)} days for real {season} games...")
     events_to_fetch = []
     sb_period_rows = []
-    with ThreadPoolExecutor(max_workers=8) as executor:
+    with ThreadPoolExecutor(max_workers=6) as executor:
         futures = {executor.submit(fetch_scoreboard_date, session, d, season): d for d in dates_list}
         for fut in as_completed(futures):
             evs, prs = fut.result()
@@ -380,8 +380,8 @@ def fetch_real_season(season: str, start_str: str, end_str: str, extract_players
     all_player_rows = []
     all_period_rows = list(sb_period_rows)
 
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        futures = {executor.submit(fetch_espn_event_summary, session, eid, d_str, season, extract_players, True): eid for eid, d_str in events_to_fetch}
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = {executor.submit(fetch_espn_event_summary, session, eid, d_str, season, extract_players, True, 0.02): eid for eid, d_str in events_to_fetch}
         for fut in as_completed(futures):
             g_rows, p_rows, per_rows = fut.result()
             all_game_rows.extend(g_rows)
@@ -417,20 +417,11 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
 
     comb = pd.concat(parts, ignore_index=True).drop_duplicates(subset=['GAME_ID']).reset_index(drop=True) if parts else pd.DataFrame()
     known_gids = set(comb['GAME_ID'].astype(str)) if not comb.empty else set()
-    known_date_home = set()
-    if not comb.empty and 'HOME_TEAM' in comb.columns:
-        c_dates = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
-        c_homes = comb['HOME_TEAM'].map(normalize_team)
-        known_date_home = set(zip(c_dates, c_homes))
 
-    home_games = master_df[master_df['HOME_GAME'] == 1][['GAME_ID', 'GAME_DATE', 'SEASON', 'TEAM_ABBREVIATION']].drop_duplicates(subset=['GAME_ID']).copy()
+    home_games = master_df[master_df['HOME_GAME'] == 1][['GAME_ID', 'GAME_DATE', 'SEASON']].drop_duplicates(subset=['GAME_ID']).copy()
     home_games['GAME_ID'] = clean_game_id_series(home_games['GAME_ID'])
     home_games['GAME_DATE_STR'] = pd.to_datetime(home_games['GAME_DATE']).dt.strftime('%Y-%m-%d')
-    home_games['HOME_NORM'] = home_games['TEAM_ABBREVIATION'].map(normalize_team)
-    home_games['IS_MATCHED'] = [
-        (gid in known_gids) or ((d_str, h_n) in known_date_home)
-        for gid, d_str, h_n in zip(home_games['GAME_ID'], home_games['GAME_DATE_STR'], home_games['HOME_NORM'])
-    ]
+    home_games['IS_MATCHED'] = home_games['GAME_ID'].isin(known_gids)
 
     master_counts = home_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
     matched_counts = home_games[home_games['IS_MATCHED']].groupby('SEASON')['GAME_ID'].nunique().to_dict()
@@ -444,8 +435,7 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
                 continue
         cap = 450 if seas_s != '2026-27' else 500
         for _, r in grp.head(cap).iterrows():
-            if not str(r['GAME_ID']).startswith('22'):
-                to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], seas_s))
+            to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], seas_s))
 
     if to_backfill:
         print(f"Period overlap before backfill: {matched_counts} / {master_counts}; fetching {len(to_backfill)} via /summary...")
@@ -470,8 +460,10 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
         comb['GAME_DATE'] = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
         comb = comb.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
         comb.to_csv(period_path, index=False)
+        known_final = set(comb['GAME_ID'])
+        matched_final = {str(s): len(set(g['GAME_ID']) & known_final) for s, g in home_games.groupby('SEASON')}
         ot_cnt = int(comb['IS_OT'].sum()) if 'IS_OT' in comb.columns else 0
-        print(f"Saved {len(comb)} period rows (matched={matched_counts}/{master_counts} | {ot_cnt} OT games) to {period_path}.")
+        print(f"Saved {len(comb)} period rows (matched={matched_final}/{master_counts} | {ot_cnt} OT games) to {period_path}.")
 
 
 def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
@@ -509,12 +501,13 @@ def main():
     player_logs_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     yesterday_str = (datetime.now(TIMEZONE_ET) - timedelta(days=1)).strftime('%Y-%m-%d')
 
+    # Keep ONLY real ESPN NBA box scores (GAME_ID starts with '40', purging all legacy '002'/'224'/'225' IDs)
     existing_real_df = pd.DataFrame()
     if output_path.exists():
         raw_existing = pd.read_csv(output_path)
         raw_existing['GAME_ID'] = clean_game_id_series(raw_existing['GAME_ID'])
         raw_existing['GAME_DATE'] = pd.to_datetime(raw_existing['GAME_DATE'])
-        existing_real_df = raw_existing[~raw_existing['GAME_ID'].str.startswith('002')].copy()
+        existing_real_df = raw_existing[raw_existing['GAME_ID'].str.startswith('40')].copy()
 
     frames_to_merge = []
     new_frames = []
@@ -522,8 +515,8 @@ def main():
 
     for season, (s_start, s_end) in SEASON_DATE_RANGES.items():
         season_real = existing_real_df[existing_real_df['SEASON'] == season] if not existing_real_df.empty else pd.DataFrame()
-        if len(season_real) >= 2000:
-            print(f"Real {season} dataset cached ({len(season_real) // 2} games).")
+        if len(season_real) >= 1900:
+            print(f"Real ESPN {season} dataset cached ({len(season_real) // 2} games).")
             frames_to_merge.append(season_real)
         else:
             g_df, _, per_df = fetch_real_season(season, s_start, s_end, extract_players=False)
@@ -585,7 +578,7 @@ def main():
     master = add_schedule_and_rest_context(master)
     master = master.sort_values(by=['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
     master.to_csv(output_path, index=False)
-    print(f"100% REAL NBA Dataset saved: {len(master) // 2} real games across {master['SEASON'].unique().tolist()}")
+    print(f"100% REAL ESPN NBA Dataset saved: {len(master) // 2} real games across {master['SEASON'].unique().tolist()}")
 
     sync_period_scores(master, new_period_frames)
 
