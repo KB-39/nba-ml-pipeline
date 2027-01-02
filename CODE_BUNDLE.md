@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 09:04 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 10:42 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -168,6 +168,10 @@ def normalize_team(abb: str) -> str:
     return TEAM_ABBR_MAP.get(clean, clean)
 
 
+def clean_game_id_series(s: pd.Series) -> pd.Series:
+    return s.astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+
+
 def safe_float(val, default: float = 0.0) -> float:
     try:
         if val is None or val == '':
@@ -247,7 +251,7 @@ def extract_period_row(comp: dict, event_id: str, date_str: str, season: str) ->
     )
 
     return {
-        'GAME_ID': str(event_id),
+        'GAME_ID': str(event_id).strip(),
         'SEASON': season,
         'GAME_DATE': date_str,
         'HOME_TEAM': home_data['abb'],
@@ -522,63 +526,69 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
         if 'IS_OT' not in existing_per.columns:
             existing_per = pd.DataFrame()
         else:
-            existing_per['GAME_ID'] = existing_per['GAME_ID'].astype(str)
+            existing_per['GAME_ID'] = clean_game_id_series(existing_per['GAME_ID'])
 
     parts = []
     if not existing_per.empty:
         parts.append(existing_per)
     for pf in newly_fetched_periods:
         if not pf.empty:
-            pf['GAME_ID'] = pf['GAME_ID'].astype(str)
+            pf['GAME_ID'] = clean_game_id_series(pf['GAME_ID'])
             parts.append(pf)
 
     comb = pd.concat(parts, ignore_index=True).drop_duplicates(subset=['GAME_ID']).reset_index(drop=True) if parts else pd.DataFrame()
     known_gids = set(comb['GAME_ID'].astype(str)) if not comb.empty else set()
 
     unique_games = master_df[['GAME_ID', 'GAME_DATE', 'SEASON']].drop_duplicates(subset=['GAME_ID']).copy()
-    unique_games['GAME_ID'] = unique_games['GAME_ID'].astype(str)
+    unique_games['GAME_ID'] = clean_game_id_series(unique_games['GAME_ID'])
     unique_games['GAME_DATE_STR'] = pd.to_datetime(unique_games['GAME_DATE']).dt.strftime('%Y-%m-%d')
 
-    season_counts = comb.groupby('SEASON')['GAME_ID'].nunique().to_dict() if (not comb.empty and 'SEASON' in comb.columns) else {}
     master_counts = unique_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
+    matched_counts = {
+        str(seas): len(set(grp['GAME_ID']) & known_gids)
+        for seas, grp in unique_games.groupby('SEASON')
+    }
 
     missing = unique_games[~unique_games['GAME_ID'].isin(known_gids)].copy()
 
-    # Cap historical /summary backfill to 350 games per season per run (gentle pacing avoids ESPN 429 burst blocks)
     to_backfill = []
     for seas, grp in missing.groupby('SEASON'):
-        if seas != '2026-27' and master_counts.get(seas, 0) > 0:
-            if (season_counts.get(seas, 0) / master_counts[seas]) >= 0.95:
+        seas_s = str(seas)
+        if seas_s != '2026-27' and master_counts.get(seas_s, 0) > 0:
+            if (matched_counts.get(seas_s, 0) / master_counts[seas_s]) >= 0.95:
                 continue
-        cap = 350 if seas != '2026-27' else 500
+        cap = 450 if seas_s != '2026-27' else 500
         for _, r in grp.head(cap).iterrows():
-            to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], str(r['SEASON'])))
+            to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], seas_s))
 
     if to_backfill:
-        print(f"Backfilling Q1/1H/OT linescores via ESPN /summary for {len(to_backfill)} games...")
+        print(f"Period overlap before backfill: {matched_counts} / {master_counts}; fetching {len(to_backfill)} via /summary...")
         session = create_pooled_session()
         bf_rows = []
         with ThreadPoolExecutor(max_workers=4) as ex:
             futs = {
-                ex.submit(fetch_espn_event_summary, session, gid, d_str, seas, False, False, 0.05): gid
+                ex.submit(fetch_espn_event_summary, session, gid, d_str, seas, False, False, 0.03): gid
                 for gid, d_str, seas in to_backfill
             }
             for fut in as_completed(futs):
                 _, _, per_rows = fut.result()
                 bf_rows.extend(per_rows)
+        print(f"Period /summary backfill returned {len(bf_rows)}/{len(to_backfill)} rows.")
         if bf_rows:
             bf_df = pd.DataFrame(bf_rows)
-            bf_df['GAME_ID'] = bf_df['GAME_ID'].astype(str)
+            bf_df['GAME_ID'] = clean_game_id_series(bf_df['GAME_ID'])
             comb = pd.concat([comb, bf_df], ignore_index=True) if not comb.empty else bf_df
             comb = comb.drop_duplicates(subset=['GAME_ID']).reset_index(drop=True)
 
     if not comb.empty:
+        comb['GAME_ID'] = clean_game_id_series(comb['GAME_ID'])
         comb['GAME_DATE'] = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
         comb = comb.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
         comb.to_csv(period_path, index=False)
-        by_seas = comb.groupby('SEASON')['GAME_ID'].nunique().to_dict() if 'SEASON' in comb.columns else {}
+        known_final = set(comb['GAME_ID'])
+        overlap_final = {str(s): len(set(g['GAME_ID']) & known_final) for s, g in unique_games.groupby('SEASON')}
         ot_cnt = int(comb['IS_OT'].sum()) if 'IS_OT' in comb.columns else 0
-        print(f"Saved {len(comb)} multi-season period score games ({by_seas} | {ot_cnt} OT games) to {period_path}.")
+        print(f"Saved {len(comb)} period rows (overlap with master={overlap_final} | {ot_cnt} OT games) to {period_path}.")
 
 
 def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
@@ -619,7 +629,7 @@ def main():
     existing_real_df = pd.DataFrame()
     if output_path.exists():
         raw_existing = pd.read_csv(output_path)
-        raw_existing['GAME_ID'] = raw_existing['GAME_ID'].astype(str)
+        raw_existing['GAME_ID'] = clean_game_id_series(raw_existing['GAME_ID'])
         raw_existing['GAME_DATE'] = pd.to_datetime(raw_existing['GAME_DATE'])
         existing_real_df = raw_existing[~raw_existing['GAME_ID'].str.startswith('002')].copy()
 
@@ -662,8 +672,8 @@ def main():
 
     if not p_26.empty:
         if not existing_p_logs.empty and not needs_p_backfill:
-            existing_p_logs['GAME_ID'] = existing_p_logs['GAME_ID'].astype(str)
-            p_26['GAME_ID'] = p_26['GAME_ID'].astype(str)
+            existing_p_logs['GAME_ID'] = clean_game_id_series(existing_p_logs['GAME_ID'])
+            p_26['GAME_ID'] = clean_game_id_series(p_26['GAME_ID'])
             combined_p = pd.concat([existing_p_logs, p_26], ignore_index=True)
             combined_p = combined_p.drop_duplicates(subset=['GAME_ID', 'PLAYER_NAME']).reset_index(drop=True)
         else:
@@ -721,6 +731,10 @@ PRIOR_H1_SHARE = 0.506
 PERIOD_SHRINK_K = 8.0
 
 
+def clean_game_id_series(s: pd.Series) -> pd.Series:
+    return s.astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+
+
 def compute_games_7d(dates_series: pd.Series) -> pd.Series:
     dates = pd.to_datetime(dates_series).values.astype('datetime64[D]')
     counts = np.zeros(len(dates), dtype=float)
@@ -767,13 +781,19 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
 def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     """Merges multi-season Q1/1H/OT scores and builds strictly pre-game (.shift(1)) shrunk period features."""
     period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
+    df['GAME_ID'] = clean_game_id_series(df['GAME_ID'])
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     if period_path.exists():
         per_df = pd.read_csv(period_path)
-        per_df['GAME_ID'] = per_df['GAME_ID'].astype(str)
+        per_df['GAME_ID'] = clean_game_id_series(per_df['GAME_ID'])
         per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']
         per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
+        overlap = len(set(df['GAME_ID']) & set(per_df['GAME_ID']))
+        print(
+            f"Period merge: {overlap}/{df['GAME_ID'].nunique()} games matched "
+            f"(df ex={df['GAME_ID'].head(2).tolist()}, per ex={per_df['GAME_ID'].head(2).tolist()})"
+        )
         df = pd.merge(df, per_df, on='GAME_ID', how='left')
     else:
         for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
@@ -818,7 +838,7 @@ def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
 
 def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     print("Computing v4.5 Winsorized SOS + OREB% + Rest Asymmetry + Q1/1H features...")
-    df['GAME_ID'] = df['GAME_ID'].astype(str)
+    df['GAME_ID'] = clean_game_id_series(df['GAME_ID'])
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     df = add_within_season_league_baselines(df)
@@ -6721,4 +6741,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 3a41fb441243ef4f -->
+<!-- BUNDLE_HASH: 2e7ed48d1bfda1c8 -->
