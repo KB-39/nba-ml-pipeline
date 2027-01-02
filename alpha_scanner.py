@@ -32,8 +32,15 @@ PROP_KELLY_MULT = 0.04
 MIN_PROP_UNIT = 0.25
 MAX_PROP_UNIT = 0.50
 REAL_MONEY_MIN_EV_C = 4.5
+REAL_MONEY_MAX_PX_C = 68.0
 MAX_PROPS_PER_GAME = 2
 PRIOR_3PA_COUNT = 35.0
+
+# --- AUTO-PROMOTION GATE FOR 1Q_TOT ---
+Q1_MIN_GRADED_N = 35
+Q1_MIN_WIN_PCT = 55.0
+Q1_MIN_ROI_PCT = 5.0
+Q1_PROMO_UNIT = 0.25
 
 # --- PORTFOLIO PROPS RISK BUDGETING & CORRELATION DISCOUNTING ---
 MAX_SLATE_PROPS_UNITS = 2.50
@@ -256,6 +263,78 @@ def fit_bayes_weights(log_path) -> tuple[float, dict]:
         return default_w, cat_weights
 
 
+def load_performance_gates(log_path) -> tuple[set[tuple[str, str]], bool, int]:
+    """
+    Dynamically blocks real-money prop (CATEGORY, ACTION) slices with n>=20 and negative ROI
+    (keeping them active in Paper Watch!), and auto-gates 1Q_TOT real-money promotion at n>=35.
+    """
+    blocked_slices = set()
+    q1_rm_active = False
+    q1_n = 0
+    if not log_path.exists():
+        return blocked_slices, q1_rm_active, q1_n
+    try:
+        df = pd.read_csv(log_path)
+        if df.empty or 'RESULT' not in df.columns or 'CATEGORY' not in df.columns:
+            return blocked_slices, q1_rm_active, q1_n
+        graded = df[df['RESULT'].isin(['WIN', 'LOSS'])].copy()
+        if graded.empty:
+            return blocked_slices, q1_rm_active, q1_n
+
+        props = graded[graded['CATEGORY'].astype(str).str.startswith('PROP_')].copy()
+        if not props.empty and 'ACTION' in props.columns and 'PNL' in props.columns:
+            for (cat, act), grp in props.groupby(['CATEGORY', 'ACTION']):
+                if len(grp) >= 20:
+                    pnl = float(grp['PNL'].sum())
+                    risked = float((pd.to_numeric(grp['PRICE_C'], errors='coerce') / 100.0).sum())
+                    roi = (pnl / risked * 100.0) if risked > 0 else 0.0
+                    if roi < 0.0:
+                        blocked_slices.add((str(cat), str(act)))
+
+        q1 = graded[graded['CATEGORY'].astype(str) == '1Q_TOT'].copy()
+        q1_n = len(q1)
+        if q1_n >= Q1_MIN_GRADED_N and 'PNL' in q1.columns:
+            w = int((q1['RESULT'] == 'WIN').sum())
+            win_pct = (w / q1_n) * 100.0
+            pnl = float(q1['PNL'].sum())
+            risked = float((pd.to_numeric(q1['PRICE_C'], errors='coerce') / 100.0).sum())
+            roi = (pnl / risked * 100.0) if risked > 0 else 0.0
+            if win_pct >= Q1_MIN_WIN_PCT and roi >= Q1_MIN_ROI_PCT:
+                q1_rm_active = True
+    except Exception:
+        pass
+    return blocked_slices, q1_rm_active, q1_n
+
+
+def fit_overdispersion_priors(p_df: pd.DataFrame) -> dict:
+    """Fits empirical variance-to-mean ratios for FG3M/REB/AST from rotation player box scores."""
+    learned = dict(OVERDISPERSION_PRIOR)
+    if p_df.empty:
+        return learned
+    rot = p_df[pd.to_numeric(p_df['MIN'], errors='coerce').fillna(0.0) >= 18.0].copy()
+    if len(rot) < 500:
+        return learned
+    for sk, prior_val in OVERDISPERSION_PRIOR.items():
+        if sk not in rot.columns:
+            continue
+        ratios = []
+        for _, grp in rot.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
+            if len(grp) < 8:
+                continue
+            vals = pd.to_numeric(grp[sk], errors='coerce').dropna().values
+            if len(vals) < 8:
+                continue
+            mu = float(np.mean(vals))
+            if mu >= 0.8:
+                var = float(np.var(vals, ddof=1))
+                ratios.append(float(np.clip(var / mu, 0.80, 2.50)))
+        if len(ratios) >= 40:
+            emp_med = float(np.median(ratios))
+            blended = 0.70 * emp_med + 0.30 * prior_val
+            learned[sk] = round(float(np.clip(blended, 1.05, 1.85)), 3)
+    return learned
+
+
 def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, float]:
     try:
         r = session.get(f"{KALSHI_SERIES_API}/{series}", timeout=5)
@@ -372,13 +451,14 @@ def eval_prop_side(
     return best
 
 
-def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_games: int = 10) -> float:
+def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_games: int = 10, disp_map: dict = None) -> float:
     if mu <= 0.05:
         return 0.01
     if threshold <= 0:
         return 0.99
-    if stat_key in OVERDISPERSION_PRIOR:
-        disp_prior = OVERDISPERSION_PRIOR[stat_key]
+    priors = disp_map if disp_map is not None else OVERDISPERSION_PRIOR
+    if stat_key in priors:
+        disp_prior = priors[stat_key]
         emp_var = max(emp_sd ** 2, 0.0)
         prior_var = disp_prior * mu
         w_emp = min(max(n_games, 0), 20) / (min(max(n_games, 0), 20) + 12.0)
@@ -456,16 +536,16 @@ def load_active_rosters() -> dict[str, set[str]]:
     return active_rosters
 
 
-def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, dict, set, dict, dict]:
+def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, dict, set, dict, dict, dict]:
     p_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     if not p_path.exists() or not t_path.exists():
-        return {}, {}, set(), {}, {}
+        return {}, {}, set(), {}, {}, dict(OVERDISPERSION_PRIOR)
 
     p_df = pd.read_csv(p_path)
     t_df = pd.read_csv(t_path)
     if p_df.empty or t_df.empty:
-        return {}, {}, set(), {}, {}
+        return {}, {}, set(), {}, {}, dict(OVERDISPERSION_PRIOR)
 
     active_rosters = load_active_rosters()
 
@@ -479,6 +559,8 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
     if 'FG3A' not in p_df.columns:
         p_df['FG3A'] = p_df['FG3M'] * 2.75
     p_df['NORM_NAME'] = p_df['PLAYER_NAME'].map(normalize_name)
+
+    disp_map = fit_overdispersion_priors(p_df)
 
     tot_3a = float(p_df['FG3A'].sum())
     tot_3m = float(p_df['FG3M'].sum())
@@ -609,7 +691,7 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         p_fg3a_sum = float(grp['FG3A'].sum())
         shrunk_3p_pct = (p_fg3m_sum + PRIOR_3PA_COUNT * lg_fg3_pct) / (p_fg3a_sum + PRIOR_3PA_COUNT)
         mu_3m = proj_fg3a * shrunk_3p_pct * min(max(stat_mults['FG3M'], 0.82), 1.25)
-        raw_3m_sd = float(grp.head(15)['FG3M'].std(ddof=1)) if len(grp) >= 4 else math.sqrt(max(mu_3m, 0.2) * 1.32)
+        raw_3m_sd = float(grp.head(15)['FG3M'].std(ddof=1)) if len(grp) >= 4 else math.sqrt(max(mu_3m, 0.2) * disp_map.get('FG3M', 1.32))
         stats['FG3M'] = (mu_3m, raw_3m_sd * min_scale, len(grp))
 
         key = (n_name, t_abb)
@@ -624,7 +706,7 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         if s_name and (s_name, t_abb) not in profile_aliases:
             profile_aliases[(s_name, t_abb)] = key
 
-    return profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team
+    return profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team, disp_map
 
 
 def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict, profile_aliases: dict) -> tuple[str, str, str, int] | None:
@@ -872,10 +954,6 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
 
 
 def apply_props_portfolio_budget(rm_df: pd.DataFrame, pre_games: dict) -> tuple[pd.DataFrame, float, float]:
-    """
-    Applies cross-market & within-game correlation discounting to promoted real-money props,
-    then enforces the slate-level MAX_SLATE_PROPS_UNITS (2.50u) capital budget.
-    """
     if rm_df.empty:
         return rm_df, 0.0, 1.0
 
@@ -921,9 +999,9 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
     if new_df.empty:
         md.append("> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.\n")
     else:
-        md.append("### 🎯 Promoted Real-Money Props (Portfolio-Budgeted • Max 2/Game • 1/Player)\n\n")
+        md.append(f"### 🎯 Promoted Real-Money Props (≤{REAL_MONEY_MAX_PX_C:.0f}¢ • Slice-Gated • Max 2/Game)\n\n")
         if rm_df.empty:
-            md.append("*No props cleared the +4.5¢ EV & Q-Mate guard yet.*\n\n")
+            md.append("*No props cleared the +4.5¢ EV, ≤68¢, slice ROI & Q-Mate guards yet.*\n\n")
         else:
             md.append("| Matchup | Prop | Act / Price | EV | Stake | Note |\n| :--- | :--- | :---: | :---: | :---: | :--- |\n")
             for _, r in rm_df.iterrows():
@@ -957,7 +1035,7 @@ def save_empty_todays_props(props_out_path):
 
 
 def run_alpha_scanner():
-    print("Starting v6.0 Props & Alpha Lab Scanner (Portfolio-Budgeted + Roster-Synced + Overdispersed NegBin)...")
+    print("Starting v6.0 Props & Alpha Lab Scanner (Empirical Dispersion + Slice Gates + 1Q Auto-Promo)...")
     cal = load_calibration_params()
     tot_sd = cal['prod_total_sd']
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
@@ -1026,8 +1104,9 @@ def run_alpha_scanner():
         return
 
     global_w, cat_bayes_w = fit_bayes_weights(log_path)
+    blocked_rm_slices, q1_rm_active, q1_n = load_performance_gates(log_path)
     inj_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
-    profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team = build_player_engine_data(today_str, inj_df)
+    profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team, disp_map = build_player_engine_data(today_str, inj_df)
     session = create_session()
     signals = []
     prop_mkts_seen = period_mkts_seen = 0
@@ -1065,7 +1144,7 @@ def run_alpha_scanner():
             opp_team = g['AWAY'] if t_abb == g['HOME'] else g['HOME']
             opp_mult = opp_factors.get(opp_team, {}).get(stat_key, 1.0)
             mu_adj = mu_base * g['PACE_MULT'] * b_mult * opp_mult
-            p_yes = discrete_prob_ge(stat_key, thr, mu_adj, emp_sd, n_games=n_gms)
+            p_yes = discrete_prob_ge(stat_key, thr, mu_adj, emp_sd, n_games=n_gms, disp_map=disp_map)
             line_val = thr - 0.5
             lbl_over = f"{disp_name} OVER {line_val:.1f} {stat_key}"
             lbl_under = f"{disp_name} UNDER {line_val:.1f} {stat_key}"
@@ -1082,6 +1161,7 @@ def run_alpha_scanner():
                     continue
                 q_mates = q_mates_by_team.get(t_abb, [])
                 has_q_mate = 1 if (q_mates and res['side_code'] == 'NO') else 0
+                slice_ok = (cat_name, res['action']) not in blocked_rm_slices
                 note_parts = [f"proj {mu_adj:.1f} ({prof['base_min']:.0f}m)"]
                 if prof['bump_tags']:
                     note_parts.append(f"Bump:{'/'.join(prof['bump_tags'])}")
@@ -1091,7 +1171,12 @@ def run_alpha_scanner():
                     note_parts.append(f"opp {(opp_mult-1)*100:+.0f}%")
                 if has_q_mate:
                     note_parts.append(f"⏳Q:{'/'.join(q_mates)}")
-                is_rm = int(res['ev_c'] >= REAL_MONEY_MIN_EV_C and has_q_mate == 0)
+                is_rm = int(
+                    res['ev_c'] >= REAL_MONEY_MIN_EV_C and
+                    res['px_c'] <= REAL_MONEY_MAX_PX_C and
+                    has_q_mate == 0 and
+                    slice_ok
+                )
                 out.append({
                     'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
                     'CATEGORY': cat_name, 'PICK_KEY': f"{series_ticker}_{n_name}_{thr}_{res['side_code']}",
@@ -1144,12 +1229,17 @@ def run_alpha_scanner():
             yb, ya, nb, na = get_bbo(m)
             res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} OVER {st:.1f}", f"{cat[:2]} UNDER {st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
             if res:
+                is_q1_rm = int(
+                    (not is_1h) and q1_rm_active and
+                    res['ev_c'] >= REAL_MONEY_MIN_EV_C and
+                    res['px_c'] <= REAL_MONEY_MAX_PX_C
+                )
                 signals.append({
                     'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'],
                     'CATEGORY': cat, 'PICK_KEY': f"{cat}_{st}_{res['side_code']}",
                     'PICK_LABEL': res['label'], 'VENUE': 'Kalshi', 'ACTION': res['action'],
-                    'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'KELLY_U': 0.0,
-                    'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': f"{cat}_{res['side_code']}",
+                    'PRICE_C': res['px_c'], 'EV_C': res['ev_c'], 'KELLY_U': Q1_PROMO_UNIT if is_q1_rm else 0.0,
+                    'Q_MATE': 0, 'REAL_MONEY': is_q1_rm, 'STAT_TYPE': f"{cat}_{res['side_code']}",
                     'THRESHOLD': st, 'TEAM': '', 'PLAYER': '',
                     'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'MARKET_MID': res['mid_c'],
                     'NOTES': f"proj {fair_pt:.1f} (mdl {raw_pt:.1f})"
@@ -1168,12 +1258,16 @@ def run_alpha_scanner():
         new_df = new_df.sort_values('SORT_SCORE', ascending=False).drop(columns=['SORT_SCORE'])
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
 
-        # Real-Money Props: 1 per player + max 2 per game + correlation discount + 2.50u slate budget
-        rm_cands = new_df[new_df['CATEGORY'].astype(str).str.startswith('PROP_') & (new_df['REAL_MONEY'] == 1)].copy()
+        prop_rm = new_df[new_df['CATEGORY'].astype(str).str.startswith('PROP_') & (new_df['REAL_MONEY'] == 1)].copy()
+        if not prop_rm.empty:
+            prop_rm = prop_rm.drop_duplicates(subset=['GAME_ID', 'PLAYER'])
+            prop_rm = prop_rm.groupby('GAME_ID', sort=False, group_keys=False).head(MAX_PROPS_PER_GAME)
+
+        q1_rm = new_df[(new_df['CATEGORY'].astype(str) == '1Q_TOT') & (new_df['REAL_MONEY'] == 1)].copy()
+        rm_cands = pd.concat([prop_rm, q1_rm], ignore_index=True).head(8).reset_index(drop=True) if (not prop_rm.empty or not q1_rm.empty) else pd.DataFrame()
+
         if not rm_cands.empty:
-            rm_cands = rm_cands.drop_duplicates(subset=['GAME_ID', 'PLAYER'])
-            rm_df = rm_cands.groupby('GAME_ID', sort=False, group_keys=False).head(MAX_PROPS_PER_GAME).head(8).reset_index(drop=True)
-            rm_df, props_risk_u, props_scale = apply_props_portfolio_budget(rm_df, pre_games)
+            rm_df, props_risk_u, props_scale = apply_props_portfolio_budget(rm_cands, pre_games)
             rm_cols = [
                 'GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL',
                 'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES',
@@ -1199,10 +1293,13 @@ def run_alpha_scanner():
         save_empty_todays_props(props_out_path)
 
     w_summary = ", ".join(f"{k.replace('PROP_', '')}={v:.2f}" for k, v in sorted(cat_bayes_w.items()))
+    disp_summary = ", ".join(f"{k}={v:.2f}" for k, v in sorted(disp_map.items()))
+    blocked_summary = ",".join(f"{c.replace('PROP_', '')}:{a}" for c, a in sorted(blocked_rm_slices)) or "none"
     diag = (
         f"Diagnostics ({date_code}): Pre-games={len(pre_games)} | Profiles={len(profiles)} | "
         f"Kalshi (Props={prop_mkts_seen}, 1H/1Q Tot={period_mkts_seen}, Lad={k_lad_cnt}) | Poly Lad={p_lad_cnt} | "
-        f"Learned w: global={global_w:.2f} ({w_summary}) | 1Q s={cal['q1_tot_scale']:.2f} | "
+        f"Disp ({disp_summary}) | w: global={global_w:.2f} ({w_summary}) | "
+        f"SliceBlock=[{blocked_summary}] | 1Q_RM={'ON' if q1_rm_active else 'OFF'} (n={q1_n}/{Q1_MIN_GRADED_N}) | "
         f"Props Risk={props_risk_u:.2f}u (Scale={props_scale:.3f})"
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
