@@ -1,7 +1,7 @@
 # NBA v6.0 True Calibration & Market-Weight Evaluation
 
 **Out-of-Sample Training:** 2024-25 (1215 real games)
-**Out-of-Sample Holdout:** 2025-26 (1215 real games)
+**Out-of-Sample Holdout:** 2025-26 (1215 real games | Actual SD -> SP: `16.45`, TOT: `19.87`)
 **Production Fit Total:** 2926 real NBA games through yesterday *(Totals 2.5x recency-weighted)*
 
 ### Direct Point Spread / Margin (RMSE & Student-t Tails)
@@ -22,8 +22,8 @@
 
 ### Empirical Injury Replacement Multipliers (Ridge Bayesian Closed-Form)
 - **Sample:** 148 games with lineup adjustments
-- **Spread Multiplier:** `k_sp = 0.8` *(RMSE raw: `15.43` -> adj: `15.47`)*
-- **Total Multiplier:** `k_tot = 0.355` *(RMSE raw: `16.52` -> adj: `16.47`)*
+- **Spread Multiplier:** `k_sp = 0.297` *(unclipped: `0.297` | RMSE raw: `15.43` -> adj: `15.41`)*
+- **Total Multiplier:** `k_tot = 0.353` *(unclipped: `0.353` | RMSE raw: `16.52` -> adj: `16.47`)*
 
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
 - **Spread (`n=324`):** `w_sp = 0.195` *(MSE Book: `196.4` -> Blend: `196.25`)* | Diagnostic: Same-SU `0.45` vs SU-Flip `0.055`
