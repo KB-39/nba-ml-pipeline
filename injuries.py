@@ -89,16 +89,6 @@ OUT_STATUS_PATTERN = re.compile(r'\b(out|injured reserve|ir|susp|suspended)\b')
 Q_STATUS_PATTERN = re.compile(r'\b(questionable|day-to-day)\b')
 SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
 
-DEFAULT_NBA_PDF_COL_BOUNDS = {
-    'date': 25.0,
-    'time': 90.0,
-    'matchup': 140.0,
-    'team': 195.0,
-    'player': 295.0,
-    'status': 395.0,
-    'reason': 465.0
-}
-
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -458,6 +448,80 @@ def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) ->
     return None, None
 
 
+def detect_page1_col_bounds(words: list[dict], page_width: float) -> tuple[dict, float]:
+    """
+    Dynamically detects NBA Official Injury Report column x0 boundaries from Page 1's header band
+    (handles both portrait 612pt and landscape 792pt PDFs and wrapped 2-line headers).
+    Returns (col_bounds_dict, header_bottom_y).
+    """
+    # Identify title line y if present ("Injury Report:")
+    title_bottom = 0.0
+    for w in words:
+        if float(w['top']) < 100.0 and w['text'].lower().startswith('injury'):
+            title_bottom = max(title_bottom, float(w['bottom']))
+
+    header_candidates = [
+        w for w in words
+        if (title_bottom + 2.0) <= float(w['top']) <= 145.0
+    ]
+
+    col_map = {}
+    game_xs = []
+    header_bottom_y = 0.0
+
+    for w in sorted(header_candidates, key=lambda x: (float(x['x0']), float(x['top']))):
+        tl = re.sub(r'[^a-z]', '', w['text'].lower())
+        x0 = float(w['x0'])
+        if tl == 'game':
+            game_xs.append((x0, float(w['bottom'])))
+        elif tl == 'date' and 'date' not in col_map:
+            col_map['date'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl == 'time' and 'time' not in col_map:
+            col_map['time'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl == 'matchup' and 'matchup' not in col_map:
+            col_map['matchup'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl == 'team' and 'team' not in col_map:
+            col_map['team'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl == 'player' and 'player' not in col_map:
+            col_map['player'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl in ('current', 'status') and 'status' not in col_map:
+            col_map['status'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+        elif tl == 'reason' and 'reason' not in col_map:
+            col_map['reason'] = x0
+            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+
+    if 'date' not in col_map and game_xs:
+        game_xs.sort()
+        col_map['date'] = game_xs[0][0]
+        header_bottom_y = max(header_bottom_y, game_xs[0][1])
+    if 'time' not in col_map and len(game_xs) >= 2:
+        game_xs.sort()
+        col_map['time'] = game_xs[1][0]
+        header_bottom_y = max(header_bottom_y, game_xs[1][1])
+
+    if all(k in col_map for k in ('team', 'player', 'status', 'reason')):
+        return col_map, header_bottom_y
+
+    # Proportional fallback scaled to actual page_width (landscape 792pt or portrait 612pt)
+    w = float(page_width or 792.0)
+    fallback = {
+        'date': 0.03 * w,
+        'time': 0.12 * w,
+        'matchup': 0.19 * w,
+        'team': 0.27 * w,
+        'player': 0.42 * w,
+        'status': 0.56 * w,
+        'reason': 0.67 * w,
+    }
+    return fallback, 0.0
+
+
 def assign_word_to_column(x0: float, col_bounds: dict) -> str:
     ordered = sorted(col_bounds.items(), key=lambda kv: kv[1])
     assigned = ordered[0][0]
@@ -469,21 +533,22 @@ def assign_word_to_column(x0: float, col_bounds: dict) -> str:
 
 def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str], set[str]]:
     """
-    Parses the Official NBA Injury Report PDF using word-coordinate line grouping.
-    Captures date, team, NOT YET SUBMITTED, and player status rows across pages.
+    Parses the Official NBA Injury Report PDF using dynamic page-width-aware column bounds.
+    Strictly filters to today's ET Game Date (prevents tomorrow's B2B rest entries from leaking in).
     Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today, dates_seen).
     """
     today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
-    tomorrow_mmddyyyy = (today_dt + timedelta(days=1)).strftime('%m/%d/%Y')
-    target_dates = {today_mmddyyyy, tomorrow_mmddyyyy}
-
-    cb = DEFAULT_NBA_PDF_COL_BOUNDS
     valid_statuses = {'out', 'doubtful', 'questionable', 'probable', 'available'}
 
     records = []
     submitted_teams = set()
     not_yet_submitted_teams = set()
     dates_seen = set()
+
+    cb = None
+    header_bottom_y = 0.0
+    page_dims = (0.0, 0.0)
+    sample_lines = []
 
     cur_date = ''
     cur_team = ''
@@ -496,10 +561,14 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
             active_rec = None
 
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        for page in pdf.pages:
+        for p_idx, page in enumerate(pdf.pages):
             words = page.extract_words(keep_blank_chars=False, use_text_flow=False) or []
             if not words:
                 continue
+
+            if p_idx == 0:
+                page_dims = (round(float(page.width), 1), round(float(page.height), 1))
+                cb, header_bottom_y = detect_page1_col_bounds(words, float(page.width))
 
             for w in words:
                 dm_raw = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', w.get('text', ''))
@@ -523,12 +592,20 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
             if cur_line:
                 lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
 
+            if p_idx == 0:
+                sample_lines = [' '.join(w['text'] for w in ln)[:100] for ln in lines[:6]]
+
             for line_words in lines:
+                line_top = float(line_words[0]['top'])
                 full_line = ' '.join(w['text'] for w in line_words).strip()
                 full_l = full_line.lower()
                 if not full_line or re.match(r'^page\s+\d+\s+of\s+\d+', full_l):
                     continue
-                if 'game date' in full_l and 'current status' in full_l:
+                if full_l.startswith('injury report:'):
+                    continue
+                if header_bottom_y > 0 and line_top <= (header_bottom_y + 1.5):
+                    continue
+                if ('game date' in full_l and 'matchup' in full_l) or ('player name' in full_l and 'current status' in full_l):
                     continue
 
                 buckets = {k: [] for k in cb}
@@ -546,7 +623,6 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                 if dm:
                     flush_active()
                     cur_date = dm.group(1)
-                    dates_seen.add(cur_date)
 
                 if team_txt:
                     matched_t = match_nba_full_team(team_txt)
@@ -554,7 +630,7 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                         flush_active()
                         cur_team = matched_t
 
-                if cur_date not in target_dates or not cur_team:
+                if cur_date != today_mmddyyyy or not cur_team:
                     continue
 
                 combined_right = f"{player_txt} {status_txt} {reason_txt}".lower()
@@ -582,6 +658,10 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
 
     flush_active()
     submitted_teams = submitted_teams - not_yet_submitted_teams
+
+    if not records and not not_yet_submitted_teams:
+        print(f"PDF Debug: dims={page_dims} | bounds={ {k: round(v, 1) for k, v in (cb or {}).items()} } | hdr_y={round(header_bottom_y, 1)} | sample={sample_lines[:4]}")
+
     return records, submitted_teams, not_yet_submitted_teams, dates_seen
 
 
