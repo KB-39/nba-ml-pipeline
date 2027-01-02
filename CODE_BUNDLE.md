@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:41 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:43 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -4500,7 +4500,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import requests
-from scipy.stats import nbinom, norm, poisson
+from scipy.stats import nbinom, norm, poisson, t as student_t
 
 import config
 
@@ -4602,6 +4602,12 @@ def load_calibration_params() -> dict:
         'w_sp_same_su': 0.45,
         'w_sp_su_flip': 0.20,
         'w_tot': 0.45,
+        'q1_tot_sd': 8.0,
+        'q1_tot_df': 24.0,
+        'q1_tot_scale': 7.8,
+        'h1_tot_sd': 11.2,
+        'h1_tot_df': 24.0,
+        'h1_tot_scale': 10.9,
     }
     p = config.MODELS_DIR / "calibration_stats.json"
     if p.exists():
@@ -4614,6 +4620,10 @@ def load_calibration_params() -> dict:
         except Exception:
             pass
     cal['prod_total_sd'] = max(cal['prod_total_sd'], 12.0)
+    cal['q1_tot_df'] = max(cal['q1_tot_df'], 4.0)
+    cal['q1_tot_scale'] = max(cal['q1_tot_scale'], 5.0)
+    cal['h1_tot_df'] = max(cal['h1_tot_df'], 4.0)
+    cal['h1_tot_scale'] = max(cal['h1_tot_scale'], 7.5)
     for wk in ('w_sp', 'w_sp_same_su', 'w_sp_su_flip', 'w_tot'):
         cal[wk] = float(np.clip(cal[wk], 0.05, 0.85))
     return cal
@@ -5367,7 +5377,7 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
         for cat_lbl, cats in [
             ("🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)", ['ALT_ARB', 'ALT_MID', 'ALT_LAG']),
             ("🏀 Full Props Paper Scan (Top 10)", ['PROP_PTS', 'PROP_REB', 'PROP_AST', 'PROP_FG3M', 'PROP_PRA']),
-            ("⏱️ Period Totals Paper Watch (1H / 1Q)", ['1H_TOT', '1Q_TOT']),
+            ("⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)", ['1H_TOT', '1Q_TOT']),
         ]:
             sub = new_df[new_df['CATEGORY'].isin(cats)].sort_values('EV_C', ascending=False).head(10 if 'Prop' in cat_lbl else 8)
             md.append(f"### {cat_lbl}\n\n")
@@ -5390,7 +5400,7 @@ def save_empty_todays_props(props_out_path):
 
 
 def run_alpha_scanner():
-    print("Starting v6.0 Props & Alpha Lab Scanner (Roster-Synced + Calibration-Weighted + Overdispersed NegBin)...")
+    print("Starting v6.0 Props & Alpha Lab Scanner (Roster-Synced + Dedicated 1Q/1H + Overdispersed NegBin)...")
     cal = load_calibration_params()
     tot_sd = cal['prod_total_sd']
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
@@ -5428,14 +5438,20 @@ def run_alpha_scanner():
         b_tot = float(r['BOOK_TOTAL'])
         m_sp = float(r['PROJ_SPREAD'])
         m_tot = float(r['PROJ_TOTAL'])
+        m_1q = float(r['PROJ_1Q_TOT']) if pd.notna(r.get('PROJ_1Q_TOT')) else (0.258 * m_tot)
+        m_1h = float(r['PROJ_1H_TOT']) if pd.notna(r.get('PROJ_1H_TOT')) else (0.508 * m_tot)
         is_su_flip = ((b_sp > 0 and m_sp < 0) or (b_sp < 0 and m_sp > 0))
         w_sp_use = cal['w_sp_su_flip'] if is_su_flip else cal['w_sp_same_su']
         fair_sp = b_sp + w_sp_use * (m_sp - b_sp)
         fair_tot = b_tot + cal['w_tot'] * (m_tot - b_tot)
+        fair_1q = m_1q + (1.0 - cal['w_tot']) * (b_tot - m_tot) * 0.258
+        fair_1h = m_1h + (1.0 - cal['w_tot']) * (b_tot - m_tot) * 0.508
         pre_games[tuple(sorted([h_t, a_t]))] = {
             'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
             'HOME': h_t, 'AWAY': a_t,
             'FAIR_SP': fair_sp, 'FAIR_TOT': fair_tot,
+            'FAIR_1Q': fair_1q, 'FAIR_1H': fair_1h,
+            'RAW_1Q': m_1q, 'RAW_1H': m_1h,
             'PACE_MULT': min(max(fair_tot / 225.0, 0.90), 1.12),
             'BLOWOUT': abs(b_sp) >= 14.0
         }
@@ -5537,7 +5553,9 @@ def run_alpha_scanner():
 
     for cat, series in PERIOD_WATCH_SERIES.items():
         pt_t, pt_m = fetch_kalshi_fees(session, series)
-        tot_mult, tot_sd_p = (0.508, 11.2) if cat == '1H_TOT' else (0.258, 8.0)
+        is_1h = (cat == '1H_TOT')
+        p_df_val = cal['h1_tot_df'] if is_1h else cal['q1_tot_df']
+        p_sc_val = cal['h1_tot_scale'] if is_1h else cal['q1_tot_scale']
         p_mkts = fetch_kalshi_markets(session, series, date_code, max_pages=6)
         period_mkts_seen += len(p_mkts)
         for m in p_mkts:
@@ -5556,8 +5574,9 @@ def run_alpha_scanner():
                 st = float(m.get('floor_strike'))
             except Exception:
                 continue
-            fair_pt = g['FAIR_TOT'] * tot_mult
-            p_over = float(norm.sf((st - fair_pt) / tot_sd_p))
+            fair_pt = g['FAIR_1H'] if is_1h else g['FAIR_1Q']
+            raw_pt = g['RAW_1H'] if is_1h else g['RAW_1Q']
+            p_over = float(np.clip(student_t.sf((st - fair_pt) / p_sc_val, df=p_df_val), 0.01, 0.99))
             yb, ya, nb, na = get_bbo(m)
             res = eval_prop_side(p_over, yb, ya, nb, na, pt_t, pt_m, f"{cat[:2]} OVER {st:.1f}", f"{cat[:2]} UNDER {st:.1f}", bayes_w=0.45, min_ev_c=3.5, min_px=0.25, max_px=0.78)
             if res:
@@ -5569,7 +5588,7 @@ def run_alpha_scanner():
                     'Q_MATE': 0, 'REAL_MONEY': 0, 'STAT_TYPE': f"{cat}_{res['side_code']}",
                     'THRESHOLD': st, 'TEAM': '', 'PLAYER': '',
                     'P_MODEL': res['p_model'], 'P_POST': res['p_post'], 'MARKET_MID': res['mid_c'],
-                    'NOTES': f"proj {fair_pt:.1f}"
+                    'NOTES': f"proj {fair_pt:.1f} (mdl {raw_pt:.1f})"
                 })
 
     alt_sigs, k_lad_cnt, p_lad_cnt = scan_alt_ladders(session, date_code, today_str, pre_games, tot_sd)
@@ -5612,7 +5631,7 @@ def run_alpha_scanner():
     diag = (
         f"Diagnostics ({date_code}): Pre-games={len(pre_games)} | Profiles={len(profiles)} | "
         f"Kalshi (Props={prop_mkts_seen}, 1H/1Q Tot={period_mkts_seen}, Lad={k_lad_cnt}) | Poly Lad={p_lad_cnt} | "
-        f"Learned w: global={global_w:.2f} ({w_summary})"
+        f"Learned w: global={global_w:.2f} ({w_summary}) | 1Q s={cal['q1_tot_scale']:.2f}"
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
     print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
@@ -6640,4 +6659,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: d27e6ad8dba31d49 -->
+<!-- BUNDLE_HASH: 3389d1544036863d -->

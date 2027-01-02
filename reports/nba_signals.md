@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v6.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 8:41 PM CT &nbsp;|&nbsp; **0 Games (Off-Day)**
+🟢 **LIVE v6.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 8:43 PM CT &nbsp;|&nbsp; **0 Games (Off-Day)**
 
 ---
 
@@ -44,7 +44,7 @@
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-01 • 8:41 PM CT | **Real-Money Props:** 0 | **Paper Watch:** 0
+**Updated:** 2027-01-01 • 8:43 PM CT | **Real-Money Props:** 0 | **Paper Watch:** 0
 
 *Diagnostics: Off-day (0 games in todays_projections.csv).*
 
