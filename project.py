@@ -90,7 +90,7 @@ def load_calibration_params() -> dict:
         'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
         'w_sp': 0.40, 'w_sp_same_su': 0.45, 'w_sp_su_flip': 0.20,
         'w_tot': 0.45, 'w_ml': 0.40,
-        'mult_spread_inj': 1.25, 'mult_total_inj': 0.55,
+        'mult_spread_inj': 0.50, 'mult_total_inj': 0.35,
         'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
     }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
@@ -114,8 +114,8 @@ def load_calibration_params() -> dict:
     cal['w_sp_su_flip'] = float(np.clip(cal['w_sp_su_flip'], 0.05, 0.85))
     cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
     cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
-    cal['mult_spread_inj'] = float(np.clip(cal['mult_spread_inj'], 0.80, 1.60))
-    cal['mult_total_inj'] = float(np.clip(cal['mult_total_inj'], 0.30, 0.85))
+    cal['mult_spread_inj'] = float(np.clip(cal['mult_spread_inj'], 0.0, 1.50))
+    cal['mult_total_inj'] = float(np.clip(cal['mult_total_inj'], 0.0, 0.90))
     return cal
 
 
@@ -947,7 +947,6 @@ def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], f
             r['SLATE_RISK_U'] = 0.0
         return game_rows, 0.0, 1.0
 
-    # Stage 1: Within-Game Correlation Discounting & Combined Game Cap
     game_factors = {}
     for r in pre_games:
         gid = str(r.get('GAME_ID', ''))
@@ -976,7 +975,6 @@ def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], f
         r['SAME_GAME_CORR'] = int(is_bivariate)
         game_factors[gid] = g_factor
 
-    # Stage 2: Slate-Level Capital Budget
     unconstrained_sum = sum(
         float(r.get('SPREAD_KELLY_U', 0.0) or 0.0) +
         float(r.get('TOT_KELLY_U', 0.0) or 0.0) +
@@ -993,7 +991,6 @@ def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], f
                 if val > 0:
                     r[k_field] = max(MIN_PORTFOLIO_BET_UNITS, round(val * slate_scale, 2))
 
-    # Rescale exchange action unit strings to reflect combined within-game + slate factor
     for r in pre_games:
         comb_factor = game_factors.get(str(r.get('GAME_ID', '')), 1.0) * slate_scale
         if comb_factor < 0.999:
@@ -1466,6 +1463,8 @@ def generate_projections():
                 'HOME_TEAM': home_abb, 'AWAY_TEAM': away_abb,
                 'HOME_IS_B2B': int(row['HOME_IS_B2B']), 'AWAY_IS_B2B': int(row['AWAY_IS_B2B']),
                 'PROJ_AWAY_PTS': sym_away, 'PROJ_HOME_PTS': sym_home,
+                'RAW_SPREAD': round(float(raw_spreads[i]), 2),
+                'RAW_TOTAL': round(float(raw_totals[i]), 2),
                 'PROJ_TOTAL': final_tot, 'PROJ_1Q_TOT': final_1q_tot, 'PROJ_1H_TOT': final_1h_tot,
                 'TOT_EFF_PACE_PROJ': round(raw_tot_proj, 1), 'PACE_CONFIRM': pace_confirm,
                 'BOOK_TOTAL': b_tot, 'TOTAL_EDGE': tot_edge,
