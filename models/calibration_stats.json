@@ -30,5 +30,18 @@
   "tot_mse_book": 273.8,
   "tot_mse_blend": 273.6,
   "ml_ll_book": 0.6068,
-  "ml_ll_blend": 0.6125
+  "ml_ll_blend": 0.6125,
+  "q1_tot_sd": 8.0,
+  "q1_tot_df": 24.0,
+  "q1_tot_scale": 7.8,
+  "h1_tot_sd": 11.2,
+  "h1_tot_df": 24.0,
+  "h1_tot_scale": 10.9,
+  "q1_eval_rmse": null,
+  "q1_naive_rmse": null,
+  "q1_eval_mae": null,
+  "h1_eval_rmse": null,
+  "h1_naive_rmse": null,
+  "h1_eval_mae": null,
+  "n_period_games": 0
 }
