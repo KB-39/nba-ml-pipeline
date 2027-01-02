@@ -417,19 +417,25 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
 
     comb = pd.concat(parts, ignore_index=True).drop_duplicates(subset=['GAME_ID']).reset_index(drop=True) if parts else pd.DataFrame()
     known_gids = set(comb['GAME_ID'].astype(str)) if not comb.empty else set()
+    known_date_home = set()
+    if not comb.empty and 'HOME_TEAM' in comb.columns:
+        c_dates = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
+        c_homes = comb['HOME_TEAM'].map(normalize_team)
+        known_date_home = set(zip(c_dates, c_homes))
 
-    unique_games = master_df[['GAME_ID', 'GAME_DATE', 'SEASON']].drop_duplicates(subset=['GAME_ID']).copy()
-    unique_games['GAME_ID'] = clean_game_id_series(unique_games['GAME_ID'])
-    unique_games['GAME_DATE_STR'] = pd.to_datetime(unique_games['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    home_games = master_df[master_df['HOME_GAME'] == 1][['GAME_ID', 'GAME_DATE', 'SEASON', 'TEAM_ABBREVIATION']].drop_duplicates(subset=['GAME_ID']).copy()
+    home_games['GAME_ID'] = clean_game_id_series(home_games['GAME_ID'])
+    home_games['GAME_DATE_STR'] = pd.to_datetime(home_games['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    home_games['HOME_NORM'] = home_games['TEAM_ABBREVIATION'].map(normalize_team)
+    home_games['IS_MATCHED'] = [
+        (gid in known_gids) or ((d_str, h_n) in known_date_home)
+        for gid, d_str, h_n in zip(home_games['GAME_ID'], home_games['GAME_DATE_STR'], home_games['HOME_NORM'])
+    ]
 
-    master_counts = unique_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
-    matched_counts = {
-        str(seas): len(set(grp['GAME_ID']) & known_gids)
-        for seas, grp in unique_games.groupby('SEASON')
-    }
+    master_counts = home_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
+    matched_counts = home_games[home_games['IS_MATCHED']].groupby('SEASON')['GAME_ID'].nunique().to_dict()
 
-    missing = unique_games[~unique_games['GAME_ID'].isin(known_gids)].copy()
-
+    missing = home_games[~home_games['IS_MATCHED']].copy()
     to_backfill = []
     for seas, grp in missing.groupby('SEASON'):
         seas_s = str(seas)
@@ -438,7 +444,8 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
                 continue
         cap = 450 if seas_s != '2026-27' else 500
         for _, r in grp.head(cap).iterrows():
-            to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], seas_s))
+            if not str(r['GAME_ID']).startswith('22'):
+                to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], seas_s))
 
     if to_backfill:
         print(f"Period overlap before backfill: {matched_counts} / {master_counts}; fetching {len(to_backfill)} via /summary...")
@@ -452,7 +459,6 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
             for fut in as_completed(futs):
                 _, _, per_rows = fut.result()
                 bf_rows.extend(per_rows)
-        print(f"Period /summary backfill returned {len(bf_rows)}/{len(to_backfill)} rows.")
         if bf_rows:
             bf_df = pd.DataFrame(bf_rows)
             bf_df['GAME_ID'] = clean_game_id_series(bf_df['GAME_ID'])
@@ -464,10 +470,8 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
         comb['GAME_DATE'] = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
         comb = comb.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
         comb.to_csv(period_path, index=False)
-        known_final = set(comb['GAME_ID'])
-        overlap_final = {str(s): len(set(g['GAME_ID']) & known_final) for s, g in unique_games.groupby('SEASON')}
         ot_cnt = int(comb['IS_OT'].sum()) if 'IS_OT' in comb.columns else 0
-        print(f"Saved {len(comb)} period rows (overlap with master={overlap_final} | {ot_cnt} OT games) to {period_path}.")
+        print(f"Saved {len(comb)} period rows (matched={matched_counts}/{master_counts} | {ot_cnt} OT games) to {period_path}.")
 
 
 def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
