@@ -38,11 +38,13 @@ SEASON_DATE_RANGES = {
     "2025-26": ("2025-10-21", "2026-04-12")
 }
 
+
 def normalize_team(abb: str) -> str:
     if not abb:
         return ''
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
+
 
 def safe_float(val, default: float = 0.0) -> float:
     try:
@@ -52,12 +54,14 @@ def safe_float(val, default: float = 0.0) -> float:
     except Exception:
         return default
 
+
 def parse_made_attempted(val: str) -> tuple[float, float]:
     try:
         parts = str(val).split('-')
         return safe_float(parts[0], 0.0), safe_float(parts[1], 0.0)
     except Exception:
         return 0.0, 0.0
+
 
 def parse_minutes(min_val: str) -> float:
     try:
@@ -69,12 +73,14 @@ def parse_minutes(min_val: str) -> float:
     except Exception:
         return 0.0
 
+
 def create_pooled_session() -> requests.Session:
     session = requests.Session()
     adapter = requests.adapters.HTTPAdapter(pool_connections=20, pool_maxsize=20, max_retries=2)
     session.mount("https://", adapter)
     session.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
     return session
+
 
 def fetch_scoreboard_date(session: requests.Session, d_str: str) -> list:
     clean_d = d_str.replace('-', '')
@@ -92,19 +98,82 @@ def fetch_scoreboard_date(session: requests.Session, d_str: str) -> list:
         pass
     return events_found
 
-def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str: str, season: str, extract_players: bool) -> tuple[list, list]:
+
+def extract_period_row(comp: dict, event_id: str, date_str: str, season: str) -> dict | None:
+    home_data = away_data = None
+    for c in comp.get('competitors', []):
+        abb = normalize_team(c.get('team', {}).get('abbreviation', ''))
+        if abb not in NBA_TEAM_ID_MAP:
+            continue
+        ls = c.get('linescores', []) or []
+        q1 = safe_float(ls[0].get('value', ls[0].get('displayValue', np.nan)), np.nan) if len(ls) >= 1 else np.nan
+        q2 = safe_float(ls[1].get('value', ls[1].get('displayValue', np.nan)), np.nan) if len(ls) >= 2 else np.nan
+        q3 = safe_float(ls[2].get('value', ls[2].get('displayValue', np.nan)), np.nan) if len(ls) >= 3 else np.nan
+        q4 = safe_float(ls[3].get('value', ls[3].get('displayValue', np.nan)), np.nan) if len(ls) >= 4 else np.nan
+        pts = safe_float(c.get('score', np.nan), np.nan)
+        entry = {'abb': abb, 'q1': q1, 'q2': q2, 'q3': q3, 'q4': q4, 'pts': pts}
+        if c.get('homeAway') == 'home':
+            home_data = entry
+        elif c.get('homeAway') == 'away':
+            away_data = entry
+
+    if not home_data or not away_data:
+        return None
+    if any(pd.isna(x) for x in [home_data['q1'], home_data['q2'], away_data['q1'], away_data['q2']]):
+        return None
+    if (home_data['q1'] + home_data['q2']) <= 10.0 or (away_data['q1'] + away_data['q2']) <= 10.0:
+        return None
+
+    return {
+        'GAME_ID': str(event_id),
+        'SEASON': season,
+        'GAME_DATE': date_str,
+        'HOME_TEAM': home_data['abb'],
+        'AWAY_TEAM': away_data['abb'],
+        'HOME_Q1': home_data['q1'],
+        'AWAY_Q1': away_data['q1'],
+        'HOME_Q2': home_data['q2'],
+        'AWAY_Q2': away_data['q2'],
+        'HOME_1H': home_data['q1'] + home_data['q2'],
+        'AWAY_1H': away_data['q1'] + away_data['q2'],
+        'HOME_Q3': home_data['q3'],
+        'AWAY_Q3': away_data['q3'],
+        'HOME_Q4': home_data['q4'],
+        'AWAY_Q4': away_data['q4'],
+        'HOME_PTS': home_data['pts'],
+        'AWAY_PTS': away_data['pts']
+    }
+
+
+def fetch_espn_event_summary(
+    session: requests.Session,
+    event_id: str,
+    date_str: str,
+    season: str,
+    extract_players: bool,
+    extract_games: bool = True
+) -> tuple[list, list, list]:
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
     game_rows = []
     player_rows = []
+    period_rows = []
 
     try:
         r = session.get(url, timeout=8)
         if r.status_code != 200:
-            return game_rows, player_rows
+            return game_rows, player_rows, period_rows
         data = r.json()
 
         header = data.get('header', {})
         comp = header.get('competitions', [{}])[0]
+
+        p_row = extract_period_row(comp, event_id, date_str, season)
+        if p_row is not None:
+            period_rows.append(p_row)
+
+        if not extract_games and not extract_players:
+            return game_rows, player_rows, period_rows
+
         periods = int(safe_float(comp.get('status', {}).get('period', 4), 4.0))
         team_min = 240.0 + max(0, periods - 4) * 25.0
 
@@ -118,59 +187,60 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
             }
 
         if len(comp_teams) != 2:
-            return game_rows, player_rows
+            return game_rows, player_rows, period_rows
 
         team_abbs = list(comp_teams.keys())
         boxscore = data.get('boxscore', {})
 
-        for t_box in boxscore.get('teams', []):
-            abb = normalize_team(t_box.get('team', {}).get('abbreviation', ''))
-            if abb not in NBA_TEAM_ID_MAP or abb not in comp_teams:
-                continue
+        if extract_games:
+            for t_box in boxscore.get('teams', []):
+                abb = normalize_team(t_box.get('team', {}).get('abbreviation', ''))
+                if abb not in NBA_TEAM_ID_MAP or abb not in comp_teams:
+                    continue
 
-            opp_abb = team_abbs[1] if team_abbs[0] == abb else team_abbs[0]
-            is_home = comp_teams[abb]['homeAway'] == 'home'
-            matchup = f"{abb} vs. {opp_abb}" if is_home else f"{abb} @ {opp_abb}"
+                opp_abb = team_abbs[1] if team_abbs[0] == abb else team_abbs[0]
+                is_home = comp_teams[abb]['homeAway'] == 'home'
+                matchup = f"{abb} vs. {opp_abb}" if is_home else f"{abb} @ {opp_abb}"
 
-            stats_map = {}
-            for s in t_box.get('statistics', []):
-                name = s.get('name', '')
-                label = s.get('label', '')
-                val = s.get('displayValue', '0')
-                stats_map[name] = val
-                if label:
-                    stats_map[label] = val
+                stats_map = {}
+                for s in t_box.get('statistics', []):
+                    name = s.get('name', '')
+                    label = s.get('label', '')
+                    val = s.get('displayValue', '0')
+                    stats_map[name] = val
+                    if label:
+                        stats_map[label] = val
 
-            fgm, fga = parse_made_attempted(stats_map.get('fieldGoalsMade-fieldGoalsAttempted', stats_map.get('FG', '0-0')))
-            fg3m, fg3a = parse_made_attempted(stats_map.get('threePointFieldGoalsMade-threePointFieldGoalsAttempted', stats_map.get('3PT', '0-0')))
-            ftm, fta = parse_made_attempted(stats_map.get('freeThrowsMade-freeThrowsAttempted', stats_map.get('FT', '0-0')))
-            oreb = safe_float(stats_map.get('offensiveRebounds', stats_map.get('OREB', 0)))
-            dreb = safe_float(stats_map.get('defensiveRebounds', stats_map.get('DREB', 0)))
-            reb = safe_float(stats_map.get('totalRebounds', stats_map.get('REB', oreb + dreb)), oreb + dreb)
-            ast = safe_float(stats_map.get('assists', stats_map.get('AST', 0)))
-            stl = safe_float(stats_map.get('steals', stats_map.get('STL', 0)))
-            blk = safe_float(stats_map.get('blocks', stats_map.get('BLK', 0)))
-            tov = safe_float(stats_map.get('turnovers', stats_map.get('totalTurnovers', stats_map.get('TO', 0))))
-            pf = safe_float(stats_map.get('fouls', stats_map.get('PF', 0)))
+                fgm, fga = parse_made_attempted(stats_map.get('fieldGoalsMade-fieldGoalsAttempted', stats_map.get('FG', '0-0')))
+                fg3m, fg3a = parse_made_attempted(stats_map.get('threePointFieldGoalsMade-threePointFieldGoalsAttempted', stats_map.get('3PT', '0-0')))
+                ftm, fta = parse_made_attempted(stats_map.get('freeThrowsMade-freeThrowsAttempted', stats_map.get('FT', '0-0')))
+                oreb = safe_float(stats_map.get('offensiveRebounds', stats_map.get('OREB', 0)))
+                dreb = safe_float(stats_map.get('defensiveRebounds', stats_map.get('DREB', 0)))
+                reb = safe_float(stats_map.get('totalRebounds', stats_map.get('REB', oreb + dreb)), oreb + dreb)
+                ast = safe_float(stats_map.get('assists', stats_map.get('AST', 0)))
+                stl = safe_float(stats_map.get('steals', stats_map.get('STL', 0)))
+                blk = safe_float(stats_map.get('blocks', stats_map.get('BLK', 0)))
+                tov = safe_float(stats_map.get('turnovers', stats_map.get('totalTurnovers', stats_map.get('TO', 0))))
+                pf = safe_float(stats_map.get('fouls', stats_map.get('PF', 0)))
 
-            if fga == 0:
-                continue
+                if fga == 0:
+                    continue
 
-            game_rows.append({
-                'SEASON': season,
-                'TEAM_ID': NBA_TEAM_ID_MAP[abb],
-                'TEAM_ABBREVIATION': abb,
-                'GAME_ID': str(event_id),
-                'GAME_DATE': date_str,
-                'MATCHUP': matchup,
-                'WL': 'W' if comp_teams[abb]['winner'] else 'L',
-                'MIN': str(int(team_min)),
-                'PTS': comp_teams[abb]['pts'],
-                'FGM': fgm, 'FGA': fga, 'FG3M': fg3m, 'FG3A': fg3a,
-                'FTM': ftm, 'FTA': fta, 'OREB': oreb, 'DREB': dreb,
-                'REB': reb, 'AST': ast, 'STL': stl, 'BLK': blk,
-                'TOV': tov, 'PF': pf
-            })
+                game_rows.append({
+                    'SEASON': season,
+                    'TEAM_ID': NBA_TEAM_ID_MAP[abb],
+                    'TEAM_ABBREVIATION': abb,
+                    'GAME_ID': str(event_id),
+                    'GAME_DATE': date_str,
+                    'MATCHUP': matchup,
+                    'WL': 'W' if comp_teams[abb]['winner'] else 'L',
+                    'MIN': str(int(team_min)),
+                    'PTS': comp_teams[abb]['pts'],
+                    'FGM': fgm, 'FGA': fga, 'FG3M': fg3m, 'FG3A': fg3a,
+                    'FTM': ftm, 'FTA': fta, 'OREB': oreb, 'DREB': dreb,
+                    'REB': reb, 'AST': ast, 'STL': stl, 'BLK': blk,
+                    'TOV': tov, 'PF': pf
+                })
 
         if extract_players:
             for p_team in boxscore.get('players', []):
@@ -225,13 +295,14 @@ def fetch_espn_event_summary(session: requests.Session, event_id: str, date_str:
     except Exception:
         pass
 
-    return game_rows, player_rows
+    return game_rows, player_rows, period_rows
 
-def fetch_real_season(season: str, start_str: str, end_str: str, extract_players: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+
+def fetch_real_season(season: str, start_str: str, end_str: str, extract_players: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     start_dt = datetime.strptime(start_str, '%Y-%m-%d')
     end_dt = datetime.strptime(end_str, '%Y-%m-%d')
     if start_dt > end_dt:
-        return pd.DataFrame(), pd.DataFrame()
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
 
     session = create_pooled_session()
     dates_list = []
@@ -248,24 +319,91 @@ def fetch_real_season(season: str, start_str: str, end_str: str, extract_players
             events_to_fetch.extend(fut.result())
 
     if not events_to_fetch:
-        return pd.DataFrame(), pd.DataFrame()
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
 
     print(f"Downloading {len(events_to_fetch)} real {season} box scores from ESPN...")
     all_game_rows = []
     all_player_rows = []
+    all_period_rows = []
 
     with ThreadPoolExecutor(max_workers=12) as executor:
-        futures = {executor.submit(fetch_espn_event_summary, session, eid, d_str, season, extract_players): eid for eid, d_str in events_to_fetch}
+        futures = {executor.submit(fetch_espn_event_summary, session, eid, d_str, season, extract_players, True): eid for eid, d_str in events_to_fetch}
         for fut in as_completed(futures):
-            g_rows, p_rows = fut.result()
+            g_rows, p_rows, per_rows = fut.result()
             all_game_rows.extend(g_rows)
             all_player_rows.extend(p_rows)
+            all_period_rows.extend(per_rows)
 
     g_df = pd.DataFrame(all_game_rows)
     if not g_df.empty:
         g_df['GAME_DATE'] = pd.to_datetime(g_df['GAME_DATE'])
     p_df = pd.DataFrame(all_player_rows)
-    return g_df, p_df
+    per_df = pd.DataFrame(all_period_rows)
+    return g_df, p_df, per_df
+
+
+def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.DataFrame]):
+    period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
+    existing_per = pd.read_csv(period_path) if period_path.exists() else pd.DataFrame()
+    if not existing_per.empty:
+        existing_per['GAME_ID'] = existing_per['GAME_ID'].astype(str)
+
+    parts = []
+    if not existing_per.empty:
+        parts.append(existing_per)
+    for pf in newly_fetched_periods:
+        if not pf.empty:
+            pf['GAME_ID'] = pf['GAME_ID'].astype(str)
+            parts.append(pf)
+
+    comb = pd.concat(parts, ignore_index=True).drop_duplicates(subset=['GAME_ID']).reset_index(drop=True) if parts else pd.DataFrame()
+    known_gids = set(comb['GAME_ID'].astype(str)) if not comb.empty else set()
+
+    # Check which games in master_df still need Q1/1H linescores backfilled
+    unique_games = master_df[['GAME_ID', 'GAME_DATE', 'SEASON']].drop_duplicates(subset=['GAME_ID']).copy()
+    unique_games['GAME_ID'] = unique_games['GAME_ID'].astype(str)
+    unique_games['GAME_DATE_STR'] = pd.to_datetime(unique_games['GAME_DATE']).dt.strftime('%Y-%m-%d')
+
+    season_counts = {}
+    if not comb.empty and 'SEASON' in comb.columns:
+        season_counts = comb.groupby('SEASON')['GAME_ID'].nunique().to_dict()
+    master_counts = unique_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
+
+    missing = unique_games[~unique_games['GAME_ID'].isin(known_gids)].copy()
+    to_backfill = []
+    for _, r in missing.iterrows():
+        s = str(r['SEASON'])
+        # Once a historical season has >= 95% period coverage, skip re-polling stragglers
+        if s != '2026-27' and master_counts.get(s, 0) > 0:
+            cov = season_counts.get(s, 0) / master_counts[s]
+            if cov >= 0.95:
+                continue
+        to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], s))
+
+    if to_backfill:
+        print(f"Backfilling Q1/1H linescores for {len(to_backfill)} cached games (one-time sync)...")
+        session = create_pooled_session()
+        bf_rows = []
+        with ThreadPoolExecutor(max_workers=14) as ex:
+            futs = {
+                ex.submit(fetch_espn_event_summary, session, gid, d_str, seas, False, False): gid
+                for gid, d_str, seas in to_backfill
+            }
+            for fut in as_completed(futs):
+                _, _, per_rows = fut.result()
+                bf_rows.extend(per_rows)
+        if bf_rows:
+            bf_df = pd.DataFrame(bf_rows)
+            bf_df['GAME_ID'] = bf_df['GAME_ID'].astype(str)
+            comb = pd.concat([comb, bf_df], ignore_index=True) if not comb.empty else bf_df
+            comb = comb.drop_duplicates(subset=['GAME_ID']).reset_index(drop=True)
+
+    if not comb.empty:
+        comb['GAME_DATE'] = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
+        comb = comb.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+        comb.to_csv(period_path, index=False)
+        print(f"Saved {len(comb)} multi-season period score games to {period_path}.")
+
 
 def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
     df['HOME_GAME'] = np.where(df['MATCHUP'].str.contains(' vs. '), 1, 0)
@@ -278,6 +416,7 @@ def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
     df['PACE'] = 48.0 * (df['POSS'] / (df['MIN_NUM'] / 5.0))
     return df
 
+
 def merge_opponent_stats_and_defense(df: pd.DataFrame) -> pd.DataFrame:
     opp_cols = ['GAME_ID', 'TEAM_ID', 'PTS', 'POSS']
     df_opp = df[opp_cols].copy().rename(columns={'TEAM_ID': 'OPP_TEAM_ID', 'PTS': 'OPP_PTS', 'POSS': 'OPP_POSS'})
@@ -285,6 +424,7 @@ def merge_opponent_stats_and_defense(df: pd.DataFrame) -> pd.DataFrame:
     merged = merged[merged['TEAM_ID'] != merged['OPP_TEAM_ID']].reset_index(drop=True)
     merged['DRtg'] = 100.0 * (merged['OPP_PTS'] / merged['OPP_POSS'])
     return merged
+
 
 def add_schedule_and_rest_context(df: pd.DataFrame) -> pd.DataFrame:
     df = df.sort_values(by=['TEAM_ID', 'GAME_DATE']).reset_index(drop=True)
@@ -294,12 +434,12 @@ def add_schedule_and_rest_context(df: pd.DataFrame) -> pd.DataFrame:
     df['IS_B2B'] = np.where(df['DAYS_REST'] == 0, 1, 0)
     return df
 
+
 def main():
     output_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     player_logs_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     yesterday_str = (datetime.now(TIMEZONE_ET) - timedelta(days=1)).strftime('%Y-%m-%d')
 
-    # Keep ONLY real ESPN box scores (purge ALL old synthetic rows starting with '002')
     existing_real_df = pd.DataFrame()
     if output_path.exists():
         raw_existing = pd.read_csv(output_path)
@@ -309,6 +449,7 @@ def main():
 
     frames_to_merge = []
     new_frames = []
+    new_period_frames = []
 
     # 1. Verify / Backfill Historical Real Seasons (2024-25, 2025-26)
     for season, (s_start, s_end) in SEASON_DATE_RANGES.items():
@@ -317,9 +458,11 @@ def main():
             print(f"Real {season} dataset cached ({len(season_real) // 2} games).")
             frames_to_merge.append(season_real)
         else:
-            g_df, _ = fetch_real_season(season, s_start, s_end, extract_players=False)
+            g_df, _, per_df = fetch_real_season(season, s_start, s_end, extract_players=False)
             if not g_df.empty:
                 new_frames.append(g_df)
+            if not per_df.empty:
+                new_period_frames.append(per_df)
 
     # 2. Fetch / Update Live 2026-27 Season + Full Box-Score Player Stats
     curr_real = existing_real_df[existing_real_df['SEASON'] == '2026-27'] if not existing_real_df.empty else pd.DataFrame()
@@ -337,9 +480,11 @@ def main():
         last_dt = curr_real['GAME_DATE'].max()
         fetch_start_26 = last_dt.strftime('%Y-%m-%d')
 
-    g_26, p_26 = fetch_real_season('2026-27', fetch_start_26, yesterday_str, extract_players=True)
+    g_26, p_26, per_26 = fetch_real_season('2026-27', fetch_start_26, yesterday_str, extract_players=True)
     if not g_26.empty:
         new_frames.append(g_26)
+    if not per_26.empty:
+        new_period_frames.append(per_26)
 
     # Save updated 2026-27 player logs
     if not p_26.empty:
@@ -353,7 +498,6 @@ def main():
         combined_p.to_csv(player_logs_path, index=False)
         print(f"Saved {len(combined_p)} real 2026-27 player box score rows.")
 
-    # Combine processed historical + newly fetched rows
     processed_parts = []
     if frames_to_merge:
         kept = pd.concat(frames_to_merge, ignore_index=True)
@@ -376,6 +520,9 @@ def main():
     master = master.sort_values(by=['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
     master.to_csv(output_path, index=False)
     print(f"100% REAL NBA Dataset saved: {len(master) // 2} real games across {master['SEASON'].unique().tolist()}")
+
+    sync_period_scores(master, new_period_frames)
+
 
 if __name__ == "__main__":
     main()
