@@ -13,6 +13,10 @@ PRIOR_H1_SHARE = 0.506
 PERIOD_SHRINK_K = 8.0
 
 
+def clean_game_id_series(s: pd.Series) -> pd.Series:
+    return s.astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+
+
 def compute_games_7d(dates_series: pd.Series) -> pd.Series:
     dates = pd.to_datetime(dates_series).values.astype('datetime64[D]')
     counts = np.zeros(len(dates), dtype=float)
@@ -59,13 +63,19 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
 def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     """Merges multi-season Q1/1H/OT scores and builds strictly pre-game (.shift(1)) shrunk period features."""
     period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
+    df['GAME_ID'] = clean_game_id_series(df['GAME_ID'])
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     if period_path.exists():
         per_df = pd.read_csv(period_path)
-        per_df['GAME_ID'] = per_df['GAME_ID'].astype(str)
+        per_df['GAME_ID'] = clean_game_id_series(per_df['GAME_ID'])
         per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H', 'IS_OT']
         per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
+        overlap = len(set(df['GAME_ID']) & set(per_df['GAME_ID']))
+        print(
+            f"Period merge: {overlap}/{df['GAME_ID'].nunique()} games matched "
+            f"(df ex={df['GAME_ID'].head(2).tolist()}, per ex={per_df['GAME_ID'].head(2).tolist()})"
+        )
         df = pd.merge(df, per_df, on='GAME_ID', how='left')
     else:
         for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
@@ -110,7 +120,7 @@ def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
 
 def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     print("Computing v4.5 Winsorized SOS + OREB% + Rest Asymmetry + Q1/1H features...")
-    df['GAME_ID'] = df['GAME_ID'].astype(str)
+    df['GAME_ID'] = clean_game_id_series(df['GAME_ID'])
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     df = add_within_season_league_baselines(df)
