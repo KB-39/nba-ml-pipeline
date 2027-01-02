@@ -1,9 +1,9 @@
 GAME_DATE,GAME_ID,MATCHUP,CATEGORY,PICK_LABEL,VENUE,ACTION,PRICE_C,EV_C,KELLY_U,TEAM,PLAYER,NOTES
 2027-01-01,401910239,DAL @ HOU,PROP_PRA,Santi Aldama UNDER 24.5 PRA,Kalshi,BUY,54.0,11.8,0.5,DAL,Santi Aldama,proj 17.6 (25m) • opp -2%
-2027-01-01,401910240,BOS @ UTA,PROP_PRA,Payton Pritchard UNDER 24.5 PRA,Kalshi,BUY,35.0,10.7,0.5,BOS,Payton Pritchard,proj 23.7 (31m) • Bump:Tatum • opp +2%
+2027-01-01,401910240,BOS @ UTA,PROP_PRA,Payton Pritchard UNDER 29.5 PRA,Kalshi,BUY,57.0,10.9,0.5,BOS,Payton Pritchard,proj 23.7 (31m) • Bump:Tatum • opp +2%
 2027-01-01,401910239,DAL @ HOU,PROP_PRA,Max Christie UNDER 19.5 PRA,Kalshi,BUY,70.0,10.0,0.5,DAL,Max Christie,proj 10.0 (19m) • opp -2%
 2027-01-01,401910237,LAC @ TOR,PROP_PRA,Brandon Ingram UNDER 24.5 PRA,Kalshi,BUY,44.0,9.9,0.5,LAC,Brandon Ingram,proj 21.9 (29m)
 2027-01-01,401910240,BOS @ UTA,PROP_PRA,Paul George UNDER 29.5 PRA,Kalshi,BUY,38.0,9.3,0.5,BOS,Paul George,proj 28.3 (33m) • Bump:Tatum • opp +2%
 2027-01-01,401910239,DAL @ HOU,PROP_PRA,Zaccharie Risacher UNDER 19.5 PRA,Kalshi,BUY,51.0,8.9,0.5,DAL,Zaccharie Risacher,proj 16.3 (28m) • opp -2%
 2027-01-01,401910239,DAL @ HOU,PROP_PRA,Morez Johnson Jr. UNDER 19.5 PRA,Kalshi,BUY,35.0,8.6,0.5,DAL,Morez Johnson Jr.,proj 19.3 (29m) • opp -2%
-2027-01-01,401910237,LAC @ TOR,PROP_PRA,Keaton Wagler UNDER 19.5 PRA,Kalshi,BUY,38.0,7.8,0.5,LAC,Keaton Wagler,proj 18.9 (24m)
+2027-01-01,401910237,LAC @ TOR,PROP_PRA,Ja'Kobe Walter UNDER 19.5 PRA,Kalshi,BUY,59.0,7.8,0.5,TOR,Ja'Kobe Walter,proj 15.2 (30m) • opp +2%
