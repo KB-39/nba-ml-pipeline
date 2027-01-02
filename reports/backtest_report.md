@@ -25,11 +25,11 @@
 | Experiment | 25-26 RMSE | 26-27 (Wk) RMSE | 26-27 Wk Bias | 26-27 Pred Width (P95-P5) |
 | :--- | :---: | :---: | :---: | :---: |
 | *Actual 2026-27 Totals* | *—* | *—* | *—* | *61.5 pts* |
-| v3.5 Raw Ridge (Current) | 15.270 | 19.178 | -3.86 | 14.6 pts |
-| Low-Alpha Raw Ridge (1..63) | 15.346 | 19.020 | -1.36 | 19.1 pts |
-| Raw Ridge + Win + OREB% + Rest | 14.990 | 18.800 | -1.78 | 16.7 pts |
-| Raw Ridge + Win + OREB% + 2.5x Wt | 14.990 | 18.780 | -1.73 | 16.3 pts |
-| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 17.248 | 21.106 | +1.92 | 43.4 pts |
-| Residual Ridge (y - TOT_PROJ) | 17.132 | 25.871 | +3.61 | 47.1 pts |
-| Residual Ridge + 2.5x Recency Wt | 17.132 | 25.767 | +3.09 | 47.3 pts |
+| v3.5 Raw Ridge (Current) | 19.324 | 18.614 | -1.31 | 18.6 pts |
+| Low-Alpha Raw Ridge (1..63) | 19.341 | 18.593 | -0.74 | 19.8 pts |
+| Raw Ridge + Win + OREB% + Rest | 19.303 | 18.590 | -0.75 | 19.6 pts |
+| Raw Ridge + Win + OREB% + 2.5x Wt | 19.303 | 18.496 | -1.33 | 19.0 pts |
+| Pure TOT_EFF_PACE_PROJ (0 Ridge) | 20.868 | 21.106 | +1.92 | 43.4 pts |
+| Residual Ridge (y - TOT_PROJ) | 20.705 | 20.900 | +0.40 | 43.6 pts |
+| Residual Ridge + 2.5x Recency Wt | 20.705 | 20.900 | +0.41 | 43.7 pts |
 

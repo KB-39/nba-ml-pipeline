@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-02 • 11:14 PM CT | **Real-Money Props:** 4 | **Paper Watch:** 13
+**Updated:** 2027-01-02 • 11:20 PM CT | **Real-Money Props:** 5 | **Paper Watch:** 14
 
-*Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=710, 1H/1Q Tot=192, Lad=558) | Poly Lad=630 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.25*
+*Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=710, 1H/1Q Tot=205, Lad=558) | Poly Lad=573 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
 ---
 
@@ -49,10 +49,11 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+8.5¢` | 0.50u | proj 40.6 (35m) |
-| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.1¢` | 0.50u | proj 18.0 (20m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.0¢` | 0.50u | proj 23.2 (31m) |
-| **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.7¢` | 0.50u | proj 31.3 (36m) • opp -3% |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | 0.50u | proj 40.2 (35m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | 0.50u | proj 23.3 (31m) |
+| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | 0.50u | proj 18.1 (20m) |
+| **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | 0.48u | proj 17.8 (24m) • opp +3% |
+| **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | 0.50u | proj 31.0 (36m) • opp -3% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -62,16 +63,16 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+8.5¢` | proj 40.6 (35m) |
-| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.1¢` | proj 18.0 (20m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.0¢` | proj 23.2 (31m) |
-| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 39¢ | `+6.2¢` | proj 29.7 (36m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.7¢` | proj 10.0 (30m) |
-| **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.7¢` | proj 31.3 (36m) • opp -3% |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 13.5 REB | `LIMIT` 45¢ | `+5.0¢` | proj 15.0 (35m) • opp +2% |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 62¢ | `+4.8¢` | proj 19.7 (30m) |
-| **MIN @ IND** | Aaron Nesmith OVER 14.5 PTS | `LIMIT` 47¢ | `+4.6¢` | proj 16.8 (31m) |
-| **MIN @ IND** | Obi Toppin OVER 9.5 PTS | `LIMIT` 54¢ | `+4.2¢` | proj 12.2 (20m) |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | proj 40.2 (35m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | proj 23.3 (31m) |
+| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | proj 18.1 (20m) |
+| **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | proj 17.8 (24m) • opp +3% |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.7¢` | proj 29.9 (36m) |
+| **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.6¢` | proj 10.0 (30m) |
+| **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | proj 31.0 (36m) • opp -3% |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 13.5 REB | `LIMIT` 45¢ | `+4.7¢` | proj 14.9 (35m) • opp +2% |
+| **MIN @ IND** | Aaron Nesmith OVER 14.5 PTS | `LIMIT` 47¢ | `+4.7¢` | proj 16.9 (31m) |
+| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 62¢ | `+4.6¢` | proj 19.8 (30m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
 
