@@ -84,6 +84,7 @@ def load_calibration_params() -> dict:
         'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
         'w_sp': 0.40, 'w_sp_same_su': 0.45, 'w_sp_su_flip': 0.20,
         'w_tot': 0.45, 'w_ml': 0.40,
+        'mult_spread_inj': 1.25, 'mult_total_inj': 0.55,
         'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
     }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
@@ -107,6 +108,8 @@ def load_calibration_params() -> dict:
     cal['w_sp_su_flip'] = float(np.clip(cal['w_sp_su_flip'], 0.05, 0.85))
     cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
     cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
+    cal['mult_spread_inj'] = float(np.clip(cal['mult_spread_inj'], 0.80, 1.60))
+    cal['mult_total_inj'] = float(np.clip(cal['mult_total_inj'], 0.30, 0.85))
     return cal
 
 
@@ -769,7 +772,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df[df['GAME_DATE'] < today].sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
-    # Merge multi-season period scores for live 1Q/1H team profiles
     period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
     if period_path.exists():
         per_df = pd.read_csv(period_path)
@@ -813,14 +815,14 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
     df['OREB_PCT'] = df['OREB'] / (df['OREB'] + df['OPP_DREB']).replace(0, np.nan)
 
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
-    for raw_col, out_col in [('ORtg_CLEAN', 'ORtg_TRAIL'), ('DRtg_CLEAN', 'DRtg_TRAIL')]:
+    for raw_col, out_col in [('ORtg_CLEAN', 'ORtg_10G'), ('DRtg_CLEAN', 'DRtg_10G')]:
         s_avg = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.expanding(min_periods=1).mean().shift(1))
         r_10 = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1))
         r_5 = df.groupby(['SEASON', 'TEAM_ID'])[raw_col].transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1))
         df[out_col] = 0.25 * s_avg + 0.45 * r_10 + 0.30 * r_5
 
-    opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_TRAIL', 'DRtg_TRAIL']].copy().rename(columns={
-        'TEAM_ID': 'OPP_ID_CHECK', 'ORtg_TRAIL': 'OPP_ORtg_TRAIL', 'DRtg_TRAIL': 'OPP_DRtg_TRAIL'
+    opp_trail = df[['GAME_ID', 'TEAM_ID', 'ORtg_10G', 'DRtg_10G']].copy().rename(columns={
+        'TEAM_ID': 'OPP_ID_CHECK', 'ORtg_10G': 'OPP_ORtg_TRAIL', 'DRtg_10G': 'OPP_DRtg_TRAIL'
     })
     merged = pd.merge(df, opp_trail, on='GAME_ID', how='inner')
     df = merged[merged['TEAM_ID'] != merged['OPP_ID_CHECK']].drop(columns=['OPP_ID_CHECK']).reset_index(drop=True)
@@ -915,11 +917,12 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
 
 
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Dynamic Market Weights)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Dynamic Injury Multipliers)...")
     cal = load_calibration_params()
     print(
         f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
         f"w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
+        f"Inj Mult: SP={cal['mult_spread_inj']:.2f}, TOT={cal['mult_total_inj']:.2f} | "
         f"SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}% (+{cal['ot_mean_add']:.1f})"
     )
 
@@ -1093,7 +1096,13 @@ def generate_projections():
             home_q_risk, home_q_notes = calculate_questionable_risk(home_abb, injuries_df)
             away_q_risk, away_q_notes = calculate_questionable_risk(away_abb, injuries_df)
 
-            adj_spread = raw_spreads[i] - 1.25 * (home_ded - home_ret) + 1.25 * (away_ded - away_ret)
+            home_net_inj = home_ded - home_ret
+            away_net_inj = away_ded - away_ret
+            inj_sp_effect = away_net_inj - home_net_inj
+            inj_tot_effect = (home_ret + away_ret) - (home_ded + away_ded)
+
+            # Empirical injury regression adjustment (replaces hardcoded 1.25 / 0.55)
+            adj_spread = raw_spreads[i] + cal['mult_spread_inj'] * inj_sp_effect
             b_sp = row['BOOK_HOME_SPREAD']
             has_book_sp = pd.notna(b_sp) and str(row['BOOK_SPREAD_STR']) not in ['N/A', 'nan', 'None']
             if has_book_sp:
@@ -1102,7 +1111,7 @@ def generate_projections():
             else:
                 final_spread = adj_spread
 
-            inj_tot_adj = -0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
+            inj_tot_adj = cal['mult_total_inj'] * inj_tot_effect
             proj_tot = raw_totals[i] + inj_tot_adj
             sym_home, sym_away = round((proj_tot + final_spread) / 2.0, 1), round((proj_tot - final_spread) / 2.0, 1)
             final_sp, final_tot = round(sym_home - sym_away, 1), round(sym_home + sym_away, 1)
@@ -1371,6 +1380,10 @@ def generate_projections():
                 'DOG_FILTERED': int(is_su_flip_big),
                 'SPREAD_KELLY_U': spread_kelly_u, 'TOT_KELLY_U': tot_kelly_u, 'ML_KELLY_U': ml_kelly_u,
                 'BEST_SIDE_PLAY': best_side_play, 'BEST_TOT_PLAY': best_tot_play,
+                'HOME_INJ_NET': round(home_net_inj, 2),
+                'AWAY_INJ_NET': round(away_net_inj, 2),
+                'INJ_SPREAD_ADJ': round(inj_sp_effect, 2),
+                'INJ_TOTAL_ADJ': round(inj_tot_effect, 2),
                 'Q_RISK_PTS': max_q_risk, 'Q_LOCK': int(q_lock),
                 'Q_NOTES': " ; ".join(q_parts) if q_parts else "",
                 'KALSHI_SP_STR': k_sp_str, 'KALSHI_SP_ACT': k_sp_act, 'KALSHI_SP_EV': k_sp_ev,
