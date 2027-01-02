@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-02 • 11:43 PM CT | **Real-Money Props:** 7 | **Paper Watch:** 30
+**Updated:** 2027-01-02 • 11:46 PM CT | **Real-Money Props:** 7 | **Paper Watch:** 34
 
-*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=1252, 1H/1Q Tot=205, Lad=620) | Poly Lad=633 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
+*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=1404, 1H/1Q Tot=205, Lad=620) | Poly Lad=633 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
 ---
 
@@ -49,10 +49,10 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
+| **LAL @ CHI** | Tre Jones UNDER 29.5 PRA | `LIMIT` 72¢ | `+9.0¢` | 0.50u | proj 22.6 (22m) |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+8.0¢` | 0.50u | proj 40.3 (35m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 62¢ | `+4.5¢` | 0.50u | proj 19.8 (30m) |
-| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.8¢` | 0.39u | proj 29.9 (36m) |
-| **LAL @ CHI** | Luka Doncic OVER 49.5 PRA | `LIMIT` 44¢ | `+5.6¢` | 0.40u | proj 50.8 (34m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.3¢` | 0.50u | proj 23.3 (31m) |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 39¢ | `+6.5¢` | 0.43u | proj 29.9 (36m) |
 | **LAL @ CHI** | Caleb Wilson OVER 19.5 PRA | `LIMIT` 41¢ | `+5.4¢` | 0.37u | proj 19.9 (24m) |
 | **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | 0.50u | proj 31.0 (36m) • opp -3% |
 | **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 49¢ | `+4.8¢` | 0.38u | proj 17.8 (24m) • opp +3% |
@@ -65,27 +65,27 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
+| **LAL @ CHI** | Tre Jones UNDER 29.5 PRA | `LIMIT` 72¢ | `+9.0¢` | proj 22.6 (22m) |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+8.0¢` | proj 40.3 (35m) |
-| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.8¢` | proj 29.9 (36m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.3¢` | proj 23.3 (31m) |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 39¢ | `+6.5¢` | proj 29.9 (36m) |
 | **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.6¢` | proj 10.1 (30m) |
-| **LAL @ CHI** | Luka Doncic OVER 49.5 PRA | `LIMIT` 44¢ | `+5.6¢` | proj 50.8 (34m) |
 | **LAL @ CHI** | Caleb Wilson OVER 19.5 PRA | `LIMIT` 41¢ | `+5.4¢` | proj 19.9 (24m) |
 | **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | proj 31.0 (36m) • opp -3% |
 | **LAL @ CHI** | Tre Jones UNDER 5.5 AST | `LIMIT` 39¢ | `+5.2¢` | proj 5.3 (22m) |
-| **MIN @ IND** | Aaron Nesmith OVER 14.5 PTS | `LIMIT` 46¢ | `+4.9¢` | proj 16.9 (31m) |
-| **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 49¢ | `+4.8¢` | proj 17.8 (24m) • opp +3% |
-| **LAL @ CHI** | Norman Powell UNDER 3.5 REB | `LIMIT` 67¢ | `+4.7¢` | proj 2.0 (29m) |
+| **LAL @ CHI** | Tre Jones UNDER 3.5 REB | `LIMIT` 56¢ | `+5.0¢` | proj 2.5 (22m) |
+| **LAL @ CHI** | Luka Doncic OVER 49.5 PRA | `LIMIT` 45¢ | `+4.9¢` | proj 50.8 (34m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **CLE @ CHA** | 1H OVER 111.5 | `LIMIT` 28¢ | `+10.8¢` | proj 111.7 (mdl 113.2) |
-| **MIN @ IND** | 1H OVER 113.5 | `LIMIT` 37¢ | `+8.6¢` | proj 115.2 (mdl 115.4) |
+| **MIN @ IND** | 1H OVER 117.5 | `LIMIT` 25¢ | `+8.2¢` | proj 115.2 (mdl 115.4) |
 | **MIN @ IND** | 1Q OVER 58.5 | `LIMIT` 33¢ | `+8.2¢` | proj 58.5 (mdl 58.6) |
-| **CLE @ CHA** | 1Q OVER 52.5 | `LIMIT` 52¢ | `+8.1¢` | proj 56.8 (mdl 57.5) |
-| **MIA @ NOP** | 1H UNDER 115.5 | `LIMIT` 38¢ | `+5.2¢` | proj 115.8 (mdl 114.3) |
-| **BKN @ GSW** | 1H UNDER 112.5 | `LIMIT` 38¢ | `+4.2¢` | proj 113.7 (mdl 112.1) |
+| **CLE @ CHA** | 1Q OVER 56.5 | `BUY` 33¢ | `+6.4¢` | proj 56.8 (mdl 57.5) |
+| **MIA @ NOP** | 1H UNDER 117.5 | `LIMIT` 45¢ | `+5.2¢` | proj 115.8 (mdl 114.3) |
+| **BKN @ GSW** | 1H UNDER 114.5 | `LIMIT` 45¢ | `+4.0¢` | proj 113.7 (mdl 112.1) |
+| **LAL @ CHI** | 1H UNDER 121.5 | `LIMIT` 55¢ | `+3.8¢` | proj 117.6 (mdl 116.5) |
 | **NYK @ DEN** | 1H UNDER 110.5 | `LIMIT` 31¢ | `+3.7¢` | proj 114.1 (mdl 113.6) |
-| **LAL @ CHI** | 1H UNDER 117.5 | `LIMIT` 42¢ | `+3.7¢` | proj 117.6 (mdl 116.5) |
 
