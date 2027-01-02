@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v6.0** &nbsp;|&nbsp; **Saturday, January 02, 2027** &nbsp;|&nbsp; **Updated:** 3:12 AM CT &nbsp;|&nbsp; **7 Plays / 20 Games**
+🟢 **LIVE v6.0** &nbsp;|&nbsp; **Saturday, January 02, 2027** &nbsp;|&nbsp; **Updated:** 10:12 AM CT &nbsp;|&nbsp; **9 Plays / 10 Games**
 
 ---
 
@@ -22,12 +22,14 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **BKN @ GSW** *(7:30 PM)* | 🛡️ **BKN +8.5** • Kalshi TAKE 52¢ (1.9u) 💎 | 🔻 **U225.5** • Poly LIM 49¢ (1.2u) 🔥 | GSW 52% |
-| **BOS @ POR** *(9:00 PM)* | — | 🔺 **O221.5** • Poly LIM 52¢ (2.0u) 🔥 | BOS 60% |
-| **LAL @ CHI** *(7:00 PM)* | 🛡️ **CHI +7.5** • Kalshi TAKE 51¢ (2.0u) 💎 | — | LAL 51% |
-| **MIN @ IND** *(6:00 PM)* | 🛡️ **IND +3.5** • Book -118 ⭐ | — | IND 58% |
-| **MIA @ NOP** *(6:00 PM)* | — | 🔻 **U230.5** • Kalshi LIM 49¢ (1.3u) 🔥 | NOP 51% |
-| **CLE @ CHA** *(12:00 PM)* | 🛡️ **CHA +3.5** • Book -117 ⭐ | 🔺 **O217.5** • Poly TAKE 50¢ (1.7u) 🔥 | CHA 54% |
+| **LAL @ CHI** *(7:00 PM)* | 🛡️ **CHI +7.5** • Kalshi TAKE 52¢ (1.6u) 💎 | — | LAL 51% |
+| **BKN @ GSW** *(7:30 PM)* | 🛡️ **BKN +7.5** • Poly TAKE 49¢ (1.6u) ⭐ | 🔻 **U225.5** • Poly LIM 49¢ (1.0u) 🔥 | GSW 52% |
+| **BOS @ POR** *(9:00 PM)* | — | 🔺 **O223.5** • Kalshi TAKE 49¢ (1.5u) 🔥 | BOS 60% |
+| **MIA @ NOP** *(6:00 PM)* | — | 🔻 **U232.5** • Kalshi LIM 52¢ (1.3u) 🔥 | NOP 51% |
+| **CLE @ CHA** *(12:00 PM)* | 🛡️ **CHA +1.5** • Book -109 🟡 | 🔺 **O216.5** • Poly TAKE 51¢ (1.6u) 🔥 | CHA 54% |
+| **MIN @ IND** *(6:00 PM)* | 🛡️ **IND +2.5** • Book -105 ⭐ | — | IND 58% |
+| **NYK @ DEN** *(4:00 PM)* | ⚔️ **DEN -3.5** • Book -118 🟡 | — | 👑 DEN 69% |
+| **UTA @ OKC** *(7:00 PM)* | 🛡️ **UTA +12.5** • Book -116 🟡 | — | 👑 OKC 79% |
 | **SAC @ PHX** *(8:00 PM)* | 🛡️ **SAC +13.5** • Book -116 🟡 | — | 👑 PHX 81% |
 
 > **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold
@@ -38,35 +40,23 @@
 
 | Matchup | Prop | Venue / Price | EV / Note |
 | :--- | :--- | :---: | :--- |
-| **NYK @ DEN** | **Nikola Jokic UNDER 39.5 PRA** | Kalshi TAKE 41¢ (0.40u) | `+5.7¢` • proj 37.9 (33m) |
-| **NYK @ DEN** | **Christian Braun UNDER 19.5 PRA** | Kalshi LIM 53¢ (0.50u) | `+7.0¢` • proj 16.8 (28m) |
-| **MIN @ IND** | **Andrew Nembhard UNDER 24.5 PRA** | Kalshi TAKE 61¢ (0.50u) | `+5.0¢` • proj 19.8 (30m) |
-| **MIN @ IND** | **Obi Toppin OVER 14.5 PRA** | Kalshi TAKE 57¢ (0.46u) | `+4.8¢` • proj 18.1 (20m) |
-| **BKN @ GSW** | **Egor Demin OVER 14.5 PRA** | Kalshi LIM 41¢ (0.42u) | `+6.2¢` • proj 15.0 (19m) |
-| **CLE @ CHA** | **Christian Anderson OVER 14.5 PRA** | Kalshi LIM 45¢ (0.44u) | `+6.1¢` • proj 15.7 (23m) |
-| **DAL @ ATL** | **CJ McCollum OVER 19.5 PRA** | Kalshi LIM 40¢ (0.40u) | `+6.0¢` • proj 19.8 (25m) |
-| **CLE @ CHA** | **Sam Merrill OVER 14.5 PRA** | Kalshi LIM 50¢ (0.46u) | `+5.7¢` • proj 16.7 (31m) • opp -3% |
+| **BOS @ POR** | **Damian Lillard OVER 24.5 PRA** | Kalshi TAKE 50¢ (0.50u) | `+7.9¢` • proj 28.9 (31m) • opp -3% |
+| **UTA @ OKC** | **Jared McCain OVER 24.5 PRA** | Kalshi LIM 46¢ (0.50u) | `+8.9¢` • proj 27.4 (33m) • opp +2% |
+| **NYK @ DEN** | **Nikola Jokic UNDER 44.5 PRA** | Kalshi TAKE 58¢ (0.50u) | `+7.1¢` • proj 38.0 (33m) |
+| **MIN @ IND** | **Andrew Nembhard UNDER 24.5 PRA** | Kalshi TAKE 59¢ (0.50u) | `+6.1¢` • proj 19.9 (30m) |
+| **UTA @ OKC** | **Aday Mara OVER 24.5 PRA** | Kalshi LIM 41¢ (0.50u) | `+7.3¢` • proj 25.6 (28m) • opp +2% |
+| **MIA @ NOP** | **Giannis Antetokounmpo UNDER 44.5 PRA** | Kalshi LIM 45¢ (0.47u) | `+6.5¢` • proj 42.8 (31m) |
+| **BKN @ GSW** | **Egor Demin OVER 14.5 PRA** | Kalshi LIM 41¢ (0.44u) | `+6.5¢` • proj 15.0 (19m) |
+| **NYK @ DEN** | **Christian Braun UNDER 19.5 PRA** | Kalshi LIM 54¢ (0.50u) | `+6.4¢` • proj 16.9 (28m) |
 
 ---
 
 <details>
-<summary><b>⏭️ Passed / Live / Final Today (13)</b></summary>
+<summary><b>⏭️ Passed / Live / Final Today (1)</b></summary>
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **CLE @ CHA** *(12:00 PM)* | — | — | PK |
-| **NYK @ DEN** *(4:00 PM)* | — | — | PK |
-| **NYK @ DEN** *(4:00 PM)* | — | — | 👑 DEN 69% |
-| **MIN @ IND** *(6:00 PM)* | — | — | PK |
-| **MIA @ NOP** *(6:00 PM)* | — | — | PK |
-| **DAL @ ATL** *(6:30 PM)* | — | — | PK |
 | **DAL @ ATL** *(6:30 PM)* | — | — | DAL 55% |
-| **LAL @ CHI** *(7:00 PM)* | — | — | PK |
-| **UTA @ OKC** *(7:00 PM)* | — | — | PK |
-| **UTA @ OKC** *(7:00 PM)* | — | — | 👑 OKC 79% |
-| **BKN @ GSW** *(7:30 PM)* | — | — | PK |
-| **SAC @ PHX** *(8:00 PM)* | — | — | PK |
-| **BOS @ POR** *(9:00 PM)* | — | — | PK |
 
 </details>
 
@@ -89,26 +79,16 @@
 
 | Matchup | Sidelined / Returning | Questionable |
 | :--- | :--- | :--- |
+| **LAL @ CHI** | LAL: 🚀L. Doncic (+1.3) | ⏳ LAL: W. Kessler (Q ~1.8) |
 | **BKN @ GSW** | GSW: B. Podziemski (-2.3) | ⏳ GSW: S. Curry (Q ~2.8) |
 | **BOS @ POR** | POR: 🚀D. Lillard (+1.9) | ⏳ BOS: J. Tatum (Q ~3.0), P. George (Q ~2.0) |
-| **LAL @ CHI** | LAL: 🚀L. Doncic (+1.3) | ⏳ LAL: W. Kessler (Q ~1.8) |
-| **MIN @ IND** | MIN: B. Hyland (-0.9) | — |
 | **MIA @ NOP** | — | — |
 | **CLE @ CHA** | CHA: C. White (-1.0) | ⏳ CLE: J. Allen (Q ~2.2) |
-| **SAC @ PHX** | — | — |
-| **CLE @ CHA** | — | — |
-| **NYK @ DEN** | — | — |
+| **MIN @ IND** | MIN: B. Hyland (-0.9) | — |
 | **NYK @ DEN** | DEN: D. Jones (-0.8) | — |
-| **MIN @ IND** | — | — |
-| **MIA @ NOP** | — | — |
-| **DAL @ ATL** | — | — |
-| **DAL @ ATL** | — | ⏳ DAL: C. Flagg (Q ~5.1), D. Gafford (Q ~1.5) |
-| **LAL @ CHI** | — | — |
-| **UTA @ OKC** | — | — |
 | **UTA @ OKC** | — | ⏳ UTA: A. Bailey (Q ~1.6) |
-| **BKN @ GSW** | — | — |
 | **SAC @ PHX** | — | — |
-| **BOS @ POR** | — | — |
+| **DAL @ ATL** | — | ⏳ DAL: C. Flagg (Q ~5.1), D. Gafford (Q ~1.5) |
 
 </details>
 
@@ -117,26 +97,16 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BKN @ GSW** | BUY BKN +8.5 @ 52¢ (+5.9¢ • 1.9u) | Ask 53¢ (U226.5) | BKN 27¢ / GSW 74¢ | BUY BKN +8.5 @ 53¢ (+5.4¢ • 1.8u) | LIMIT U225.5 @ 49¢ (+4.0¢ • 1.2u) | BKN 27¢ / GSW 74¢ |
-| **BOS @ POR** | Ask 48¢ (POR +1.5) | BUY O221.5 @ 53¢ (+4.4¢ • 1.4u) | BOS 55¢ / POR 46¢ | Ask 50¢ (POR +1.5) | LIMIT O221.5 @ 52¢ (+7.1¢ • 2.0u) | BOS 55¢ / POR 46¢ |
-| **LAL @ CHI** | BUY CHI +7.5 @ 51¢ (+6.3¢ • 2.0u) | Ask 54¢ (U234.5) | LAL 73¢ / CHI 28¢ | BUY CHI +7.5 @ 52¢ (+5.8¢ • 1.9u) | O/U 233.5: 50¢/52¢ | LAL 73¢ / CHI 28¢ |
-| **MIN @ IND** | Ask 48¢ (MIN -3.5) | Ask 52¢ (O226.5) | MIN 58¢ / IND 44¢ | LIMIT MIN -3.5 @ 46¢ (+3.1¢ • 0.9u) | O/U 226.5: 52¢/49¢ | MIN 58¢ / IND 43¢ |
-| **MIA @ NOP** | Ask 49¢ (NOP +6.5) | LIMIT U230.5 @ 49¢ (+4.4¢ • 1.3u) | MIA 72¢ / NOP 30¢ | Ask 50¢ (NOP +6.5) | BUY U230.5 @ 49¢ (+3.5¢ • 1.1u) | MIA 71¢ / NOP 30¢ |
-| **CLE @ CHA** | Ask 49¢ (CLE -3.5) | BUY O217.5 @ 50¢ (+5.0¢ • 1.6u) | CLE 58¢ / CHA 43¢ | Ask 48¢ (CLE -3.5) | BUY O217.5 @ 50¢ (+5.5¢ • 1.7u) | CLE 57¢ / CHA 44¢ |
-| **SAC @ PHX** | Ask 52¢ (SAC +13.5) | Ask 50¢ (U225.5) | SAC 15¢ / PHX 86¢ | Ask 52¢ (SAC +13.5) | O/U 225.5: 51¢/50¢ | SAC 15¢ / PHX 86¢ |
-| **CLE @ CHA** | — | — | — | — | — | — |
-| **NYK @ DEN** | — | — | — | — | — | — |
-| **NYK @ DEN** | Ask 52¢ (DEN -4.5) | Ask 48¢ (U225.5) | NYK 38¢ / DEN 63¢ | Ask 51¢ (DEN -4.5) | O/U 225.5: 52¢/49¢ | NYK 38¢ / DEN 63¢ |
-| **MIN @ IND** | — | — | — | — | — | — |
-| **MIA @ NOP** | — | — | — | — | — | — |
-| **DAL @ ATL** | — | — | — | — | — | — |
-| **DAL @ ATL** | Ask 52¢ (DAL +6.5) | Ask 53¢ (U225.5) | DAL 35¢ / ATL 67¢ | Ask 52¢ (DAL +6.5) | O/U 224.5: 50¢/53¢ | DAL 34¢ / ATL 67¢ |
-| **LAL @ CHI** | — | — | — | — | — | — |
-| **UTA @ OKC** | — | — | — | — | — | — |
-| **UTA @ OKC** | Ask 51¢ (UTA +11.5) | Ask 49¢ (O230.5) | UTA 17¢ / OKC 85¢ | Ask 51¢ (UTA +11.5) | LIMIT O230.5 @ 47¢ (+3.4¢ • 0.9u) | UTA 16¢ / OKC 85¢ |
-| **BKN @ GSW** | — | — | — | — | — | — |
-| **SAC @ PHX** | — | — | — | — | — | — |
-| **BOS @ POR** | — | — | — | — | — | — |
+| **LAL @ CHI** | BUY CHI +7.5 @ 52¢ (+5.3¢ • 1.6u) | Ask 47¢ (O232.5) | LAL 73¢ / CHI 29¢ | BUY CHI +7.5 @ 53¢ (+4.8¢ • 1.5u) | O/U 231.5: 51¢/50¢ | LAL 73¢ / CHI 28¢ |
+| **BKN @ GSW** | BUY BKN +7.5 @ 50¢ (+6.7¢ • 1.6u) | LIMIT U226.5 @ 51¢ (+3.7¢ • 0.9u) | BKN 27¢ / GSW 74¢ | BUY BKN +7.5 @ 49¢ (+8.2¢ • 1.6u) | LIMIT U225.5 @ 49¢ (+4.0¢ • 1.0u) | BKN 28¢ / GSW 73¢ |
+| **BOS @ POR** | LIMIT BOS -1.5 @ 48¢ (+3.6¢ • 0.9u) | BUY O223.5 @ 49¢ (+5.3¢ • 1.5u) | BOS 52¢ / POR 50¢ | LIMIT BOS -1.5 @ 47¢ (+5.0¢ • 1.3u) | BUY O222.5 @ 52¢ (+4.9¢ • 1.5u) | BOS 52¢ / POR 49¢ |
+| **MIA @ NOP** | Ask 50¢ (NOP +6.5) | LIMIT U232.5 @ 52¢ (+4.4¢ • 1.3u) | MIA 71¢ / NOP 30¢ | LIMIT NOP +6.5 @ 48¢ (+3.0¢ • 0.8u) | BUY U231.5 @ 50¢ (+3.5¢ • 1.0u) | MIA 71¢ / NOP 30¢ |
+| **CLE @ CHA** | Ask 50¢ (CHA +1.5) | BUY O217.5 @ 49¢ (+4.9¢ • 1.4u) | CLE 54¢ / CHA 48¢ | Ask 49¢ (CHA +1.5) | BUY O216.5 @ 51¢ (+5.4¢ • 1.6u) | CLE 54¢ / CHA 47¢ |
+| **MIN @ IND** | LIMIT IND +2.5 @ 47¢ (+3.3¢ • 0.8u) | Ask 49¢ (O228.5) | MIN 58¢ / IND 43¢ | Ask 49¢ (IND +2.5) | O/U 227.5: 50¢/51¢ | MIN 58¢ / IND 43¢ |
+| **NYK @ DEN** | Ask 52¢ (DEN -3.5) | Ask 53¢ (U227.5) | NYK 40¢ / DEN 61¢ | LIMIT DEN -3.5 @ 50¢ (+3.1¢ • 0.8u) | O/U 226.5: 50¢/51¢ | NYK 40¢ / DEN 61¢ |
+| **UTA @ OKC** | Ask 53¢ (UTA +12.5) | Ask 49¢ (O228.5) | UTA 15¢ / OKC 86¢ | Ask 53¢ (UTA +12.5) | LIMIT O228.5 @ 48¢ (+3.2¢ • 0.8u) | UTA 16¢ / OKC 85¢ |
+| **SAC @ PHX** | Ask 53¢ (SAC +13.5) | Ask 50¢ (U225.5) | SAC 15¢ / PHX 86¢ | Ask 53¢ (SAC +13.5) | O/U 225.5: 51¢/50¢ | SAC 15¢ / PHX 86¢ |
+| **DAL @ ATL** | Ask 50¢ (DAL +6.5) | Ask 53¢ (U225.5) | DAL 33¢ / ATL 68¢ | LIMIT DAL +6.5 @ 48¢ (+3.2¢ • ⏳Q) | O/U 224.5: 51¢/50¢ | DAL 32¢ / ATL 69¢ |
 
 </details>
 
@@ -145,35 +115,25 @@
 
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BKN @ GSW** | 110.0 - 110.7 | 220.7 | 225.5 *(op 226.5)* | **U -4.8** | H +0.7 | GSW -8.5 | `BKN +268 / GSW -334` | 52.3% |
-| **BOS @ POR** | 116.2 - 113.1 | 229.3 | 221.5 *(op 215.5)* | **O +7.8** | A +3.1 | BOS -1.5 *(op BOS -2.5)* | `BOS -124 / POR +104` | 40.0% |
-| **LAL @ CHI** | 114.8 - 114.6 | 229.4 | 233.5 *(op 232.5)* | **U -4.1** | A +0.2 | LAL -7.5 | `LAL -283 / CHI +231` | 49.3% |
-| **MIN @ IND** | 112.5 - 114.8 | 227.3 | 226.5 | **O +0.8** | H +2.3 | MIN -3.5 | `MIN -147 / IND +124` | 57.5% |
-| **MIA @ NOP** | 112.3 - 112.6 | 224.9 | 230.5 *(op 231.5)* | **U -5.6** | H +0.3 | MIA -6.5 *(op MIA -5.5)* | `MIA -249 / NOP +205` | 51.0% |
-| **CLE @ CHA** | 110.8 - 112.0 | 222.8 | 217.5 | **O +5.3** | H +1.2 | CLE -3.5 *(op CLE -2.5)* | `CLE -147 / CHA +124` | 53.9% |
-| **SAC @ PHX** | 106.4 - 117.6 | 224.0 | 225.5 | **U -1.5** | H +11.2 | PHX -13.5 | `SAC +483 / PHX -670` | 81.2% |
-| **CLE @ CHA** | nan - nan | nan | 217.5 | **N/A** | PK | CLE -3.5 *(op CLE -2.5)* | `N/A` | nan% |
-| **NYK @ DEN** | nan - nan | nan | 225.5 | **N/A** | PK | DEN -4.5 | `N/A` | nan% |
-| **NYK @ DEN** | 108.8 - 114.8 | 223.6 | 225.5 | **U -1.9** | H +6.0 | DEN -4.5 | `NYK +160 / DEN -191` | 68.7% |
-| **MIN @ IND** | nan - nan | nan | 226.5 | **N/A** | PK | MIN -3.5 | `N/A` | nan% |
-| **MIA @ NOP** | nan - nan | nan | 230.5 *(op 231.5)* | **N/A** | PK | MIA -6.5 *(op MIA -5.5)* | `N/A` | nan% |
-| **DAL @ ATL** | nan - nan | nan | 224.5 *(op 225.5)* | **N/A** | PK | ATL -6.5 | `N/A` | nan% |
+| **LAL @ CHI** | 114.8 - 114.6 | 229.4 | 231.5 *(op 232.5)* | **U -2.1** | A +0.2 | LAL -7.5 | `LAL -283 / CHI +231` | 49.3% |
+| **BKN @ GSW** | 110.0 - 110.7 | 220.7 | 225.5 *(op 226.5)* | **U -4.8** | H +0.7 | GSW -7.5 *(op GSW -8.5)* | `BKN +249 / GSW -307` | 52.3% |
+| **BOS @ POR** | 116.2 - 113.1 | 229.3 | 222.5 *(op 215.5)* | **O +6.8** | A +3.1 | BOS -1.5 *(op BOS -2.5)* | `BOS -113 / POR -105` | 40.0% |
+| **MIA @ NOP** | 112.3 - 112.6 | 224.9 | 231.5 | **U -6.6** | H +0.3 | MIA -6.5 *(op MIA -5.5)* | `MIA -264 / NOP +216` | 51.0% |
+| **CLE @ CHA** | 110.8 - 112.0 | 222.8 | 216.5 *(op 217.5)* | **O +6.3** | H +1.2 | CLE -1.5 *(op CLE -2.5)* | `CLE -123 / CHA +104` | 53.9% |
+| **MIN @ IND** | 112.5 - 114.8 | 227.3 | 227.5 *(op 226.5)* | **U -0.2** | H +2.3 | MIN -2.5 *(op MIN -3.5)* | `MIN -142 / IND +120` | 57.5% |
+| **NYK @ DEN** | 108.8 - 114.8 | 223.6 | 226.5 *(op 225.5)* | **U -2.9** | H +6.0 | DEN -3.5 *(op DEN -4.5)* | `NYK +137 / DEN -163` | 68.7% |
+| **UTA @ OKC** | 109.5 - 119.7 | 229.2 | 227.5 *(op 231.5)* | **O +1.7** | H +10.2 | OKC -12.5 *(op OKC -11.5)* | `UTA +451 / OKC -610` | 79.1% |
+| **SAC @ PHX** | 106.4 - 117.6 | 224.0 | 225.5 | **U -1.5** | H +11.2 | PHX -13.5 | `SAC +485 / PHX -670` | 81.2% |
 | **DAL @ ATL** | 112.0 - 110.4 | 222.4 | 224.5 *(op 225.5)* | **U -2.1** | A +1.6 | ATL -6.5 | `DAL +196 / ATL -237` | 44.8% |
-| **LAL @ CHI** | nan - nan | nan | 233.5 *(op 232.5)* | **N/A** | PK | LAL -7.5 | `N/A` | nan% |
-| **UTA @ OKC** | nan - nan | nan | 230.5 *(op 231.5)* | **N/A** | PK | OKC -11.5 | `N/A` | nan% |
-| **UTA @ OKC** | 109.5 - 119.7 | 229.2 | 230.5 *(op 231.5)* | **U -1.3** | H +10.2 | OKC -11.5 | `UTA +453 / OKC -620` | 79.1% |
-| **BKN @ GSW** | nan - nan | nan | 225.5 *(op 226.5)* | **N/A** | PK | GSW -8.5 | `N/A` | nan% |
-| **SAC @ PHX** | nan - nan | nan | 225.5 | **N/A** | PK | PHX -13.5 | `N/A` | nan% |
-| **BOS @ POR** | nan - nan | nan | 221.5 *(op 215.5)* | **N/A** | PK | BOS -1.5 *(op BOS -2.5)* | `N/A` | nan% |
 
 </details>
 
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-02 • 3:12 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 64
+**Updated:** 2027-01-02 • 10:12 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 68
 
-*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=2013, 1H/1Q Tot=301, Lad=620) | Poly Lad=636 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
+*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=2129, 1H/1Q Tot=320, Lad=620) | Poly Lad=640 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
 ---
 
@@ -220,14 +180,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 41¢ | `+5.7¢` | 0.40u | proj 37.9 (33m) |
-| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 53¢ | `+7.0¢` | 0.50u | proj 16.8 (28m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 61¢ | `+5.0¢` | 0.50u | proj 19.8 (30m) |
-| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `BUY` 57¢ | `+4.8¢` | 0.46u | proj 18.1 (20m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.2¢` | 0.42u | proj 15.0 (19m) |
-| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 45¢ | `+6.1¢` | 0.44u | proj 15.7 (23m) |
-| **DAL @ ATL** | CJ McCollum OVER 19.5 PRA | `LIMIT` 40¢ | `+6.0¢` | 0.40u | proj 19.8 (25m) |
-| **CLE @ CHA** | Sam Merrill OVER 14.5 PRA | `LIMIT` 50¢ | `+5.7¢` | 0.46u | proj 16.7 (31m) • opp -3% |
+| **BOS @ POR** | Damian Lillard OVER 24.5 PRA | `BUY` 50¢ | `+7.9¢` | 0.50u | proj 28.9 (31m) • opp -3% |
+| **UTA @ OKC** | Jared McCain OVER 24.5 PRA | `LIMIT` 46¢ | `+8.9¢` | 0.50u | proj 27.4 (33m) • opp +2% |
+| **NYK @ DEN** | Nikola Jokic UNDER 44.5 PRA | `BUY` 58¢ | `+7.1¢` | 0.50u | proj 38.0 (33m) |
+| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 59¢ | `+6.1¢` | 0.50u | proj 19.9 (30m) |
+| **UTA @ OKC** | Aday Mara OVER 24.5 PRA | `LIMIT` 41¢ | `+7.3¢` | 0.50u | proj 25.6 (28m) • opp +2% |
+| **MIA @ NOP** | Giannis Antetokounmpo UNDER 44.5 PRA | `LIMIT` 45¢ | `+6.5¢` | 0.47u | proj 42.8 (31m) |
+| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.5¢` | 0.44u | proj 15.0 (19m) |
+| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 54¢ | `+6.4¢` | 0.50u | proj 16.9 (28m) |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -237,28 +197,28 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 53¢ | `+7.0¢` | proj 16.8 (28m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.2¢` | proj 15.0 (19m) |
-| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 45¢ | `+6.1¢` | proj 15.7 (23m) |
-| **NYK @ DEN** | Nikola Jokic UNDER 9.5 REB | `LIMIT` 45¢ | `+6.1¢` | proj 8.3 (33m) |
-| **DAL @ ATL** | CJ McCollum OVER 19.5 PRA | `LIMIT` 40¢ | `+6.0¢` | proj 19.8 (25m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 62¢ | `+5.9¢` | proj 10.1 (30m) |
-| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.8¢` | proj 29.9 (36m) |
-| **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 41¢ | `+5.7¢` | proj 37.9 (33m) |
-| **CLE @ CHA** | Sam Merrill OVER 14.5 PRA | `LIMIT` 50¢ | `+5.7¢` | proj 16.7 (31m) • opp -3% |
-| **LAL @ CHI** | Tre Jones UNDER 24.5 PRA | `LIMIT` 53¢ | `+5.6¢` | proj 22.6 (22m) |
+| **UTA @ OKC** | Jared McCain OVER 24.5 PRA | `LIMIT` 46¢ | `+8.9¢` | proj 27.4 (33m) • opp +2% |
+| **BOS @ POR** | Damian Lillard OVER 24.5 PRA | `BUY` 50¢ | `+7.9¢` | proj 28.9 (31m) • opp -3% |
+| **UTA @ OKC** | Aday Mara OVER 24.5 PRA | `LIMIT` 41¢ | `+7.3¢` | proj 25.6 (28m) • opp +2% |
+| **NYK @ DEN** | Nikola Jokic UNDER 44.5 PRA | `BUY` 58¢ | `+7.1¢` | proj 38.0 (33m) |
+| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.5¢` | proj 15.0 (19m) |
+| **MIA @ NOP** | Giannis Antetokounmpo UNDER 44.5 PRA | `LIMIT` 45¢ | `+6.5¢` | proj 42.8 (31m) |
+| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 54¢ | `+6.4¢` | proj 16.9 (28m) |
+| **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+6.2¢` | proj 30.0 (36m) |
+| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 59¢ | `+6.1¢` | proj 19.9 (30m) |
+| **BKN @ GSW** | Brandon Williams OVER 14.5 PRA | `LIMIT` 66¢ | `+6.0¢` | proj 21.6 (19m) • Bump:Podziemski |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CLE @ CHA** | 1H OVER 109.5 | `BUY` 37¢ | `+7.2¢` | proj 111.7 (mdl 113.2) |
-| **CLE @ CHA** | 1Q OVER 54.5 | `BUY` 43¢ | `+5.9¢` | proj 56.8 (mdl 57.5) |
-| **MIN @ IND** | 1H OVER 117.5 | `BUY` 27¢ | `+5.4¢` | proj 115.2 (mdl 115.4) |
-| **MIN @ IND** | 1Q OVER 58.5 | `BUY` 34¢ | `+5.3¢` | proj 58.5 (mdl 58.6) |
-| **MIA @ NOP** | 1H UNDER 115.5 | `LIMIT` 38¢ | `+5.2¢` | proj 115.8 (mdl 114.3) |
-| **BKN @ GSW** | 1H UNDER 114.5 | `LIMIT` 45¢ | `+4.4¢` | proj 113.4 (mdl 112.1) |
-| **DAL @ ATL** | 1H UNDER 111.5 | `LIMIT` 36¢ | `+3.6¢` | proj 113.6 (mdl 113.0) |
-| **NYK @ DEN** | 1H UNDER 114.5 | `LIMIT` 44¢ | `+3.5¢` | proj 114.1 (mdl 113.6) |
+| **CLE @ CHA** | 1H OVER 111.5 | `BUY` 30¢ | `+7.2¢` | proj 111.5 (mdl 113.2) |
+| **MIN @ IND** | 1Q OVER 54.5 | `LIMIT` 55¢ | `+6.8¢` | proj 58.6 (mdl 58.6) |
+| **UTA @ OKC** | 1H OVER 110.5 | `LIMIT` 54¢ | `+6.4¢` | proj 115.9 (mdl 116.4) |
+| **MIN @ IND** | 1H OVER 117.5 | `BUY` 26¢ | `+6.2¢` | proj 115.5 (mdl 115.4) |
+| **CLE @ CHA** | 1Q OVER 56.5 | `BUY` 33¢ | `+6.1¢` | proj 56.6 (mdl 57.5) |
+| **UTA @ OKC** | 1Q OVER 59.5 | `LIMIT` 34¢ | `+6.1¢` | proj 58.9 (mdl 59.1) |
+| **MIA @ NOP** | 1H UNDER 115.5 | `LIMIT` 38¢ | `+5.1¢` | proj 116.1 (mdl 114.3) |
+| **BKN @ GSW** | 1H UNDER 112.5 | `LIMIT` 38¢ | `+4.6¢` | proj 113.4 (mdl 112.1) |
 
 </details>
