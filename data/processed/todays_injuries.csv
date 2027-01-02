@@ -15,17 +15,7 @@ BKN,Chaney Johnson,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
 BKN,De'Anthony Melton,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.6] / bone bruise injury/illness - left knee injury management,NBA_OFFICIAL
 BKN,Drake Powell,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
 BKN,Gary Payton II,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.5] injury/illness - left knee injury management,NBA_OFFICIAL
-BKN,Stephen Curry,RETURNING,0.0,0.0,4.0,New-team cleared debut (imp=4.7),NBA_OFFICIAL
-BOS,Chris Youngblood,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.4] g league - two - way,NBA_OFFICIAL
-BOS,Devin Carter,QUESTIONABLE,0.0,0.0,0.0,"carter (right wrist sprain) is out for friday's game against the jazz, jack simo",ESPN
-BOS,Hansen Yang,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
-BOS,Ja Morant,BAKED IN,0.0,0.0,0.0,[New Team Imp 1.6] injury/illness - illness,NBA_OFFICIAL
-BOS,Jayson Tatum,QUESTIONABLE,0.0,3.0,0.0,"tatum (rest) is out for friday's game against the jazz, bobby krivitsky of forbe",ESPN
-BOS,John Tonje,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.4] g league - two - way,NBA_OFFICIAL
-BOS,Mitchell Robinson,QUESTIONABLE,0.0,0.8,0.0,"robinson (rest) is out for friday's game against the jazz, bobby krivitsky of fo",ESPN
-BOS,Paul George,QUESTIONABLE,0.0,2.0,0.0,"george stated his arm feels ""fine"" after exiting friday's 121-107 win over utah,",ESPN
-BOS,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,injury/illness - right meniscus surgery,NBA_OFFICIAL
-BOS,Vit Krejci,BAKED IN,0.0,0.0,0.0,[New Team Imp 0.4] injury/illness - left ankle fracture,NBA_OFFICIAL
+BOS,Devin Carter,OUT,0.0,0.0,0.0,injury/illness - right wrist sprain,NBA_OFFICIAL
 CHA,Coby White,OUT,1.0,0.0,0.0,injury/illness - left groin strain,NBA_OFFICIAL
 CHA,Kon Knueppel,BAKED IN,0.0,0.0,0.0,injury/illness - left hamstring strain,NBA_OFFICIAL
 CHA,Michael Ajayi,BAKED IN,0.0,0.0,0.0,g league - two - way,NBA_OFFICIAL
@@ -110,7 +100,15 @@ PHI,VJ Edgecombe,QUESTIONABLE,0.0,1.0,0.0,edgecombe (back) is listed as out for 
 PHX,Dillon Brooks,OUT,0.7,0.0,0.0,strain,NBA_OFFICIAL
 PHX,Koa Peat,OUT,0.0,0.0,0.0,injury/illness - left ankle boney edema,NBA_OFFICIAL
 PHX,Mark Williams,BAKED IN,0.0,0.0,0.0,injury/illness - left shoulder surgery,NBA_OFFICIAL
+POR,Branden Carlson,QUESTIONABLE,0.0,0.1,0.0,g league - on assignment,NBA_OFFICIAL
+POR,Chris Youngblood,OUT,0.1,0.0,0.0,g league - two - way,NBA_OFFICIAL
 POR,Damian Lillard,RETURNING,0.0,0.0,1.9,"Lag recovery (wt=0.25, imp=2.9)",ROSTER_SYNC
+POR,Hansen Yang,BAKED IN,0.0,0.0,0.0,g league - on assignment,NBA_OFFICIAL
+POR,Ja Morant,QUESTIONABLE,0.0,1.2,0.0,injury/illness - illness,NBA_OFFICIAL
+POR,Jayson Kent,QUESTIONABLE,0.0,0.3,0.0,g league - two - way,NBA_OFFICIAL
+POR,John Tonje,QUESTIONABLE,0.0,0.1,0.0,g league - two - way,NBA_OFFICIAL
+POR,Shaedon Sharpe,BAKED IN,0.0,0.0,0.0,injury/illness - right meniscus surgery,NBA_OFFICIAL
+POR,Vit Krejci,BAKED IN,0.0,0.0,0.0,injury/illness - left ankle fracture,NBA_OFFICIAL
 SAC,Ben Simmons,BAKED IN,0.0,0.0,0.0,injury/illness - right achilles tendon,NBA_OFFICIAL
 SAC,De'Andre Hunter,OUT,0.3,0.0,0.0,injury/illness - right hip soreness / tightness,NBA_OFFICIAL
 SAC,Gabe Vincent,OUT,0.3,0.0,0.0,injury/illness - right mcl sprain,NBA_OFFICIAL

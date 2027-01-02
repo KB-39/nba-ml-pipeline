@@ -21,14 +21,14 @@
 - **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `12.359` vs Ridge `12.411` (Active: `False` | MAE: `9.922` | OOF SD: `12.23` | t df=`50.0`, scale=`12.336`)
 
 ### Empirical Injury Replacement Multipliers (Ridge Bayesian Closed-Form)
-- **Sample:** 148 games with lineup adjustments
-- **Spread Multiplier:** `k_sp = 0.297` *(unclipped: `0.297` | RMSE raw: `15.43` -> adj: `15.41`)*
-- **Total Multiplier:** `k_tot = 0.353` *(unclipped: `0.353` | RMSE raw: `16.52` -> adj: `16.47`)*
+- **Sample:** 149 games with lineup adjustments
+- **Spread Multiplier:** `k_sp = 0.302` *(unclipped: `0.302` | RMSE raw: `15.39` -> adj: `15.37`)*
+- **Total Multiplier:** `k_tot = 0.347` *(unclipped: `0.347` | RMSE raw: `16.49` -> adj: `16.44`)*
 
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
-- **Spread (`n=324`):** `w_sp = 0.195` *(MSE Book: `196.4` -> Blend: `196.25`)* | Diagnostic: Same-SU `0.45` vs SU-Flip `0.055`
-- **Totals (`n=216`, v2.5+):** `w_tot = 0.46` *(MSE Book: `269.41` -> Blend: `268.47`)*
-- **Moneyline (`n=187`):** `w_ml = 0.08` *(Log-Loss Book: `0.6068` -> Blend: `0.6097`)*
+- **Spread (`n=325`):** `w_sp = 0.19` *(MSE Book: `195.82` -> Blend: `194.5`)* | Diagnostic: Same-SU `0.45` vs SU-Flip `0.06`
+- **Totals (`n=217`, v2.5+):** `w_tot = 0.47` *(MSE Book: `269.58` -> Blend: `266.25`)*
+- **Moneyline (`n=188`):** `w_ml = 0.1` *(Log-Loss Book: `0.6069` -> Blend: `0.6131`)*
 
 ### Empirical Win Probability Calibration
 - **Out-of-Sample Brier Score:** 0.2150

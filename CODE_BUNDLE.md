@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 10:41 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 03:16 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -2375,6 +2375,7 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                     buckets[c_name].append(w['text'])
 
                 date_txt = ' '.join(buckets.get('date', [])).strip()
+                matchup_txt = ' '.join(buckets.get('matchup', [])).strip()
                 team_txt = ' '.join(buckets.get('team', [])).strip()
                 player_txt = ' '.join(buckets.get('player', [])).strip()
                 status_txt = ' '.join(buckets.get('status', [])).strip()
@@ -2386,12 +2387,14 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                     pending_reason_parts = []
                     cur_date = dm.group(1)
 
-                if team_txt:
-                    matched_t = match_nba_full_team(team_txt)
-                    if matched_t:
-                        flush_active()
-                        pending_reason_parts = []
-                        cur_team = matched_t
+                # Check team bucket first, then matchup+team fallback for extra-wide team names
+                matched_t = match_nba_full_team(team_txt) if team_txt else ''
+                if not matched_t and matchup_txt:
+                    matched_t = match_nba_full_team(f"{matchup_txt} {team_txt}")
+                if matched_t:
+                    flush_active()
+                    pending_reason_parts = []
+                    cur_team = matched_t
 
                 if cur_date != today_mmddyyyy or not cur_team:
                     continue
@@ -2421,10 +2424,8 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                         'game_date': cur_date
                     }
                 elif reason_txt and not player_txt and not status_txt:
-                    # Either wrapped continuation of active player OR top line of vertically-centered next player
                     if active_rec is not None and active_rec['team'] == cur_team and not pending_reason_parts:
                         if '/' in reason_txt or '-' in reason_txt:
-                            # Looks like start of a new injury reason right above the next player line
                             pending_reason_parts = [reason_txt]
                             pending_reason_top = line_top
                         else:
@@ -2576,7 +2577,7 @@ def fetch_live_injuries() -> pd.DataFrame:
     else:
         print("Official NBA PDF not yet posted for today; using ESPN + live rosters.")
 
-    # 2. ESPN Fallback Injuries (for teams not yet submitted or when NBA PDF unavailable)
+    # 2. ESPN Fallback Injuries
     espn_records_by_team = {}
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {
@@ -2587,7 +2588,7 @@ def fetch_live_injuries() -> pd.DataFrame:
             t_abb = futures[fut]
             espn_records_by_team[t_abb] = fut.result()
 
-    # 3. Truth Merge: Official NBA > ESPN, track cleared/reported players & NBA-reported team moves
+    # 3. Truth Merge: Official NBA > ESPN
     final_records = []
     reported_keys = set()
     nba_player_team_map = {}
@@ -2634,7 +2635,7 @@ def fetch_live_injuries() -> pd.DataFrame:
                 reported_keys.add((n_strip, t_abb))
             final_records.append(rec)
 
-    # 4. Verified Trade Departures (player still in team's rolling baseline, but confirmed moved to another team)
+    # 4. Verified Trade Departures
     for (p_name, t_abb), info in team_stats.items():
         n_name = normalize_player_name(p_name)
         n_strip = strip_name_suffix(n_name)
@@ -2665,7 +2666,7 @@ def fetch_live_injuries() -> pd.DataFrame:
                 })
                 reported_keys.add((n_name, t_abb))
 
-    # 5. Roster-Verified Returning-Star Lag Recovery (never triggers on traded-away players!)
+    # 5. Roster-Verified Returning-Star Lag Recovery
     for (p_name, t_abb), info in team_stats.items():
         n_name = normalize_player_name(p_name)
         n_strip = strip_name_suffix(n_name)
@@ -2696,9 +2697,11 @@ def fetch_live_injuries() -> pd.DataFrame:
                     'SOURCE': 'ROSTER_SYNC'
                 })
 
-    # 6. Newly Traded Star Cleared "Available" on Official NBA Report for New Team
+    # 6. Newly Traded Star Cleared "Available" (strictly roster-verified to prevent cur_team carryover!)
     for (n_name, t_abb) in nba_available_keys:
         if lookup_player_team_info(n_name, t_abb, team_stats, norm_team_stats) is not None:
+            continue
+        if t_abb in roster_ok_teams and not is_on_team_roster(n_name, t_abb, active_rosters, roster_ok_teams):
             continue
         g_info = lookup_global_player_info(n_name, global_stats)
         if g_info and g_info['total_games'] >= 5 and g_info['impact'] >= 1.8 and g_info['mpg'] >= 22.0:
@@ -7331,4 +7334,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 25d994e0180ffc9b -->
+<!-- BUNDLE_HASH: af3919c6dd10226b -->
