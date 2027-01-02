@@ -71,6 +71,11 @@ NBA_FULL_TEAM_MAP = {
     'washington wizards': 'WAS',
 }
 
+NBA_COMPACT_TEAM_MAP = {
+    re.sub(r'[^a-z0-9]', '', k.lower()): v
+    for k, v in NBA_FULL_TEAM_MAP.items()
+}
+
 CANONICAL_NAME_ALIASES = {
     'alexandre sarr': 'alex sarr',
     'nicolas claxton': 'nic claxton',
@@ -111,20 +116,31 @@ def strip_name_suffix(norm_name: str) -> str:
     return SUFFIX_STRIP_PATTERN.sub('', norm_name).strip()
 
 
+def expand_camel_spaces(text: str) -> str:
+    s = re.sub(r'([a-z])([A-Z])', r'\1 \2', str(text))
+    s = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\1 \2', s)
+    s = re.sub(r'([a-zA-Z])([-–])([a-zA-Z])', r'\1 \2 \3', s)
+    return ' '.join(s.split()).strip()
+
+
 def convert_last_first_to_first_last(raw_name: str) -> str:
     s = ' '.join(str(raw_name).split()).strip()
     if ',' in s:
         last_part, first_part = [p.strip() for p in s.split(',', 1)]
+        last_part = expand_camel_spaces(last_part)
+        first_part = expand_camel_spaces(first_part)
         return f"{first_part} {last_part}".strip()
-    return s
+    return expand_camel_spaces(s)
 
 
 def match_nba_full_team(text: str) -> str:
-    t = ' '.join(str(text).lower().split()).strip()
-    if t in NBA_FULL_TEAM_MAP:
-        return NBA_FULL_TEAM_MAP[t]
-    for full_name, abb in NBA_FULL_TEAM_MAP.items():
-        if full_name in t:
+    compact = re.sub(r'[^a-z0-9]', '', str(text).lower())
+    if not compact:
+        return ''
+    if compact in NBA_COMPACT_TEAM_MAP:
+        return NBA_COMPACT_TEAM_MAP[compact]
+    for key, abb in sorted(NBA_COMPACT_TEAM_MAP.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if key in compact:
             return abb
     return ''
 
@@ -176,11 +192,6 @@ def compute_empirical_impact(recent: pd.DataFrame) -> float:
 
 
 def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict, dict]:
-    """
-    Calculates each player's two-way GameScore replacement value, continuous Presence_Weight
-    in the team's feature window (0.30*Last5 + 0.45*Last10 + 0.25*Season), last-2-game activity,
-    plus team-agnostic 2026-27 global player impact for newly traded players.
-    """
     p_logs_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_logs_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
 
@@ -291,7 +302,6 @@ def lookup_global_player_info(name: str, global_stats: dict) -> dict | None:
 
 
 def fetch_espn_team_refs(session: requests.Session) -> list[tuple[str, str]]:
-    """Resolves ESPN numeric team IDs from /teams so /teams/{id}/roster hits consistently."""
     url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=50"
     try:
         r = session.get(url, timeout=8)
@@ -356,10 +366,6 @@ def fetch_team_roster(session: requests.Session, team_ref: str, t_abb: str) -> t
 
 
 def sync_live_rosters(session: requests.Session) -> tuple[dict[str, set[str]], dict[str, str], set[str]]:
-    """
-    Syncs all 30 live NBA team rosters from ESPN and saves active_rosters_2026.csv.
-    Returns (active_rosters_by_team, player_to_team_map, successfully_fetched_teams).
-    """
     team_refs = fetch_espn_team_refs(session)
     roster_rows = []
     active_rosters = {}
@@ -450,20 +456,15 @@ def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) ->
 
 def detect_page1_col_bounds(words: list[dict], page_width: float) -> tuple[dict, float]:
     """
-    Dynamically detects NBA Official Injury Report column x0 boundaries from Page 1's header band
-    (handles both portrait 612pt and landscape 792pt PDFs and wrapped 2-line headers).
-    Returns (col_bounds_dict, header_bottom_y).
+    Detects NBA Official Injury Report column x0 boundaries from Page 1 headers,
+    supporting both spaced ('Game Date') and glued ('GameDate', 'PlayerName', 'CurrentStatus') tokens.
     """
-    # Identify title line y if present ("Injury Report:")
     title_bottom = 0.0
     for w in words:
-        if float(w['top']) < 100.0 and w['text'].lower().startswith('injury'):
+        if float(w['top']) < 95.0 and w['text'].lower().startswith('injury'):
             title_bottom = max(title_bottom, float(w['bottom']))
 
-    header_candidates = [
-        w for w in words
-        if (title_bottom + 2.0) <= float(w['top']) <= 145.0
-    ]
+    header_candidates = [w for w in words if (title_bottom + 2.0) <= float(w['top']) <= 145.0]
 
     col_map = {}
     game_xs = []
@@ -472,29 +473,30 @@ def detect_page1_col_bounds(words: list[dict], page_width: float) -> tuple[dict,
     for w in sorted(header_candidates, key=lambda x: (float(x['x0']), float(x['top']))):
         tl = re.sub(r'[^a-z]', '', w['text'].lower())
         x0 = float(w['x0'])
-        if tl == 'game':
-            game_xs.append((x0, float(w['bottom'])))
-        elif tl == 'date' and 'date' not in col_map:
+        bot = float(w['bottom'])
+        if tl in ('gamedate', 'date') and 'date' not in col_map:
             col_map['date'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
-        elif tl == 'time' and 'time' not in col_map:
+            header_bottom_y = max(header_bottom_y, bot)
+        elif tl in ('gametime', 'time') and 'time' not in col_map:
             col_map['time'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+            header_bottom_y = max(header_bottom_y, bot)
+        elif tl == 'game':
+            game_xs.append((x0, bot))
         elif tl == 'matchup' and 'matchup' not in col_map:
             col_map['matchup'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+            header_bottom_y = max(header_bottom_y, bot)
         elif tl == 'team' and 'team' not in col_map:
             col_map['team'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
-        elif tl == 'player' and 'player' not in col_map:
+            header_bottom_y = max(header_bottom_y, bot)
+        elif tl in ('playername', 'player') and 'player' not in col_map:
             col_map['player'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
-        elif tl in ('current', 'status') and 'status' not in col_map:
+            header_bottom_y = max(header_bottom_y, bot)
+        elif tl in ('currentstatus', 'current', 'status') and 'status' not in col_map:
             col_map['status'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+            header_bottom_y = max(header_bottom_y, bot)
         elif tl == 'reason' and 'reason' not in col_map:
             col_map['reason'] = x0
-            header_bottom_y = max(header_bottom_y, float(w['bottom']))
+            header_bottom_y = max(header_bottom_y, bot)
 
     if 'date' not in col_map and game_xs:
         game_xs.sort()
@@ -508,8 +510,7 @@ def detect_page1_col_bounds(words: list[dict], page_width: float) -> tuple[dict,
     if all(k in col_map for k in ('team', 'player', 'status', 'reason')):
         return col_map, header_bottom_y
 
-    # Proportional fallback scaled to actual page_width (landscape 792pt or portrait 612pt)
-    w = float(page_width or 792.0)
+    w = float(page_width or 842.0)
     fallback = {
         'date': 0.03 * w,
         'time': 0.12 * w,
@@ -533,9 +534,9 @@ def assign_word_to_column(x0: float, col_bounds: dict) -> str:
 
 def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str], set[str]]:
     """
-    Parses the Official NBA Injury Report PDF using dynamic page-width-aware column bounds.
-    Strictly filters to today's ET Game Date (prevents tomorrow's B2B rest entries from leaking in).
-    Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today, dates_seen).
+    Parses the Official NBA Injury Report PDF (A4 landscape 842x595pt) using dynamic column bounds,
+    x_tolerance=1.5 word splitting, compact spaceless team matching, and CamelCase reason expansion.
+    Strictly filters to today's ET Game Date.
     """
     today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
     valid_statuses = {'out', 'doubtful', 'questionable', 'probable', 'available'}
@@ -547,27 +548,26 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
 
     cb = None
     header_bottom_y = 0.0
-    page_dims = (0.0, 0.0)
-    sample_lines = []
-
     cur_date = ''
     cur_team = ''
     active_rec = None
+    pending_reason_parts = []
+    pending_reason_top = None
 
     def flush_active():
         nonlocal active_rec
         if active_rec is not None:
+            active_rec['reason'] = expand_camel_spaces(active_rec['reason'])
             records.append(active_rec)
             active_rec = None
 
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         for p_idx, page in enumerate(pdf.pages):
-            words = page.extract_words(keep_blank_chars=False, use_text_flow=False) or []
+            words = page.extract_words(x_tolerance=1.5, y_tolerance=2.0, keep_blank_chars=False, use_text_flow=False) or []
             if not words:
                 continue
 
             if p_idx == 0:
-                page_dims = (round(float(page.width), 1), round(float(page.height), 1))
                 cb, header_bottom_y = detect_page1_col_bounds(words, float(page.width))
 
             for w in words:
@@ -592,20 +592,18 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
             if cur_line:
                 lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
 
-            if p_idx == 0:
-                sample_lines = [' '.join(w['text'] for w in ln)[:100] for ln in lines[:6]]
-
             for line_words in lines:
                 line_top = float(line_words[0]['top'])
                 full_line = ' '.join(w['text'] for w in line_words).strip()
                 full_l = full_line.lower()
-                if not full_line or re.match(r'^page\s+\d+\s+of\s+\d+', full_l):
+                compact_l = re.sub(r'[^a-z]', '', full_l)
+                if not full_line or re.match(r'^page\s*\d+\s*of\s*\d+', full_l):
                     continue
                 if full_l.startswith('injury report:'):
                     continue
                 if header_bottom_y > 0 and line_top <= (header_bottom_y + 1.5):
                     continue
-                if ('game date' in full_l and 'matchup' in full_l) or ('player name' in full_l and 'current status' in full_l):
+                if ('gamedate' in compact_l and 'matchup' in compact_l) or ('playername' in compact_l and 'currentstatus' in compact_l):
                     continue
 
                 buckets = {k: [] for k in cb}
@@ -622,46 +620,60 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                 dm = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', date_txt)
                 if dm:
                     flush_active()
+                    pending_reason_parts = []
                     cur_date = dm.group(1)
 
                 if team_txt:
                     matched_t = match_nba_full_team(team_txt)
                     if matched_t:
                         flush_active()
+                        pending_reason_parts = []
                         cur_team = matched_t
 
                 if cur_date != today_mmddyyyy or not cur_team:
                     continue
 
-                combined_right = f"{player_txt} {status_txt} {reason_txt}".lower()
-                if 'not yet submitted' in combined_right:
+                combined_right_compact = re.sub(r'[^a-z]', '', f"{player_txt}{status_txt}{reason_txt}".lower())
+                if 'notyetsubmitted' in combined_right_compact:
                     flush_active()
+                    pending_reason_parts = []
                     not_yet_submitted_teams.add(cur_team)
                     continue
 
-                status_l = status_txt.lower().strip()
+                status_l = re.sub(r'[^a-z]', '', status_txt.lower())
                 if player_txt and status_l in valid_statuses:
                     flush_active()
                     submitted_teams.add(cur_team)
+                    lead_reason = ''
+                    if pending_reason_parts and pending_reason_top is not None and abs(line_top - pending_reason_top) <= 10.0:
+                        lead_reason = ' '.join(pending_reason_parts)
+                    pending_reason_parts = []
+                    pending_reason_top = None
+                    full_reason = f"{lead_reason} {reason_txt}".strip()
                     active_rec = {
                         'team': cur_team,
                         'name': convert_last_first_to_first_last(player_txt),
                         'status_raw': status_l,
-                        'reason': reason_txt.strip(),
+                        'reason': full_reason,
                         'game_date': cur_date
                     }
-                elif active_rec is not None and active_rec['team'] == cur_team:
-                    if reason_txt and not player_txt and not status_txt:
-                        active_rec['reason'] = f"{active_rec['reason']} {reason_txt.strip()}".strip()
-                    elif player_txt and not status_txt and not reason_txt:
-                        active_rec['name'] = convert_last_first_to_first_last(f"{active_rec['name']} {player_txt}")
+                elif reason_txt and not player_txt and not status_txt:
+                    # Either wrapped continuation of active player OR top line of vertically-centered next player
+                    if active_rec is not None and active_rec['team'] == cur_team and not pending_reason_parts:
+                        if '/' in reason_txt or '-' in reason_txt:
+                            # Looks like start of a new injury reason right above the next player line
+                            pending_reason_parts = [reason_txt]
+                            pending_reason_top = line_top
+                        else:
+                            active_rec['reason'] = f"{active_rec['reason']} {reason_txt}".strip()
+                    else:
+                        pending_reason_parts.append(reason_txt)
+                        pending_reason_top = line_top
+                elif active_rec is not None and active_rec['team'] == cur_team and player_txt and not status_txt and not reason_txt:
+                    active_rec['name'] = convert_last_first_to_first_last(f"{active_rec['name']} {player_txt}")
 
     flush_active()
     submitted_teams = submitted_teams - not_yet_submitted_teams
-
-    if not records and not not_yet_submitted_teams:
-        print(f"PDF Debug: dims={page_dims} | bounds={ {k: round(v, 1) for k, v in (cb or {}).items()} } | hdr_y={round(header_bottom_y, 1)} | sample={sample_lines[:4]}")
-
     return records, submitted_teams, not_yet_submitted_teams, dates_seen
 
 
@@ -676,7 +688,7 @@ def score_injury_record(
     global_stats: dict
 ) -> dict | None:
     status_l = str(status_raw).lower().strip()
-    desc_l = str(desc).lower().strip()
+    desc_l = expand_camel_spaces(str(desc)).lower().strip()
 
     if status_l in ('available', 'probable'):
         return None
