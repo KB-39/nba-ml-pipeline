@@ -30,6 +30,12 @@ KELLY_FRACTION = 0.15
 MAX_BET_UNITS = 2.0
 MIN_POLY_NOTIONAL = 2.0
 
+# --- PORTFOLIO SLATE RISK BUDGETING & CORRELATION DISCOUNTING ---
+MAX_SLATE_GAME_UNITS = 7.00
+MAX_GAME_TOTAL_UNITS = 2.75
+SAME_GAME_CORR_DISCOUNT = 0.85
+MIN_PORTFOLIO_BET_UNITS = 0.50
+
 PRIOR_WEIGHT = 30.0
 PRIOR_EFF = 114.0
 PRIOR_PACE = 99.5
@@ -159,14 +165,15 @@ def format_player_short_name(full_name: str) -> str:
     return str(full_name)
 
 
-def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
+def format_exch_action(ev_d: dict, q_lock: bool = False, custom_kelly_u: float = None) -> str:
     act = ev_d['action']
     if act in ['BUY', 'LIMIT']:
         px = ev_d['ask_c'] if act == 'BUY' else ev_d['limit_c']
+        u_show = custom_kelly_u if (custom_kelly_u is not None and custom_kelly_u > 0) else ev_d.get('kelly_u', 0.0)
         if q_lock:
             return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • ⏳Q)"
-        return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {ev_d['kelly_u']:.1f}u)"
-    return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d['ask_c']) else "—"
+        return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {u_show:.1f}u)"
+    return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d.get('ask_c')) else "—"
 
 
 def parse_valid_american_odds(val) -> float:
@@ -916,8 +923,67 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
 
+def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], float, float]:
+    """
+    Applies Stage 1 within-game correlation discounting & single-game cap (2.75u),
+    and Stage 2 slate-level portfolio capital budget scaling (7.00u max game-market risk).
+    """
+    pre_games = [r for r in game_rows if r.get('GAME_STATE') == 'pre' and not r.get('Q_LOCK', 0)]
+    if not pre_games:
+        return game_rows, 0.0, 1.0
+
+    # Stage 1: Within-Game Correlation Discounting & Combined Game Cap
+    for r in pre_games:
+        sp_u = float(r.get('SPREAD_KELLY_U', 0.0) or 0.0)
+        tot_u = float(r.get('TOT_KELLY_U', 0.0) or 0.0)
+        ml_u = float(r.get('ML_KELLY_U', 0.0) or 0.0)
+
+        # Bivariate discount when both Spread and Total fire on the same game
+        is_bivariate = (sp_u > 0 and tot_u > 0)
+        if is_bivariate:
+            sp_u = round(sp_u * SAME_GAME_CORR_DISCOUNT, 2)
+            tot_u = round(tot_u * SAME_GAME_CORR_DISCOUNT, 2)
+
+        game_tot_u = sp_u + tot_u + ml_u
+        if game_tot_u > MAX_GAME_TOTAL_UNITS:
+            scale_g = MAX_GAME_TOTAL_UNITS / game_tot_u
+            sp_u = round(sp_u * scale_g, 2)
+            tot_u = round(tot_u * scale_g, 2)
+            ml_u = round(ml_u * scale_g, 2)
+
+        r['SPREAD_KELLY_U'] = sp_u
+        r['TOT_KELLY_U'] = tot_u
+        r['ML_KELLY_U'] = ml_u
+        r['SAME_GAME_CORR'] = int(is_bivariate)
+
+    # Stage 2: Slate-Level Capital Budget
+    unconstrained_sum = sum(
+        float(r.get('SPREAD_KELLY_U', 0.0) or 0.0) +
+        float(r.get('TOT_KELLY_U', 0.0) or 0.0) +
+        float(r.get('ML_KELLY_U', 0.0) or 0.0)
+        for r in pre_games
+    )
+
+    slate_scale = 1.0
+    if unconstrained_sum > MAX_SLATE_GAME_UNITS:
+        slate_scale = round(MAX_SLATE_GAME_UNITS / unconstrained_sum, 3)
+        for r in pre_games:
+            for k_field in ('SPREAD_KELLY_U', 'TOT_KELLY_U', 'ML_KELLY_U'):
+                val = float(r.get(k_field, 0.0) or 0.0)
+                if val > 0:
+                    r[k_field] = max(MIN_PORTFOLIO_BET_UNITS, round(val * slate_scale, 2))
+
+    final_slate_risk = sum(
+        float(r.get('SPREAD_KELLY_U', 0.0) or 0.0) +
+        float(r.get('TOT_KELLY_U', 0.0) or 0.0) +
+        float(r.get('ML_KELLY_U', 0.0) or 0.0)
+        for r in pre_games
+    )
+    return game_rows, round(final_slate_risk, 2), round(slate_scale, 3)
+
+
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Dynamic Injury Multipliers)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Slate Risk Budgeting)...")
     cal = load_calibration_params()
     print(
         f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
@@ -1362,7 +1428,7 @@ def generate_projections():
             if home_q_notes:
                 q_parts.append(f"{home_abb}: {home_q_notes}")
 
-            final_rows.append({
+            pre_game_batch.append({
                 'GAME_DATE': row['GAME_DATE'], 'GAME_ID': row['GAME_ID'], 'MATCHUP': row['MATCHUP'],
                 'TIP_TIME': row['TIP_TIME'], 'GAME_STATE': row['GAME_STATE'], 'SORT_TS': row['SORT_TS'],
                 'HOME_TEAM': home_abb, 'AWAY_TEAM': away_abb,
@@ -1379,6 +1445,8 @@ def generate_projections():
                 'OVER_ODDS': row['OVER_ODDS'], 'UNDER_ODDS': row['UNDER_ODDS'],
                 'DOG_FILTERED': int(is_su_flip_big),
                 'SPREAD_KELLY_U': spread_kelly_u, 'TOT_KELLY_U': tot_kelly_u, 'ML_KELLY_U': ml_kelly_u,
+                'RAW_SPREAD_KELLY_U': spread_kelly_u, 'RAW_TOT_KELLY_U': tot_kelly_u, 'RAW_ML_KELLY_U': ml_kelly_u,
+                'SAME_GAME_CORR': 0,
                 'BEST_SIDE_PLAY': best_side_play, 'BEST_TOT_PLAY': best_tot_play,
                 'HOME_INJ_NET': round(home_net_inj, 2),
                 'AWAY_INJ_NET': round(away_net_inj, 2),
@@ -1395,6 +1463,11 @@ def generate_projections():
                 'POLY_TOT_STR': pm_tot_str, 'POLY_TOT_ACT': pm_tot_act, 'POLY_TOT_EV': pm_tot_ev,
                 'INJURY_NOTES': " ; ".join(summary_parts) if summary_parts else "No Fresh Lineup Impacts"
             })
+
+        # Apply Portfolio-Level Risk Budgeting & Correlation Discounting
+        pre_game_batch, slate_risk_u, slate_scale_f = apply_portfolio_risk_budgeting(pre_game_batch)
+        print(f"Portfolio Slate Budget: Total Risk={slate_risk_u:.2f}u (Scale={slate_scale_f:.3f} | Cap={MAX_SLATE_GAME_UNITS:.1f}u)")
+        final_rows.extend(pre_game_batch)
 
     if not final_rows:
         return
