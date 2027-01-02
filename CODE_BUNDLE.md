@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 06:19 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:30 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -52,6 +52,7 @@ scikit-learn==1.4.0
 scipy==1.12.0
 pyarrow==15.0.0
 requests==2.31.0
+pdfplumber==0.11.9
 ```
 
 ---
@@ -1086,17 +1087,30 @@ if __name__ == "__main__":
 ## FILE: `injuries.py`
 
 ```python
+import io
 import re
 import unicodedata
-import requests
-import pandas as pd
-import numpy as np
-from datetime import datetime
-from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+import pdfplumber
+import requests
+
 import config
 
 TIMEZONE_ET = ZoneInfo("America/New_York")
+
+NBA_INJURY_INDEX_URL = "https://official.nba.com/nba-injury-report-2026-27-season/"
+NBA_PDF_BASE = "https://ak-static.cms.nba.com/referee/injury"
+
+ESPN_TEAM_SLUGS = [
+    'ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GS',
+    'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NO', 'NY',
+    'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SA', 'SAC', 'TOR', 'UTAH', 'WSH'
+]
 
 TEAM_ABBR_MAP = {
     'GS': 'GSW', 'GSW': 'GSW',
@@ -1110,6 +1124,50 @@ TEAM_ABBR_MAP = {
     'CHO': 'CHA', 'CHA': 'CHA'
 }
 
+NBA_FULL_TEAM_MAP = {
+    'atlanta hawks': 'ATL',
+    'boston celtics': 'BOS',
+    'brooklyn nets': 'BKN',
+    'charlotte hornets': 'CHA',
+    'chicago bulls': 'CHI',
+    'cleveland cavaliers': 'CLE',
+    'dallas mavericks': 'DAL',
+    'denver nuggets': 'DEN',
+    'detroit pistons': 'DET',
+    'golden state warriors': 'GSW',
+    'houston rockets': 'HOU',
+    'indiana pacers': 'IND',
+    'la clippers': 'LAC',
+    'los angeles clippers': 'LAC',
+    'los angeles lakers': 'LAL',
+    'la lakers': 'LAL',
+    'memphis grizzlies': 'MEM',
+    'miami heat': 'MIA',
+    'milwaukee bucks': 'MIL',
+    'minnesota timberwolves': 'MIN',
+    'new orleans pelicans': 'NOP',
+    'new york knicks': 'NYK',
+    'oklahoma city thunder': 'OKC',
+    'orlando magic': 'ORL',
+    'philadelphia 76ers': 'PHI',
+    'phoenix suns': 'PHX',
+    'portland trail blazers': 'POR',
+    'sacramento kings': 'SAC',
+    'san antonio spurs': 'SAS',
+    'toronto raptors': 'TOR',
+    'utah jazz': 'UTA',
+    'washington wizards': 'WAS',
+}
+
+CANONICAL_NAME_ALIASES = {
+    'alexandre sarr': 'alex sarr',
+    'nicolas claxton': 'nic claxton',
+    'carlton carrington': 'bub carrington',
+    'herbert jones': 'herb jones',
+    'kenyon martin jr': 'kj martin',
+    'ronald holland ii': 'ron holland ii',
+}
+
 CHRONIC_KEYWORDS = [
     'stepping away', 'not with team', 'out for season', 'season-ending',
     'acl', 'achilles', 'surgery', 'indefinitely', 'repair'
@@ -1117,6 +1175,8 @@ CHRONIC_KEYWORDS = [
 
 OUT_STATUS_PATTERN = re.compile(r'\b(out|injured reserve|ir|susp|suspended)\b')
 Q_STATUS_PATTERN = re.compile(r'\b(questionable|day-to-day)\b')
+SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
+
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -1124,13 +1184,49 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+
 def normalize_player_name(name: str) -> str:
     if not name:
         return ''
     nfkd = unicodedata.normalize('NFKD', str(name))
     ascii_only = ''.join(ch for ch in nfkd if not unicodedata.combining(ch))
     cleaned = re.sub(r'[^a-z0-9\s]', '', ascii_only.lower())
-    return ' '.join(cleaned.split())
+    normed = ' '.join(cleaned.split())
+    return CANONICAL_NAME_ALIASES.get(normed, normed)
+
+
+def strip_name_suffix(norm_name: str) -> str:
+    return SUFFIX_STRIP_PATTERN.sub('', norm_name).strip()
+
+
+def convert_last_first_to_first_last(raw_name: str) -> str:
+    s = ' '.join(str(raw_name).split()).strip()
+    if ',' in s:
+        last_part, first_part = [p.strip() for p in s.split(',', 1)]
+        return f"{first_part} {last_part}".strip()
+    return s
+
+
+def match_nba_full_team(text: str) -> str:
+    t = ' '.join(str(text).lower().split()).strip()
+    if t in NBA_FULL_TEAM_MAP:
+        return NBA_FULL_TEAM_MAP[t]
+    for full_name, abb in NBA_FULL_TEAM_MAP.items():
+        if full_name in t:
+            return abb
+    return ''
+
+
+def create_pooled_session() -> requests.Session:
+    session = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=2)
+    session.mount("https://", adapter)
+    session.headers.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9',
+    })
+    return session
+
 
 def compute_empirical_impact(recent: pd.DataFrame) -> float:
     mpg = float(recent['MIN'].mean())
@@ -1166,24 +1262,27 @@ def compute_empirical_impact(recent: pd.DataFrame) -> float:
     raw_val = 0.75 * max(0.5, 0.16 * (ppg - 0.24 * mpg) + 0.22 * apg + 0.08 * rpg + 0.04 * mpg)
     return round(min(max(raw_val, 0.4), 5.5), 1)
 
-def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
+
+def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict, dict]:
     """
     Calculates each player's two-way GameScore replacement value, continuous Presence_Weight
-    in the team's feature window (0.30*Last5 + 0.45*Last10 + 0.25*Season), and last-2-game activity.
+    in the team's feature window (0.30*Last5 + 0.45*Last10 + 0.25*Season), last-2-game activity,
+    plus team-agnostic 2026-27 global player impact for newly traded players.
     """
     p_logs_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_logs_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
 
     team_player_stats = {}
     norm_team_player_stats = {}
+    global_player_stats = {}
 
     if not p_logs_path.exists() or not t_logs_path.exists():
-        return team_player_stats, norm_team_player_stats
+        return team_player_stats, norm_team_player_stats, global_player_stats
 
     p_df = pd.read_csv(p_logs_path)
     t_df = pd.read_csv(t_logs_path)
     if p_df.empty or t_df.empty:
-        return team_player_stats, norm_team_player_stats
+        return team_player_stats, norm_team_player_stats, global_player_stats
 
     today_str = today_dt.strftime('%Y-%m-%d')
     t_df['GAME_ID'] = t_df['GAME_ID'].astype(str)
@@ -1194,7 +1293,7 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
     for t_abb, grp in t_26.groupby('TEAM_ABBREVIATION'):
         grp = grp.sort_values('GAME_DATE_STR', ascending=False)
         all_ids = list(grp['GAME_ID'].unique())
-        team_windows[t_abb] = {
+        team_windows[normalize_team(t_abb)] = {
             'last_2': set(all_ids[:2]),
             'last_5': set(all_ids[:5]),
             'last_10': set(all_ids[:10]),
@@ -1205,6 +1304,8 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
     p_df['GAME_DATE_STR'] = pd.to_datetime(p_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
     p_df = p_df[p_df['GAME_DATE_STR'] < today_str].copy()
     p_df['GAME_DATE_DT'] = pd.to_datetime(p_df['GAME_DATE'])
+    p_df['TEAM_ABBREVIATION'] = p_df['TEAM_ABBREVIATION'].map(normalize_team)
+    p_df['NORM_NAME'] = p_df['PLAYER_NAME'].map(normalize_player_name)
     p_df = p_df.sort_values('GAME_DATE_DT', ascending=False)
 
     for (p_name, t_abb), grp in p_df.groupby(['PLAYER_NAME', 'TEAM_ABBREVIATION']):
@@ -1236,46 +1337,374 @@ def build_continuous_player_profiles(today_dt: datetime) -> tuple[dict, dict]:
             'games_played': games_played
         }
         team_player_stats[(p_name, t_abb)] = info
-        norm_key = (normalize_player_name(p_name), t_abb)
-        if norm_key not in norm_team_player_stats:
-            norm_team_player_stats[norm_key] = info
+        n_key = normalize_player_name(p_name)
+        for cand_n in {n_key, strip_name_suffix(n_key)}:
+            if cand_n and (cand_n, t_abb) not in norm_team_player_stats:
+                norm_team_player_stats[(cand_n, t_abb)] = info
 
-    return team_player_stats, norm_team_player_stats
+    for n_name, grp in p_df.groupby('NORM_NAME'):
+        recent = grp.head(15)
+        g_info = {
+            'display_name': str(grp.iloc[0]['PLAYER_NAME']),
+            'impact': compute_empirical_impact(recent),
+            'mpg': round(float(recent['MIN'].mean()), 1),
+            'ppg': round(float(recent['PTS'].mean()), 1),
+            'total_games': int(grp['GAME_ID'].nunique()),
+        }
+        global_player_stats[n_name] = g_info
+        stripped = strip_name_suffix(n_name)
+        if stripped and stripped not in global_player_stats:
+            global_player_stats[stripped] = g_info
 
-def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict, norm_team_stats: dict, reported_keys: set):
-    athlete = item.get('athlete', {}) if isinstance(item.get('athlete'), dict) else {}
-    name = (
-        athlete.get('displayName') or
-        athlete.get('fullName') or
-        item.get('name') or
-        item.get('athlete_name') or
-        ''
-    )
-    if not name or name == 'Unknown':
-        return
+    return team_player_stats, norm_team_player_stats, global_player_stats
 
-    status_raw = str(item.get('status', '') or item.get('injuryStatus', '') or athlete.get('status', '')).lower()
-    desc = str(item.get('shortComment', '') or item.get('longComment', '') or item.get('details', '')).lower()
 
-    is_out = bool(OUT_STATUS_PATTERN.search(status_raw))
-    is_doubtful = 'doubtful' in status_raw
-    is_questionable = bool(Q_STATUS_PATTERN.search(status_raw))
-    if not (is_out or is_doubtful or is_questionable):
-        return
-
-    is_probable_desc = ('probable' in desc and 'not probable' not in desc and 'improbable' not in desc)
-    if is_questionable and not (is_out or is_doubtful) and is_probable_desc:
-        return
-
-    reported_keys.add((normalize_player_name(name), team_abb))
-    is_chronic_keyword = any(kw in desc for kw in CHRONIC_KEYWORDS)
-
+def lookup_player_team_info(name: str, team_abb: str, team_stats: dict, norm_team_stats: dict) -> dict | None:
     p_info = team_stats.get((name, team_abb))
-    if p_info is None:
-        p_info = norm_team_stats.get((normalize_player_name(name), team_abb))
+    if p_info is not None:
+        return p_info
+    n_name = normalize_player_name(name)
+    p_info = norm_team_stats.get((n_name, team_abb))
+    if p_info is not None:
+        return p_info
+    return norm_team_stats.get((strip_name_suffix(n_name), team_abb))
+
+
+def lookup_global_player_info(name: str, global_stats: dict) -> dict | None:
+    n_name = normalize_player_name(name)
+    g_info = global_stats.get(n_name)
+    if g_info is not None:
+        return g_info
+    return global_stats.get(strip_name_suffix(n_name))
+
+
+def fetch_team_roster(session: requests.Session, team_slug: str) -> tuple[str, list[dict]]:
+    t_abb = normalize_team(team_slug)
+    url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_slug}/roster"
+    rows = []
+    try:
+        r = session.get(url, timeout=7)
+        if r.status_code != 200:
+            return t_abb, rows
+        data = r.json()
+        athletes_raw = data.get('athletes', [])
+        if not isinstance(athletes_raw, list):
+            return t_abb, rows
+
+        flat_athletes = []
+        for entry in athletes_raw:
+            if isinstance(entry, dict) and isinstance(entry.get('items'), list):
+                flat_athletes.extend(entry['items'])
+            elif isinstance(entry, dict):
+                flat_athletes.append(entry)
+
+        for ath in flat_athletes:
+            p_name = ath.get('displayName') or ath.get('fullName') or ''
+            if not p_name:
+                continue
+            st_obj = ath.get('status') if isinstance(ath.get('status'), dict) else {}
+            r_status = str(st_obj.get('type') or st_obj.get('name') or 'active').lower()
+            n_name = normalize_player_name(p_name)
+            if not n_name:
+                continue
+            rows.append({
+                'TEAM_ABBREVIATION': t_abb,
+                'PLAYER_NAME': p_name,
+                'NORM_NAME': n_name,
+                'ROSTER_STATUS': r_status
+            })
+    except Exception:
+        pass
+    return t_abb, rows
+
+
+def sync_live_rosters(session: requests.Session) -> tuple[dict[str, set[str]], dict[str, str], set[str]]:
+    """
+    Syncs all 30 live NBA team rosters from ESPN and saves active_rosters_2026.csv.
+    Returns (active_rosters_by_team, player_to_team_map, successfully_fetched_teams).
+    """
+    roster_rows = []
+    active_rosters = {}
+    player_to_team = {}
+    roster_ok_teams = set()
+
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = {ex.submit(fetch_team_roster, session, slug): slug for slug in ESPN_TEAM_SLUGS}
+        for fut in as_completed(futs):
+            t_abb, rows = fut.result()
+            if len(rows) >= 8:
+                roster_ok_teams.add(t_abb)
+                active_rosters[t_abb] = set()
+                for row in rows:
+                    roster_rows.append(row)
+                    n_name = row['NORM_NAME']
+                    active_rosters[t_abb].add(n_name)
+                    stripped = strip_name_suffix(n_name)
+                    if stripped:
+                        active_rosters[t_abb].add(stripped)
+                    player_to_team[n_name] = t_abb
+                    if stripped and stripped not in player_to_team:
+                        player_to_team[stripped] = t_abb
+
+    roster_path = config.PROCESSED_DATA_DIR / "active_rosters_2026.csv"
+    if roster_rows:
+        rdf = pd.DataFrame(roster_rows).drop_duplicates(subset=['TEAM_ABBREVIATION', 'NORM_NAME'])
+        rdf = rdf.sort_values(['TEAM_ABBREVIATION', 'PLAYER_NAME']).reset_index(drop=True)
+        rdf.to_csv(roster_path, index=False)
+    print(f"Live Roster Sync: {len(roster_ok_teams)}/30 teams verified ({len(roster_rows)} active roster spots).")
+    return active_rosters, player_to_team, roster_ok_teams
+
+
+def parse_pdf_slot_minutes(url: str) -> int:
+    m = re.search(r'_(\d{2})_(\d{2})(AM|PM)\.pdf$', url, flags=re.IGNORECASE)
+    if not m:
+        return -1
+    hh, mm, ap = int(m.group(1)), int(m.group(2)), m.group(3).upper()
+    if ap == 'PM' and hh != 12:
+        hh += 12
+    elif ap == 'AM' and hh == 12:
+        hh = 0
+    return hh * 60 + mm
+
+
+def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) -> tuple[str | None, bytes | None]:
+    today_str = today_dt.strftime('%Y-%m-%d')
+    pattern = re.compile(
+        rf'https?://ak-static\.cms\.nba\.com/referee/injury/Injury-Report_{re.escape(today_str)}_[A-Za-z0-9_]+\.pdf',
+        flags=re.IGNORECASE
+    )
+
+    candidate_urls = []
+    try:
+        r = session.get(NBA_INJURY_INDEX_URL, timeout=10)
+        if r.status_code == 200:
+            candidate_urls = list(dict.fromkeys(pattern.findall(r.text)))
+    except Exception:
+        pass
+
+    if candidate_urls:
+        candidate_urls.sort(key=parse_pdf_slot_minutes, reverse=True)
+        for pdf_url in candidate_urls[:4]:
+            try:
+                pr = session.get(pdf_url, timeout=12)
+                if pr.status_code == 200 and len(pr.content) > 1000:
+                    return pdf_url, pr.content
+            except Exception:
+                continue
+
+    # Fallback: probe backward in 15-min ET intervals for up to 5 hours
+    minute_floored = (today_dt.minute // 15) * 15
+    cursor_dt = today_dt.replace(minute=minute_floored, second=0, microsecond=0)
+    for _ in range(20):
+        if cursor_dt.strftime('%Y-%m-%d') != today_str:
+            break
+        slot_str = cursor_dt.strftime('%I_%M%p')
+        probe_url = f"{NBA_PDF_BASE}/Injury-Report_{today_str}_{slot_str}.pdf"
+        try:
+            pr = session.get(probe_url, timeout=6)
+            if pr.status_code == 200 and len(pr.content) > 1000:
+                return probe_url, pr.content
+        except Exception:
+            pass
+        cursor_dt -= timedelta(minutes=15)
+
+    return None, None
+
+
+def detect_nba_pdf_columns(line_words: list[dict]) -> dict | None:
+    joined = ' '.join(w['text'] for w in line_words).lower()
+    if 'team' not in joined or 'player' not in joined or 'status' not in joined:
+        return None
+
+    col_map = {}
+    game_hits = []
+    for w in line_words:
+        tl = w['text'].lower()
+        x0 = float(w['x0'])
+        if tl == 'game':
+            game_hits.append(x0)
+        elif tl == 'matchup' and 'matchup' not in col_map:
+            col_map['matchup'] = x0
+        elif tl == 'team' and 'team' not in col_map:
+            col_map['team'] = x0
+        elif tl == 'player' and 'player' not in col_map:
+            col_map['player'] = x0
+        elif tl in ('current', 'status') and 'status' not in col_map:
+            col_map['status'] = x0
+        elif tl == 'reason' and 'reason' not in col_map:
+            col_map['reason'] = x0
+
+    if len(game_hits) >= 2:
+        col_map['date'] = game_hits[0]
+        col_map['time'] = game_hits[1]
+    elif len(game_hits) == 1:
+        col_map['date'] = game_hits[0]
+
+    if not all(k in col_map for k in ('team', 'player', 'status', 'reason')):
+        return None
+    return col_map
+
+
+def assign_word_to_column(x0: float, col_bounds: dict) -> str:
+    ordered = sorted(col_bounds.items(), key=lambda kv: kv[1])
+    assigned = ordered[0][0]
+    for col_name, col_x in ordered:
+        if x0 >= (col_x - 8.0):
+            assigned = col_name
+    return assigned
+
+
+def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str]]:
+    """
+    Parses the Official NBA Injury Report PDF using word-coordinate columns.
+    Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today).
+    """
+    today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
+    records = []
+    submitted_teams = set()
+    not_yet_submitted_teams = set()
+
+    col_bounds = None
+    cur_date = ''
+    cur_team = ''
+    active_rec = None
+
+    def flush_active():
+        nonlocal active_rec
+        if active_rec is not None:
+            records.append(active_rec)
+            active_rec = None
+
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for page in pdf.pages:
+            words = page.extract_words(keep_blank_chars=False, use_text_flow=False) or []
+            if not words:
+                continue
+
+            words.sort(key=lambda w: (float(w['top']), float(w['x0'])))
+            lines = []
+            cur_line = []
+            cur_top = None
+            for w in words:
+                top_v = float(w['top'])
+                if cur_top is None or abs(top_v - cur_top) <= 3.5:
+                    cur_line.append(w)
+                    if cur_top is None:
+                        cur_top = top_v
+                else:
+                    lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
+                    cur_line = [w]
+                    cur_top = top_v
+            if cur_line:
+                lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
+
+            for line_words in lines:
+                line_text = ' '.join(w['text'] for w in line_words)
+                line_l = line_text.lower().strip()
+                if not line_l:
+                    continue
+                if line_l.startswith('injury report:') or re.match(r'^page\s+\d+\s+of\s+\d+', line_l):
+                    continue
+
+                detected = detect_nba_pdf_columns(line_words)
+                if detected is not None:
+                    col_bounds = detected
+                    continue
+
+                if col_bounds is None:
+                    continue
+
+                buckets = {k: [] for k in col_bounds}
+                for w in line_words:
+                    c_name = assign_word_to_column(float(w['x0']), col_bounds)
+                    buckets[c_name].append(w['text'])
+
+                date_txt = ' '.join(buckets.get('date', [])).strip()
+                team_txt = ' '.join(buckets.get('team', [])).strip()
+                player_txt = ' '.join(buckets.get('player', [])).strip()
+                status_txt = ' '.join(buckets.get('status', [])).strip()
+                reason_txt = ' '.join(buckets.get('reason', [])).strip()
+
+                dm = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', date_txt)
+                if dm:
+                    flush_active()
+                    cur_date = dm.group(1)
+
+                if team_txt:
+                    matched_t = match_nba_full_team(team_txt)
+                    if matched_t:
+                        flush_active()
+                        cur_team = matched_t
+
+                if cur_date != today_mmddyyyy or not cur_team:
+                    continue
+
+                combined_right = f"{player_txt} {status_txt} {reason_txt}".lower()
+                if 'not yet submitted' in combined_right:
+                    flush_active()
+                    not_yet_submitted_teams.add(cur_team)
+                    continue
+
+                status_l = status_txt.lower().strip()
+                valid_statuses = {'out', 'doubtful', 'questionable', 'probable', 'available'}
+                if player_txt and status_l in valid_statuses:
+                    flush_active()
+                    submitted_teams.add(cur_team)
+                    active_rec = {
+                        'team': cur_team,
+                        'name': convert_last_first_to_first_last(player_txt),
+                        'status_raw': status_l,
+                        'reason': reason_txt.strip()
+                    }
+                elif active_rec is not None and active_rec['team'] == cur_team:
+                    if reason_txt and not player_txt and not status_txt:
+                        active_rec['reason'] = f"{active_rec['reason']} {reason_txt.strip()}".strip()
+                    elif player_txt and not status_txt and not reason_txt:
+                        active_rec['name'] = convert_last_first_to_first_last(f"{active_rec['name']} {player_txt}")
+
+    flush_active()
+    submitted_teams = submitted_teams - not_yet_submitted_teams
+    return records, submitted_teams, not_yet_submitted_teams
+
+
+def score_injury_record(
+    name: str,
+    team_abb: str,
+    status_raw: str,
+    desc: str,
+    source: str,
+    team_stats: dict,
+    norm_team_stats: dict,
+    global_stats: dict
+) -> dict | None:
+    status_l = str(status_raw).lower().strip()
+    desc_l = str(desc).lower().strip()
+
+    if status_l in ('available', 'probable'):
+        return None
+
+    is_out = bool(OUT_STATUS_PATTERN.search(status_l))
+    is_doubtful = 'doubtful' in status_l
+    is_questionable = bool(Q_STATUS_PATTERN.search(status_l))
+    if not (is_out or is_doubtful or is_questionable):
+        return None
+
+    is_probable_desc = ('probable' in desc_l and 'not probable' not in desc_l and 'improbable' not in desc_l)
+    if is_questionable and not (is_out or is_doubtful) and is_probable_desc:
+        return None
+
+    is_chronic_keyword = any(kw in desc_l for kw in CHRONIC_KEYWORDS)
+    p_info = lookup_player_team_info(name, team_abb, team_stats, norm_team_stats)
 
     q_risk = 0.0
-    if p_info is None or is_chronic_keyword:
+    if p_info is None:
+        g_info = lookup_global_player_info(name, global_stats)
+        final_impact = 0.0
+        tag = "BAKED IN"
+        if g_info is not None and not is_chronic_keyword:
+            desc_prefix = f"[New Team Imp {g_info['impact']:.1f}] "
+            desc_l = f"{desc_prefix}{desc_l}"
+    elif is_chronic_keyword:
         final_impact = 0.0
         tag = "BAKED IN"
     else:
@@ -1292,62 +1721,189 @@ def parse_and_append(item: dict, team_abb: str, records: list, team_stats: dict,
             final_impact = round(p_info['impact'] * wt * doubt_mult, 1)
             tag = "DOUBTFUL" if is_doubtful else "OUT"
 
-    records.append({
+    return {
         'TEAM_ABBREVIATION': team_abb,
         'PLAYER_NAME': name,
         'STATUS': tag,
         'POINT_IMPACT': final_impact,
         'Q_RISK': q_risk,
         'RETURN_BOOST': 0.0,
-        'DESCRIPTION': desc[:80]
-    })
+        'DESCRIPTION': desc_l[:80],
+        'SOURCE': source
+    }
 
-def fetch_team_injuries(session: requests.Session, team_slug: str, team_stats: dict, norm_team_stats: dict) -> tuple[list, set]:
+
+def fetch_espn_team_injuries(
+    session: requests.Session,
+    team_slug: str,
+    team_stats: dict,
+    norm_team_stats: dict,
+    global_stats: dict
+) -> list[dict]:
     norm_t = normalize_team(team_slug)
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries?team={team_slug}"
     team_records = []
-    reported_keys = set()
     try:
         r = session.get(url, timeout=6)
-        if r.status_code == 200:
-            data = r.json()
-            injuries = data.get('injuries', [])
-            if isinstance(injuries, list):
-                for item in injuries:
-                    parse_and_append(item, norm_t, team_records, team_stats, norm_team_stats, reported_keys)
+        if r.status_code != 200:
+            return team_records
+        injuries = r.json().get('injuries', [])
+        if not isinstance(injuries, list):
+            return team_records
+        for item in injuries:
+            athlete = item.get('athlete', {}) if isinstance(item.get('athlete'), dict) else {}
+            name = (
+                athlete.get('displayName') or
+                athlete.get('fullName') or
+                item.get('name') or
+                item.get('athlete_name') or
+                ''
+            )
+            if not name or name == 'Unknown':
+                continue
+            status_raw = str(item.get('status', '') or item.get('injuryStatus', '') or athlete.get('status', ''))
+            desc = str(item.get('shortComment', '') or item.get('longComment', '') or item.get('details', ''))
+            rec = score_injury_record(name, norm_t, status_raw, desc, 'ESPN', team_stats, norm_team_stats, global_stats)
+            if rec is not None:
+                team_records.append(rec)
     except Exception:
         pass
-    return team_records, reported_keys
+    return team_records
 
-def fetch_live_injuries():
-    print("Fetching active NBA injury reports (v4.5 GameScore Impact + Returning-Star Recovery)...")
+
+def is_on_team_roster(n_name: str, team_abb: str, active_rosters: dict[str, set[str]], roster_ok_teams: set[str]) -> bool:
+    if team_abb not in roster_ok_teams:
+        return True
+    t_set = active_rosters.get(team_abb, set())
+    return (n_name in t_set) or (strip_name_suffix(n_name) in t_set)
+
+
+def fetch_live_injuries() -> pd.DataFrame:
+    print("Fetching NBA Roster & Injury Truth Sync (Official NBA PDF + Live Rosters + ESPN Fallback)...")
     today_dt = datetime.now(TIMEZONE_ET)
-    team_stats, norm_team_stats = build_continuous_player_profiles(today_dt)
+    team_stats, norm_team_stats, global_stats = build_continuous_player_profiles(today_dt)
+    session = create_pooled_session()
 
-    teams = ['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GS',
-             'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NO', 'NY',
-             'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SA', 'SAC', 'TOR', 'UTAH', 'WSH']
+    active_rosters, player_to_team, roster_ok_teams = sync_live_rosters(session)
 
-    session = requests.Session()
-    adapter = requests.adapters.HTTPAdapter(pool_connections=12, pool_maxsize=12, max_retries=2)
-    session.mount("https://", adapter)
-    session.headers.update({'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+    # 1. Official NBA Injury Report PDF
+    nba_records = []
+    nba_submitted_teams = set()
+    nba_not_submitted = set()
+    pdf_url, pdf_bytes = find_latest_nba_injury_pdf(session, today_dt)
+    if pdf_bytes:
+        try:
+            nba_records, nba_submitted_teams, nba_not_submitted = parse_pdf_slot_minutes_and_report = (
+                parse_nba_injury_pdf(pdf_bytes, today_dt)
+            )
+            print(
+                f"Official NBA PDF synced ({pdf_url.split('/')[-1]}): "
+                f"{len(nba_records)} rows | {len(nba_submitted_teams)} submitted teams | {len(nba_not_submitted)} pending."
+            )
+        except Exception as e:
+            print(f"Official NBA PDF parse notice (falling back to ESPN): {e}")
+    else:
+        print("Official NBA PDF not yet posted for today; using ESPN + live rosters.")
 
-    records = []
-    reported_keys = set()
+    # 2. ESPN Fallback Injuries (for teams not yet submitted or when NBA PDF unavailable)
+    espn_records_by_team = {}
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {
-            executor.submit(fetch_team_injuries, session, t, team_stats, norm_team_stats): t
-            for t in teams
+            executor.submit(fetch_espn_team_injuries, session, t, team_stats, norm_team_stats, global_stats): normalize_team(t)
+            for t in ESPN_TEAM_SLUGS
         }
         for fut in as_completed(futures):
-            t_recs, t_rep = fut.result()
-            records.extend(t_recs)
-            reported_keys.update(t_rep)
+            t_abb = futures[fut]
+            espn_records_by_team[t_abb] = fut.result()
 
-    # Detect Returning Core Rotation Stars (played in team's last 2 games, healthy/cleared, presence_wt < 0.75)
+    # 3. Truth Merge: Official NBA > ESPN, track cleared/reported players & NBA-reported team moves
+    final_records = []
+    reported_keys = set()
+    nba_player_team_map = {}
+    nba_available_keys = set()
+
+    for nr in nba_records:
+        t_abb = nr['team']
+        name = nr['name']
+        n_name = normalize_player_name(name)
+        n_strip = strip_name_suffix(n_name)
+        reported_keys.add((n_name, t_abb))
+        if n_strip:
+            reported_keys.add((n_strip, t_abb))
+        nba_player_team_map[n_name] = t_abb
+        if n_strip:
+            nba_player_team_map[n_strip] = t_abb
+
+        if nr['status_raw'] in ('available', 'probable'):
+            nba_available_keys.add((n_name, t_abb))
+            if n_strip:
+                nba_available_keys.add((n_strip, t_abb))
+            continue
+
+        scored = score_injury_record(
+            name, t_abb, nr['status_raw'], nr['reason'], 'NBA_OFFICIAL',
+            team_stats, norm_team_stats, global_stats
+        )
+        if scored is not None:
+            final_records.append(scored)
+
+    for t_abb, e_recs in espn_records_by_team.items():
+        if t_abb in nba_submitted_teams:
+            continue
+        for rec in e_recs:
+            n_name = normalize_player_name(rec['PLAYER_NAME'])
+            n_strip = strip_name_suffix(n_name)
+            if not is_on_team_roster(n_name, t_abb, active_rosters, roster_ok_teams):
+                continue
+            moved_team = nba_player_team_map.get(n_name) or nba_player_team_map.get(n_strip)
+            if moved_team and moved_team != t_abb:
+                continue
+            reported_keys.add((n_name, t_abb))
+            if n_strip:
+                reported_keys.add((n_strip, t_abb))
+            final_records.append(rec)
+
+    # 4. Verified Trade Departures (player still in team's rolling baseline, but confirmed moved to another team)
     for (p_name, t_abb), info in team_stats.items():
-        if (normalize_player_name(p_name), t_abb) in reported_keys:
+        n_name = normalize_player_name(p_name)
+        n_strip = strip_name_suffix(n_name)
+        if (n_name, t_abb) in reported_keys or (n_strip, t_abb) in reported_keys:
+            continue
+        if t_abb not in roster_ok_teams:
+            continue
+        if is_on_team_roster(n_name, t_abb, active_rosters, roster_ok_teams):
+            continue
+
+        new_team_nba = nba_player_team_map.get(n_name) or nba_player_team_map.get(n_strip)
+        new_team_espn = player_to_team.get(n_name) or player_to_team.get(n_strip)
+        confirmed_dest = new_team_nba if (new_team_nba and new_team_nba != t_abb) else (
+            new_team_espn if (new_team_espn and new_team_espn != t_abb) else None
+        )
+        if confirmed_dest and info['games_played'] >= 3 and info['presence_wt'] >= 0.25 and info['impact'] >= 1.2:
+            dep_impact = round(info['impact'] * info['presence_wt'], 1)
+            if dep_impact >= 0.6:
+                final_records.append({
+                    'TEAM_ABBREVIATION': t_abb,
+                    'PLAYER_NAME': p_name,
+                    'STATUS': 'OUT',
+                    'POINT_IMPACT': dep_impact,
+                    'Q_RISK': 0.0,
+                    'RETURN_BOOST': 0.0,
+                    'DESCRIPTION': f"Traded to {confirmed_dest} (wt={info['presence_wt']:.2f}, imp={info['impact']:.1f})",
+                    'SOURCE': 'ROSTER_SYNC'
+                })
+                reported_keys.add((n_name, t_abb))
+
+    # 5. Roster-Verified Returning-Star Lag Recovery (never triggers on traded-away players!)
+    for (p_name, t_abb), info in team_stats.items():
+        n_name = normalize_player_name(p_name)
+        n_strip = strip_name_suffix(n_name)
+        if (n_name, t_abb) in reported_keys or (n_strip, t_abb) in reported_keys:
+            continue
+        if not is_on_team_roster(n_name, t_abb, active_rosters, roster_ok_teams):
+            continue
+        moved_team = nba_player_team_map.get(n_name) or nba_player_team_map.get(n_strip)
+        if moved_team and moved_team != t_abb:
             continue
         if (
             info['played_last_2'] and
@@ -1358,34 +1914,63 @@ def fetch_live_injuries():
         ):
             ret_boost = round(info['impact'] * (1.0 - info['presence_wt']) * 0.85, 1)
             if ret_boost >= 0.8:
-                records.append({
+                final_records.append({
                     'TEAM_ABBREVIATION': t_abb,
                     'PLAYER_NAME': p_name,
                     'STATUS': 'RETURNING',
                     'POINT_IMPACT': 0.0,
                     'Q_RISK': 0.0,
                     'RETURN_BOOST': ret_boost,
-                    'DESCRIPTION': f"Lag recovery (wt={info['presence_wt']:.2f}, imp={info['impact']:.1f})"
+                    'DESCRIPTION': f"Lag recovery (wt={info['presence_wt']:.2f}, imp={info['impact']:.1f})",
+                    'SOURCE': 'ROSTER_SYNC'
                 })
 
-    df = pd.DataFrame(records)
-    if df.empty:
-        return pd.DataFrame(columns=['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'Q_RISK', 'RETURN_BOOST', 'DESCRIPTION'])
+    # 6. Newly Traded Star Cleared "Available" on Official NBA Report for New Team
+    for (n_name, t_abb) in nba_available_keys:
+        if lookup_player_team_info(n_name, t_abb, team_stats, norm_team_stats) is not None:
+            continue
+        g_info = lookup_global_player_info(n_name, global_stats)
+        if g_info and g_info['total_games'] >= 5 and g_info['impact'] >= 1.8 and g_info['mpg'] >= 22.0:
+            ret_boost = round(g_info['impact'] * 0.85, 1)
+            if ret_boost >= 0.8:
+                final_records.append({
+                    'TEAM_ABBREVIATION': t_abb,
+                    'PLAYER_NAME': g_info['display_name'],
+                    'STATUS': 'RETURNING',
+                    'POINT_IMPACT': 0.0,
+                    'Q_RISK': 0.0,
+                    'RETURN_BOOST': ret_boost,
+                    'DESCRIPTION': f"New-team cleared debut (imp={g_info['impact']:.1f})",
+                    'SOURCE': 'NBA_OFFICIAL'
+                })
 
-    df = df.drop_duplicates(subset=['TEAM_ABBREVIATION', 'PLAYER_NAME'])
+    cols = ['TEAM_ABBREVIATION', 'PLAYER_NAME', 'STATUS', 'POINT_IMPACT', 'Q_RISK', 'RETURN_BOOST', 'DESCRIPTION', 'SOURCE']
+    df = pd.DataFrame(final_records)
+    if df.empty:
+        return pd.DataFrame(columns=cols)
+
+    df['NORM_KEY'] = df['PLAYER_NAME'].map(normalize_player_name)
+    df = df.drop_duplicates(subset=['TEAM_ABBREVIATION', 'NORM_KEY']).drop(columns=['NORM_KEY'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'PLAYER_NAME']).reset_index(drop=True)
+
     active_deductions = len(df[df['POINT_IMPACT'] > 0])
     q_watchlist = len(df[(df['STATUS'] == 'QUESTIONABLE') & (df['Q_RISK'] >= 1.5)])
     returning_cnt = len(df[df['STATUS'] == 'RETURNING'])
     ghosts = len(df[df['STATUS'] == 'BAKED IN'])
-    print(f"v4.5 Presence Engine: {active_deductions} OUT/D | {returning_cnt} Returning-Star Boosts | {q_watchlist} Q-stars | {ghosts} baked-in.")
+    nba_cnt = len(df[df['SOURCE'] == 'NBA_OFFICIAL'])
+    print(
+        f"Roster & Injury Truth Sync: {active_deductions} OUT/D | {returning_cnt} Returning/Debut Boosts | "
+        f"{q_watchlist} Q-stars | {ghosts} baked-in ({nba_cnt} Official NBA rows)."
+    )
     return df
+
 
 def main():
     injuries_df = fetch_live_injuries()
     out_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     injuries_df.to_csv(out_path, index=False)
     print(f"Injury dataset saved to {out_path}")
+
 
 if __name__ == "__main__":
     main()
@@ -1468,12 +2053,14 @@ SORTED_TEAM_PATTERNS = [
 
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
 
+
 def load_calibration_params() -> dict:
     cal = {
         'sp_df': 18.0, 'sp_scale': 12.8,
         'p_ot': 0.058, 'ot_mean_add': 22.0,
         'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
-        'w_sp': 0.40, 'w_tot': 0.45, 'w_ml': 0.40,
+        'w_sp': 0.40, 'w_sp_same_su': 0.45, 'w_sp_su_flip': 0.20,
+        'w_tot': 0.45, 'w_ml': 0.40,
         'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
     }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
@@ -1493,12 +2080,16 @@ def load_calibration_params() -> dict:
     cal['ot_tot_sd'] = max(cal['ot_tot_sd'], 10.0)
     cal['p_ot'] = float(np.clip(cal['p_ot'], 0.01, 0.12))
     cal['w_sp'] = float(np.clip(cal['w_sp'], 0.05, 0.85))
+    cal['w_sp_same_su'] = float(np.clip(cal['w_sp_same_su'], 0.05, 0.85))
+    cal['w_sp_su_flip'] = float(np.clip(cal['w_sp_su_flip'], 0.05, 0.85))
     cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
     cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
     return cal
 
+
 def prob_spread_cover(fair_margin: float, line: float, cal: dict) -> float:
     return float(np.clip(student_t.cdf((fair_margin - line) / cal['sp_scale'], df=cal['sp_df']), 0.01, 0.99))
+
 
 def prob_total_over(fair_tot: float, strike: float, cal: dict) -> float:
     cdf_reg = float(student_t.cdf((strike - fair_tot) / cal['reg_tot_scale'], df=cal['reg_tot_df']))
@@ -1506,11 +2097,13 @@ def prob_total_over(fair_tot: float, strike: float, cal: dict) -> float:
     p_under = (1.0 - cal['p_ot']) * cdf_reg + cal['p_ot'] * cdf_ot
     return float(np.clip(1.0 - p_under, 0.01, 0.99))
 
+
 def normalize_team(abb: str) -> str:
     if not abb:
         return ''
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
+
 
 def match_team_name(text: str) -> str:
     t = str(text).lower().strip()
@@ -1521,6 +2114,7 @@ def match_team_name(text: str) -> str:
         return normalize_team(t)
     return ''
 
+
 def extract_teams_from_text(text: str) -> list[str]:
     t = str(text).lower().strip()
     hits = []
@@ -1530,12 +2124,14 @@ def extract_teams_from_text(text: str) -> list[str]:
     hits.sort(key=lambda x: x[0])
     return list(dict.fromkeys(abb for _, abb in hits))
 
+
 def format_player_short_name(full_name: str) -> str:
     suffixes = {'JR', 'SR', 'II', 'III', 'IV', 'V'}
     parts = [p for p in str(full_name).split() if p.replace('.', '').upper() not in suffixes]
     if len(parts) > 1:
         return f"{parts[0][0]}. {parts[-1]}"
     return str(full_name)
+
 
 def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
     act = ev_d['action']
@@ -1545,6 +2141,7 @@ def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
             return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • ⏳Q)"
         return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {ev_d['kelly_u']:.1f}u)"
     return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d['ask_c']) else "—"
+
 
 def parse_valid_american_odds(val) -> float:
     if val is None or pd.isna(val):
@@ -1560,9 +2157,11 @@ def parse_valid_american_odds(val) -> float:
         pass
     return np.nan
 
+
 def american_to_decimal_profit(odds: float) -> float:
     o = float(odds) if (pd.notna(odds) and abs(float(odds)) >= 100.0) else -110.0
     return (o / 100.0) if o > 0 else (100.0 / abs(o))
+
 
 def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple[float, float]:
     p = min(max(float(win_prob), 0.01), 0.99)
@@ -1574,6 +2173,7 @@ def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple
     units = min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
     return round(ev_on_risk * 100.0, 2), units
 
+
 def calc_binary_kelly_units(win_prob: float, all_in_cost: float) -> float:
     if pd.isna(all_in_cost) or all_in_cost <= 0.01 or all_in_cost >= 0.99:
         return 0.0
@@ -1582,6 +2182,7 @@ def calc_binary_kelly_units(win_prob: float, all_in_cost: float) -> float:
         return 0.0
     full_kelly = (p - all_in_cost) / (1.0 - all_in_cost)
     return min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
+
 
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
     if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
@@ -1599,12 +2200,14 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
             pass
     return 0.0, str(details)
 
+
 def american_to_implied_prob(ml_val: float) -> float:
     if pd.isna(ml_val) or ml_val == 0:
         return 50.0
     if ml_val < 0:
         return (abs(ml_val) / (abs(ml_val) + 100.0)) * 100.0
     return (100.0 / (ml_val + 100.0)) * 100.0
+
 
 def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     if game_state == 'in':
@@ -1618,6 +2221,7 @@ def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     except Exception:
         return "TBD", 1
 
+
 def safe_px(val) -> float:
     try:
         if val is None or val == '':
@@ -1626,6 +2230,7 @@ def safe_px(val) -> float:
         return f if 0.0 <= f <= 1.0 else np.nan
     except Exception:
         return np.nan
+
 
 def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> tuple[float, float]:
     taker_rate = KALSHI_TAKER_BASE
@@ -1649,6 +2254,7 @@ def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> t
         pass
     return taker_rate, maker_rate
 
+
 def fetch_kalshi_series(session: requests.Session, series_ticker: str, date_code: str) -> list:
     matched, cursor = [], None
     for _ in range(6):
@@ -1670,6 +2276,7 @@ def fetch_kalshi_series(session: requests.Session, series_ticker: str, date_code
         except Exception:
             break
     return matched
+
 
 def build_kalshi_book_map(today_str: str) -> dict:
     date_code = datetime.strptime(today_str, '%Y-%m-%d').strftime('%y%b%d').upper()
@@ -1713,6 +2320,7 @@ def build_kalshi_book_map(today_str: str) -> dict:
     print(f"Kalshi ({date_code}): {len(book['ml'])} ML | {len(book['spread'])} SP | {len(book['total'])} TOT")
     return book
 
+
 def parse_json_list_field(val) -> list:
     if isinstance(val, list):
         return val
@@ -1723,6 +2331,7 @@ def parse_json_list_field(val) -> list:
         except Exception:
             return []
     return []
+
 
 def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str]) -> dict:
     quotes = {}
@@ -1757,6 +2366,7 @@ def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str])
         except Exception:
             continue
     return quotes
+
 
 def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, line_field) -> tuple[str, float, str, float] | None:
     if len(outcomes) != 2:
@@ -1800,6 +2410,7 @@ def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, lin
     except Exception:
         pass
     return None
+
 
 def build_polymarket_book_map(today_str: str) -> dict:
     book = {'ml': {}, 'spread': {}, 'total': {}}
@@ -1932,6 +2543,7 @@ def build_polymarket_book_map(today_str: str) -> dict:
         print(f"Polymarket sync notice: {e}")
     return book
 
+
 def eval_binary_book(
     model_p_yes: float,
     yb: float, ya: float, nb: float, na: float,
@@ -1997,6 +2609,7 @@ def eval_binary_book(
             }
     return best
 
+
 def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
     res = {}
@@ -2017,6 +2630,7 @@ def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
     except Exception:
         pass
     return res
+
 
 def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
@@ -2087,6 +2701,7 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
         print(f"Notice: ESPN schedule fetch: {e}")
     return pd.DataFrame(games)
 
+
 def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     daily = (
         df.groupby(['SEASON', 'GAME_DATE'], as_index=False)
@@ -2108,6 +2723,7 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     daily['LEAGUE_EFF'] = (PRIOR_WEIGHT * PRIOR_EFF + daily['prev_ortg_sum']) / (PRIOR_WEIGHT + daily['prev_ortg_cnt'])
     daily['LEAGUE_PACE'] = (PRIOR_WEIGHT * PRIOR_PACE + daily['prev_pace_sum']) / (PRIOR_WEIGHT + daily['prev_pace_cnt'])
     return pd.merge(df, daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF', 'LEAGUE_PACE']], on=['SEASON', 'GAME_DATE'], how='left')
+
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
     today = pd.to_datetime(today_str)
@@ -2178,6 +2794,7 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
         }
     return team_ratings, league_eff, league_pace
 
+
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty:
         return 0.0, ""
@@ -2196,6 +2813,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
                 display_notes.append(f"{format_player_short_name(row['PLAYER_NAME'])} (-{impact:.1f})")
     return min(round(total_deduction, 1), 8.5), ", ".join(display_notes)
 
+
 def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty or 'Q_RISK' not in injuries_df.columns:
         return 0.0, ""
@@ -2209,6 +2827,7 @@ def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tup
     max_q = float(q_df.iloc[0]['Q_RISK'])
     notes = [f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{float(r['Q_RISK']):.1f})" for _, r in q_df.iterrows()]
     return round(max_q, 1), ", ".join(notes)
+
 
 def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty or 'RETURN_BOOST' not in injuries_df.columns:
@@ -2228,11 +2847,13 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
         display_notes.append(f"🚀{format_player_short_name(row['PLAYER_NAME'])} (+{b:.1f})")
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
+
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Learned Market Weights)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dynamic Market Weights)...")
     cal = load_calibration_params()
     print(
-        f"Loaded Calibration -> w_sp={cal['w_sp']:.2f}, w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
+        f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
+        f"w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
         f"SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}% (+{cal['ot_mean_add']:.1f})"
     )
 
@@ -2393,8 +3014,15 @@ def generate_projections():
             tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
 
-            # Learned 5-fold CV market-vs-model centers (zero hardcoded 0.65!)
-            fair_sp = (float(b_sp) + cal['w_sp'] * (final_sp - float(b_sp))) if has_book_sp else (final_sp * cal['w_sp'])
+            # Learned 5-fold CV market-vs-model centers (Same-SU vs SU-Flip dynamic weighting)
+            if has_book_sp:
+                b_sp_f = float(b_sp)
+                is_su_flip_any = (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0)
+                is_same_su = (b_sp_f > 0 and final_sp > 0) or (b_sp_f < 0 and final_sp < 0)
+                w_sp_use = cal['w_sp_su_flip'] if is_su_flip_any else (cal['w_sp_same_su'] if is_same_su else cal['w_sp'])
+                fair_sp = b_sp_f + w_sp_use * (final_sp - b_sp_f)
+            else:
+                fair_sp = final_sp * cal['w_sp']
             fair_tot = (float(b_tot) + cal['w_tot'] * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
             is_su_flip_big = False
@@ -2662,6 +3290,7 @@ def generate_projections():
         f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | "
         f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | SU-Flip 4+ Skipped: {int(output['DOG_FILTERED'].sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
     )
+
 
 if __name__ == "__main__":
     generate_projections()
@@ -3440,6 +4069,7 @@ import math
 import re
 import time
 import traceback
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -3524,22 +4154,47 @@ NAME_TO_ABB = {
     'jazz': 'UTA', 'utah': 'UTA', 'wizards': 'WAS', 'washington': 'WAS'
 }
 
+CANONICAL_NAME_ALIASES = {
+    'alexandre sarr': 'alex sarr',
+    'nicolas claxton': 'nic claxton',
+    'carlton carrington': 'bub carrington',
+    'herbert jones': 'herb jones',
+    'kenyon martin jr': 'kj martin',
+    'ronald holland ii': 'ron holland ii',
+}
+
+SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
+
 SORTED_TEAM_PATTERNS = [
     (re.compile(r'\b' + re.escape(k) + r'\b'), v)
     for k, v in sorted(NAME_TO_ABB.items(), key=lambda kv: len(kv[0]), reverse=True)
 ]
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
 
-def load_empirical_tot_sd() -> float:
+
+def load_calibration_params() -> dict:
+    cal = {
+        'prod_total_sd': 16.22,
+        'w_sp': 0.40,
+        'w_sp_same_su': 0.45,
+        'w_sp_su_flip': 0.20,
+        'w_tot': 0.45,
+    }
     p = config.MODELS_DIR / "calibration_stats.json"
     if p.exists():
         try:
             with open(p, "r", encoding="utf-8") as f:
                 d = json.load(f)
-            return max(float(d.get("prod_total_sd", 16.22)), 12.0)
+            for k in list(cal.keys()):
+                if d.get(k) is not None:
+                    cal[k] = float(d[k])
         except Exception:
             pass
-    return 16.22
+    cal['prod_total_sd'] = max(cal['prod_total_sd'], 12.0)
+    for wk in ('w_sp', 'w_sp_same_su', 'w_sp_su_flip', 'w_tot'):
+        cal[wk] = float(np.clip(cal[wk], 0.05, 0.85))
+    return cal
+
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -3547,13 +4202,19 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+
 def normalize_name(name: str) -> str:
-    import unicodedata
     if not name:
         return ''
     nfkd = unicodedata.normalize('NFKD', str(name))
     ascii_only = ''.join(ch for ch in nfkd if not unicodedata.combining(ch))
-    return ' '.join(re.sub(r'[^a-z0-9\s]', '', ascii_only.lower()).split())
+    normed = ' '.join(re.sub(r'[^a-z0-9\s]', '', ascii_only.lower()).split())
+    return CANONICAL_NAME_ALIASES.get(normed, normed)
+
+
+def strip_name_suffix(norm_name: str) -> str:
+    return SUFFIX_STRIP_PATTERN.sub('', norm_name).strip()
+
 
 def match_team_name(text: str) -> str:
     t = str(text).lower().strip()
@@ -3561,6 +4222,7 @@ def match_team_name(text: str) -> str:
         if pat.search(t):
             return abb
     return normalize_team(t) if len(t) <= 4 else ''
+
 
 def extract_teams_from_text(text: str) -> list[str]:
     t = str(text).lower().strip()
@@ -3571,6 +4233,7 @@ def extract_teams_from_text(text: str) -> list[str]:
     hits.sort(key=lambda x: x[0])
     return list(dict.fromkeys(abb for _, abb in hits))
 
+
 def safe_px(val) -> float:
     try:
         if val is None or val == '':
@@ -3579,6 +4242,7 @@ def safe_px(val) -> float:
         return f if 0.0 <= f <= 1.0 else np.nan
     except Exception:
         return np.nan
+
 
 def parse_json_list_field(val) -> list:
     if isinstance(val, list):
@@ -3591,12 +4255,14 @@ def parse_json_list_field(val) -> list:
             return []
     return []
 
+
 def create_session() -> requests.Session:
     s = requests.Session()
     adapter = requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=2)
     s.mount("https://", adapter)
     s.headers.update({'User-Agent': 'Mozilla/5.0'})
     return s
+
 
 def fit_bayes_weights(log_path) -> tuple[float, dict]:
     """Learns regularized Brier-optimal model-vs-market Bayes weight bounded cleanly to [0.25, 0.55]."""
@@ -3639,6 +4305,7 @@ def fit_bayes_weights(log_path) -> tuple[float, dict]:
     except Exception:
         return default_w, cat_weights
 
+
 def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, float]:
     try:
         r = session.get(f"{KALSHI_SERIES_API}/{series}", timeout=5)
@@ -3654,6 +4321,7 @@ def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, fl
     except Exception:
         pass
     return KALSHI_TAKER_BASE, KALSHI_MAKER_BASE
+
 
 def fetch_kalshi_markets(session: requests.Session, series: str, date_code: str, max_pages: int = 14) -> list:
     matched, cursor = [], None
@@ -3680,6 +4348,7 @@ def fetch_kalshi_markets(session: requests.Session, series: str, date_code: str,
             break
     return matched
 
+
 def get_bbo(m: dict) -> tuple[float, float, float, float]:
     yb, ya = safe_px(m.get('yes_bid_dollars')), safe_px(m.get('yes_ask_dollars'))
     nb, na = safe_px(m.get('no_bid_dollars')), safe_px(m.get('no_ask_dollars'))
@@ -3693,12 +4362,14 @@ def get_bbo(m: dict) -> tuple[float, float, float, float]:
         yb = round(1.0 - na, 4)
     return yb, ya, nb, na
 
+
 def calc_prop_kelly_u(p_post: float, all_in_cost: float) -> float:
     if all_in_cost <= 0.01 or all_in_cost >= 0.99 or p_post <= all_in_cost:
         return 0.0
     full_k = (p_post - all_in_cost) / (1.0 - all_in_cost)
     raw_u = PROP_KELLY_MULT * full_k * 100.0
     return round(min(MAX_PROP_UNIT, max(MIN_PROP_UNIT, raw_u)), 2)
+
 
 def eval_prop_side(
     p_model_yes: float, yb: float, ya: float, nb: float, na: float,
@@ -3750,6 +4421,7 @@ def eval_prop_side(
             }
     return best
 
+
 def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_games: int = 10) -> float:
     if mu <= 0.05:
         return 0.01
@@ -3772,6 +4444,7 @@ def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_
     floor_sd = math.sqrt(max(mu, 1.0) * (2.2 if stat_key == 'PTS' else 2.7))
     sd = max(0.65 * emp_sd + 0.35 * floor_sd, 2.5)
     return float(np.clip(norm.sf(threshold - 0.5, loc=mu, scale=sd), 0.01, 0.99))
+
 
 def build_opponent_stat_factors(t_26: pd.DataFrame) -> dict:
     if t_26.empty:
@@ -3811,20 +4484,45 @@ def build_opponent_stat_factors(t_26: pd.DataFrame) -> dict:
         factors[t_abb] = {'PTS': m_pts, 'REB': m_reb, 'AST': m_ast, 'FG3M': m_fg3m, 'PRA': m_pra}
     return factors
 
-def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, set, dict, dict]:
+
+def load_active_rosters() -> dict[str, set[str]]:
+    roster_path = config.PROCESSED_DATA_DIR / "active_rosters_2026.csv"
+    active_rosters = {}
+    if not roster_path.exists():
+        return active_rosters
+    try:
+        r_df = pd.read_csv(roster_path)
+        for _, rr in r_df.iterrows():
+            ta = normalize_team(rr.get('TEAM_ABBREVIATION', ''))
+            nn = normalize_name(rr.get('PLAYER_NAME', ''))
+            if ta and nn:
+                s = active_rosters.setdefault(ta, set())
+                s.add(nn)
+                sn = strip_name_suffix(nn)
+                if sn:
+                    s.add(sn)
+    except Exception:
+        pass
+    return active_rosters
+
+
+def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, dict, set, dict, dict]:
     p_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     if not p_path.exists() or not t_path.exists():
-        return {}, set(), {}, {}
+        return {}, {}, set(), {}, {}
 
     p_df = pd.read_csv(p_path)
     t_df = pd.read_csv(t_path)
     if p_df.empty or t_df.empty:
-        return {}, set(), {}, {}
+        return {}, {}, set(), {}, {}
+
+    active_rosters = load_active_rosters()
 
     p_df['GAME_ID'] = p_df['GAME_ID'].astype(str)
     p_df['GAME_DATE_STR'] = pd.to_datetime(p_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
     p_df = p_df[p_df['GAME_DATE_STR'] < today_str].copy()
+    p_df['TEAM_ABBREVIATION'] = p_df['TEAM_ABBREVIATION'].map(normalize_team)
     p_df['PRA'] = p_df['PTS'] + p_df['REB'] + p_df['AST']
     if 'FG3M' not in p_df.columns:
         p_df['FG3M'] = 0.0
@@ -3838,6 +4536,7 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
 
     t_df['GAME_ID'] = t_df['GAME_ID'].astype(str)
     t_df['GAME_DATE_STR'] = pd.to_datetime(t_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    t_df['TEAM_ABBREVIATION'] = t_df['TEAM_ABBREVIATION'].map(normalize_team)
     t_26 = t_df[(t_df['SEASON'] == '2026-27') & (t_df['GAME_DATE_STR'] < today_str)].copy()
 
     opp_factors = build_opponent_stat_factors(t_26)
@@ -3857,8 +4556,11 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
             t_abb = normalize_team(r.get('TEAM_ABBREVIATION', ''))
             p_raw = str(r.get('PLAYER_NAME', ''))
             n_name = normalize_name(p_raw)
+            n_strip = strip_name_suffix(n_name)
             if st in ['OUT', 'DOUBTFUL', 'QUESTIONABLE', 'BAKED IN']:
                 blocked_players.add((n_name, t_abb))
+                if n_strip:
+                    blocked_players.add((n_strip, t_abb))
             if st in ['OUT', 'DOUBTFUL'] and float(r.get('POINT_IMPACT', 0.0) or 0.0) >= 1.5:
                 out_stars_by_team.setdefault(t_abb, []).append(n_name)
             if st == 'RETURNING' and float(r.get('RETURN_BOOST', 0.0) or 0.0) >= 0.8:
@@ -3868,10 +4570,19 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
 
     player_gids_map = {}
     for (nn, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
-        player_gids_map[(nn, t_abb)] = set(grp['GAME_ID'].unique())
+        gids = set(grp['GAME_ID'].unique())
+        player_gids_map[(nn, t_abb)] = gids
+        sn = strip_name_suffix(nn)
+        if sn and (sn, t_abb) not in player_gids_map:
+            player_gids_map[(sn, t_abb)] = gids
 
     profiles = {}
+    profile_aliases = {}
     for (n_name, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
+        if t_abb in active_rosters:
+            r_set = active_rosters[t_abb]
+            if (n_name not in r_set) and (strip_name_suffix(n_name) not in r_set):
+                continue
         if len(grp) < 5:
             continue
         grp = grp.sort_values('GAME_DATE_STR', ascending=False)
@@ -3887,9 +4598,9 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         ret_tags = []
 
         for mate in out_stars_by_team.get(t_abb, []):
-            if mate == n_name:
+            if mate == n_name or strip_name_suffix(mate) == strip_name_suffix(n_name):
                 continue
-            mate_gids = player_gids_map.get((mate, t_abb), set())
+            mate_gids = player_gids_map.get((mate, t_abb)) or player_gids_map.get((strip_name_suffix(mate), t_abb), set())
             wo = grp[~grp['GAME_ID'].isin(mate_gids)]
             wi = grp[grp['GAME_ID'].isin(mate_gids)]
             if len(wo) >= 2 and len(wi) >= 3:
@@ -3902,9 +4613,9 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
                     bump_tags.append(mate.split()[-1].title())
 
         for ret_star in ret_stars_by_team.get(t_abb, []):
-            if ret_star == n_name:
+            if ret_star == n_name or strip_name_suffix(ret_star) == strip_name_suffix(n_name):
                 continue
-            mate_gids = player_gids_map.get((ret_star, t_abb), set())
+            mate_gids = player_gids_map.get((ret_star, t_abb)) or player_gids_map.get((strip_name_suffix(ret_star), t_abb), set())
             wi = grp[grp['GAME_ID'].isin(mate_gids)]
             wo = grp[~grp['GAME_ID'].isin(mate_gids)]
             if len(wi) >= 3 and len(wo) >= 2:
@@ -3951,16 +4662,22 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         raw_3m_sd = float(grp.head(15)['FG3M'].std(ddof=1)) if len(grp) >= 4 else math.sqrt(max(mu_3m, 0.2) * 1.32)
         stats['FG3M'] = (mu_3m, raw_3m_sd * min_scale, len(grp))
 
-        profiles[(n_name, t_abb)] = {
+        key = (n_name, t_abb)
+        profiles[key] = {
             'display_name': str(grp.iloc[0]['PLAYER_NAME']),
             'base_min': proj_min,
             'stats': stats,
             'bump_tags': list(dict.fromkeys(bump_tags)),
             'ret_tags': list(dict.fromkeys(ret_tags))
         }
-    return profiles, blocked_players, opp_factors, q_mates_by_team
+        s_name = strip_name_suffix(n_name)
+        if s_name and (s_name, t_abb) not in profile_aliases:
+            profile_aliases[(s_name, t_abb)] = key
 
-def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[str, str, str, int] | None:
+    return profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team
+
+
+def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict, profile_aliases: dict) -> tuple[str, str, str, int] | None:
     title = str(m.get('title', '') or m.get('yes_sub_title', '') or '')
     yes_sub = str(m.get('yes_sub_title', '') or '')
     player_raw = ''
@@ -3971,12 +4688,17 @@ def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[s
     if not player_raw:
         return None
     n_name = normalize_name(player_raw)
-    t_match = None
+    s_name = strip_name_suffix(n_name)
+
+    matched_key = None
     for t_cand in pair:
         if (n_name, t_cand) in profiles:
-            t_match = t_cand
+            matched_key = (n_name, t_cand)
             break
-    if t_match is None:
+        if (s_name, t_cand) in profile_aliases:
+            matched_key = profile_aliases[(s_name, t_cand)]
+            break
+    if matched_key is None:
         return None
 
     fs = m.get('floor_strike')
@@ -3990,7 +4712,8 @@ def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[s
         if not tm:
             return None
         thr = int(tm.group(1))
-    return n_name, t_match, profiles[(n_name, t_match)]['display_name'], thr
+    return matched_key[0], matched_key[1], profiles[matched_key]['display_name'], thr
+
 
 def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
     book = {'spread': {}, 'total': {}}
@@ -4091,6 +4814,7 @@ def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
         print(f"Poly ladder notice: {e}")
     return book
 
+
 def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float, ua: float, o_fee: float, u_fee: float, tot_sd: float) -> tuple[float, float, float] | None:
     if oa < 0.15 or ua < 0.15 or oa > 0.85 or ua > 0.85:
         return None
@@ -4102,6 +4826,7 @@ def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float,
     if ev < 0.02:
         return None
     return cost, ev, p_mid
+
 
 def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict, tot_sd: float) -> tuple[list[dict], int, int]:
     signals = []
@@ -4195,6 +4920,7 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                             signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"SP_ARB_{ks['t0']}_{ks['h0']}", 'PICK_LABEL': f"K {ks['t0']} {ks['h0']:+.1f} + P {ps['t1']} {ps['h1']:+.1f}", 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(c1 * 100, 1), 'EV_C': round((1 - c1) * 100, 1), 'KELLY_U': 0.50, 'Q_MATE': 0, 'REAL_MONEY': 1, 'STAT_TYPE': 'ARB', 'THRESHOLD': ks['h0'], 'TEAM': ks['t0'], 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'MARKET_MID': round(c1 * 100, 2), 'NOTES': f"Guaranteed +{(1-c1)*100:.1f}¢"})
     return signals, len(k_tots) + len(k_sps), sum(len(v) for v in pm['total'].values()) + sum(len(v) for v in pm['spread'].values())
 
+
 def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df: pd.DataFrame, diag: str):
     report_path = config.REPORTS_DIR / "alpha_scanner.md"
     md = [
@@ -4232,15 +4958,18 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
 
     report_path.write_text("".join(md), encoding="utf-8")
 
+
 def save_empty_todays_props(props_out_path):
     pd.DataFrame(columns=[
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL',
         'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES'
     ]).to_csv(props_out_path, index=False)
 
+
 def run_alpha_scanner():
-    print("Starting v6.0 Props & Alpha Lab Scanner (Bounded Bayes [0.25-0.55] + Max 2/Game + Overdispersed NegBin)...")
-    tot_sd = load_empirical_tot_sd()
+    print("Starting v6.0 Props & Alpha Lab Scanner (Roster-Synced + Calibration-Weighted + Overdispersed NegBin)...")
+    cal = load_calibration_params()
+    tot_sd = cal['prod_total_sd']
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -4276,8 +5005,10 @@ def run_alpha_scanner():
         b_tot = float(r['BOOK_TOTAL'])
         m_sp = float(r['PROJ_SPREAD'])
         m_tot = float(r['PROJ_TOTAL'])
-        fair_sp = b_sp + 0.50 * (m_sp - b_sp)
-        fair_tot = b_tot + 0.50 * (m_tot - b_tot)
+        is_su_flip = ((b_sp > 0 and m_sp < 0) or (b_sp < 0 and m_sp > 0))
+        w_sp_use = cal['w_sp_su_flip'] if is_su_flip else cal['w_sp_same_su']
+        fair_sp = b_sp + w_sp_use * (m_sp - b_sp)
+        fair_tot = b_tot + cal['w_tot'] * (m_tot - b_tot)
         pre_games[tuple(sorted([h_t, a_t]))] = {
             'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
             'HOME': h_t, 'AWAY': a_t,
@@ -4293,7 +5024,7 @@ def run_alpha_scanner():
 
     global_w, cat_bayes_w = fit_bayes_weights(log_path)
     inj_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
-    profiles, blocked_players, opp_factors, q_mates_by_team = build_player_engine_data(today_str, inj_df)
+    profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team = build_player_engine_data(today_str, inj_df)
     session = create_session()
     signals = []
     prop_mkts_seen = period_mkts_seen = 0
@@ -4319,11 +5050,11 @@ def run_alpha_scanner():
             g = pre_games.get(kp)
             if not g:
                 continue
-            meta = extract_prop_meta(m, (g['AWAY'], g['HOME']), profiles)
+            meta = extract_prop_meta(m, (g['AWAY'], g['HOME']), profiles, profile_aliases)
             if not meta:
                 continue
             n_name, t_abb, disp_name, thr = meta
-            if (n_name, t_abb) in blocked_players:
+            if (n_name, t_abb) in blocked_players or (strip_name_suffix(n_name), t_abb) in blocked_players:
                 continue
             prof = profiles[(n_name, t_abb)]
             mu_base, emp_sd, n_gms = prof['stats'][stat_key]
@@ -4462,6 +5193,7 @@ def run_alpha_scanner():
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
     print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
+
 
 if __name__ == "__main__":
     try:
@@ -4904,6 +5636,7 @@ BUNDLE_FILES = [
     "signals.py"
 ]
 
+
 def generate_code_bundle():
     """Bundles all production files into CODE_BUNDLE.md only when code hashes change."""
     bundle_path = config.BASE_DIR / "CODE_BUNDLE.md"
@@ -4940,6 +5673,7 @@ def generate_code_bundle():
     bundle_path.write_text("".join(parts), encoding='utf-8')
     print(f"Codebase Bundle updated at {bundle_path} (hash {code_hash})")
 
+
 def extract_teams(row: pd.Series) -> tuple[str, str]:
     matchup_str = str(row.get('MATCHUP', ''))
     if ' @ ' in matchup_str:
@@ -4947,10 +5681,12 @@ def extract_teams(row: pd.Series) -> tuple[str, str]:
         return parts[0].strip(), parts[1].strip()
     return str(row.get('AWAY_TEAM', 'AWAY')), str(row.get('HOME_TEAM', 'HOME'))
 
+
 def format_odds_num(val) -> str:
     if pd.isna(val) or val == 0:
         return "-110"
     return f"{float(val):+.0f}"
+
 
 def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
     s = str(raw_str).strip()
@@ -4962,6 +5698,7 @@ def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
     px = m.group(3).strip()
     units = m.group(5) or ""
     return mode, side, f"{venue} {mode} {px}", units
+
 
 def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[str, str, float, str]:
     candidates = []
@@ -4978,6 +5715,7 @@ def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[st
     _, venue, act, ev_c, raw = candidates[0]
     return venue, act, ev_c, raw
 
+
 def badge_for_spread(abs_edge: float) -> str:
     if abs_edge >= 7.0:
         return " 💎"
@@ -4987,12 +5725,14 @@ def badge_for_spread(abs_edge: float) -> str:
         return " 🟡"
     return ""
 
+
 def badge_for_total(abs_edge: float) -> str:
     if abs_edge >= 8.0:
         return " 💎"
     if abs_edge >= MIN_TOTAL_EDGE:
         return " 🔥"
     return ""
+
 
 def derive_actionable_signals(row: pd.Series) -> dict:
     away_team, home_team = extract_teams(row)
@@ -5126,6 +5866,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         'max_edge': max(abs_sp_edge, abs_tot_edge)
     }
 
+
 def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
     away_team, home_team = extract_teams(row)
     score_str = f"{away_team} {int(row['ACTUAL_AWAY_PTS'])} – {home_team} {int(row['ACTUAL_HOME_PTS'])}"
@@ -5157,6 +5898,7 @@ def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
 
     return score_str, sp_label, ou_label, su_label
 
+
 def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if df_sub.empty:
         return "0W – 0L (0P)", "0.0%", "+0.00u", "0.0%"
@@ -5174,6 +5916,7 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if abs(roi) < 0.05:
         roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
+
 
 def get_props_stats_row() -> tuple[str, str, str, str] | None:
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -5196,6 +5939,7 @@ def get_props_stats_row() -> tuple[str, str, str, str] | None:
     except Exception:
         return None
 
+
 def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> str:
     if pd.isna(open_sp):
         return ""
@@ -5204,6 +5948,7 @@ def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> st
     if open_sp < 0:
         return f"{away_team} -{abs(open_sp):.1f}"
     return "PK"
+
 
 def load_alpha_lab_embed() -> str:
     alpha_path = config.REPORTS_DIR / "alpha_scanner.md"
@@ -5215,10 +5960,25 @@ def load_alpha_lab_embed() -> str:
         lines = lines[1:]
     return "\n".join(lines).lstrip()
 
+
+def get_injury_source_tag() -> str:
+    inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
+    if not inj_path.exists():
+        return ""
+    try:
+        df = pd.read_csv(inj_path)
+        if not df.empty and 'SOURCE' in df.columns:
+            has_nba = (df['SOURCE'] == 'NBA_OFFICIAL').any()
+            return " (Official NBA + Rosters)" if has_nba else " (ESPN + Rosters)"
+    except Exception:
+        pass
+    return ""
+
+
 def generate_signals_report():
     generate_code_bundle()
 
-    print("Generating v5.0 Clean Mobile NBA Dashboard...")
+    print("Generating v6.0 Clean Mobile NBA Dashboard...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     props_path = config.PROCESSED_DATA_DIR / "todays_props.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -5294,7 +6054,7 @@ def generate_signals_report():
     slate_lbl = f"{len(active_rows)} Plays / {len(all_today_rows)} Games" if all_today_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v5.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
+    md.append(f"🟢 **LIVE v6.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
     md.append("---\n\n")
 
     # Yesterday summary prep
@@ -5380,7 +6140,8 @@ def generate_signals_report():
         md.append("\n</details>\n\n")
 
     if all_today_rows:
-        md.append("<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist</b></summary>\n\n")
+        inj_src_tag = get_injury_source_tag()
+        md.append(f"<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist{inj_src_tag}</b></summary>\n\n")
         md.append("| Matchup | Sidelined / Returning | Questionable |\n")
         md.append("| :--- | :--- | :--- |\n")
         for item in all_today_rows:
@@ -5447,7 +6208,8 @@ def generate_signals_report():
     with open(readme_path, "w", encoding='utf-8') as f:
         f.write(content)
 
-    print(f"v5.0 Dashboard synced to {readme_path} and {report_path}")
+    print(f"v6.0 Dashboard synced to {readme_path} and {report_path}")
+
 
 if __name__ == "__main__":
     generate_signals_report()
@@ -5455,4 +6217,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 6e192bfadb810cf8 -->
+<!-- BUNDLE_HASH: 88373bfa1929bd2b -->
