@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v6.0** &nbsp;|&nbsp; **Saturday, January 02, 2027** &nbsp;|&nbsp; **Updated:** 11:20 PM CT &nbsp;|&nbsp; **7 Plays / 10 Games**
+🟢 **LIVE v6.0** &nbsp;|&nbsp; **Saturday, January 02, 2027** &nbsp;|&nbsp; **Updated:** 11:22 PM CT &nbsp;|&nbsp; **7 Plays / 10 Games**
 
 ---
 
@@ -22,7 +22,7 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **DAL @ ATL** *(6:30 PM)* | — | 🔻 **U225.5** • Kalshi LIM 49¢ (1.7u) 🔥 | 👑 ATL 71% |
+| **DAL @ ATL** *(6:30 PM)* | — | 🔻 **U225.5** • Poly LIM 49¢ (1.8u) 🔥 | 👑 ATL 71% |
 | **LAL @ CHI** *(7:00 PM)* | 🛡️ **CHI +7.5** • Kalshi TAKE 51¢ (1.7u) ⭐ | — | LAL 53% |
 | **BKN @ GSW** *(7:30 PM)* | — | 🔻 **U226.5** • Poly LIM 51¢ (1.1u) 🔥 | BKN 52% |
 | **MIN @ IND** *(6:00 PM)* | 🛡️ **IND +3.5** • Book -118 ⭐ | — | IND 59% |
@@ -39,8 +39,8 @@
 | Matchup | Prop | Venue / Price | EV / Note |
 | :--- | :--- | :---: | :--- |
 | **NYK @ DEN** | **Karl-Anthony Towns OVER 34.5 PRA** | Kalshi LIM 60¢ (0.50u) | `+7.9¢` • proj 40.2 (35m) |
-| **MIN @ IND** | **Aaron Nesmith OVER 19.5 PRA** | Kalshi LIM 54¢ (0.50u) | `+7.2¢` • proj 23.3 (31m) |
 | **MIN @ IND** | **Obi Toppin OVER 14.5 PRA** | Kalshi LIM 57¢ (0.50u) | `+7.2¢` • proj 18.1 (20m) |
+| **MIN @ IND** | **Aaron Nesmith OVER 19.5 PRA** | Kalshi LIM 54¢ (0.50u) | `+7.2¢` • proj 23.3 (31m) |
 | **SAC @ PHX** | **Dejounte Murray UNDER 19.5 PRA** | Kalshi LIM 47¢ (0.48u) | `+6.3¢` • proj 17.8 (24m) • opp +3% |
 | **CLE @ CHA** | **James Harden OVER 24.5 PRA** | Kalshi LIM 72¢ (0.50u) | `+5.3¢` • proj 31.0 (36m) • opp -3% |
 
@@ -94,16 +94,16 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DAL @ ATL** | Ask 50¢ (ATL -6.5) | LIMIT U225.5 @ 49¢ (+5.7¢ • 1.7u) | DAL 35¢ / ATL 66¢ | Ask 52¢ (ATL -6.5) | LIMIT U225.5 @ 50¢ (+5.1¢ • 1.5u) | DAL 34¢ / ATL 67¢ |
+| **DAL @ ATL** | Ask 50¢ (ATL -6.5) | LIMIT U225.5 @ 49¢ (+5.7¢ • 1.7u) | DAL 35¢ / ATL 66¢ | Ask 52¢ (ATL -6.5) | LIMIT U225.5 @ 49¢ (+6.1¢ • 1.8u) | DAL 34¢ / ATL 67¢ |
 | **LAL @ CHI** | BUY CHI +7.5 @ 51¢ (+5.4¢ • 1.7u) | Ask 53¢ (U234.5) | LAL 73¢ / CHI 28¢ | BUY CHI +7.5 @ 52¢ (+4.9¢ • 1.6u) | O/U 232.5: 53¢/49¢ | LAL 73¢ / CHI 28¢ |
 | **BKN @ GSW** | Ask 49¢ (GSW -8.5) | Ask 53¢ (U226.5) | BKN 27¢ / GSW 74¢ | Ask 49¢ (GSW -8.5) | LIMIT U226.5 @ 51¢ (+3.6¢ • 1.1u) | BKN 27¢ / GSW 74¢ |
-| **MIN @ IND** | Ask 48¢ (MIN -3.5) | Ask 52¢ (O226.5) | MIN 58¢ / IND 43¢ | Ask 48¢ (MIN -3.5) | O/U 226.5: 52¢/49¢ | MIN 58¢ / IND 44¢ |
+| **MIN @ IND** | Ask 48¢ (MIN -3.5) | Ask 52¢ (O226.5) | MIN 58¢ / IND 43¢ | Ask 48¢ (MIN -3.5) | O/U 226.5: 52¢/49¢ | MIN 57¢ / IND 44¢ |
 | **MIA @ NOP** | Ask 51¢ (NOP +6.5) | LIMIT U230.5 @ 49¢ (+4.4¢ • 1.3u) | MIA 70¢ / NOP 31¢ | Ask 51¢ (NOP +6.5) | LIMIT U230.5 @ 49¢ (+4.8¢ • 1.4u) | MIA 69¢ / NOP 32¢ |
 | **CLE @ CHA** | Ask 49¢ (CHA +2.5) | BUY O217.5 @ 49¢ (+5.8¢ • 1.8u) | CLE 58¢ / CHA 43¢ | Ask 49¢ (CHA +2.5) | BUY O217.5 @ 50¢ (+5.3¢ • 1.6u) | CLE 58¢ / CHA 43¢ |
 | **SAC @ PHX** | Ask 52¢ (SAC +13.5) | Ask 49¢ (U225.5) | SAC 15¢ / PHX 86¢ | Ask 53¢ (SAC +13.5) | O/U 225.5: 51¢/50¢ | SAC 16¢ / PHX 85¢ |
 | **NYK @ DEN** | Ask 52¢ (DEN -4.5) | LIMIT U225.5 @ 47¢ (+3.1¢ • 0.9u) | NYK 38¢ / DEN 64¢ | Ask 51¢ (DEN -4.5) | O/U 225.5: 52¢/49¢ | NYK 38¢ / DEN 63¢ |
 | **UTA @ OKC** | Ask 51¢ (OKC -11.5) | Ask 47¢ (O232.5) | UTA 17¢ / OKC 84¢ | LIMIT OKC -11.5 @ 48¢ (+4.3¢ • 1.2u) | LIMIT O230.5 @ 47¢ (+3.2¢ • 0.9u) | UTA 18¢ / OKC 84¢ |
-| **BOS @ POR** | — | — | BOS 56¢ / POR 46¢ | — | — | BOS 55¢ / POR 46¢ |
+| **BOS @ POR** | — | — | BOS 53¢ / POR 48¢ | — | — | BOS 53¢ / POR 48¢ |
 
 </details>
 
@@ -128,7 +128,7 @@
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-02 • 11:20 PM CT | **Real-Money Props:** 5 | **Paper Watch:** 14
+**Updated:** 2027-01-02 • 11:22 PM CT | **Real-Money Props:** 5 | **Paper Watch:** 15
 
 *Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=710, 1H/1Q Tot=205, Lad=558) | Poly Lad=573 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
@@ -178,8 +178,8 @@
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | 0.50u | proj 40.2 (35m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | 0.50u | proj 23.3 (31m) |
 | **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | 0.50u | proj 18.1 (20m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | 0.50u | proj 23.3 (31m) |
 | **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | 0.48u | proj 17.8 (24m) • opp +3% |
 | **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | 0.50u | proj 31.0 (36m) • opp -3% |
 
@@ -192,8 +192,8 @@
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | proj 40.2 (35m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | proj 23.3 (31m) |
 | **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | proj 18.1 (20m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | proj 23.3 (31m) |
 | **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | proj 17.8 (24m) • opp +3% |
 | **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.7¢` | proj 29.9 (36m) |
 | **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.6¢` | proj 10.0 (30m) |

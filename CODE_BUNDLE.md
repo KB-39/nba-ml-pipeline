@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:20 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:22 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1701,6 +1701,16 @@ OUT_STATUS_PATTERN = re.compile(r'\b(out|injured reserve|ir|susp|suspended)\b')
 Q_STATUS_PATTERN = re.compile(r'\b(questionable|day-to-day)\b')
 SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
 
+DEFAULT_NBA_PDF_COL_BOUNDS = {
+    'date': 36.0,
+    'time': 95.0,
+    'matchup': 145.0,
+    'team': 205.0,
+    'player': 305.0,
+    'status': 410.0,
+    'reason': 475.0
+}
+
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -2062,7 +2072,7 @@ def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) ->
 
 def detect_nba_pdf_columns(header_words: list[dict]) -> dict | None:
     joined = ' '.join(w['text'] for w in header_words).lower()
-    if 'injury' in joined and 'report' in joined:
+    if 'injury' in joined and 'report' in joined and len(header_words) <= 8:
         return None
     if not all(tok in joined for tok in ('team', 'player', 'status', 'reason')):
         return None
@@ -2103,7 +2113,7 @@ def assign_word_to_column(x0: float, col_bounds: dict) -> str:
     ordered = sorted(col_bounds.items(), key=lambda kv: kv[1])
     assigned = ordered[0][0]
     for col_name, col_x in ordered:
-        if x0 >= (col_x - 8.0):
+        if x0 >= (col_x - 10.0):
             assigned = col_name
     return assigned
 
@@ -2111,10 +2121,13 @@ def assign_word_to_column(x0: float, col_bounds: dict) -> str:
 def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str], set[str]]:
     """
     Parses the Official NBA Injury Report PDF using word-coordinate columns,
-    supporting multi-line wrapped table headers and wrapped Reason cells.
+    with automatic fallback to DEFAULT_NBA_PDF_COL_BOUNDS.
     Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today, dates_seen).
     """
     today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
+    tomorrow_mmddyyyy = (today_dt + timedelta(days=1)).strftime('%m/%d/%Y')
+    target_dates = {today_mmddyyyy, tomorrow_mmddyyyy}
+
     records = []
     submitted_teams = set()
     not_yet_submitted_teams = set()
@@ -2136,6 +2149,11 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
             words = page.extract_words(keep_blank_chars=False, use_text_flow=False) or []
             if not words:
                 continue
+
+            for w in words:
+                dm_raw = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', w.get('text', ''))
+                if dm_raw:
+                    dates_seen.add(dm_raw.group(1))
 
             words.sort(key=lambda w: (float(w['top']), float(w['x0'])))
             lines = []
@@ -2159,40 +2177,32 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                 line_words = lines[idx]
                 line_text = ' '.join(w['text'] for w in line_words)
                 line_l = line_text.lower().strip()
-                if not line_l:
+                if not line_l or re.match(r'^page\s+\d+\s+of\s+\d+', line_l):
                     idx += 1
-                    continue
-                if line_l.startswith('injury report:') or re.match(r'^page\s+\d+\s+of\s+\d+', line_l):
-                    idx += 1
-                    continue
-
-                # Check single-line or multi-line wrapped header band (up to 22pt vertical span)
-                top_0 = float(line_words[0]['top'])
-                band_words = []
-                end_j = idx
-                for j in range(idx, min(idx + 4, len(lines))):
-                    if float(lines[j][0]['top']) - top_0 <= 22.0:
-                        j_txt = ' '.join(w['text'] for w in lines[j]).lower()
-                        if 'injury report:' in j_txt:
-                            break
-                        band_words.extend(lines[j])
-                        end_j = j
-                    else:
-                        break
-
-                detected = detect_nba_pdf_columns(band_words)
-                if detected is not None:
-                    col_bounds = detected
-                    idx = end_j + 1
                     continue
 
                 if col_bounds is None:
-                    idx += 1
-                    continue
+                    top_0 = float(line_words[0]['top'])
+                    band_words = []
+                    end_j = idx
+                    for j in range(idx, min(idx + 5, len(lines))):
+                        if float(lines[j][0]['top']) - top_0 <= 26.0:
+                            band_words.extend(lines[j])
+                            end_j = j
+                        else:
+                            break
 
-                buckets = {k: [] for k in col_bounds}
+                    detected = detect_nba_pdf_columns(band_words)
+                    if detected is not None:
+                        col_bounds = detected
+                        idx = end_j + 1
+                        continue
+
+                cb_use = col_bounds if col_bounds is not None else DEFAULT_NBA_PDF_COL_BOUNDS
+
+                buckets = {k: [] for k in cb_use}
                 for w in line_words:
-                    c_name = assign_word_to_column(float(w['x0']), col_bounds)
+                    c_name = assign_word_to_column(float(w['x0']), cb_use)
                     buckets[c_name].append(w['text'])
 
                 date_txt = ' '.join(buckets.get('date', [])).strip()
@@ -2213,7 +2223,7 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                         flush_active()
                         cur_team = matched_t
 
-                if cur_date != today_mmddyyyy or not cur_team:
+                if cur_date not in target_dates or not cur_team:
                     idx += 1
                     continue
 
@@ -2233,7 +2243,8 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                         'team': cur_team,
                         'name': convert_last_first_to_first_last(player_txt),
                         'status_raw': status_l,
-                        'reason': reason_txt.strip()
+                        'reason': reason_txt.strip(),
+                        'game_date': cur_date
                     }
                 elif active_rec is not None and active_rec['team'] == cur_team:
                     if reason_txt and not player_txt and not status_txt:
@@ -6899,4 +6910,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: be6f5b6edc9e3bb9 -->
+<!-- BUNDLE_HASH: 5ad1d9363f8ffa5f -->

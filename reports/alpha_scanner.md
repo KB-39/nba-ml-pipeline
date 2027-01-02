@@ -1,6 +1,6 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-02 • 11:20 PM CT | **Real-Money Props:** 5 | **Paper Watch:** 14
+**Updated:** 2027-01-02 • 11:22 PM CT | **Real-Money Props:** 5 | **Paper Watch:** 15
 
 *Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=710, 1H/1Q Tot=205, Lad=558) | Poly Lad=573 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
@@ -50,8 +50,8 @@
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | 0.50u | proj 40.2 (35m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | 0.50u | proj 23.3 (31m) |
 | **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | 0.50u | proj 18.1 (20m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | 0.50u | proj 23.3 (31m) |
 | **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | 0.48u | proj 17.8 (24m) • opp +3% |
 | **CLE @ CHA** | James Harden OVER 24.5 PRA | `LIMIT` 72¢ | `+5.3¢` | 0.50u | proj 31.0 (36m) • opp -3% |
 
@@ -64,8 +64,8 @@
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
 | **NYK @ DEN** | Karl-Anthony Towns OVER 34.5 PRA | `LIMIT` 60¢ | `+7.9¢` | proj 40.2 (35m) |
-| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | proj 23.3 (31m) |
 | **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `LIMIT` 57¢ | `+7.2¢` | proj 18.1 (20m) |
+| **MIN @ IND** | Aaron Nesmith OVER 19.5 PRA | `LIMIT` 54¢ | `+7.2¢` | proj 23.3 (31m) |
 | **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 47¢ | `+6.3¢` | proj 17.8 (24m) • opp +3% |
 | **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.7¢` | proj 29.9 (36m) |
 | **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 63¢ | `+5.6¢` | proj 10.0 (30m) |
