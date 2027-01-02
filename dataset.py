@@ -182,19 +182,34 @@ def fetch_espn_event_summary(
     date_str: str,
     season: str,
     extract_players: bool,
-    extract_games: bool = True
+    extract_games: bool = True,
+    polite_delay: float = 0.0
 ) -> tuple[list, list, list]:
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
     game_rows = []
     player_rows = []
     period_rows = []
 
-    try:
-        r = session.get(url, timeout=8)
-        if r.status_code != 200:
-            return game_rows, player_rows, period_rows
-        data = r.json()
+    if polite_delay > 0:
+        time.sleep(polite_delay)
 
+    data = None
+    for attempt in range(3):
+        try:
+            r = session.get(url, timeout=8)
+            if r.status_code in (429, 503):
+                time.sleep(0.8 * (attempt + 1))
+                continue
+            if r.status_code == 200:
+                data = r.json()
+            break
+        except Exception:
+            time.sleep(0.4)
+
+    if not data:
+        return game_rows, player_rows, period_rows
+
+    try:
         header = data.get('header', {})
         comp = header.get('competitions', [{}])[0]
 
@@ -407,23 +422,28 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
     master_counts = unique_games.groupby('SEASON')['GAME_ID'].nunique().to_dict()
 
     missing = unique_games[~unique_games['GAME_ID'].isin(known_gids)].copy()
-    dates_to_fetch = set()
-    for _, r in missing.iterrows():
-        s = str(r['SEASON'])
-        if s != '2026-27' and master_counts.get(s, 0) > 0:
-            if (season_counts.get(s, 0) / master_counts[s]) >= 0.95:
-                continue
-        dates_to_fetch.add((r['GAME_DATE_STR'], s))
 
-    if dates_to_fetch:
-        date_list = sorted(dates_to_fetch)
-        print(f"Syncing Q1/1H/OT linescores via ESPN scoreboard for {len(date_list)} dates...")
+    # Cap historical /summary backfill to 350 games per season per run (gentle pacing avoids ESPN 429 burst blocks)
+    to_backfill = []
+    for seas, grp in missing.groupby('SEASON'):
+        if seas != '2026-27' and master_counts.get(seas, 0) > 0:
+            if (season_counts.get(seas, 0) / master_counts[seas]) >= 0.95:
+                continue
+        cap = 350 if seas != '2026-27' else 500
+        for _, r in grp.head(cap).iterrows():
+            to_backfill.append((r['GAME_ID'], r['GAME_DATE_STR'], str(r['SEASON'])))
+
+    if to_backfill:
+        print(f"Backfilling Q1/1H/OT linescores via ESPN /summary for {len(to_backfill)} games...")
         session = create_pooled_session()
         bf_rows = []
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            futs = {ex.submit(fetch_scoreboard_date, session, d_str, seas): d_str for d_str, seas in date_list}
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            futs = {
+                ex.submit(fetch_espn_event_summary, session, gid, d_str, seas, False, False, 0.05): gid
+                for gid, d_str, seas in to_backfill
+            }
             for fut in as_completed(futs):
-                _, per_rows = fut.result()
+                _, _, per_rows = fut.result()
                 bf_rows.extend(per_rows)
         if bf_rows:
             bf_df = pd.DataFrame(bf_rows)
@@ -435,8 +455,9 @@ def sync_period_scores(master_df: pd.DataFrame, newly_fetched_periods: list[pd.D
         comb['GAME_DATE'] = pd.to_datetime(comb['GAME_DATE']).dt.strftime('%Y-%m-%d')
         comb = comb.sort_values(['GAME_DATE', 'GAME_ID']).reset_index(drop=True)
         comb.to_csv(period_path, index=False)
+        by_seas = comb.groupby('SEASON')['GAME_ID'].nunique().to_dict() if 'SEASON' in comb.columns else {}
         ot_cnt = int(comb['IS_OT'].sum()) if 'IS_OT' in comb.columns else 0
-        print(f"Saved {len(comb)} multi-season period score games ({ot_cnt} OT games) to {period_path}.")
+        print(f"Saved {len(comb)} multi-season period score games ({by_seas} | {ot_cnt} OT games) to {period_path}.")
 
 
 def calculate_base_metrics(df: pd.DataFrame) -> pd.DataFrame:
