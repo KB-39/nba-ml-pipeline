@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-02 • 12:44 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 56
+**Updated:** 2027-01-02 • 3:12 AM CT | **Real-Money Props:** 8 | **Paper Watch:** 64
 
-*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=1569, 1H/1Q Tot=205, Lad=620) | Poly Lad=635 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
+*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=2013, 1H/1Q Tot=301, Lad=620) | Poly Lad=636 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **LAL @ CHI** | Tre Jones UNDER 29.5 PRA | `BUY` 74¢ | `+6.2¢` | 0.50u | proj 22.6 (22m) |
 | **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 41¢ | `+5.7¢` | 0.40u | proj 37.9 (33m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 60¢ | `+5.7¢` | 0.50u | proj 19.8 (30m) |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 40¢ | `+6.8¢` | 0.45u | proj 40.3 (35m) |
-| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 44¢ | `+6.3¢` | 0.45u | proj 15.7 (23m) |
+| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 53¢ | `+7.0¢` | 0.50u | proj 16.8 (28m) |
+| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 61¢ | `+5.0¢` | 0.50u | proj 19.8 (30m) |
 | **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `BUY` 57¢ | `+4.8¢` | 0.46u | proj 18.1 (20m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.3¢` | 0.43u | proj 15.1 (19m) |
-| **DAL @ ATL** | CJ McCollum OVER 14.5 PRA | `LIMIT` 66¢ | `+5.7¢` | 0.50u | proj 19.8 (25m) |
+| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.2¢` | 0.42u | proj 15.0 (19m) |
+| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 45¢ | `+6.1¢` | 0.44u | proj 15.7 (23m) |
+| **DAL @ ATL** | CJ McCollum OVER 19.5 PRA | `LIMIT` 40¢ | `+6.0¢` | 0.40u | proj 19.8 (25m) |
+| **CLE @ CHA** | Sam Merrill OVER 14.5 PRA | `LIMIT` 50¢ | `+5.7¢` | 0.46u | proj 16.7 (31m) • opp -3% |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,27 +66,27 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 40¢ | `+6.8¢` | proj 40.3 (35m) |
-| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 44¢ | `+6.3¢` | proj 15.7 (23m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.3¢` | proj 15.1 (19m) |
-| **LAL @ CHI** | Tre Jones UNDER 29.5 PRA | `BUY` 74¢ | `+6.2¢` | proj 22.6 (22m) |
+| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 53¢ | `+7.0¢` | proj 16.8 (28m) |
+| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.2¢` | proj 15.0 (19m) |
+| **CLE @ CHA** | Christian Anderson OVER 14.5 PRA | `LIMIT` 45¢ | `+6.1¢` | proj 15.7 (23m) |
 | **NYK @ DEN** | Nikola Jokic UNDER 9.5 REB | `LIMIT` 45¢ | `+6.1¢` | proj 8.3 (33m) |
+| **DAL @ ATL** | CJ McCollum OVER 19.5 PRA | `LIMIT` 40¢ | `+6.0¢` | proj 19.8 (25m) |
 | **MIN @ IND** | Andrew Nembhard UNDER 14.5 PTS | `LIMIT` 62¢ | `+5.9¢` | proj 10.1 (30m) |
 | **MIN @ IND** | Rudy Gobert OVER 29.5 PRA | `LIMIT` 40¢ | `+5.8¢` | proj 29.9 (36m) |
 | **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 41¢ | `+5.7¢` | proj 37.9 (33m) |
-| **DAL @ ATL** | CJ McCollum OVER 14.5 PRA | `LIMIT` 66¢ | `+5.7¢` | proj 19.8 (25m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 60¢ | `+5.7¢` | proj 19.8 (30m) |
+| **CLE @ CHA** | Sam Merrill OVER 14.5 PRA | `LIMIT` 50¢ | `+5.7¢` | proj 16.7 (31m) • opp -3% |
+| **LAL @ CHI** | Tre Jones UNDER 24.5 PRA | `LIMIT` 53¢ | `+5.6¢` | proj 22.6 (22m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **MIN @ IND** | 1Q OVER 56.5 | `LIMIT` 43¢ | `+7.6¢` | proj 58.5 (mdl 58.6) |
-| **CLE @ CHA** | 1H OVER 107.5 | `BUY` 44¢ | `+6.5¢` | proj 111.7 (mdl 113.2) |
-| **CLE @ CHA** | 1Q OVER 54.5 | `BUY` 43¢ | `+5.7¢` | proj 56.8 (mdl 57.5) |
-| **MIN @ IND** | 1H OVER 113.5 | `BUY` 39¢ | `+5.4¢` | proj 115.2 (mdl 115.4) |
-| **MIA @ NOP** | 1H UNDER 113.5 | `LIMIT` 33¢ | `+4.6¢` | proj 115.8 (mdl 114.3) |
-| **BKN @ GSW** | 1H UNDER 114.5 | `LIMIT` 45¢ | `+4.0¢` | proj 113.7 (mdl 112.1) |
-| **LAL @ CHI** | 1H UNDER 121.5 | `LIMIT` 55¢ | `+3.8¢` | proj 117.6 (mdl 116.5) |
-| **NYK @ DEN** | 1H UNDER 118.5 | `LIMIT` 57¢ | `+3.6¢` | proj 114.1 (mdl 113.6) |
+| **CLE @ CHA** | 1H OVER 109.5 | `BUY` 37¢ | `+7.2¢` | proj 111.7 (mdl 113.2) |
+| **CLE @ CHA** | 1Q OVER 54.5 | `BUY` 43¢ | `+5.9¢` | proj 56.8 (mdl 57.5) |
+| **MIN @ IND** | 1H OVER 117.5 | `BUY` 27¢ | `+5.4¢` | proj 115.2 (mdl 115.4) |
+| **MIN @ IND** | 1Q OVER 58.5 | `BUY` 34¢ | `+5.3¢` | proj 58.5 (mdl 58.6) |
+| **MIA @ NOP** | 1H UNDER 115.5 | `LIMIT` 38¢ | `+5.2¢` | proj 115.8 (mdl 114.3) |
+| **BKN @ GSW** | 1H UNDER 114.5 | `LIMIT` 45¢ | `+4.4¢` | proj 113.4 (mdl 112.1) |
+| **DAL @ ATL** | 1H UNDER 111.5 | `LIMIT` 36¢ | `+3.6¢` | proj 113.6 (mdl 113.0) |
+| **NYK @ DEN** | 1H UNDER 114.5 | `LIMIT` 44¢ | `+3.5¢` | proj 114.1 (mdl 113.6) |
 
