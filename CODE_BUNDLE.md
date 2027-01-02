@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 10:14 AM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 10:18 AM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -6640,6 +6640,8 @@ MIN_SPREAD_EDGE = 2.0
 MIN_TOTAL_EDGE = 4.5
 MIN_ML_EV = 4.0
 EXCH_SOLO_BUY_EV_C = 5.0
+MAX_SLATE_GAME_UNITS = 7.00
+MAX_SLATE_PROPS_UNITS = 2.50
 
 BUNDLE_FILES = [
     "config.py",
@@ -7032,12 +7034,24 @@ def generate_signals_report():
     other_rows = []
     all_today_rows = []
     pre_gids = set()
+    game_risk_u = 0.0
+    slate_scale = 1.0
     if not today_rows.empty:
+        if 'PORTFOLIO_SCALE' in today_rows.columns:
+            sc_vals = pd.to_numeric(today_rows['PORTFOLIO_SCALE'], errors='coerce').dropna()
+            if not sc_vals.empty:
+                slate_scale = float(sc_vals.iloc[0])
+
         for _, row in today_rows.iterrows():
             sig = derive_actionable_signals(row)
             state = str(row.get('GAME_STATE', 'pre'))
             if state == 'pre':
                 pre_gids.add(str(row.get('GAME_ID', '')))
+                game_risk_u += (
+                    (float(row['SPREAD_KELLY_U']) if pd.notna(row.get('SPREAD_KELLY_U')) else 0.0) +
+                    (float(row['TOT_KELLY_U']) if pd.notna(row.get('TOT_KELLY_U')) else 0.0) +
+                    (float(row['ML_KELLY_U']) if pd.notna(row.get('ML_KELLY_U')) else 0.0)
+                )
             tip_str = str(row.get('TIP_TIME', ''))
             tip_clean = tip_str.replace(' CT', '') if tip_str and tip_str != 'nan' else ''
             tip_display = f" *({tip_clean})*" if tip_clean else ""
@@ -7061,6 +7075,8 @@ def generate_signals_report():
 
     # Pre-game Real-Money Promoted Props
     active_props = pd.DataFrame()
+    props_risk_u = 0.0
+    props_scale = 1.0
     if props_path.exists() and pre_gids:
         try:
             p_df = pd.read_csv(props_path)
@@ -7069,13 +7085,24 @@ def generate_signals_report():
                     (p_df['GAME_DATE'].astype(str) == today_iso) &
                     (p_df['GAME_ID'].astype(str).isin(pre_gids))
                 ].copy()
+                if not active_props.empty:
+                    props_risk_u = float(pd.to_numeric(active_props['KELLY_U'], errors='coerce').fillna(0.0).sum())
+                    if 'PORTFOLIO_SCALE' in active_props.columns:
+                        ps_vals = pd.to_numeric(active_props['PORTFOLIO_SCALE'], errors='coerce').dropna()
+                        if not ps_vals.empty:
+                            props_scale = float(ps_vals.iloc[0])
         except Exception:
             pass
 
     slate_lbl = f"{len(active_rows)} Plays / {len(all_today_rows)} Games" if all_today_rows else "0 Games (Off-Day)"
+    risk_lbl = ""
+    if pre_gids and (game_risk_u > 0 or props_risk_u > 0):
+        cap_tag = " • Capped" if (slate_scale < 0.999 or props_scale < 0.999) else ""
+        risk_lbl = f" &nbsp;|&nbsp; **Risk:** {game_risk_u:.1f}u + {props_risk_u:.1f}u props{cap_tag}"
+
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v6.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
+    md.append(f"🟢 **LIVE v6.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**{risk_lbl}\n\n")
     md.append("---\n\n")
 
     # Yesterday summary prep
@@ -7125,14 +7152,14 @@ def generate_signals_report():
         for item in active_rows:
             sig = item['sig']
             md.append(f"| {item['matchup_display']} | {sig['spread_pick']} | {sig['tot_pick']} | {sig['winner_col']} |\n")
-        md.append("\n> **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold\n\n---\n\n")
+        md.append(f"\n> **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` Portfolio Kelly (`{MAX_SLATE_GAME_UNITS:.0f}u` slate cap) • `⏳WAIT(Q)` Hold\n\n---\n\n")
     elif all_today_rows:
         md.append("> All remaining games today are PASS, LIVE, or FINAL—expand dropdowns below for details.\n\n---\n\n")
     else:
         md.append("> 😴 **No NBA games scheduled today.** Next slate loads automatically tomorrow morning.\n\n---\n\n")
 
     if not active_props.empty:
-        md.append("### 🏀 Today's Top Props (0.25u–0.50u • 1 Per Player)\n\n")
+        md.append(f"### 🏀 Today's Top Props ({props_risk_u:.2f}u / {MAX_SLATE_PROPS_UNITS:.2f}u cap • 1 Per Player)\n\n")
         md.append("| Matchup | Prop | Venue / Price | EV / Note |\n")
         md.append("| :--- | :--- | :---: | :--- |\n")
         for _, pr in active_props.iterrows():
@@ -7238,4 +7265,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 1df6fd652939465e -->
+<!-- BUNDLE_HASH: c78f8f0288943838 -->
