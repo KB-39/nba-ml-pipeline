@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-02 • 10:41 AM CT | **Real-Money Props:** 8 (`2.51u` / `2.50u` cap) | **Paper Watch:** 77
+**Updated:** 2027-01-02 • 12:24 PM CT | **Real-Money Props:** 8 (`2.51u` / `2.50u` cap) | **Paper Watch:** 71
 
-*Diagnostics (27JAN02): Pre-games=10 | Profiles=221 | Kalshi (Props=2133, 1H/1Q Tot=320, Lad=620) | Poly Lad=640 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33 | Props Risk=2.51u (Scale=0.755)*
+*Diagnostics (27JAN02): Pre-games=9 | Profiles=221 | Kalshi (Props=2136, 1H/1Q Tot=320, Lad=620) | Poly Lad=642 | Learned w: global=0.25 (AST=0.25, FG3M=0.25, PRA=0.47, PTS=0.25, REB=0.25) | 1Q s=8.33 | Props Risk=2.51u (Scale=0.731)*
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **UTA @ OKC** | Jared McCain OVER 24.5 PRA | `LIMIT` 46¢ | `+9.0¢` | 0.34u | proj 27.4 (33m) • opp +2% |
-| **NYK @ DEN** | Nikola Jokic UNDER 44.5 PRA | `BUY` 58¢ | `+7.2¢` | 0.29u | proj 37.9 (33m) |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 59¢ | `+6.0¢` | 0.38u | proj 19.9 (30m) |
-| **BOS @ POR** | Damian Lillard OVER 19.5 PRA | `BUY` 71¢ | `+5.9¢` | 0.32u | proj 28.9 (31m) • opp -3% |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 40¢ | `+7.1¢` | 0.28u | proj 40.3 (35m) |
-| **UTA @ OKC** | Aday Mara OVER 24.5 PRA | `LIMIT` 42¢ | `+6.7¢` | 0.32u | proj 25.7 (28m) • opp +2% |
-| **MIA @ NOP** | Giannis Antetokounmpo UNDER 44.5 PRA | `LIMIT` 45¢ | `+6.5¢` | 0.30u | proj 42.8 (31m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.4¢` | 0.28u | proj 15.1 (19m) |
+| **BOS @ POR** | Damian Lillard OVER 24.5 PRA | `BUY` 50¢ | `+8.1¢` | 0.31u | proj 28.9 (31m) • opp -3% |
+| **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 38¢ | `+7.2¢` | 0.31u | proj 37.9 (33m) |
+| **BKN @ GSW** | Brandon Williams OVER 19.5 PRA | `BUY` 41¢ | `+6.8¢` | 0.30u | proj 21.7 (19m) • Bump:Podziemski |
+| **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 45¢ | `+7.2¢` | 0.37u | proj 17.8 (24m) • opp +3% |
+| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 59¢ | `+5.5¢` | 0.33u | proj 19.9 (30m) |
+| **MIA @ NOP** | Giannis Antetokounmpo UNDER 44.5 PRA | `LIMIT` 45¢ | `+6.5¢` | 0.29u | proj 42.8 (31m) |
+| **MIN @ IND** | Obi Toppin OVER 14.5 PRA | `BUY` 57¢ | `+4.9¢` | 0.31u | proj 18.2 (20m) |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 41¢ | `+6.3¢` | 0.29u | proj 40.3 (35m) |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -66,27 +66,27 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **UTA @ OKC** | Jared McCain OVER 24.5 PRA | `LIMIT` 46¢ | `+9.0¢` | proj 27.4 (33m) • opp +2% |
-| **NYK @ DEN** | Nikola Jokic UNDER 44.5 PRA | `BUY` 58¢ | `+7.2¢` | proj 37.9 (33m) |
-| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 40¢ | `+7.1¢` | proj 40.3 (35m) |
-| **UTA @ OKC** | Aday Mara OVER 24.5 PRA | `LIMIT` 42¢ | `+6.7¢` | proj 25.7 (28m) • opp +2% |
+| **BOS @ POR** | Damian Lillard OVER 24.5 PRA | `BUY` 50¢ | `+8.1¢` | proj 28.9 (31m) • opp -3% |
+| **SAC @ PHX** | Dejounte Murray UNDER 19.5 PRA | `LIMIT` 45¢ | `+7.2¢` | proj 17.8 (24m) • opp +3% |
+| **NYK @ DEN** | Nikola Jokic UNDER 39.5 PRA | `BUY` 38¢ | `+7.2¢` | proj 37.9 (33m) |
+| **BKN @ GSW** | Brandon Williams OVER 19.5 PRA | `BUY` 41¢ | `+6.8¢` | proj 21.7 (19m) • Bump:Podziemski |
 | **MIA @ NOP** | Giannis Antetokounmpo UNDER 44.5 PRA | `LIMIT` 45¢ | `+6.5¢` | proj 42.8 (31m) |
-| **BKN @ GSW** | Egor Demin OVER 14.5 PRA | `LIMIT` 41¢ | `+6.4¢` | proj 15.1 (19m) |
-| **CLE @ CHA** | Peyton Watson UNDER 19.5 PRA | `LIMIT` 65¢ | `+6.3¢` | proj 14.9 (26m) • opp -3% • ⏳Q:Allen |
-| **MIN @ IND** | Andrew Nembhard UNDER 24.5 PRA | `BUY` 59¢ | `+6.0¢` | proj 19.9 (30m) |
-| **BKN @ GSW** | Stephen Curry OVER 34.5 PRA | `LIMIT` 45¢ | `+6.0¢` | proj 36.8 (30m) |
-| **DAL @ ATL** | CJ McCollum OVER 19.5 PRA | `LIMIT` 40¢ | `+6.0¢` | proj 19.8 (25m) |
+| **NYK @ DEN** | Karl-Anthony Towns OVER 39.5 PRA | `LIMIT` 41¢ | `+6.3¢` | proj 40.3 (35m) |
+| **DAL @ ATL** | Nickeil Alexander-Walker UNDER 29.5 PRA | `LIMIT` 48¢ | `+6.1¢` | proj 27.1 (32m) |
+| **NYK @ DEN** | Christian Braun UNDER 19.5 PRA | `LIMIT` 55¢ | `+6.1¢` | proj 16.8 (28m) |
+| **BOS @ POR** | Jrue Holiday OVER 2.5 FG3M | `LIMIT` 35¢ | `+6.0¢` | proj 3.1 (31m) • Ret:Lillard • opp +2% |
+| **NYK @ DEN** | Nikola Jokic UNDER 9.5 REB | `LIMIT` 44¢ | `+6.0¢` | proj 8.3 (33m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q Dedicated Ridge)
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **CLE @ CHA** | 1H OVER 111.5 | `BUY` 30¢ | `+7.2¢` | proj 111.5 (mdl 113.2) |
-| **UTA @ OKC** | 1H OVER 116.5 | `LIMIT` 34¢ | `+7.1¢` | proj 116.2 (mdl 116.4) |
-| **MIN @ IND** | 1Q OVER 54.5 | `LIMIT` 55¢ | `+6.9¢` | proj 58.7 (mdl 58.7) |
-| **MIN @ IND** | 1H OVER 117.5 | `BUY` 26¢ | `+6.4¢` | proj 115.6 (mdl 115.6) |
-| **UTA @ OKC** | 1Q OVER 57.5 | `LIMIT` 44¢ | `+5.9¢` | proj 59.0 (mdl 59.1) |
-| **CLE @ CHA** | 1Q OVER 58.5 | `BUY` 25¢ | `+5.7¢` | proj 56.6 (mdl 57.5) |
+| **UTA @ OKC** | 1H OVER 114.5 | `LIMIT` 40¢ | `+7.1¢` | proj 115.9 (mdl 116.4) |
+| **UTA @ OKC** | 1Q OVER 59.5 | `LIMIT` 33¢ | `+6.8¢` | proj 58.9 (mdl 59.1) |
+| **MIN @ IND** | 1Q OVER 54.5 | `LIMIT` 55¢ | `+6.5¢` | proj 58.6 (mdl 58.6) |
+| **MIN @ IND** | 1H OVER 115.5 | `BUY` 34¢ | `+5.2¢` | proj 115.6 (mdl 115.5) |
 | **MIA @ NOP** | 1H UNDER 115.5 | `LIMIT` 38¢ | `+5.1¢` | proj 116.1 (mdl 114.3) |
-| **DAL @ ATL** | 1H UNDER 107.5 | `LIMIT` 23¢ | `+4.3¢` | proj 113.5 (mdl 113.0) |
+| **BKN @ GSW** | 1H UNDER 118.5 | `LIMIT` 55¢ | `+4.4¢` | proj 114.0 (mdl 112.1) |
+| **DAL @ ATL** | 1H UNDER 111.5 | `LIMIT` 35¢ | `+4.2¢` | proj 113.7 (mdl 113.2) |
+| **LAL @ CHI** | 1H UNDER 113.5 | `LIMIT` 31¢ | `+4.1¢` | proj 116.8 (mdl 116.4) |
 
