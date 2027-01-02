@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 03:16 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-02 03:18 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -3658,18 +3658,24 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
 
 
 def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
+    """Aggregates stacked multi-star Questionable risk with diminishing returns (1.00, 0.70, 0.50)."""
     if injuries_df.empty or 'Q_RISK' not in injuries_df.columns:
         return 0.0, ""
     q_df = injuries_df[
         (injuries_df['TEAM_ABBREVIATION'] == team_abb) &
         (injuries_df['STATUS'] == 'QUESTIONABLE') &
         (injuries_df['Q_RISK'].fillna(0.0) >= 1.5)
-    ].sort_values(by='Q_RISK', ascending=False)
+    ].sort_values(by='Q_RISK', ascending=False).reset_index(drop=True)
     if q_df.empty:
         return 0.0, ""
-    max_q = float(q_df.iloc[0]['Q_RISK'])
-    notes = [f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{float(r['Q_RISK']):.1f})" for _, r in q_df.iterrows()]
-    return round(max_q, 1), ", ".join(notes)
+    weights = [1.00, 0.70, 0.50]
+    comb_q = 0.0
+    notes = []
+    for idx, r in q_df.iterrows():
+        qr = float(r['Q_RISK'])
+        comb_q += qr * (weights[idx] if idx < len(weights) else 0.30)
+        notes.append(f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{qr:.1f})")
+    return round(min(comb_q, 7.5), 1), ", ".join(notes)
 
 
 def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
@@ -3692,11 +3698,6 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
 
 
 def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], float, float]:
-    """
-    Applies Stage 1 within-game correlation discounting (0.85x) & single-game cap (2.75u),
-    and Stage 2 slate-level portfolio capital budget scaling (7.00u max game-market risk).
-    Also rescales displayed exchange action unit tags so UI strings match budgeted units.
-    """
     pre_games = [r for r in game_rows if r.get('GAME_STATE') == 'pre' and not r.get('Q_LOCK', 0)]
     if not pre_games:
         for r in game_rows:
@@ -3770,7 +3771,7 @@ def apply_portfolio_risk_budgeting(game_rows: list[dict]) -> tuple[list[dict], f
 
 
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Slate Risk Budgeting)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Stacked Q-Lock + Slate Risk Budgeting)...")
     cal = load_calibration_params()
     print(
         f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
@@ -7334,4 +7335,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: af3919c6dd10226b -->
+<!-- BUNDLE_HASH: a897a6b18cc97a2c -->
