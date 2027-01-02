@@ -20,6 +20,11 @@
 - **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `8.312` vs Ridge `8.368` (Active: `False` | MAE: `6.592` | OOF SD: `8.279` | t df=`50.0`, scale=`8.329`)
 - **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `12.359` vs Ridge `12.411` (Active: `False` | MAE: `9.922` | OOF SD: `12.23` | t df=`50.0`, scale=`12.336`)
 
+### Empirical Injury Replacement Multipliers (Ridge Bayesian Closed-Form)
+- **Sample:** 148 games with lineup adjustments
+- **Spread Multiplier:** `k_sp = 0.8` *(RMSE raw: `15.43` -> adj: `15.47`)*
+- **Total Multiplier:** `k_tot = 0.355` *(RMSE raw: `16.52` -> adj: `16.47`)*
+
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
 - **Spread (`n=324`):** `w_sp = 0.195` *(MSE Book: `196.4` -> Blend: `196.25`)* | Diagnostic: Same-SU `0.45` vs SU-Flip `0.055`
 - **Totals (`n=216`, v2.5+):** `w_tot = 0.46` *(MSE Book: `269.41` -> Blend: `268.47`)*

@@ -33,7 +33,14 @@
 | 7.0+ pts | 37W–20L (0P) | 64.9% | +14.82u | +23.6% | 12.59 |
 | All Actionable (Live Ledger) | 79W–49L (0P) | 61.7% | +25.04u | +17.8% | 13.11 |
 
-### 4. Moneyline Value & Closing Line Value (CLV)
+### 4. Lineup Impact & Injury Adjustment Audit
+
+| Lineup Status | Spreads Record | Win % | Net Units | Totals Record | Win % | Net Units |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Heavy Lineup Impact (|Adj| >= 1.0) | 0W–0L (0P) | 0.0% | +0.00u | 0W–0L (0P) | 0.0% | +0.00u |
+| Baseline Strength (|Adj| < 1.0) | 135W–101L (0P) | 57.2% | +23.84u | 66W–37L (0P) | 64.1% | +25.15u |
+
+### 5. Moneyline Value & Closing Line Value (CLV)
 
 | Segment | Record | Win % | Net Units | ROI | Avg MAE |
 | :--- | :---: | :---: | :---: | :---: | :---: |
