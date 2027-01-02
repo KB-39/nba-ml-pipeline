@@ -97,14 +97,14 @@ def fit_heavy_tail_distributions(df: pd.DataFrame, oof_sp: np.ndarray, oof_tot: 
     sp_scale_val = float(np.clip(sp_scale_fit, 9.0, 18.0))
 
     tot_res = df['TARGET_TOTAL_PTS'].values - oof_tot
+    min_arr = np.full(len(df), 240.0)
     if 'HOME_MIN_NUM' in df.columns:
         min_arr = pd.to_numeric(df['HOME_MIN_NUM'], errors='coerce').fillna(240.0).values
     elif 'HOME_MIN' in df.columns:
         min_arr = pd.to_numeric(df['HOME_MIN'], errors='coerce').fillna(240.0).values
-    else:
-        min_arr = np.full(len(df), 240.0)
 
-    is_ot = min_arr > 245.0
+    ot_flag = (pd.to_numeric(df['IS_OT'], errors='coerce').fillna(0).values == 1) if 'IS_OT' in df.columns else np.zeros(len(df), dtype=bool)
+    is_ot = ot_flag | (min_arr > 245.0)
     n_ot = int(is_ot.sum())
     if n_ot >= 15 and int((~is_ot).sum()) >= 50:
         p_ot = float(np.clip(n_ot / len(df), 0.02, 0.12))
