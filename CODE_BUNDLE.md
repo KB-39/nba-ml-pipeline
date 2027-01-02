@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:05 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:06 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1558,6 +1558,7 @@ if __name__ == "__main__":
 ```python
 import io
 import re
+import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
@@ -1847,43 +1848,68 @@ def lookup_global_player_info(name: str, global_stats: dict) -> dict | None:
     return global_stats.get(strip_name_suffix(n_name))
 
 
-def fetch_team_roster(session: requests.Session, team_slug: str) -> tuple[str, list[dict]]:
-    t_abb = normalize_team(team_slug)
-    url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_slug}/roster"
-    rows = []
+def fetch_espn_team_refs(session: requests.Session) -> list[tuple[str, str]]:
+    """Resolves ESPN numeric team IDs from /teams so /teams/{id}/roster hits consistently."""
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=50"
     try:
-        r = session.get(url, timeout=7)
-        if r.status_code != 200:
-            return t_abb, rows
-        data = r.json()
-        athletes_raw = data.get('athletes', [])
-        if not isinstance(athletes_raw, list):
-            return t_abb, rows
-
-        flat_athletes = []
-        for entry in athletes_raw:
-            if isinstance(entry, dict) and isinstance(entry.get('items'), list):
-                flat_athletes.extend(entry['items'])
-            elif isinstance(entry, dict):
-                flat_athletes.append(entry)
-
-        for ath in flat_athletes:
-            p_name = ath.get('displayName') or ath.get('fullName') or ''
-            if not p_name:
-                continue
-            st_obj = ath.get('status') if isinstance(ath.get('status'), dict) else {}
-            r_status = str(st_obj.get('type') or st_obj.get('name') or 'active').lower()
-            n_name = normalize_player_name(p_name)
-            if not n_name:
-                continue
-            rows.append({
-                'TEAM_ABBREVIATION': t_abb,
-                'PLAYER_NAME': p_name,
-                'NORM_NAME': n_name,
-                'ROSTER_STATUS': r_status
-            })
+        r = session.get(url, timeout=8)
+        if r.status_code == 200:
+            teams_out = []
+            leagues = (r.json().get('sports', [{}])[0] or {}).get('leagues', [{}])
+            for item in (leagues[0] or {}).get('teams', []):
+                t = item.get('team', {})
+                tid = str(t.get('id', '')).strip()
+                abb = normalize_team(t.get('abbreviation', ''))
+                if tid and abb:
+                    teams_out.append((tid, abb))
+            if len(teams_out) >= 25:
+                return teams_out
     except Exception:
         pass
+    return [(slug.lower(), normalize_team(slug)) for slug in ESPN_TEAM_SLUGS]
+
+
+def fetch_team_roster(session: requests.Session, team_ref: str, t_abb: str) -> tuple[str, list[dict]]:
+    url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_ref}/roster"
+    rows = []
+    for attempt in range(3):
+        try:
+            r = session.get(url, timeout=8)
+            if r.status_code in (429, 503):
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            if r.status_code != 200:
+                return t_abb, rows
+            data = r.json()
+            athletes_raw = data.get('athletes', [])
+            if not isinstance(athletes_raw, list):
+                return t_abb, rows
+
+            flat_athletes = []
+            for entry in athletes_raw:
+                if isinstance(entry, dict) and isinstance(entry.get('items'), list):
+                    flat_athletes.extend(entry['items'])
+                elif isinstance(entry, dict):
+                    flat_athletes.append(entry)
+
+            for ath in flat_athletes:
+                p_name = ath.get('displayName') or ath.get('fullName') or ''
+                if not p_name:
+                    continue
+                st_obj = ath.get('status') if isinstance(ath.get('status'), dict) else {}
+                r_status = str(st_obj.get('type') or st_obj.get('name') or 'active').lower()
+                n_name = normalize_player_name(p_name)
+                if not n_name:
+                    continue
+                rows.append({
+                    'TEAM_ABBREVIATION': t_abb,
+                    'PLAYER_NAME': p_name,
+                    'NORM_NAME': n_name,
+                    'ROSTER_STATUS': r_status
+                })
+            return t_abb, rows
+        except Exception:
+            time.sleep(0.3)
     return t_abb, rows
 
 
@@ -1892,13 +1918,14 @@ def sync_live_rosters(session: requests.Session) -> tuple[dict[str, set[str]], d
     Syncs all 30 live NBA team rosters from ESPN and saves active_rosters_2026.csv.
     Returns (active_rosters_by_team, player_to_team_map, successfully_fetched_teams).
     """
+    team_refs = fetch_espn_team_refs(session)
     roster_rows = []
     active_rosters = {}
     player_to_team = {}
     roster_ok_teams = set()
 
-    with ThreadPoolExecutor(max_workers=10) as ex:
-        futs = {ex.submit(fetch_team_roster, session, slug): slug for slug in ESPN_TEAM_SLUGS}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(fetch_team_roster, session, ref, abb): abb for ref, abb in team_refs}
         for fut in as_completed(futs):
             t_abb, rows = fut.result()
             if len(rows) >= 8:
@@ -1961,7 +1988,6 @@ def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) ->
             except Exception:
                 continue
 
-    # Fallback: probe backward in 15-min ET intervals for up to 5 hours
     minute_floored = (today_dt.minute // 15) * 15
     cursor_dt = today_dt.replace(minute=minute_floored, second=0, microsecond=0)
     for _ in range(20):
@@ -2023,15 +2049,16 @@ def assign_word_to_column(x0: float, col_bounds: dict) -> str:
     return assigned
 
 
-def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str]]:
+def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str], set[str]]:
     """
     Parses the Official NBA Injury Report PDF using word-coordinate columns.
-    Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today).
+    Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today, dates_seen).
     """
     today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
     records = []
     submitted_teams = set()
     not_yet_submitted_teams = set()
+    dates_seen = set()
 
     col_bounds = None
     cur_date = ''
@@ -2098,6 +2125,7 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
                 if dm:
                     flush_active()
                     cur_date = dm.group(1)
+                    dates_seen.add(cur_date)
 
                 if team_txt:
                     matched_t = match_nba_full_team(team_txt)
@@ -2133,7 +2161,7 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
 
     flush_active()
     submitted_teams = submitted_teams - not_yet_submitted_teams
-    return records, submitted_teams, not_yet_submitted_teams
+    return records, submitted_teams, not_yet_submitted_teams, dates_seen
 
 
 def score_injury_record(
@@ -2262,12 +2290,10 @@ def fetch_live_injuries() -> pd.DataFrame:
     pdf_url, pdf_bytes = find_latest_nba_injury_pdf(session, today_dt)
     if pdf_bytes:
         try:
-            nba_records, nba_submitted_teams, nba_not_submitted = parse_pdf_slot_minutes_and_report = (
-                parse_nba_injury_pdf(pdf_bytes, today_dt)
-            )
+            nba_records, nba_submitted_teams, nba_not_submitted, dates_seen = parse_nba_injury_pdf(pdf_bytes, today_dt)
             print(
                 f"Official NBA PDF synced ({pdf_url.split('/')[-1]}): "
-                f"{len(nba_records)} rows | {len(nba_submitted_teams)} submitted teams | {len(nba_not_submitted)} pending."
+                f"{len(nba_records)} rows | {len(nba_submitted_teams)} submitted teams | {len(nba_not_submitted)} pending | dates={sorted(dates_seen)}."
             )
         except Exception as e:
             print(f"Official NBA PDF parse notice (falling back to ESPN): {e}")
@@ -6789,4 +6815,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: f52e5cff652aa571 -->
+<!-- BUNDLE_HASH: 050cd8328ad6e43b -->
