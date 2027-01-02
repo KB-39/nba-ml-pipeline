@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v5.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 6:08 PM CT &nbsp;|&nbsp; **5 Plays / 6 Games**
+🟢 **LIVE v5.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 6:14 PM CT &nbsp;|&nbsp; **5 Plays / 6 Games**
 
 ---
 
@@ -22,11 +22,11 @@
 
 | Matchup | Spread | Total | Winner |
 | :--- | :--- | :--- | :---: |
-| **DAL @ HOU** *(7:30 PM)* | ⏳ **WAIT (Q)** • DAL +13.5 | — | HOU 58% |
 | **LAC @ TOR** *(6:30 PM)* | 🛡️ **LAC +9.5** • Kalshi TAKE 51¢ (2.0u) 💎 | — | TOR 55% |
 | **BOS @ UTA** *(8:30 PM)* | 🛡️ **UTA +8.5** • Poly TAKE 49¢ (2.0u) ⭐ | — | BOS 56% |
 | **ORL @ DET** *(6:30 PM)* | 🛡️ **ORL +6.5** • Poly TAKE 50¢ (2.0u) ⭐ | 🔺 **O213.5** • Poly TAKE 48¢ (2.0u) 🔥 | DET 55% |
 | **PHI @ MIL** *(7:00 PM)* | 🛡️ **MIL +11.5** • Poly TAKE 50¢ (2.0u) ⭐ | 🔻 **U231.5** • Kalshi TAKE 54¢ (1.7u) 🔥 | 👑 PHI 67% |
+| **DAL @ HOU** *(7:30 PM)* | 🛡️ **DAL +13.5** • Poly TAKE 50¢ (2.0u) ⭐ | — | 👑 HOU 76% |
 
 > **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold
 
@@ -36,14 +36,14 @@
 
 | Matchup | Prop | Venue / Price | EV / Note |
 | :--- | :--- | :---: | :--- |
+| **DAL @ HOU** | **Santi Aldama UNDER 24.5 PRA** | Kalshi TAKE 54¢ (0.50u) | `+11.8¢` • proj 17.6 (25m) • opp -2% |
 | **BOS @ UTA** | **Payton Pritchard UNDER 24.5 PRA** | Kalshi TAKE 35¢ (0.50u) | `+10.7¢` • proj 23.7 (31m) • Bump:Tatum • opp +2% |
+| **DAL @ HOU** | **Max Christie UNDER 19.5 PRA** | Kalshi TAKE 70¢ (0.50u) | `+10.0¢` • proj 10.0 (19m) • opp -2% |
 | **LAC @ TOR** | **Brandon Ingram UNDER 24.5 PRA** | Kalshi TAKE 44¢ (0.50u) | `+9.9¢` • proj 21.9 (29m) |
-| **LAC @ TOR** | **Keaton Wagler UNDER 24.5 PRA** | Kalshi LIM 59¢ (0.50u) | `+10.8¢` • proj 18.9 (24m) |
 | **BOS @ UTA** | **Paul George UNDER 29.5 PRA** | Kalshi TAKE 38¢ (0.50u) | `+9.3¢` • proj 28.3 (33m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | **Alperen Sengun OVER 39.5 PRA** | Kalshi TAKE 41¢ (0.50u) | `+8.9¢` • proj 41.3 (35m) |
-| **LAC @ TOR** | **Ja'Kobe Walter UNDER 19.5 PRA** | Kalshi TAKE 59¢ (0.50u) | `+7.8¢` • proj 15.2 (30m) • opp +2% |
-| **LAC @ TOR** | **RJ Barrett UNDER 34.5 PRA** | Kalshi TAKE 52¢ (0.50u) | `+7.3¢` • proj 30.6 (34m) • opp +2% |
-| **BOS @ UTA** | **Svi Mykhailiuk UNDER 3.5 REB** | Kalshi TAKE 64¢ (0.50u) | `+6.6¢` • proj 2.0 (24m) • opp -2% |
+| **DAL @ HOU** | **Zaccharie Risacher UNDER 19.5 PRA** | Kalshi TAKE 51¢ (0.50u) | `+8.9¢` • proj 16.3 (28m) • opp -2% |
+| **DAL @ HOU** | **Morez Johnson Jr. UNDER 19.5 PRA** | Kalshi TAKE 35¢ (0.50u) | `+8.6¢` • proj 19.3 (29m) • opp -2% |
+| **LAC @ TOR** | **Keaton Wagler UNDER 19.5 PRA** | Kalshi TAKE 38¢ (0.50u) | `+7.8¢` • proj 18.9 (24m) |
 
 ---
 
@@ -78,11 +78,11 @@
 
 | Matchup | Sidelined / Returning | Questionable |
 | :--- | :--- | :--- |
-| **DAL @ HOU** | — | ⏳ DAL: C. Flagg (Q ~5.8), D. Gafford (Q ~1.7) ; HOU: T. Eason (Q ~1.5) |
 | **LAC @ TOR** | LAC: D. Garland (-0.9) ; TOR: J. Poeltl (-1.3), S. Barnes (-1.1) | — |
 | **BOS @ UTA** | BOS: J. Tatum (-3.5), M. Robinson (-0.9) ; UTA: A. Bailey (-1.8), J. Hayes (-1.1) | — |
 | **ORL @ DET** | DET: J. Collins (-0.8) | — |
 | **PHI @ MIL** | PHI: V. Edgecombe (-1.1), 🚀J. Embiid (+1.0), 🚀L. James (+1.0) | — |
+| **DAL @ HOU** | DAL: C. Flagg (-5.8), D. Gafford (-1.7), C. Martin (-1.1) | — |
 | **SAS @ WAS** | SAS: S. Castle (-2.9), J. Champagnie (-1.0) ; WAS: K. George (-0.8), 🚀A. Davis (+1.2) | — |
 
 </details>
@@ -92,11 +92,11 @@
 
 | Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DAL @ HOU** | BUY DAL +13.5 @ 51¢ (+17.2¢ • ⏳Q) | LIMIT O219.5 @ 50¢ (+4.9¢ • ⏳Q) | DAL 16¢ / HOU 86¢ | BUY DAL +13.5 @ 51¢ (+17.7¢ • ⏳Q) | LIMIT O219.5 @ 50¢ (+5.3¢ • ⏳Q) | DAL 15¢ / HOU 86¢ |
 | **LAC @ TOR** | BUY LAC +9.5 @ 51¢ (+12.0¢ • 2.0u) | Ask 52¢ (O218.5) | LAC 23¢ / TOR 78¢ | BUY LAC +9.5 @ 52¢ (+11.5¢ • 2.0u) | LIMIT O218.5 @ 50¢ (+4.0¢ • 1.2u) | LAC 24¢ / TOR 77¢ |
 | **BOS @ UTA** | BUY UTA +8.5 @ 50¢ (+10.9¢ • 2.0u) | BUY U224.5 @ 52¢ (+4.6¢ • 1.5u) | BOS 75¢ / UTA 26¢ | BUY UTA +8.5 @ 49¢ (+12.4¢ • 2.0u) | BUY U223.5 @ 50¢ (+4.7¢ • 1.4u) | BOS 75¢ / UTA 26¢ |
 | **ORL @ DET** | BUY ORL +6.5 @ 50¢ (+7.6¢ • 2.0u) | BUY O213.5 @ 48¢ (+10.3¢ • 2.0u) | ORL 31¢ / DET 70¢ | BUY ORL +6.5 @ 50¢ (+8.1¢ • 2.0u) | BUY O213.5 @ 48¢ (+10.8¢ • 2.0u) | ORL 31¢ / DET 70¢ |
 | **PHI @ MIL** | BUY MIL +11.5 @ 50¢ (+10.2¢ • 2.0u) | BUY U231.5 @ 54¢ (+5.1¢ • 1.7u) | PHI 83¢ / MIL 18¢ | BUY MIL +11.5 @ 50¢ (+10.7¢ • 2.0u) | BUY U229.5 @ 50¢ (+4.8¢ • 1.5u) | PHI 83¢ / MIL 18¢ |
+| **DAL @ HOU** | BUY DAL +13.5 @ 51¢ (+6.7¢ • 2.0u) | Ask 51¢ (U219.5) | DAL 16¢ / HOU 86¢ | BUY DAL +13.5 @ 50¢ (+8.2¢ • 2.0u) | O/U 219.5: 51¢/50¢ | DAL 15¢ / HOU 86¢ |
 | **SAS @ WAS** | BUY WAS +11.5 @ 49¢ (+19.4¢ • 2.0u) | BUY O217.5 @ 48¢ (+7.4¢ • 2.0u) | SAS 83¢ / WAS 18¢ | BUY WAS +11.5 @ 49¢ (+19.9¢ • 2.0u) | BUY O216.5 @ 51¢ (+7.3¢ • 2.0u) | SAS 83¢ / WAS 18¢ |
 
 </details>
@@ -106,11 +106,11 @@
 
 | Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **DAL @ HOU** | 110.1 - 112.7 | 222.8 | 219.5 *(op 220.5)* | **O +3.3** | H +2.6 | HOU -13.5 *(op HOU -14.5)* | `DAL +530 / HOU -750` | 58.5% |
 | **LAC @ TOR** | 109.7 - 111.3 | 221.0 | 218.5 *(op 217.5)* | **O +2.5** | H +1.6 | TOR -9.5 *(op TOR -8.5)* | `LAC +310 / TOR -392` | 55.3% |
 | **BOS @ UTA** | 110.8 - 109.0 | 219.8 | 223.5 *(op 225.5)* | **U -3.7** | A +1.8 | BOS -8.5 | `BOS -324 / UTA +261` | 44.1% |
 | **ORL @ DET** | 109.1 - 110.7 | 219.8 | 213.5 *(op 210.5)* | **O +6.3** | H +1.6 | DET -6.5 | `ORL +212 / DET -259` | 55.3% |
 | **PHI @ MIL** | 115.2 - 110.0 | 225.2 | 230.5 *(op 226.5)* | **U -5.3** | A +5.2 | PHI -11.5 | `PHI -532 / MIL +402` | 33.4% |
+| **DAL @ HOU** | 105.1 - 113.6 | 218.7 | 219.5 *(op 220.5)* | **U -0.8** | H +8.5 | HOU -13.5 *(op HOU -14.5)* | `DAL +530 / HOU -750` | 75.5% |
 | **SAS @ WAS** | 111.5 - 111.0 | 222.5 | 216.5 *(op 217.5)* | **O +6.0** | A +0.5 | SAS -11.5 *(op SAS -12.5)* | `SAS -546 / WAS +411` | 48.3% |
 
 </details>
@@ -118,9 +118,9 @@
 <details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-01 • 6:08 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 115
+**Updated:** 2027-01-01 • 6:14 PM CT | **Real-Money Props:** 8 | **Paper Watch:** 120
 
-*Diagnostics (27JAN01): Pre-games=5 | Profiles=221 | Kalshi (Props=1429, 1H/1Q Tot=160, Lad=372) | Poly Lad=391 | Learned w: global=0.50 (AST=0.60, FG3M=0.20, PRA=0.65, PTS=0.42, REB=0.50)*
+*Diagnostics (27JAN01): Pre-games=5 | Profiles=221 | Kalshi (Props=1425, 1H/1Q Tot=160, Lad=372) | Poly Lad=391 | Learned w: global=0.50 (AST=0.60, FG3M=0.20, PRA=0.65, PTS=0.42, REB=0.50)*
 
 ---
 
@@ -167,14 +167,14 @@
 
 | Matchup | Prop | Act / Price | EV | Stake | Note |
 | :--- | :--- | :---: | :---: | :---: | :--- |
+| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+11.8¢` | 0.50u | proj 17.6 (25m) • opp -2% |
 | **BOS @ UTA** | Payton Pritchard UNDER 24.5 PRA | `BUY` 35¢ | `+10.7¢` | 0.50u | proj 23.7 (31m) • Bump:Tatum • opp +2% |
+| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+10.0¢` | 0.50u | proj 10.0 (19m) • opp -2% |
 | **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+9.9¢` | 0.50u | proj 21.9 (29m) |
-| **LAC @ TOR** | Keaton Wagler UNDER 24.5 PRA | `LIMIT` 59¢ | `+10.8¢` | 0.50u | proj 18.9 (24m) |
 | **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+9.3¢` | 0.50u | proj 28.3 (33m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Alperen Sengun OVER 39.5 PRA | `BUY` 41¢ | `+8.9¢` | 0.50u | proj 41.3 (35m) |
-| **LAC @ TOR** | Ja'Kobe Walter UNDER 19.5 PRA | `BUY` 59¢ | `+7.8¢` | 0.50u | proj 15.2 (30m) • opp +2% |
-| **LAC @ TOR** | RJ Barrett UNDER 34.5 PRA | `BUY` 52¢ | `+7.3¢` | 0.50u | proj 30.6 (34m) • opp +2% |
-| **BOS @ UTA** | Svi Mykhailiuk UNDER 3.5 REB | `BUY` 64¢ | `+6.6¢` | 0.50u | proj 2.0 (24m) • opp -2% |
+| **DAL @ HOU** | Zaccharie Risacher UNDER 19.5 PRA | `BUY` 51¢ | `+8.9¢` | 0.50u | proj 16.3 (28m) • opp -2% |
+| **DAL @ HOU** | Morez Johnson Jr. UNDER 19.5 PRA | `BUY` 35¢ | `+8.6¢` | 0.50u | proj 19.3 (29m) • opp -2% |
+| **LAC @ TOR** | Keaton Wagler UNDER 19.5 PRA | `BUY` 38¢ | `+7.8¢` | 0.50u | proj 18.9 (24m) |
 
 ### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
 
@@ -184,16 +184,16 @@
 
 | Matchup | Play | Act / Price | EV | Note |
 | :--- | :--- | :---: | :---: | :--- |
-| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+11.4¢` | proj 17.8 (25m) • opp -2% • ⏳Q:Flagg |
-| **LAC @ TOR** | Keaton Wagler UNDER 24.5 PRA | `LIMIT` 59¢ | `+10.8¢` | proj 18.9 (24m) |
+| **DAL @ HOU** | Santi Aldama UNDER 24.5 PRA | `BUY` 54¢ | `+11.8¢` | proj 17.6 (25m) • opp -2% |
 | **BOS @ UTA** | Payton Pritchard UNDER 24.5 PRA | `BUY` 35¢ | `+10.7¢` | proj 23.7 (31m) • Bump:Tatum • opp +2% |
+| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+10.0¢` | proj 10.0 (19m) • opp -2% |
 | **LAC @ TOR** | Brandon Ingram UNDER 24.5 PRA | `BUY` 44¢ | `+9.9¢` | proj 21.9 (29m) |
-| **DAL @ HOU** | Max Christie UNDER 19.5 PRA | `BUY` 70¢ | `+9.8¢` | proj 10.2 (19m) • opp -2% • ⏳Q:Flagg |
 | **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 38¢ | `+9.3¢` | proj 28.3 (33m) • Bump:Tatum • opp +2% |
-| **DAL @ HOU** | Alperen Sengun OVER 39.5 PRA | `BUY` 41¢ | `+8.9¢` | proj 41.3 (35m) |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 1.5 AST | `BUY` 51¢ | `+8.3¢` | proj 1.2 (28m) • opp -3% • ⏳Q:Flagg |
-| **DAL @ HOU** | Zaccharie Risacher UNDER 19.5 PRA | `BUY` 51¢ | `+8.2¢` | proj 16.5 (28m) • opp -2% • ⏳Q:Flagg |
-| **DAL @ HOU** | Max Christie UNDER 3.5 REB | `BUY` 62¢ | `+8.0¢` | proj 2.2 (19m) • opp -4% • ⏳Q:Flagg |
+| **DAL @ HOU** | Zaccharie Risacher UNDER 19.5 PRA | `BUY` 51¢ | `+8.9¢` | proj 16.3 (28m) • opp -2% |
+| **DAL @ HOU** | Morez Johnson Jr. UNDER 19.5 PRA | `BUY` 35¢ | `+8.6¢` | proj 19.3 (29m) • opp -2% |
+| **DAL @ HOU** | Zaccharie Risacher UNDER 1.5 AST | `BUY` 51¢ | `+8.6¢` | proj 1.1 (28m) • opp -3% |
+| **DAL @ HOU** | Santi Aldama UNDER 5.5 REB | `BUY` 47¢ | `+7.9¢` | proj 4.7 (25m) • opp -4% |
+| **LAC @ TOR** | Keaton Wagler UNDER 19.5 PRA | `BUY` 38¢ | `+7.8¢` | proj 18.9 (24m) |
 
 ### ⏱️ Period Totals Paper Watch (1H / 1Q)
 
@@ -201,8 +201,10 @@
 | :--- | :--- | :---: | :---: | :--- |
 | **LAC @ TOR** | 1H OVER 109.5 | `BUY` 40¢ | `+6.2¢` | proj 111.8 |
 | **PHI @ MIL** | 1H UNDER 116.5 | `LIMIT` 42¢ | `+5.7¢` | proj 115.3 |
-| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 35¢ | `+5.5¢` | proj 56.8 |
+| **LAC @ TOR** | 1Q OVER 56.5 | `BUY` 36¢ | `+5.1¢` | proj 56.8 |
 | **BOS @ UTA** | 1H UNDER 117.5 | `LIMIT` 58¢ | `+4.7¢` | proj 112.3 |
-| **ORL @ DET** | 1Q OVER 56.5 | `LIMIT` 40¢ | `+4.0¢` | proj 56.1 |
+| **ORL @ DET** | 1Q OVER 54.5 | `LIMIT` 49¢ | `+4.4¢` | proj 56.1 |
+| **DAL @ HOU** | 1H UNDER 111.5 | `LIMIT` 43¢ | `+3.8¢` | proj 111.2 |
+| **ORL @ DET** | 1H OVER 111.5 | `LIMIT` 40¢ | `+3.5¢` | proj 110.5 |
 
 </details>

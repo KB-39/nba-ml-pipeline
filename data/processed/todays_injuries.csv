@@ -19,9 +19,9 @@ CLE,Ernest Udeh Jr.,BAKED IN,0.0,0.0,0.0,"{'fantasystatus': {'description': 'gtd
 CLE,Jarrett Allen,QUESTIONABLE,0.0,2.2,0.0,allen (right knee injury management) is questionable for saturday's game against
 CLE,Jaylon Tyson,OUT,0.1,0.0,0.0,tyson (right ankle injury management) is questionable for saturday's game agains
 CLE,Nae'Qwan Tomlin,BAKED IN,0.0,0.0,0.0,tomlin (back) has been ruled out for tuesday's game against the spurs.
-DAL,Caleb Martin,QUESTIONABLE,0.0,1.1,0.0,martin (left ankle contusion) is doubtful for friday's game against the rockets.
-DAL,Cooper Flagg,QUESTIONABLE,0.0,5.8,0.0,flagg (arm) is listed as doubtful for friday's game against the rockets.
-DAL,Daniel Gafford,QUESTIONABLE,0.0,1.7,0.0,gafford (left knee sprain) is doubtful for friday's game against the rockets.
+DAL,Caleb Martin,OUT,1.1,0.0,0.0,martin (left ankle contusion) is doubtful for friday's game against the rockets.
+DAL,Cooper Flagg,OUT,5.8,0.0,0.0,flagg (arm) is listed as doubtful for friday's game against the rockets.
+DAL,Daniel Gafford,OUT,1.7,0.0,0.0,gafford (left knee sprain) is doubtful for friday's game against the rockets.
 DAL,Dereck Lively II,BAKED IN,0.0,0.0,0.0,dallas recalled lively (foot) from the g league's texas legends on wednesday.
 DAL,Jett Howard,BAKED IN,0.0,0.0,0.0,howard (knee) has been ruled out for wednesday's game against the kings.
 DAL,Kyrie Irving,OUT,0.6,0.0,0.0,"irving (knee) has been ruled out for friday's game at houston, mike curtis of th"
@@ -41,7 +41,6 @@ GSW,Jimmy Butler III,BAKED IN,0.0,0.0,0.0,butler (knee) has been gradually incre
 GSW,Stephen Curry,QUESTIONABLE,0.0,2.8,0.0,"head coach steve kerr said that curry (knee) is day-to-day and it's a ""possibili"
 HOU,Julian Phillips,QUESTIONABLE,0.0,0.1,0.0,"phillips was recalled from the g league's rio grande valley vipers on wednesday,"
 HOU,Marcus Smart,QUESTIONABLE,0.0,0.8,0.0,smart is questionable for friday's game against the mavericks due to an illness.
-HOU,Tari Eason,QUESTIONABLE,0.0,1.5,0.0,eason (thigh) is listed as questionable for friday's game against the rockets.
 IND,Ben Sheppard,BAKED IN,0.0,0.0,0.0,"head coach rick carlise confirmed sheppard will miss ""months"" after undergoing s"
 IND,Quenton Jackson,OUT,0.2,0.0,0.0,"jackson, who's been sidelined since dec. 4 with a jones fracture in his left foo"
 IND,Tyrese Haliburton,OUT,0.4,0.0,0.0,"haliburton (hamstring) will be re-evaluated in approximately three weeks, tony e"
@@ -72,11 +71,11 @@ MIN,Jonathan Kuminga,OUT,0.6,0.0,0.0,kuminga (right shoulder ac joint sprain) is
 MIN,Terrence Shannon Jr.,OUT,0.3,0.0,0.0,shannon (wrist) is listed as questionable for saturday's game versus the pacers.
 NOP,Herbert Jones,QUESTIONABLE,0.0,0.3,0.0,jones (ankle) is listed as questionable for saturday's game against the heat.
 NOP,Michael Porter Jr.,QUESTIONABLE,0.0,0.5,0.0,porter (illness) is listed as questionable for saturday's game against miami.
-NYK,Jordan Clarkson,QUESTIONABLE,0.0,0.2,0.0,clarkson (foot) won't return to thursday's game against phoenix. he finished wit
+NYK,Jordan Clarkson,OUT,0.2,0.0,0.0,clarkson (foot) is out for saturday's game versus the nuggets.
 NYK,Landry Shamet,QUESTIONABLE,0.0,0.6,0.0,shamet (calf) has been ruled out for thursday's game at phoenix.
 NYK,Miles McBride,OUT,0.1,0.0,0.0,mcbride (groin) will not travel with the knicks for the entirety of an upcoming 
 NYK,Mohamed Diawara,OUT,0.1,0.0,0.0,diawara (calf) has been ruled out for wednesday's game against the jazz.
-NYK,OG Anunoby,QUESTIONABLE,0.0,1.4,0.0,anunoby (left toe sprain) is out for thursday's game against the suns.
+NYK,OG Anunoby,QUESTIONABLE,0.0,1.4,0.0,anunoby (toe) is listed as questionable for saturday's game versus denver.
 NYK,Tyler Nickel,BAKED IN,0.0,0.0,0.0,"nickel recorded 11 points (3-11 fg, 1-9 3pt, 4-5 ft), two rebounds and two steal"
 OKC,Ajay Mitchell,BAKED IN,0.0,0.0,0.0,the thunder announced that mitchell suffered a torn acl and mcl in his left knee
 OKC,Cason Wallace,BAKED IN,0.0,0.0,0.0,wallace underwent surgery friday to repair a torn labrum in his left shoulder an
