@@ -70,13 +70,14 @@ SORTED_TEAM_PATTERNS = [
 
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
 
+
 def load_calibration_params() -> dict:
     cal = {
         'sp_df': 18.0, 'sp_scale': 12.8,
         'p_ot': 0.058, 'ot_mean_add': 22.0,
         'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
-        'w_sp': 0.40, 'w_sp_same_su': 0.50, 'w_sp_su_flip': 0.10,
-        'w_tot': 0.45, 'w_ml': 0.15,
+        'w_sp': 0.40, 'w_sp_same_su': 0.45, 'w_sp_su_flip': 0.20,
+        'w_tot': 0.45, 'w_ml': 0.40,
         'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
     }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
@@ -95,12 +96,17 @@ def load_calibration_params() -> dict:
     cal['reg_tot_scale'] = max(cal['reg_tot_scale'], 9.0)
     cal['ot_tot_sd'] = max(cal['ot_tot_sd'], 10.0)
     cal['p_ot'] = float(np.clip(cal['p_ot'], 0.01, 0.12))
-    for wk in ['w_sp', 'w_sp_same_su', 'w_sp_su_flip', 'w_tot', 'w_ml']:
-        cal[wk] = float(np.clip(cal[wk], 0.05, 0.85))
+    cal['w_sp'] = float(np.clip(cal['w_sp'], 0.05, 0.85))
+    cal['w_sp_same_su'] = float(np.clip(cal['w_sp_same_su'], 0.05, 0.85))
+    cal['w_sp_su_flip'] = float(np.clip(cal['w_sp_su_flip'], 0.05, 0.85))
+    cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
+    cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
     return cal
+
 
 def prob_spread_cover(fair_margin: float, line: float, cal: dict) -> float:
     return float(np.clip(student_t.cdf((fair_margin - line) / cal['sp_scale'], df=cal['sp_df']), 0.01, 0.99))
+
 
 def prob_total_over(fair_tot: float, strike: float, cal: dict) -> float:
     cdf_reg = float(student_t.cdf((strike - fair_tot) / cal['reg_tot_scale'], df=cal['reg_tot_df']))
@@ -108,11 +114,13 @@ def prob_total_over(fair_tot: float, strike: float, cal: dict) -> float:
     p_under = (1.0 - cal['p_ot']) * cdf_reg + cal['p_ot'] * cdf_ot
     return float(np.clip(1.0 - p_under, 0.01, 0.99))
 
+
 def normalize_team(abb: str) -> str:
     if not abb:
         return ''
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
+
 
 def match_team_name(text: str) -> str:
     t = str(text).lower().strip()
@@ -123,6 +131,7 @@ def match_team_name(text: str) -> str:
         return normalize_team(t)
     return ''
 
+
 def extract_teams_from_text(text: str) -> list[str]:
     t = str(text).lower().strip()
     hits = []
@@ -132,12 +141,14 @@ def extract_teams_from_text(text: str) -> list[str]:
     hits.sort(key=lambda x: x[0])
     return list(dict.fromkeys(abb for _, abb in hits))
 
+
 def format_player_short_name(full_name: str) -> str:
     suffixes = {'JR', 'SR', 'II', 'III', 'IV', 'V'}
     parts = [p for p in str(full_name).split() if p.replace('.', '').upper() not in suffixes]
     if len(parts) > 1:
         return f"{parts[0][0]}. {parts[-1]}"
     return str(full_name)
+
 
 def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
     act = ev_d['action']
@@ -147,6 +158,7 @@ def format_exch_action(ev_d: dict, q_lock: bool = False) -> str:
             return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • ⏳Q)"
         return f"{act} {ev_d['side']} @ {px:.0f}¢ (+{ev_d['net_ev_c']:.1f}¢ • {ev_d['kelly_u']:.1f}u)"
     return f"Ask {ev_d['ask_c']:.0f}¢ ({ev_d['side']})" if pd.notna(ev_d['ask_c']) else "—"
+
 
 def parse_valid_american_odds(val) -> float:
     if val is None or pd.isna(val):
@@ -162,9 +174,11 @@ def parse_valid_american_odds(val) -> float:
         pass
     return np.nan
 
+
 def american_to_decimal_profit(odds: float) -> float:
     o = float(odds) if (pd.notna(odds) and abs(float(odds)) >= 100.0) else -110.0
     return (o / 100.0) if o > 0 else (100.0 / abs(o))
+
 
 def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple[float, float]:
     p = min(max(float(win_prob), 0.01), 0.99)
@@ -176,6 +190,7 @@ def calc_sportsbook_ev_and_kelly(win_prob: float, american_odds: float) -> tuple
     units = min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
     return round(ev_on_risk * 100.0, 2), units
 
+
 def calc_binary_kelly_units(win_prob: float, all_in_cost: float) -> float:
     if pd.isna(all_in_cost) or all_in_cost <= 0.01 or all_in_cost >= 0.99:
         return 0.0
@@ -184,6 +199,7 @@ def calc_binary_kelly_units(win_prob: float, all_in_cost: float) -> float:
         return 0.0
     full_kelly = (p - all_in_cost) / (1.0 - all_in_cost)
     return min(MAX_BET_UNITS, round(KELLY_FRACTION * full_kelly * 100.0, 2))
+
 
 def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[float, str]:
     if pd.isna(details) or not details or str(details).strip() in ['EVEN', 'PK', 'N/A', 'nan']:
@@ -201,12 +217,14 @@ def parse_book_spread(details: str, home_team: str, away_team: str) -> tuple[flo
             pass
     return 0.0, str(details)
 
+
 def american_to_implied_prob(ml_val: float) -> float:
     if pd.isna(ml_val) or ml_val == 0:
         return 50.0
     if ml_val < 0:
         return (abs(ml_val) / (abs(ml_val) + 100.0)) * 100.0
     return (100.0 / (ml_val + 100.0)) * 100.0
+
 
 def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     if game_state == 'in':
@@ -220,6 +238,7 @@ def format_tip_time(raw_date: str, game_state: str) -> tuple[str, int]:
     except Exception:
         return "TBD", 1
 
+
 def safe_px(val) -> float:
     try:
         if val is None or val == '':
@@ -228,6 +247,7 @@ def safe_px(val) -> float:
         return f if 0.0 <= f <= 1.0 else np.nan
     except Exception:
         return np.nan
+
 
 def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> tuple[float, float]:
     taker_rate = KALSHI_TAKER_BASE
@@ -251,6 +271,7 @@ def fetch_kalshi_series_fees(session: requests.Session, series_ticker: str) -> t
         pass
     return taker_rate, maker_rate
 
+
 def fetch_kalshi_series(session: requests.Session, series_ticker: str, date_code: str) -> list:
     matched, cursor = [], None
     for _ in range(6):
@@ -272,6 +293,7 @@ def fetch_kalshi_series(session: requests.Session, series_ticker: str, date_code
         except Exception:
             break
     return matched
+
 
 def build_kalshi_book_map(today_str: str) -> dict:
     date_code = datetime.strptime(today_str, '%Y-%m-%d').strftime('%y%b%d').upper()
@@ -315,6 +337,7 @@ def build_kalshi_book_map(today_str: str) -> dict:
     print(f"Kalshi ({date_code}): {len(book['ml'])} ML | {len(book['spread'])} SP | {len(book['total'])} TOT")
     return book
 
+
 def parse_json_list_field(val) -> list:
     if isinstance(val, list):
         return val
@@ -325,6 +348,7 @@ def parse_json_list_field(val) -> list:
         except Exception:
             return []
     return []
+
 
 def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str]) -> dict:
     quotes = {}
@@ -359,6 +383,7 @@ def fetch_polymarket_clob_books(session: requests.Session, token_ids: list[str])
         except Exception:
             continue
     return quotes
+
 
 def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, line_field) -> tuple[str, float, str, float] | None:
     if len(outcomes) != 2:
@@ -402,6 +427,7 @@ def parse_polymarket_spread_market(q: str, group_title: str, outcomes: list, lin
     except Exception:
         pass
     return None
+
 
 def build_polymarket_book_map(today_str: str) -> dict:
     book = {'ml': {}, 'spread': {}, 'total': {}}
@@ -534,6 +560,7 @@ def build_polymarket_book_map(today_str: str) -> dict:
         print(f"Polymarket sync notice: {e}")
     return book
 
+
 def eval_binary_book(
     model_p_yes: float,
     yb: float, ya: float, nb: float, na: float,
@@ -599,6 +626,7 @@ def eval_binary_book(
             }
     return best
 
+
 def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
     url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
     res = {}
@@ -619,6 +647,7 @@ def fetch_pickcenter_odds(session: requests.Session, event_id: str) -> dict:
     except Exception:
         pass
     return res
+
 
 def get_todays_games(today_str: str) -> pd.DataFrame:
     games = []
@@ -689,6 +718,7 @@ def get_todays_games(today_str: str) -> pd.DataFrame:
         print(f"Notice: ESPN schedule fetch: {e}")
     return pd.DataFrame(games)
 
+
 def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     daily = (
         df.groupby(['SEASON', 'GAME_DATE'], as_index=False)
@@ -710,6 +740,7 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     daily['LEAGUE_EFF'] = (PRIOR_WEIGHT * PRIOR_EFF + daily['prev_ortg_sum']) / (PRIOR_WEIGHT + daily['prev_ortg_cnt'])
     daily['LEAGUE_PACE'] = (PRIOR_WEIGHT * PRIOR_PACE + daily['prev_pace_sum']) / (PRIOR_WEIGHT + daily['prev_pace_cnt'])
     return pd.merge(df, daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF', 'LEAGUE_PACE']], on=['SEASON', 'GAME_DATE'], how='left')
+
 
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
     today = pd.to_datetime(today_str)
@@ -780,6 +811,7 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
         }
     return team_ratings, league_eff, league_pace
 
+
 def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty:
         return 0.0, ""
@@ -798,6 +830,7 @@ def calculate_injury_impact(team_abb: str, injuries_df: pd.DataFrame) -> tuple[f
                 display_notes.append(f"{format_player_short_name(row['PLAYER_NAME'])} (-{impact:.1f})")
     return min(round(total_deduction, 1), 8.5), ", ".join(display_notes)
 
+
 def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty or 'Q_RISK' not in injuries_df.columns:
         return 0.0, ""
@@ -811,6 +844,7 @@ def calculate_questionable_risk(team_abb: str, injuries_df: pd.DataFrame) -> tup
     max_q = float(q_df.iloc[0]['Q_RISK'])
     notes = [f"{format_player_short_name(r['PLAYER_NAME'])} (Q ~{float(r['Q_RISK']):.1f})" for _, r in q_df.iterrows()]
     return round(max_q, 1), ", ".join(notes)
+
 
 def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple[float, str]:
     if injuries_df.empty or 'RETURN_BOOST' not in injuries_df.columns:
@@ -830,12 +864,14 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
         display_notes.append(f"🚀{format_player_short_name(row['PLAYER_NAME'])} (+{b:.1f})")
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
+
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Same-SU/SU-Flip Learned Weights)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dynamic Market Weights)...")
     cal = load_calibration_params()
     print(
-        f"Loaded Calibration -> w_sp_same={cal['w_sp_same_su']:.2f}, w_sp_flip={cal['w_sp_su_flip']:.2f}, "
-        f"w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}%"
+        f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
+        f"w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
+        f"SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}% (+{cal['ot_mean_add']:.1f})"
     )
 
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
@@ -995,14 +1031,23 @@ def generate_projections():
             tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
 
-            # Learned 5-fold CV market-vs-model centers (Same-SU vs SU-Flip weight!)
-            is_same_su = has_book_sp and (((float(b_sp) > 0) and (final_sp > 0)) or ((float(b_sp) < 0) and (final_sp < 0)))
-            is_su_flip = has_book_sp and (((float(b_sp) > 0) and (final_sp < 0)) or ((float(b_sp) < 0) and (final_sp > 0)))
-            w_sp_use = cal['w_sp_same_su'] if is_same_su else (cal['w_sp_su_flip'] if is_su_flip else cal['w_sp'])
-            fair_sp = (float(b_sp) + w_sp_use * (final_sp - float(b_sp))) if has_book_sp else (final_sp * cal['w_sp'])
+            # Learned 5-fold CV market-vs-model centers (Same-SU vs SU-Flip dynamic weighting)
+            if has_book_sp:
+                b_sp_f = float(b_sp)
+                is_su_flip_any = (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0)
+                is_same_su = (b_sp_f > 0 and final_sp > 0) or (b_sp_f < 0 and final_sp < 0)
+                w_sp_use = cal['w_sp_su_flip'] if is_su_flip_any else (cal['w_sp_same_su'] if is_same_su else cal['w_sp'])
+                fair_sp = b_sp_f + w_sp_use * (final_sp - b_sp_f)
+            else:
+                fair_sp = final_sp * cal['w_sp']
             fair_tot = (float(b_tot) + cal['w_tot'] * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
-            is_su_flip_big = bool(pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and is_su_flip and abs(float(b_sp)) >= SU_FLIP_LINE_CUTOFF)
+            is_su_flip_big = False
+            if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and has_book_sp:
+                b_sp_f = float(b_sp)
+                if abs(b_sp_f) >= SU_FLIP_LINE_CUTOFF:
+                    if (b_sp_f > 0 and final_sp < 0) or (b_sp_f < 0 and final_sp > 0):
+                        is_su_flip_big = True
 
             max_q_risk = max(home_q_risk, away_q_risk)
             max_abs_edge = max(
@@ -1066,7 +1111,9 @@ def generate_projections():
             else:
                 ml_str, ml_pick, ml_edge = "N/A", "N/A", np.nan
 
-            # --- KALSHI LIVE SYNC ---
+            fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
+
+            # --- KALSHI LIVE SYNC (Student-t Spreads + OT-Mixture Totals + Learned ML Blend) ---
             pair = (away_abb, home_abb)
             k_sp_str = k_tot_str = k_ml_str = "—"
             k_sp_act = k_tot_act = k_ml_act = "PASS"
@@ -1260,6 +1307,7 @@ def generate_projections():
         f"Saved {len(output)} games (Kalshi: {int((output['KALSHI_MATCHED']>0).sum())} | "
         f"Poly ML: {int((output['POLY_ML_STR']!='—').sum())} | SU-Flip 4+ Skipped: {int(output['DOG_FILTERED'].sum())} | Q-Locks: {int(output['Q_LOCK'].sum())})."
     )
+
 
 if __name__ == "__main__":
     generate_projections()
