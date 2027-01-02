@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:26 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 11:32 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -1701,7 +1701,15 @@ OUT_STATUS_PATTERN = re.compile(r'\b(out|injured reserve|ir|susp|suspended)\b')
 Q_STATUS_PATTERN = re.compile(r'\b(questionable|day-to-day)\b')
 SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
 
-STATUS_SPLIT_PATTERN = re.compile(r'\b(Available|Probable|Questionable|Doubtful|Out)\b', re.IGNORECASE)
+DEFAULT_NBA_PDF_COL_BOUNDS = {
+    'date': 25.0,
+    'time': 90.0,
+    'matchup': 140.0,
+    'team': 195.0,
+    'player': 295.0,
+    'status': 395.0,
+    'reason': 465.0
+}
 
 
 def normalize_team(abb: str) -> str:
@@ -1733,13 +1741,14 @@ def convert_last_first_to_first_last(raw_name: str) -> str:
     return s
 
 
-def find_nba_full_team_in_text(text: str) -> tuple[str, str] | None:
+def match_nba_full_team(text: str) -> str:
     t = ' '.join(str(text).lower().split()).strip()
-    for full_name, abb in sorted(NBA_FULL_TEAM_MAP.items(), key=lambda kv: len(kv[0]), reverse=True):
-        pos = t.find(full_name)
-        if pos != -1:
-            return abb, full_name
-    return None
+    if t in NBA_FULL_TEAM_MAP:
+        return NBA_FULL_TEAM_MAP[t]
+    for full_name, abb in NBA_FULL_TEAM_MAP.items():
+        if full_name in t:
+            return abb
+    return ''
 
 
 def create_pooled_session() -> requests.Session:
@@ -2061,16 +2070,27 @@ def find_latest_nba_injury_pdf(session: requests.Session, today_dt: datetime) ->
     return None, None
 
 
+def assign_word_to_column(x0: float, col_bounds: dict) -> str:
+    ordered = sorted(col_bounds.items(), key=lambda kv: kv[1])
+    assigned = ordered[0][0]
+    for col_name, col_x in ordered:
+        if x0 >= (col_x - 10.0):
+            assigned = col_name
+    return assigned
+
+
 def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dict], set[str], set[str], set[str]]:
     """
-    Parses the Official NBA Injury Report PDF using layout-invariant text pattern matching.
-    Detects dates, matchups, full team names, 'NOT YET SUBMITTED', player names, and statuses
-    without relying on fixed pixel column coordinates.
+    Parses the Official NBA Injury Report PDF using word-coordinate line grouping.
+    Captures date, team, NOT YET SUBMITTED, and player status rows across pages.
     Returns (records_for_today, submitted_teams_today, not_yet_submitted_teams_today, dates_seen).
     """
     today_mmddyyyy = today_dt.strftime('%m/%d/%Y')
     tomorrow_mmddyyyy = (today_dt + timedelta(days=1)).strftime('%m/%d/%Y')
     target_dates = {today_mmddyyyy, tomorrow_mmddyyyy}
+
+    cb = DEFAULT_NBA_PDF_COL_BOUNDS
+    valid_statuses = {'out', 'doubtful', 'questionable', 'probable', 'available'}
 
     records = []
     submitted_teams = set()
@@ -2089,62 +2109,88 @@ def parse_nba_injury_pdf(pdf_bytes: bytes, today_dt: datetime) -> tuple[list[dic
 
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         for page in pdf.pages:
-            text = page.extract_text(layout=False) or ''
-            lines = [line.strip() for line in text.splitlines() if line.strip()]
+            words = page.extract_words(keep_blank_chars=False, use_text_flow=False) or []
+            if not words:
+                continue
 
-            for line in lines:
-                line_l = line.lower()
-                if line_l.startswith('injury report:') or re.match(r'^page\s+\d+\s+of\s+\d+', line_l):
+            for w in words:
+                dm_raw = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', w.get('text', ''))
+                if dm_raw:
+                    dates_seen.add(dm_raw.group(1))
+
+            words.sort(key=lambda w: (float(w['top']), float(w['x0'])))
+            lines = []
+            cur_line = []
+            cur_top = None
+            for w in words:
+                top_v = float(w['top'])
+                if cur_top is None or abs(top_v - cur_top) <= 3.5:
+                    cur_line.append(w)
+                    if cur_top is None:
+                        cur_top = top_v
+                else:
+                    lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
+                    cur_line = [w]
+                    cur_top = top_v
+            if cur_line:
+                lines.append(sorted(cur_line, key=lambda x: float(x['x0'])))
+
+            for line_words in lines:
+                full_line = ' '.join(w['text'] for w in line_words).strip()
+                full_l = full_line.lower()
+                if not full_line or re.match(r'^page\s+\d+\s+of\s+\d+', full_l):
+                    continue
+                if 'game date' in full_l and 'current status' in full_l:
                     continue
 
-                dm = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', line)
+                buckets = {k: [] for k in cb}
+                for w in line_words:
+                    c_name = assign_word_to_column(float(w['x0']), cb)
+                    buckets[c_name].append(w['text'])
+
+                date_txt = ' '.join(buckets.get('date', [])).strip()
+                team_txt = ' '.join(buckets.get('team', [])).strip()
+                player_txt = ' '.join(buckets.get('player', [])).strip()
+                status_txt = ' '.join(buckets.get('status', [])).strip()
+                reason_txt = ' '.join(buckets.get('reason', [])).strip()
+
+                dm = re.search(r'\b(\d{2}/\d{2}/\d{4})\b', date_txt)
                 if dm:
                     flush_active()
                     cur_date = dm.group(1)
                     dates_seen.add(cur_date)
 
-                team_hit = find_nba_full_team_in_text(line)
-                if team_hit is not None:
-                    flush_active()
-                    cur_team = team_hit[0]
+                if team_txt:
+                    matched_t = match_nba_full_team(team_txt)
+                    if matched_t:
+                        flush_active()
+                        cur_team = matched_t
 
                 if cur_date not in target_dates or not cur_team:
                     continue
 
-                if 'not yet submitted' in line_l:
+                combined_right = f"{player_txt} {status_txt} {reason_txt}".lower()
+                if 'not yet submitted' in combined_right:
                     flush_active()
                     not_yet_submitted_teams.add(cur_team)
                     continue
 
-                # Check if this line defines a player status entry
-                status_match = STATUS_SPLIT_PATTERN.search(line)
-                if status_match:
+                status_l = status_txt.lower().strip()
+                if player_txt and status_l in valid_statuses:
                     flush_active()
-                    st_val = status_match.group(1).lower()
-                    pre_txt = line[:status_match.start()].strip()
-                    post_txt = line[status_match.end():].strip()
-
-                    # Strip header text or team name if this is the first player on a team
-                    if cur_date in pre_txt:
-                        pre_txt = pre_txt[pre_txt.find(cur_date) + len(cur_date):].strip()
-                    pre_txt = re.sub(r'^\d{2}:\d{2}\s*(\([A-Za-z]+\))?', '', pre_txt).strip()
-                    pre_txt = re.sub(r'^[A-Z]{3}@[A-Z]{3}', '', pre_txt).strip()
-                    if team_hit and team_hit[1] in pre_txt.lower():
-                        pre_txt = re.sub(re.escape(team_hit[1]), '', pre_txt, flags=re.IGNORECASE).strip()
-
-                    p_name = convert_last_first_to_first_last(pre_txt)
-                    if p_name and len(p_name) >= 3:
-                        submitted_teams.add(cur_team)
-                        active_rec = {
-                            'team': cur_team,
-                            'name': p_name,
-                            'status_raw': st_val,
-                            'reason': post_txt,
-                            'game_date': cur_date
-                        }
+                    submitted_teams.add(cur_team)
+                    active_rec = {
+                        'team': cur_team,
+                        'name': convert_last_first_to_first_last(player_txt),
+                        'status_raw': status_l,
+                        'reason': reason_txt.strip(),
+                        'game_date': cur_date
+                    }
                 elif active_rec is not None and active_rec['team'] == cur_team:
-                    if line and not any(kw in line_l for kw in ('game date', 'matchup', 'page')):
-                        active_rec['reason'] = f"{active_rec['reason']} {line}".strip()
+                    if reason_txt and not player_txt and not status_txt:
+                        active_rec['reason'] = f"{active_rec['reason']} {reason_txt.strip()}".strip()
+                    elif player_txt and not status_txt and not reason_txt:
+                        active_rec['name'] = convert_last_first_to_first_last(f"{active_rec['name']} {player_txt}")
 
     flush_active()
     submitted_teams = submitted_teams - not_yet_submitted_teams
@@ -6802,4 +6848,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: c1eb228640f449d7 -->
+<!-- BUNDLE_HASH: ab29cdc9e82fb782 -->
