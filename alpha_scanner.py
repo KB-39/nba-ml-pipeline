@@ -35,6 +35,12 @@ REAL_MONEY_MIN_EV_C = 4.5
 MAX_PROPS_PER_GAME = 2
 PRIOR_3PA_COUNT = 35.0
 
+# --- PORTFOLIO PROPS RISK BUDGETING & CORRELATION DISCOUNTING ---
+MAX_SLATE_PROPS_UNITS = 2.50
+CROSS_MKT_PROP_DISCOUNT = 0.85
+SAME_GAME_PROP_DISCOUNT = 0.90
+MIN_SCALED_PROP_UNIT = 0.15
+
 OVERDISPERSION_PRIOR = {
     'FG3M': 1.32,
     'REB': 1.25,
@@ -865,18 +871,57 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
     return signals, len(k_tots) + len(k_sps), sum(len(v) for v in pm['total'].values()) + sum(len(v) for v in pm['spread'].values())
 
 
+def apply_props_portfolio_budget(rm_df: pd.DataFrame, pre_games: dict) -> tuple[pd.DataFrame, float, float]:
+    """
+    Applies cross-market & within-game correlation discounting to promoted real-money props,
+    then enforces the slate-level MAX_SLATE_PROPS_UNITS (2.50u) capital budget.
+    """
+    if rm_df.empty:
+        return rm_df, 0.0, 1.0
+
+    df = rm_df.copy()
+    game_risk_by_gid = {g['GAME_ID']: float(g.get('GAME_RISK_U', 0.0)) for g in pre_games.values()}
+    game_prop_counts = df['GAME_ID'].astype(str).value_counts().to_dict()
+
+    adj_units = []
+    for _, r in df.iterrows():
+        gid = str(r['GAME_ID'])
+        u = float(r['KELLY_U'])
+        factor = 1.0
+        if game_risk_by_gid.get(gid, 0.0) > 0:
+            factor *= CROSS_MKT_PROP_DISCOUNT
+        if game_prop_counts.get(gid, 0) >= 2:
+            factor *= SAME_GAME_PROP_DISCOUNT
+        adj_units.append(round(u * factor, 2))
+
+    df['RAW_KELLY_U'] = df['KELLY_U'].astype(float)
+    df['KELLY_U'] = adj_units
+
+    total_u = float(df['KELLY_U'].sum())
+    prop_scale = 1.0
+    if total_u > MAX_SLATE_PROPS_UNITS and total_u > 0:
+        prop_scale = round(MAX_SLATE_PROPS_UNITS / total_u, 3)
+        df['KELLY_U'] = [max(MIN_SCALED_PROP_UNIT, round(float(u) * prop_scale, 2)) for u in df['KELLY_U']]
+
+    final_u = round(float(df['KELLY_U'].sum()), 2)
+    df['PORTFOLIO_SCALE'] = prop_scale
+    df['SLATE_PROPS_RISK_U'] = final_u
+    return df, final_u, prop_scale
+
+
 def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df: pd.DataFrame, diag: str):
     report_path = config.REPORTS_DIR / "alpha_scanner.md"
+    props_risk_u = float(rm_df['KELLY_U'].sum()) if (not rm_df.empty and 'KELLY_U' in rm_df.columns) else 0.0
     md = [
         "# 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)\n\n",
-        f"**Updated:** {today_str} • {now_ct} | **Real-Money Props:** {len(rm_df)} | **Paper Watch:** {len(new_df) - len(rm_df)}\n\n",
+        f"**Updated:** {today_str} • {now_ct} | **Real-Money Props:** {len(rm_df)} (`{props_risk_u:.2f}u` / `{MAX_SLATE_PROPS_UNITS:.2f}u` cap) | **Paper Watch:** {len(new_df) - len(rm_df)}\n\n",
         f"*{diag}*\n\n",
         "---\n\n"
     ]
     if new_df.empty:
         md.append("> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.\n")
     else:
-        md.append("### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)\n\n")
+        md.append("### 🎯 Promoted Real-Money Props (Portfolio-Budgeted • Max 2/Game • 1/Player)\n\n")
         if rm_df.empty:
             md.append("*No props cleared the +4.5¢ EV & Q-Mate guard yet.*\n\n")
         else:
@@ -906,12 +951,13 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
 def save_empty_todays_props(props_out_path):
     pd.DataFrame(columns=[
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL',
-        'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES'
+        'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES',
+        'PORTFOLIO_SCALE', 'SLATE_PROPS_RISK_U'
     ]).to_csv(props_out_path, index=False)
 
 
 def run_alpha_scanner():
-    print("Starting v6.0 Props & Alpha Lab Scanner (Roster-Synced + Dedicated 1Q/1H + Overdispersed NegBin)...")
+    print("Starting v6.0 Props & Alpha Lab Scanner (Portfolio-Budgeted + Roster-Synced + Overdispersed NegBin)...")
     cal = load_calibration_params()
     tot_sd = cal['prod_total_sd']
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
@@ -957,12 +1003,19 @@ def run_alpha_scanner():
         fair_tot = b_tot + cal['w_tot'] * (m_tot - b_tot)
         fair_1q = m_1q + (1.0 - cal['w_tot']) * (b_tot - m_tot) * 0.258
         fair_1h = m_1h + (1.0 - cal['w_tot']) * (b_tot - m_tot) * 0.508
+
+        game_risk_u = (
+            (float(r['SPREAD_KELLY_U']) if pd.notna(r.get('SPREAD_KELLY_U')) else 0.0) +
+            (float(r['TOT_KELLY_U']) if pd.notna(r.get('TOT_KELLY_U')) else 0.0) +
+            (float(r['ML_KELLY_U']) if pd.notna(r.get('ML_KELLY_U')) else 0.0)
+        )
         pre_games[tuple(sorted([h_t, a_t]))] = {
             'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
             'HOME': h_t, 'AWAY': a_t,
             'FAIR_SP': fair_sp, 'FAIR_TOT': fair_tot,
             'FAIR_1Q': fair_1q, 'FAIR_1H': fair_1h,
             'RAW_1Q': m_1q, 'RAW_1H': m_1h,
+            'GAME_RISK_U': game_risk_u,
             'PACE_MULT': min(max(fair_tot / 225.0, 0.90), 1.12),
             'BLOWOUT': abs(b_sp) >= 14.0
         }
@@ -1107,18 +1160,25 @@ def run_alpha_scanner():
 
     new_df = pd.DataFrame(signals)
     rm_df = pd.DataFrame()
+    props_risk_u = 0.0
+    props_scale = 1.0
     pre_gids = {g['GAME_ID'] for g in pre_games.values()}
     if not new_df.empty:
         new_df['SORT_SCORE'] = new_df['EV_C'] + np.where(new_df['ACTION'] == 'BUY', 1.5, 0.0)
         new_df = new_df.sort_values('SORT_SCORE', ascending=False).drop(columns=['SORT_SCORE'])
         new_df = new_df.drop_duplicates(subset=['GAME_ID', 'CATEGORY', 'PLAYER', 'TEAM']).reset_index(drop=True)
 
-        # Real-Money Props: 1 per player + max 2 per game (correlation diversity guard!)
+        # Real-Money Props: 1 per player + max 2 per game + correlation discount + 2.50u slate budget
         rm_cands = new_df[new_df['CATEGORY'].astype(str).str.startswith('PROP_') & (new_df['REAL_MONEY'] == 1)].copy()
         if not rm_cands.empty:
             rm_cands = rm_cands.drop_duplicates(subset=['GAME_ID', 'PLAYER'])
             rm_df = rm_cands.groupby('GAME_ID', sort=False, group_keys=False).head(MAX_PROPS_PER_GAME).head(8).reset_index(drop=True)
-            rm_cols = ['GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL', 'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES']
+            rm_df, props_risk_u, props_scale = apply_props_portfolio_budget(rm_df, pre_games)
+            rm_cols = [
+                'GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL',
+                'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES',
+                'PORTFOLIO_SCALE', 'SLATE_PROPS_RISK_U'
+            ]
             rm_df[rm_cols].to_csv(props_out_path, index=False)
         else:
             save_empty_todays_props(props_out_path)
@@ -1142,10 +1202,11 @@ def run_alpha_scanner():
     diag = (
         f"Diagnostics ({date_code}): Pre-games={len(pre_games)} | Profiles={len(profiles)} | "
         f"Kalshi (Props={prop_mkts_seen}, 1H/1Q Tot={period_mkts_seen}, Lad={k_lad_cnt}) | Poly Lad={p_lad_cnt} | "
-        f"Learned w: global={global_w:.2f} ({w_summary}) | 1Q s={cal['q1_tot_scale']:.2f}"
+        f"Learned w: global={global_w:.2f} ({w_summary}) | 1Q s={cal['q1_tot_scale']:.2f} | "
+        f"Props Risk={props_risk_u:.2f}u (Scale={props_scale:.3f})"
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
-    print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
+    print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props ({props_risk_u:.2f}u, scale={props_scale:.3f}) | {len(new_df)} total signals. {diag}")
 
 
 if __name__ == "__main__":
