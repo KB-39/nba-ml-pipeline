@@ -256,13 +256,16 @@ def learn_market_weights() -> dict:
     return defaults
 
 
-def train_and_evaluate_period_models(df: pd.DataFrame, eval_total_model) -> dict:
-    """Trains dedicated 1Q_TOT and 1H_TOT RidgeCV models, benchmarks vs naive share, and fits OOF Student-t."""
+def train_and_evaluate_period_models(df: pd.DataFrame, eval_total_model, oof_prod_total: np.ndarray) -> dict:
+    """
+    Trains dedicated 1Q_TOT and 1H_TOT RidgeCV models with high regularization, benchmarks strictly
+    out-of-sample vs naive 0.258*TOT / 0.508*TOT, auto-gates deployment, and fits empirical OOF Student-t.
+    """
     stats = {
         'q1_tot_sd': 8.0, 'q1_tot_df': 24.0, 'q1_tot_scale': 7.8,
         'h1_tot_sd': 11.2, 'h1_tot_df': 24.0, 'h1_tot_scale': 10.9,
-        'q1_eval_rmse': None, 'q1_naive_rmse': None, 'q1_eval_mae': None,
-        'h1_eval_rmse': None, 'h1_naive_rmse': None, 'h1_eval_mae': None,
+        'q1_eval_rmse': None, 'q1_naive_rmse': None, 'q1_eval_mae': None, 'q1_model_active': False,
+        'h1_eval_rmse': None, 'h1_naive_rmse': None, 'h1_eval_mae': None, 'h1_model_active': False,
         'n_period_games': 0
     }
     q1_feats = define_1q_total_features()
@@ -271,18 +274,22 @@ def train_and_evaluate_period_models(df: pd.DataFrame, eval_total_model) -> dict
     if not all(c in df.columns for c in needed):
         return stats
 
-    p_df = df.dropna(subset=needed).reset_index(drop=True)
+    df_work = df.copy()
+    df_work['_OOF_FULL_TOT'] = oof_prod_total
+    p_df = df_work.dropna(subset=needed).reset_index(drop=True)
     if len(p_df) < 120:
         return stats
 
     stats['n_period_games'] = int(len(p_df))
-    alphas_p = np.logspace(0.5, 4, 35)
+    alphas_p = np.logspace(2.2, 4.8, 30)
     total_feats = define_total_features()
 
     p_train = p_df[p_df['SEASON'].isin(config.TRAIN_SEASONS)].copy()
     p_test = p_df[p_df['SEASON'].isin(config.TEST_SEASONS)].copy()
 
-    if len(p_train) >= 80 and len(p_test) >= 50:
+    use_q1_model = False
+    use_h1_model = False
+    if len(p_train) >= 120 and len(p_test) >= 100:
         eval_q1 = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas_p))
         eval_q1.fit(p_train[q1_feats], p_train['TARGET_1Q_TOTAL'])
         pred_q1_te = eval_q1.predict(p_test[q1_feats])
@@ -292,29 +299,39 @@ def train_and_evaluate_period_models(df: pd.DataFrame, eval_total_model) -> dict
         pred_h1_te = eval_h1.predict(p_test[h1_feats])
 
         full_tot_te = eval_total_model.predict(p_test[total_feats])
-        stats['q1_naive_rmse'] = round(float(np.sqrt(mean_squared_error(p_test['TARGET_1Q_TOTAL'], 0.258 * full_tot_te))), 3)
-        stats['q1_eval_rmse'] = round(float(np.sqrt(mean_squared_error(p_test['TARGET_1Q_TOTAL'], pred_q1_te))), 3)
-        stats['q1_eval_mae'] = round(float(np.mean(np.abs(p_test['TARGET_1Q_TOTAL'] - pred_q1_te))), 3)
+        q1_naive_rmse = float(np.sqrt(mean_squared_error(p_test['TARGET_1Q_TOTAL'], 0.258 * full_tot_te)))
+        q1_eval_rmse = float(np.sqrt(mean_squared_error(p_test['TARGET_1Q_TOTAL'], pred_q1_te)))
+        h1_naive_rmse = float(np.sqrt(mean_squared_error(p_test['TARGET_1H_TOTAL'], 0.508 * full_tot_te)))
+        h1_eval_rmse = float(np.sqrt(mean_squared_error(p_test['TARGET_1H_TOTAL'], pred_h1_te)))
 
-        stats['h1_naive_rmse'] = round(float(np.sqrt(mean_squared_error(p_test['TARGET_1H_TOTAL'], 0.508 * full_tot_te))), 3)
-        stats['h1_eval_rmse'] = round(float(np.sqrt(mean_squared_error(p_test['TARGET_1H_TOTAL'], pred_h1_te))), 3)
+        use_q1_model = q1_eval_rmse <= q1_naive_rmse
+        use_h1_model = h1_eval_rmse <= h1_naive_rmse
+
+        stats['q1_naive_rmse'] = round(q1_naive_rmse, 3)
+        stats['q1_eval_rmse'] = round(q1_eval_rmse, 3)
+        stats['q1_eval_mae'] = round(float(np.mean(np.abs(p_test['TARGET_1Q_TOTAL'] - pred_q1_te))), 3)
+        stats['q1_model_active'] = use_q1_model
+
+        stats['h1_naive_rmse'] = round(h1_naive_rmse, 3)
+        stats['h1_eval_rmse'] = round(h1_eval_rmse, 3)
         stats['h1_eval_mae'] = round(float(np.mean(np.abs(p_test['TARGET_1H_TOTAL'] - pred_h1_te))), 3)
+        stats['h1_model_active'] = use_h1_model
 
     w_p = make_recency_weights(p_df['SEASON'])
-    prod_q1 = fit_weighted_ridge_pipeline(p_df[q1_feats], p_df['TARGET_1Q_TOTAL'], alphas_p, w_p)
-    prod_h1 = fit_weighted_ridge_pipeline(p_df[h1_feats], p_df['TARGET_1H_TOTAL'], alphas_p, w_p)
-
-    oof_q1 = np.zeros(len(p_df), dtype=float)
-    oof_h1 = np.zeros(len(p_df), dtype=float)
+    oof_q1_ridge = np.zeros(len(p_df), dtype=float)
+    oof_h1_ridge = np.zeros(len(p_df), dtype=float)
     kf = KFold(n_splits=5, shuffle=False)
     for tr_idx, va_idx in kf.split(p_df):
         f_q1 = fit_weighted_ridge_pipeline(p_df.iloc[tr_idx][q1_feats], p_df.iloc[tr_idx]['TARGET_1Q_TOTAL'], alphas_p, w_p[tr_idx])
         f_h1 = fit_weighted_ridge_pipeline(p_df.iloc[tr_idx][h1_feats], p_df.iloc[tr_idx]['TARGET_1H_TOTAL'], alphas_p, w_p[tr_idx])
-        oof_q1[va_idx] = f_q1.predict(p_df.iloc[va_idx][q1_feats])
-        oof_h1[va_idx] = f_h1.predict(p_df.iloc[va_idx][h1_feats])
+        oof_q1_ridge[va_idx] = f_q1.predict(p_df.iloc[va_idx][q1_feats])
+        oof_h1_ridge[va_idx] = f_h1.predict(p_df.iloc[va_idx][h1_feats])
 
-    q1_res = p_df['TARGET_1Q_TOTAL'].values - oof_q1
-    h1_res = p_df['TARGET_1H_TOTAL'].values - oof_h1
+    oof_q1_used = oof_q1_ridge if use_q1_model else (0.258 * p_df['_OOF_FULL_TOT'].values)
+    oof_h1_used = oof_h1_ridge if use_h1_model else (0.508 * p_df['_OOF_FULL_TOT'].values)
+
+    q1_res = p_df['TARGET_1Q_TOTAL'].values - oof_q1_used
+    h1_res = p_df['TARGET_1H_TOTAL'].values - oof_h1_used
 
     q1_sd = float(np.clip(np.std(q1_res, ddof=1), 6.0, 12.0))
     q1_df_fit, _, q1_sc_fit = student_t.fit(q1_res, floc=0.0)
@@ -330,10 +347,21 @@ def train_and_evaluate_period_models(df: pd.DataFrame, eval_total_model) -> dict
         'h1_tot_scale': round(float(np.clip(h1_sc_fit, 8.0, 15.0)), 3),
     })
 
-    with open(config.MODELS_DIR / 'model_1q_total.pkl', 'wb') as f:
-        pickle.dump(prod_q1, f)
-    with open(config.MODELS_DIR / 'model_1h_total.pkl', 'wb') as f:
-        pickle.dump(prod_h1, f)
+    q1_pkl = config.MODELS_DIR / 'model_1q_total.pkl'
+    h1_pkl = config.MODELS_DIR / 'model_1h_total.pkl'
+    if use_q1_model:
+        prod_q1 = fit_weighted_ridge_pipeline(p_df[q1_feats], p_df['TARGET_1Q_TOTAL'], alphas_p, w_p)
+        with open(q1_pkl, 'wb') as f:
+            pickle.dump(prod_q1, f)
+    elif q1_pkl.exists():
+        q1_pkl.unlink()
+
+    if use_h1_model:
+        prod_h1 = fit_weighted_ridge_pipeline(p_df[h1_feats], p_df['TARGET_1H_TOTAL'], alphas_p, w_p)
+        with open(h1_pkl, 'wb') as f:
+            pickle.dump(prod_h1, f)
+    elif h1_pkl.exists():
+        h1_pkl.unlink()
 
     return stats
 
@@ -351,7 +379,7 @@ def train_and_evaluate():
     train_df = df[df['SEASON'].isin(config.TRAIN_SEASONS)].copy()
     test_df = df[df['SEASON'].isin(config.TEST_SEASONS)].copy()
 
-    alphas_sp = np.logspace(0, 4, 40)
+    alphas_sp = np.logspace(1.0, 4.0, 35)
     alphas_tot = np.logspace(0, 3.5, 35)
 
     # 1. Spread Model Evaluation
@@ -421,7 +449,7 @@ def train_and_evaluate():
 
     tail_stats = fit_heavy_tail_distributions(df, oof_prod_spread, oof_prod_total)
     mkt_weights = learn_market_weights()
-    period_stats = train_and_evaluate_period_models(df, eval_total)
+    period_stats = train_and_evaluate_period_models(df, eval_total, oof_prod_total)
 
     y_all_win = (df['TARGET_SPREAD'] > 0).astype(int)
     prob_calibrator = LogisticRegression(fit_intercept=False)
@@ -465,10 +493,10 @@ def train_and_evaluate():
         f.write(f"- **Total Model:** {m_tot_rmse:.2f} points (MAE: {eval_total_mae:.2f} | OOF SD: {prod_total_sd:.2f})\n")
         f.write(f"- **OT Mixture ({tail_stats['n_ot_games']} OT games):** `p_ot = {tail_stats['p_ot']*100:.1f}%` | `ot_add = +{tail_stats['ot_mean_add']:.1f} pts` | `reg_df = {tail_stats['reg_tot_df']}` | `reg_scale = {tail_stats['reg_tot_scale']}` | `ot_sd = {tail_stats['ot_tot_sd']}`\n")
         f.write(f"- **+15 pt Right-Tail Log-Loss:** Gaussian `{tail_stats['ll_gauss_tail15']}` vs OT-Mixture `{tail_stats['ll_mix_tail15']}`\n\n")
-        f.write("### Dedicated Period Totals (`1Q_TOT` & `1H_TOT` RidgeCV)\n")
+        f.write("### Dedicated Period Totals (`1Q_TOT` & `1H_TOT` RidgeCV Gate)\n")
         f.write(f"- **Period Sample:** {period_stats['n_period_games']} real games\n")
-        f.write(f"- **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `{period_stats['q1_naive_rmse']}` -> Dedicated `1Q_TOT` RMSE `{period_stats['q1_eval_rmse']}` (MAE: `{period_stats['q1_eval_mae']}` | OOF SD: `{period_stats['q1_tot_sd']}` | t df=`{period_stats['q1_tot_df']}`, scale=`{period_stats['q1_tot_scale']}`)\n")
-        f.write(f"- **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `{period_stats['h1_naive_rmse']}` -> Dedicated `1H_TOT` RMSE `{period_stats['h1_eval_rmse']}` (MAE: `{period_stats['h1_eval_mae']}` | OOF SD: `{period_stats['h1_tot_sd']}` | t df=`{period_stats['h1_tot_df']}`, scale=`{period_stats['h1_tot_scale']}`)\n\n")
+        f.write(f"- **1Q Total (`2025-26`):** Naive `0.258*TOT` RMSE `{period_stats['q1_naive_rmse']}` vs Ridge `{period_stats['q1_eval_rmse']}` (Active: `{period_stats['q1_model_active']}` | MAE: `{period_stats['q1_eval_mae']}` | OOF SD: `{period_stats['q1_tot_sd']}` | t df=`{period_stats['q1_tot_df']}`, scale=`{period_stats['q1_tot_scale']}`)\n")
+        f.write(f"- **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `{period_stats['h1_naive_rmse']}` vs Ridge `{period_stats['h1_eval_rmse']}` (Active: `{period_stats['h1_model_active']}` | MAE: `{period_stats['h1_eval_mae']}` | OOF SD: `{period_stats['h1_tot_sd']}` | t df=`{period_stats['h1_tot_df']}`, scale=`{period_stats['h1_tot_scale']}`)\n\n")
         f.write("### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)\n")
         f.write(f"- **Spread (`n={mkt_weights['n_sp_lines']}`):** `w_sp = {mkt_weights['w_sp']}` *(MSE Book: `{mkt_weights['sp_mse_book']}` -> Blend: `{mkt_weights['sp_mse_blend']}`)* | Diagnostic: Same-SU `{mkt_weights['w_sp_same_su']}` vs SU-Flip `{mkt_weights['w_sp_su_flip']}`\n")
         f.write(f"- **Totals (`n={mkt_weights['n_tot_lines']}`, v2.5+):** `w_tot = {mkt_weights['w_tot']}` *(MSE Book: `{mkt_weights['tot_mse_book']}` -> Blend: `{mkt_weights['tot_mse_blend']}`)*\n")
@@ -480,7 +508,7 @@ def train_and_evaluate():
     print(
         f"v6.0 Models trained ({len(df)} games) | Spread RMSE: {m_spd_rmse:.2f} (t df={tail_stats['sp_df']}) | "
         f"Total RMSE: {m_tot_rmse:.2f} (OT={tail_stats['p_ot']*100:.1f}%) | "
-        f"1Q RMSE: {period_stats['q1_eval_rmse']} (naive {period_stats['q1_naive_rmse']}) | "
+        f"1Q RMSE: {period_stats['q1_eval_rmse']} (naive {period_stats['q1_naive_rmse']}, active={period_stats['q1_model_active']}) | "
         f"Learned w: SP={mkt_weights['w_sp']}, TOT={mkt_weights['w_tot']}, ML={mkt_weights['w_ml']}"
     )
 
