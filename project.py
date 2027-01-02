@@ -7,11 +7,8 @@ import requests
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from scipy.stats import norm
+from scipy.stats import norm, t as student_t
 import config
-
-DEFAULT_SPREAD_SD = 13.5
-DEFAULT_TOTAL_SD = 18.5
 
 MIN_TOTAL_EDGE = 4.5
 MIN_SPREAD_EDGE = 2.0
@@ -73,18 +70,43 @@ SORTED_TEAM_PATTERNS = [
 
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
 
-def load_empirical_sds() -> tuple[float, float]:
+def load_calibration_params() -> dict:
+    cal = {
+        'sp_df': 18.0, 'sp_scale': 12.8,
+        'p_ot': 0.058, 'ot_mean_add': 22.0,
+        'reg_tot_df': 20.0, 'reg_tot_scale': 14.5, 'ot_tot_sd': 18.0,
+        'w_sp': 0.40, 'w_tot': 0.45, 'w_ml': 0.40,
+        'prod_spread_sd': 13.5, 'prod_total_sd': 16.2
+    }
     stats_path = config.MODELS_DIR / "calibration_stats.json"
     if stats_path.exists():
         try:
             with open(stats_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            sp_sd = float(data.get("prod_spread_sd") or data.get("eval_spread_sd") or DEFAULT_SPREAD_SD)
-            tot_sd = float(data.get("prod_total_sd") or data.get("eval_total_sd") or DEFAULT_TOTAL_SD)
-            return max(sp_sd, 8.0), max(tot_sd, 10.0)
+            for k in list(cal.keys()):
+                if data.get(k) is not None:
+                    cal[k] = float(data[k])
         except Exception:
             pass
-    return DEFAULT_SPREAD_SD, DEFAULT_TOTAL_SD
+    cal['sp_df'] = max(cal['sp_df'], 4.0)
+    cal['sp_scale'] = max(cal['sp_scale'], 8.0)
+    cal['reg_tot_df'] = max(cal['reg_tot_df'], 4.0)
+    cal['reg_tot_scale'] = max(cal['reg_tot_scale'], 9.0)
+    cal['ot_tot_sd'] = max(cal['ot_tot_sd'], 10.0)
+    cal['p_ot'] = float(np.clip(cal['p_ot'], 0.01, 0.12))
+    cal['w_sp'] = float(np.clip(cal['w_sp'], 0.05, 0.85))
+    cal['w_tot'] = float(np.clip(cal['w_tot'], 0.05, 0.85))
+    cal['w_ml'] = float(np.clip(cal['w_ml'], 0.05, 0.85))
+    return cal
+
+def prob_spread_cover(fair_margin: float, line: float, cal: dict) -> float:
+    return float(np.clip(student_t.cdf((fair_margin - line) / cal['sp_scale'], df=cal['sp_df']), 0.01, 0.99))
+
+def prob_total_over(fair_tot: float, strike: float, cal: dict) -> float:
+    cdf_reg = float(student_t.cdf((strike - fair_tot) / cal['reg_tot_scale'], df=cal['reg_tot_df']))
+    cdf_ot = float(norm.cdf((strike - (fair_tot + cal['ot_mean_add'])) / cal['ot_tot_sd']))
+    p_under = (1.0 - cal['p_ot']) * cdf_reg + cal['p_ot'] * cdf_ot
+    return float(np.clip(1.0 - p_under, 0.01, 0.99))
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -518,7 +540,8 @@ def eval_binary_book(
     label_yes: str, label_no: str,
     taker_rate: float, maker_rate: float,
     min_post_p: float = 0.0,
-    use_bayes: bool = False
+    use_bayes: bool = False,
+    bayes_w: float = 0.45
 ) -> dict:
     best = {
         'action': 'PASS', 'side': '', 'ask_c': np.nan, 'bid_c': np.nan,
@@ -532,7 +555,7 @@ def eval_binary_book(
         bid_eff = bid if has_real_bid else 0.01
         spread = max(0.0, ask - bid_eff)
         mid = (ask + bid_eff) / 2.0 if has_real_bid else ask
-        p = (0.55 * p_raw + 0.45 * mid) if use_bayes else p_raw
+        p = (bayes_w * p_raw + (1.0 - bayes_w) * mid) if use_bayes else p_raw
         if p < min_post_p:
             continue
 
@@ -702,7 +725,6 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
 
     df = add_within_season_league_baselines(df)
 
-    # Mirror features.py v4.5 Winsorization exactly
     df['ORtg_CLEAN'] = df['ORtg'].clip(df['LEAGUE_EFF'] - 24.0, df['LEAGUE_EFF'] + 24.0)
     df['DRtg_CLEAN'] = df['DRtg'].clip(df['LEAGUE_EFF'] - 24.0, df['LEAGUE_EFF'] + 24.0)
     df['PACE_CLEAN'] = df['PACE'].clip(df['LEAGUE_PACE'] - 13.0, df['LEAGUE_PACE'] + 13.0)
@@ -809,9 +831,12 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
     return min(round(total_boost, 1), 5.0), ", ".join(display_notes)
 
 def generate_projections():
-    print("Starting Projections Engine (v4.5 Winsorized + OREB% + Rest Asymmetry + Clean Off-Day)...")
-    spread_sd, total_sd = load_empirical_sds()
-    print(f"Using Empirical OOF SDs -> Spread SD: {spread_sd:.2f} | Total SD: {total_sd:.2f}")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Learned Market Weights)...")
+    cal = load_calibration_params()
+    print(
+        f"Loaded Calibration -> w_sp={cal['w_sp']:.2f}, w_tot={cal['w_tot']:.2f}, w_ml={cal['w_ml']:.2f} | "
+        f"SP t(df={cal['sp_df']:.1f}, s={cal['sp_scale']:.2f}) | OT={cal['p_ot']*100:.1f}% (+{cal['ot_mean_add']:.1f})"
+    )
 
     today_str = datetime.now(TIMEZONE_ET).strftime('%Y-%m-%d')
     out_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
@@ -877,10 +902,11 @@ def generate_projections():
     for _, game in todays_games.iterrows():
         home_abb, away_abb = game['HOME_TEAM'], game['AWAY_TEAM']
         matchup_str = f"{away_abb} @ {home_abb}"
-        if game['GAME_STATE'] in ['in', 'post'] and matchup_str in locked_rows:
-            frozen = locked_rows[matchup_str].copy()
-            frozen['TIP_TIME'], frozen['GAME_STATE'], frozen['SORT_TS'] = game['TIP_TIME'], game['GAME_STATE'], game['SORT_TS']
-            final_rows.append(frozen)
+        if game['GAME_STATE'] in ['in', 'post']:
+            if matchup_str in locked_rows:
+                frozen = locked_rows[matchup_str].copy()
+                frozen['TIP_TIME'], frozen['GAME_STATE'], frozen['SORT_TS'] = game['TIP_TIME'], game['GAME_STATE'], game['SORT_TS']
+                final_rows.append(frozen)
             continue
         h, a = team_ratings.get(home_abb), team_ratings.get(away_abb)
         if not h or not a:
@@ -969,8 +995,9 @@ def generate_projections():
             tot_edge = round(final_tot - float(b_tot), 1) if has_book_tot else np.nan
             sp_edge = round(final_sp - float(b_sp), 1) if has_book_sp else np.nan
 
-            fair_sp = (float(b_sp) + 0.65 * (final_sp - float(b_sp))) if has_book_sp else (final_sp * 0.65)
-            fair_tot = (float(b_tot) + 0.65 * (final_tot - float(b_tot))) if has_book_tot else final_tot
+            # Learned 5-fold CV market-vs-model centers (zero hardcoded 0.65!)
+            fair_sp = (float(b_sp) + cal['w_sp'] * (final_sp - float(b_sp))) if has_book_sp else (final_sp * cal['w_sp'])
+            fair_tot = (float(b_tot) + cal['w_tot'] * (final_tot - float(b_tot))) if has_book_tot else final_tot
 
             is_su_flip_big = False
             if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and has_book_sp:
@@ -989,7 +1016,7 @@ def generate_projections():
             spread_kelly_u = 0.0
             spread_sb_ev = np.nan
             if pd.notna(sp_edge) and abs(sp_edge) >= MIN_SPREAD_EDGE and not is_su_flip_big:
-                p_home_cov = float(norm.cdf((fair_sp - float(b_sp)) / spread_sd))
+                p_home_cov = prob_spread_cover(fair_sp, float(b_sp), cal)
                 if sp_edge >= MIN_SPREAD_EDGE:
                     spread_sb_ev, spread_kelly_u = calc_sportsbook_ev_and_kelly(p_home_cov, row['HOME_SP_ODDS'])
                 else:
@@ -998,7 +1025,7 @@ def generate_projections():
             tot_kelly_u = 0.0
             tot_sb_ev = np.nan
             if pd.notna(tot_edge) and abs(tot_edge) >= MIN_TOTAL_EDGE:
-                p_over_bk = float(norm.cdf((fair_tot - float(b_tot)) / total_sd))
+                p_over_bk = prob_total_over(fair_tot, float(b_tot), cal)
                 if tot_edge >= MIN_TOTAL_EDGE:
                     tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(p_over_bk, row['OVER_ODDS'])
                 else:
@@ -1017,7 +1044,7 @@ def generate_projections():
             if prob_calibrator is not None:
                 h_prob = round(float(prob_calibrator.predict_proba(pd.DataFrame({'ML_SPREAD': [final_sp]}))[0][1]) * 100.0, 1)
             else:
-                h_prob = round(norm.cdf(final_sp / spread_sd) * 100, 1)
+                h_prob = round(prob_spread_cover(final_sp, 0.0, cal) * 100, 1)
             a_prob = round(100.0 - h_prob, 1)
 
             h_ml, a_ml = row.get('BOOK_HOME_ML'), row.get('BOOK_AWAY_ML')
@@ -1026,8 +1053,8 @@ def generate_projections():
             if pd.notna(h_ml) and pd.notna(a_ml) and h_ml != 0:
                 h_imp, a_imp = american_to_implied_prob(h_ml), american_to_implied_prob(a_ml)
                 imp_sum = h_imp + a_imp
-                h_post = 0.55 * h_prob + 0.45 * ((h_imp / imp_sum) * 100.0)
-                a_post = 0.55 * a_prob + 0.45 * ((a_imp / imp_sum) * 100.0)
+                h_post = cal['w_ml'] * h_prob + (1.0 - cal['w_ml']) * ((h_imp / imp_sum) * 100.0)
+                a_post = cal['w_ml'] * a_prob + (1.0 - cal['w_ml']) * ((a_imp / imp_sum) * 100.0)
                 h_ev, a_ev = h_post - h_imp, a_post - a_imp
                 ml_str = f"{away_abb} {a_ml:+.0f} / {home_abb} {h_ml:+.0f}"
                 if h_ev >= MIN_ML_EV and h_post >= MIN_ML_PROB:
@@ -1043,7 +1070,7 @@ def generate_projections():
 
             fav_team = home_abb if (has_book_sp and float(b_sp) > 0) else (away_abb if (has_book_sp and float(b_sp) < 0) else None)
 
-            # --- KALSHI LIVE SYNC ---
+            # --- KALSHI LIVE SYNC (Student-t Spreads + OT-Mixture Totals + Learned ML Blend) ---
             pair = (away_abb, home_abb)
             k_sp_str = k_tot_str = k_ml_str = "—"
             k_sp_act = k_tot_act = k_ml_act = "PASS"
@@ -1060,10 +1087,10 @@ def generate_projections():
                 best_m = min(fav_mkts, key=lambda x: abs(x['strike'] - target_s))
                 tm, st = best_m['team'], best_m['strike']
                 if tm == home_abb:
-                    p_yes = float(norm.cdf((fair_sp - st) / spread_sd))
+                    p_yes = prob_spread_cover(fair_sp, st, cal)
                     lbl_y, lbl_n = f"{home_abb} -{st:.1f}", f"{away_abb} +{st:.1f}"
                 else:
-                    p_yes = float(norm.cdf((-fair_sp - st) / spread_sd))
+                    p_yes = prob_spread_cover(-fair_sp, st, cal)
                     lbl_y, lbl_n = f"{away_abb} -{st:.1f}", f"{home_abb} +{st:.1f}"
                 ev_r = eval_binary_book(p_yes, best_m['yb'], best_m['ya'], best_m['nb'], best_m['na'], lbl_y, lbl_n, k_sp_taker, k_sp_maker)
                 k_matched += 1
@@ -1075,7 +1102,7 @@ def generate_projections():
                 target_t = float(b_tot) if has_book_tot else float(final_tot)
                 best_t = min(tot_mkts, key=lambda x: abs(x['strike'] - target_t))
                 st = best_t['strike']
-                p_over = float(norm.cdf((fair_tot - st) / total_sd))
+                p_over = prob_total_over(fair_tot, st, cal)
                 ev_t = eval_binary_book(p_over, best_t['yb'], best_t['ya'], best_t['nb'], best_t['na'], f"O{st:.1f}", f"U{st:.1f}", k_tot_taker, k_tot_maker)
                 k_matched += 1
                 k_tot_act, k_tot_ev, k_tot_ev_pct = ev_t['action'], ev_t['net_ev_c'], ev_t['ev_pct']
@@ -1084,7 +1111,7 @@ def generate_projections():
             ml_mkt = kalshi_book['ml'].get(pair, {})
             if home_abb in ml_mkt:
                 yb, ya, nb, na = ml_mkt[home_abb]
-                ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
+                ev_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, k_ml_taker, k_ml_maker, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True, bayes_w=cal['w_ml'])
                 k_matched += 1
                 k_ml_act, k_ml_ev, k_ml_ev_pct = ev_ml['action'], ev_ml['net_ev_c'], ev_ml['ev_pct']
                 if ev_ml['action'] in ['BUY', 'LIMIT']:
@@ -1108,7 +1135,7 @@ def generate_projections():
                 else:
                     yb, ya, nb, na = pm_ml['bb'], pm_ml['ba'], pm_ml['ab'], pm_ml['aa']
                 if pm_ml['has_clob']:
-                    ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True)
+                    ev_pm_ml = eval_binary_book(h_prob / 100.0, yb, ya, nb, na, home_abb, away_abb, pm_ml['taker_rate'], POLY_MAKER_RATE, min_post_p=MIN_ML_PROB / 100.0, use_bayes=True, bayes_w=cal['w_ml'])
                     pm_ml_act, pm_ml_ev, pm_ml_ev_pct = ev_pm_ml['action'], ev_pm_ml['net_ev_c'], ev_pm_ml['ev_pct']
                     if ev_pm_ml['action'] in ['BUY', 'LIMIT']:
                         pm_ml_str = format_exch_action(ev_pm_ml, q_lock)
@@ -1134,7 +1161,7 @@ def generate_projections():
                 best_ps = min(pm_sps, key=lambda x: abs(abs(x['hcap_a']) - target_s))
                 ta, ha = best_ps['team_a'], best_ps['hcap_a']
                 tb, hb = best_ps['team_b'], best_ps['hcap_b']
-                p_cov_a = float(norm.cdf(((fair_sp if ta == home_abb else -fair_sp) + ha) / spread_sd))
+                p_cov_a = prob_spread_cover(fair_sp if ta == home_abb else -fair_sp, -ha, cal)
                 lbl_a = f"{ta} {ha:+.1f}"
                 lbl_b = f"{tb} {hb:+.1f}"
                 ev_pm_sp = eval_binary_book(p_cov_a, best_ps['ab'], best_ps['aa'], best_ps['bb'], best_ps['ba'], lbl_a, lbl_b, best_ps['taker_rate'], POLY_MAKER_RATE)
@@ -1147,7 +1174,7 @@ def generate_projections():
                 bt_pm = min(pm_tots, key=lambda x: abs(x['strike'] - target_t))
                 st = bt_pm['strike']
                 if bt_pm['has_clob']:
-                    p_over_pm = float(norm.cdf((fair_tot - st) / total_sd))
+                    p_over_pm = prob_total_over(fair_tot, st, cal)
                     ev_pm_tot = eval_binary_book(p_over_pm, bt_pm['ob'], bt_pm['oa'], bt_pm['ub'], bt_pm['ua'], f"O{st:.1f}", f"U{st:.1f}", bt_pm['taker_rate'], POLY_MAKER_RATE)
                     pm_tot_act, pm_tot_ev, pm_tot_ev_pct = ev_pm_tot['action'], ev_pm_tot['net_ev_c'], ev_pm_tot['ev_pct']
                     if ev_pm_tot['action'] in ['BUY', 'LIMIT']:
