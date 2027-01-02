@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:35 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:36 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -662,6 +662,13 @@ PRIOR_WEIGHT = 30.0
 PRIOR_EFF = 114.0
 PRIOR_PACE = 99.5
 
+PRIOR_Q1_PTS = 28.5
+PRIOR_H1_PTS = 56.5
+PRIOR_Q1_SHARE = 0.256
+PRIOR_H1_SHARE = 0.506
+PERIOD_SHRINK_K = 8.0
+
+
 def compute_games_7d(dates_series: pd.Series) -> pd.Series:
     dates = pd.to_datetime(dates_series).values.astype('datetime64[D]')
     counts = np.zeros(len(dates), dtype=float)
@@ -669,6 +676,7 @@ def compute_games_7d(dates_series: pd.Series) -> pd.Series:
         diff = (dates[i] - dates[:i]).astype(int)
         counts[i] = np.sum((diff >= 1) & (diff <= 7))
     return pd.Series(counts, index=dates_series.index)
+
 
 def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     """Computes strictly pre-date, game-weighted within-season LEAGUE_EFF and LEAGUE_PACE."""
@@ -703,12 +711,61 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
         how='left'
     )
 
+
+def add_period_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Merges multi-season Q1/1H scores and builds strictly pre-game (.shift(1)) shrunk period features."""
+    period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
+    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+
+    if period_path.exists():
+        per_df = pd.read_csv(period_path)
+        per_df['GAME_ID'] = per_df['GAME_ID'].astype(str)
+        per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']
+        per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
+        df = pd.merge(df, per_df, on='GAME_ID', how='left')
+    else:
+        for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
+            df[c] = np.nan
+
+    is_home = df['HOME_GAME'] == 1
+    df['TEAM_Q1'] = np.where(is_home, df['HOME_Q1'], df['AWAY_Q1'])
+    df['OPP_Q1'] = np.where(is_home, df['AWAY_Q1'], df['HOME_Q1'])
+    df['TEAM_1H'] = np.where(is_home, df['HOME_1H'], df['AWAY_1H'])
+    df['OPP_1H'] = np.where(is_home, df['AWAY_1H'], df['HOME_1H'])
+    df = df.drop(columns=['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H'])
+
+    comb_pts = (df['PTS'] + df['OPP_PTS']).replace(0, np.nan)
+    df['Q1_SHARE_RAW'] = ((df['TEAM_Q1'] + df['OPP_Q1']) / comb_pts).clip(0.18, 0.34)
+    df['H1_SHARE_RAW'] = ((df['TEAM_1H'] + df['OPP_1H']) / comb_pts).clip(0.40, 0.62)
+
+    df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+    specs = [
+        ('TEAM_Q1', 'Q1_FOR_REC', PRIOR_Q1_PTS),
+        ('OPP_Q1', 'Q1_ALW_REC', PRIOR_Q1_PTS),
+        ('TEAM_1H', 'H1_FOR_REC', PRIOR_H1_PTS),
+        ('OPP_1H', 'H1_ALW_REC', PRIOR_H1_PTS),
+        ('Q1_SHARE_RAW', 'Q1_SHARE_REC', PRIOR_Q1_SHARE),
+        ('H1_SHARE_RAW', 'H1_SHARE_REC', PRIOR_H1_SHARE),
+    ]
+    for raw_col, out_col, prior in specs:
+        grp = df.groupby(['SEASON', 'TEAM_ID'])[raw_col]
+        cnt = grp.transform(lambda x: x.expanding().count().shift(1)).fillna(0.0)
+        s_avg = grp.transform(lambda x: x.expanding(min_periods=1).mean().shift(1)).fillna(prior)
+        r_10 = grp.transform(lambda x: x.rolling(10, min_periods=1).mean().shift(1)).fillna(s_avg)
+        r_5 = grp.transform(lambda x: x.rolling(5, min_periods=1).mean().shift(1)).fillna(r_10)
+        raw_blend = 0.35 * s_avg + 0.40 * r_10 + 0.25 * r_5
+        df[out_col] = ((cnt * raw_blend + PERIOD_SHRINK_K * prior) / (cnt + PERIOD_SHRINK_K)).round(4)
+
+    return df
+
+
 def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
-    print("Computing v4.5 Winsorized SOS + OREB% + Rest Asymmetry features...")
+    print("Computing v4.5 Winsorized SOS + OREB% + Rest Asymmetry + Q1/1H features...")
     df['GAME_ID'] = df['GAME_ID'].astype(str)
     df = df.sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
 
     df = add_within_season_league_baselines(df)
+    df = add_period_rolling_features(df)
 
     # Winsorize single-game blowout / multi-OT outliers before rolling windows
     df['ORtg_CLEAN'] = df['ORtg'].clip(df['LEAGUE_EFF'] - 24.0, df['LEAGUE_EFF'] + 24.0)
@@ -775,8 +832,9 @@ def calculate_sos_and_rolling_features(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=req_cols).reset_index(drop=True)
     return df
 
+
 def build_matchup_dataset(df: pd.DataFrame) -> pd.DataFrame:
-    print("Building matchup dataset with v4.5 Totals (OREB% + Rest Asymmetry)...")
+    print("Building matchup dataset with v4.5 Totals + Dedicated 1Q/1H Period features...")
     home_df = df[df['HOME_GAME'] == 1].copy()
     away_df = df[df['HOME_GAME'] == 0].copy()
 
@@ -818,8 +876,24 @@ def build_matchup_dataset(df: pd.DataFrame) -> pd.DataFrame:
     matchup_df['HOME_REST_ADV'] = ((matchup_df['HOME_IS_B2B'] == 0) & (matchup_df['AWAY_IS_B2B'] == 1)).astype(float)
     matchup_df['AWAY_REST_ADV'] = ((matchup_df['HOME_IS_B2B'] == 1) & (matchup_df['AWAY_IS_B2B'] == 0)).astype(float)
 
+    # 3. Dedicated 1Q & 1H Matchup Features + Targets
+    matchup_df['Q1_MATCHUP_PROJ'] = (
+        0.5 * (matchup_df['HOME_Q1_FOR_REC'] + matchup_df['AWAY_Q1_ALW_REC']) +
+        0.5 * (matchup_df['AWAY_Q1_FOR_REC'] + matchup_df['HOME_Q1_ALW_REC'])
+    )
+    matchup_df['H1_MATCHUP_PROJ'] = (
+        0.5 * (matchup_df['HOME_H1_FOR_REC'] + matchup_df['AWAY_H1_ALW_REC']) +
+        0.5 * (matchup_df['AWAY_H1_FOR_REC'] + matchup_df['HOME_H1_ALW_REC'])
+    )
+    matchup_df['COMB_Q1_SHARE'] = 0.5 * (matchup_df['HOME_Q1_SHARE_REC'] + matchup_df['AWAY_Q1_SHARE_REC'])
+    matchup_df['COMB_H1_SHARE'] = 0.5 * (matchup_df['HOME_H1_SHARE_REC'] + matchup_df['AWAY_H1_SHARE_REC'])
+    matchup_df['TOT_Q1_PACE_IMPLIED'] = matchup_df['TOT_EFF_PACE_PROJ'] * matchup_df['COMB_Q1_SHARE']
+    matchup_df['TOT_H1_PACE_IMPLIED'] = matchup_df['TOT_EFF_PACE_PROJ'] * matchup_df['COMB_H1_SHARE']
+
     matchup_df['TARGET_TOTAL_PTS'] = matchup_df['HOME_PTS'] + matchup_df['AWAY_PTS']
     matchup_df['TARGET_SPREAD'] = matchup_df['HOME_PTS'] - matchup_df['AWAY_PTS']
+    matchup_df['TARGET_1Q_TOTAL'] = matchup_df['HOME_TEAM_Q1'] + matchup_df['AWAY_TEAM_Q1']
+    matchup_df['TARGET_1H_TOTAL'] = matchup_df['HOME_TEAM_1H'] + matchup_df['AWAY_TEAM_1H']
 
     cols_to_drop = [
         'HOME_HOME_GAME', 'AWAY_HOME_GAME', 'HOME_MATCHUP', 'AWAY_MATCHUP',
@@ -827,6 +901,7 @@ def build_matchup_dataset(df: pd.DataFrame) -> pd.DataFrame:
     ]
     matchup_df = matchup_df.drop(columns=[c for c in cols_to_drop if c in matchup_df.columns])
     return matchup_df
+
 
 def main():
     input_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
@@ -842,7 +917,9 @@ def main():
 
     output_path = config.PROCESSED_DATA_DIR / "nba_features.csv"
     matchup_df.to_csv(output_path, index=False)
-    print(f"v4.5 features saved ({len(matchup_df)} real matchups).")
+    q1_valid = int(matchup_df['TARGET_1Q_TOTAL'].notna().sum()) if 'TARGET_1Q_TOTAL' in matchup_df.columns else 0
+    print(f"v4.5 + Period features saved ({len(matchup_df)} real matchups | {q1_valid} with Q1/1H targets).")
+
 
 if __name__ == "__main__":
     main()
@@ -6364,4 +6441,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 9fc7470779d172cb -->
+<!-- BUNDLE_HASH: e300206ae7a105e5 -->
