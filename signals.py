@@ -30,6 +30,7 @@ BUNDLE_FILES = [
     "signals.py"
 ]
 
+
 def generate_code_bundle():
     """Bundles all production files into CODE_BUNDLE.md only when code hashes change."""
     bundle_path = config.BASE_DIR / "CODE_BUNDLE.md"
@@ -66,6 +67,7 @@ def generate_code_bundle():
     bundle_path.write_text("".join(parts), encoding='utf-8')
     print(f"Codebase Bundle updated at {bundle_path} (hash {code_hash})")
 
+
 def extract_teams(row: pd.Series) -> tuple[str, str]:
     matchup_str = str(row.get('MATCHUP', ''))
     if ' @ ' in matchup_str:
@@ -73,10 +75,12 @@ def extract_teams(row: pd.Series) -> tuple[str, str]:
         return parts[0].strip(), parts[1].strip()
     return str(row.get('AWAY_TEAM', 'AWAY')), str(row.get('HOME_TEAM', 'HOME'))
 
+
 def format_odds_num(val) -> str:
     if pd.isna(val) or val == 0:
         return "-110"
     return f"{float(val):+.0f}"
+
 
 def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
     s = str(raw_str).strip()
@@ -88,6 +92,7 @@ def parse_exch_str(venue: str, raw_str: str) -> tuple[str, str, str, str]:
     px = m.group(3).strip()
     units = m.group(5) or ""
     return mode, side, f"{venue} {mode} {px}", units
+
 
 def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[str, str, float, str]:
     candidates = []
@@ -104,6 +109,7 @@ def pick_best_exchange(row: pd.Series, prefix_k: str, prefix_p: str) -> tuple[st
     _, venue, act, ev_c, raw = candidates[0]
     return venue, act, ev_c, raw
 
+
 def badge_for_spread(abs_edge: float) -> str:
     if abs_edge >= 7.0:
         return " 💎"
@@ -113,12 +119,14 @@ def badge_for_spread(abs_edge: float) -> str:
         return " 🟡"
     return ""
 
+
 def badge_for_total(abs_edge: float) -> str:
     if abs_edge >= 8.0:
         return " 💎"
     if abs_edge >= MIN_TOTAL_EDGE:
         return " 🔥"
     return ""
+
 
 def derive_actionable_signals(row: pd.Series) -> dict:
     away_team, home_team = extract_teams(row)
@@ -252,6 +260,7 @@ def derive_actionable_signals(row: pd.Series) -> dict:
         'max_edge': max(abs_sp_edge, abs_tot_edge)
     }
 
+
 def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
     away_team, home_team = extract_teams(row)
     score_str = f"{away_team} {int(row['ACTUAL_AWAY_PTS'])} – {home_team} {int(row['ACTUAL_HOME_PTS'])}"
@@ -283,6 +292,7 @@ def format_graded_result(row: pd.Series) -> tuple[str, str, str, str]:
 
     return score_str, sp_label, ou_label, su_label
 
+
 def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if df_sub.empty:
         return "0W – 0L (0P)", "0.0%", "+0.00u", "0.0%"
@@ -300,6 +310,7 @@ def calc_stats_block(df_sub: pd.DataFrame, res_col: str, units_col: str = None):
     if abs(roi) < 0.05:
         roi = 0.0
     return f"{w}W – {l}L ({p}P)", f"{(w/tot*100) if tot > 0 else 0.0:.1f}%", f"{'+' if units>=0 else ''}{units:.2f}u", f"{'+' if roi>=0 else ''}{roi:.1f}%"
+
 
 def get_props_stats_row() -> tuple[str, str, str, str] | None:
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -322,6 +333,7 @@ def get_props_stats_row() -> tuple[str, str, str, str] | None:
     except Exception:
         return None
 
+
 def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> str:
     if pd.isna(open_sp):
         return ""
@@ -330,6 +342,7 @@ def format_open_spread_str(open_sp: float, home_team: str, away_team: str) -> st
     if open_sp < 0:
         return f"{away_team} -{abs(open_sp):.1f}"
     return "PK"
+
 
 def load_alpha_lab_embed() -> str:
     alpha_path = config.REPORTS_DIR / "alpha_scanner.md"
@@ -341,10 +354,25 @@ def load_alpha_lab_embed() -> str:
         lines = lines[1:]
     return "\n".join(lines).lstrip()
 
+
+def get_injury_source_tag() -> str:
+    inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
+    if not inj_path.exists():
+        return ""
+    try:
+        df = pd.read_csv(inj_path)
+        if not df.empty and 'SOURCE' in df.columns:
+            has_nba = (df['SOURCE'] == 'NBA_OFFICIAL').any()
+            return " (Official NBA + Rosters)" if has_nba else " (ESPN + Rosters)"
+    except Exception:
+        pass
+    return ""
+
+
 def generate_signals_report():
     generate_code_bundle()
 
-    print("Generating v5.0 Clean Mobile NBA Dashboard...")
+    print("Generating v6.0 Clean Mobile NBA Dashboard...")
     todays_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     props_path = config.PROCESSED_DATA_DIR / "todays_props.csv"
     report_path = config.REPORTS_DIR / "nba_signals.md"
@@ -420,7 +448,7 @@ def generate_signals_report():
     slate_lbl = f"{len(active_rows)} Plays / {len(all_today_rows)} Games" if all_today_rows else "0 Games (Off-Day)"
     md = []
     md.append("# 🏀 NBA Predictive Analytics Dashboard\n")
-    md.append(f"🟢 **LIVE v5.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
+    md.append(f"🟢 **LIVE v6.0** &nbsp;|&nbsp; **{today_str}** &nbsp;|&nbsp; **Updated:** {core_sync_ct} &nbsp;|&nbsp; **{slate_lbl}**\n\n")
     md.append("---\n\n")
 
     # Yesterday summary prep
@@ -506,7 +534,8 @@ def generate_signals_report():
         md.append("\n</details>\n\n")
 
     if all_today_rows:
-        md.append("<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist</b></summary>\n\n")
+        inj_src_tag = get_injury_source_tag()
+        md.append(f"<details>\n<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist{inj_src_tag}</b></summary>\n\n")
         md.append("| Matchup | Sidelined / Returning | Questionable |\n")
         md.append("| :--- | :--- | :--- |\n")
         for item in all_today_rows:
@@ -573,7 +602,8 @@ def generate_signals_report():
     with open(readme_path, "w", encoding='utf-8') as f:
         f.write(content)
 
-    print(f"v5.0 Dashboard synced to {readme_path} and {report_path}")
+    print(f"v6.0 Dashboard synced to {readme_path} and {report_path}")
+
 
 if __name__ == "__main__":
     generate_signals_report()
