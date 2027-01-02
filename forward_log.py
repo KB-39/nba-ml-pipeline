@@ -1,3 +1,4 @@
+import re
 import pandas as pd
 import numpy as np
 import requests
@@ -25,11 +26,13 @@ TEAM_ABBR_MAP = {
     'CHO': 'CHA', 'CHA': 'CHA'
 }
 
+
 def normalize_team(abb: str) -> str:
     if not abb:
         return ''
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
+
 
 def calc_bet_payout(won: bool, american_odds: float) -> float:
     odds = float(american_odds) if pd.notna(american_odds) and abs(float(american_odds)) >= 100 else -110.0
@@ -37,6 +40,7 @@ def calc_bet_payout(won: bool, american_odds: float) -> float:
         return (odds / 100.0) if odds > 0 else 1.00
     else:
         return -1.00 if odds > 0 else -(abs(odds) / 100.0)
+
 
 def fetch_espn_final_scores(date_str: str) -> dict:
     clean_date = date_str.replace('-', '')
@@ -80,6 +84,7 @@ def fetch_espn_final_scores(date_str: str) -> dict:
         print(f"Notice fetching actual scores for {date_str}: {e}")
 
     return scores
+
 
 def grade_matchup(row: pd.Series, actual: dict) -> dict:
     home_pts = actual['HOME_PTS']
@@ -236,6 +241,7 @@ def grade_matchup(row: pd.Series, actual: dict) -> dict:
         'ENGINE_VERSION': version_tag
     }
 
+
 def summarize_bucket(df_sub: pd.DataFrame, res_col: str, units_col: str, mae_col: str) -> tuple[str, str, str, str, str]:
     if df_sub.empty:
         return "0W–0L (0P)", "0.0%", "+0.00u", "0.0%", "—"
@@ -253,6 +259,7 @@ def summarize_bucket(df_sub: pd.DataFrame, res_col: str, units_col: str, mae_col
     mae = float(valid[mae_col].mean()) if mae_col in valid.columns and not valid[mae_col].isna().all() else np.nan
     mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
     return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if units >= 0 else ''}{units:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
+
 
 def summarize_counterfactual_spreads(df_sub: pd.DataFrame) -> tuple[str, str, str, str, str]:
     if df_sub.empty:
@@ -276,6 +283,7 @@ def summarize_counterfactual_spreads(df_sub: pd.DataFrame) -> tuple[str, str, st
     mae = float(valid['SPREAD_MAE'].mean()) if 'SPREAD_MAE' in valid.columns else np.nan
     mae_str = f"{mae:.2f}" if pd.notna(mae) else "—"
     return f"{w}W–{l}L ({p}P)", f"{(w / tot * 100.0) if tot > 0 else 0.0:.1f}%", f"{'+' if u >= 0 else ''}{u:.2f}u", f"{'+' if roi >= 0 else ''}{roi:.1f}%", mae_str
+
 
 def write_edge_audit_report(hist_df: pd.DataFrame):
     audit_path = config.REPORTS_DIR / "edge_audit.md"
@@ -362,7 +370,29 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
         lines.append(f"| {lbl} | {rec} | {pct} | {u} | {roi} | {mae} |\n")
 
     lines.extend([
-        "\n### 4. Moneyline Value & Closing Line Value (CLV)\n\n",
+        "\n### 4. Lineup Impact & Injury Adjustment Audit\n\n",
+        "| Lineup Status | Spreads Record | Win % | Net Units | Totals Record | Win % | Net Units |\n",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+    ])
+    has_sp_col = 'INJ_SPREAD_ADJ' in graded.columns
+    if has_sp_col:
+        inj_sp_games = graded[graded['INJ_SPREAD_ADJ'].fillna(0.0).abs() >= 1.0]
+        no_inj_sp = graded[graded['INJ_SPREAD_ADJ'].fillna(0.0).abs() < 1.0]
+    else:
+        inj_mask = graded['INJURY_NOTES'].astype(str).str.contains(r'\(-[0-9.]+\)', regex=True)
+        inj_sp_games = graded[inj_mask]
+        no_inj_sp = graded[~inj_mask]
+
+    r1_sp, p1_sp, u1_sp, _, _ = summarize_bucket(inj_sp_games[inj_sp_games['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE], 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+    r1_t, p1_t, u1_t, _, _ = summarize_bucket(inj_sp_games[(inj_sp_games['GAME_DATE'].astype(str) >= V25_START_DATE) & (inj_sp_games['ABS_TOT_EDGE'] >= MIN_TOTAL_EDGE)], 'OU_RESULT', 'OU_UNITS', 'TOTAL_MAE')
+    lines.append(f"| Heavy Lineup Impact (|Adj| >= 1.0) | {r1_sp} | {p1_sp} | {u1_sp} | {r1_t} | {p1_t} | {u1_t} |\n")
+
+    r0_sp, p0_sp, u0_sp, _, _ = summarize_bucket(no_inj_sp[no_inj_sp['ABS_SP_EDGE'] >= MIN_SPREAD_EDGE], 'ATS_RESULT', 'ATS_UNITS', 'SPREAD_MAE')
+    r0_t, p0_t, u0_t, _, _ = summarize_bucket(no_inj_sp[(no_inj_sp['GAME_DATE'].astype(str) >= V25_START_DATE) & (no_inj_sp['ABS_TOT_EDGE'] >= MIN_TOTAL_EDGE)], 'OU_RESULT', 'OU_UNITS', 'TOTAL_MAE')
+    lines.append(f"| Baseline Strength (|Adj| < 1.0) | {r0_sp} | {p0_sp} | {u0_sp} | {r0_t} | {p0_t} | {u0_t} |\n")
+
+    lines.extend([
+        "\n### 5. Moneyline Value & Closing Line Value (CLV)\n\n",
         "| Segment | Record | Win % | Net Units | ROI | Avg MAE |\n",
         "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
     ])
@@ -381,6 +411,7 @@ def write_edge_audit_report(hist_df: pd.DataFrame):
 
     with open(audit_path, "w", encoding="utf-8") as f:
         f.writelines(lines)
+
 
 def update_historical_log():
     print("Updating & Live-Grading Historical Log...")
@@ -406,6 +437,10 @@ def update_historical_log():
     for clv_col in ['OPEN_SPREAD', 'CLOSE_SPREAD', 'OPEN_TOTAL', 'CLOSE_TOTAL', 'SPREAD_CLV', 'TOTAL_CLV']:
         if clv_col not in hist_df.columns:
             hist_df[clv_col] = np.nan
+
+    for inj_col in ['HOME_INJ_NET', 'AWAY_INJ_NET', 'INJ_SPREAD_ADJ', 'INJ_TOTAL_ADJ']:
+        if inj_col not in hist_df.columns:
+            hist_df[inj_col] = np.nan
 
     if not hist_df.empty and 'MATCHUP' in hist_df.columns:
         hist_df['KEY'] = hist_df['GAME_DATE'].astype(str) + "_" + hist_df['MATCHUP']
@@ -479,6 +514,7 @@ def update_historical_log():
     hist_df.to_csv(hist_path, index=False)
     write_edge_audit_report(hist_df)
     print("Historical telemetry log synced, graded, and edge_audit.md updated.")
+
 
 if __name__ == "__main__":
     update_historical_log()
