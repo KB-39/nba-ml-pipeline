@@ -16,9 +16,9 @@
 - **+15 pt Right-Tail Log-Loss:** Gaussian `0.4491` vs OT-Mixture `0.4525`
 
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
-- **Spread (`n=318`):** `w_sp = 0.215` *(MSE Book: `195.83` -> Blend: `194.09`)* | Diagnostic: Same-SU `0.525` vs SU-Flip `0.055`
-- **Totals (`n=210`, v2.5+):** `w_tot = 0.445` *(MSE Book: `275.01` -> Blend: `271.99`)*
-- **Moneyline (`n=181`):** `w_ml = 0.12` *(Log-Loss Book: `0.609` -> Blend: `0.6139`)*
+- **Spread (`n=319`):** `w_sp = 0.215` *(MSE Book: `195.39` -> Blend: `194.52`)* | Diagnostic: Same-SU `0.495` vs SU-Flip `0.055`
+- **Totals (`n=211`, v2.5+):** `w_tot = 0.445` *(MSE Book: `273.8` -> Blend: `273.6`)*
+- **Moneyline (`n=182`):** `w_ml = 0.1` *(Log-Loss Book: `0.6068` -> Blend: `0.6125`)*
 
 ### Empirical Win Probability Calibration
 - **Out-of-Sample Brier Score:** 0.2284

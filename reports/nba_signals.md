@@ -1,5 +1,5 @@
 # 🏀 NBA Predictive Analytics Dashboard
-🟢 **LIVE v6.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 8:30 PM CT &nbsp;|&nbsp; **1 Plays / 6 Games**
+🟢 **LIVE v6.0** &nbsp;|&nbsp; **Friday, January 01, 2027** &nbsp;|&nbsp; **Updated:** 8:35 PM CT &nbsp;|&nbsp; **0 Games (Off-Day)**
 
 ---
 
@@ -20,35 +20,9 @@
 
 ### 🎯 Today's Best Plays (CT)
 
-| Matchup | Spread | Total | Winner |
-| :--- | :--- | :--- | :---: |
-| **BOS @ UTA** *(8:30 PM)* | 🛡️ **UTA +8.5** • Poly TAKE 47¢ (2.0u) ⭐ | 🔻 **U224.5** • Poly LIM 49¢ (1.1u) 🔥 | BOS 56% |
-
-> **Key:** `TAKE` buy ask • `LIM` resting bid • `💎` 7.0+ • `⭐` 4.5+ • `🔥` Total 4.5+ • `(Xu)` 0.15x Kelly • `⏳WAIT(Q)` Hold
+> 😴 **No NBA games scheduled today.** Next slate loads automatically tomorrow morning.
 
 ---
-
-### 🏀 Today's Top Props (0.25u–0.50u • 1 Per Player)
-
-| Matchup | Prop | Venue / Price | EV / Note |
-| :--- | :--- | :---: | :--- |
-| **BOS @ UTA** | **Paul George UNDER 5.5 REB** | Kalshi TAKE 47¢ (0.45u) | `+5.8¢` • proj 4.9 (33m) • Bump:Tatum |
-| **BOS @ UTA** | **Payton Pritchard UNDER 19.5 PTS** | Kalshi TAKE 55¢ (0.48u) | `+5.2¢` • proj 15.6 (31m) • Bump:Tatum • opp +3% |
-
----
-
-<details>
-<summary><b>⏭️ Passed / Live / Final Today (5)</b></summary>
-
-| Matchup | Spread | Total | Winner |
-| :--- | :--- | :--- | :---: |
-| **ORL @ DET** *(🔴 LIVE)* | 🛡️ **ORL +6.5** • Poly LIM 48¢ (1.5u) ⭐ | 🔺 **O213.5** • Poly TAKE 48¢ (2.0u) 🔥 | DET 55% |
-| **LAC @ TOR** *(🔴 LIVE)* | 🛡️ **LAC +9.5** • Kalshi LIM 50¢ (1.4u) 💎 | — | TOR 55% |
-| **PHI @ MIL** *(🔴 LIVE)* | 🛡️ **MIL +11.5** • Poly LIM 49¢ (1.5u) ⭐ | 🔻 **U230.5** • Book -115 (0.0u) 🔥 | 👑 PHI 67% |
-| **DAL @ HOU** *(🔴 LIVE)* | 🛡️ **DAL +13.5** • Poly LIM 49¢ (1.2u) ⭐ | — | 👑 HOU 76% |
-| **SAS @ WAS** *(🏁 FINAL)* | 🛡️ **WAS +11.5** • Poly TAKE 49¢ (2.0u) 💎 | 🔺 **O217.5** • Kalshi TAKE 48¢ (2.0u) 🔥 | SAS 52% |
-
-</details>
 
 <details>
 <summary><b>📅 Yesterday’s Box Scores (2026-12-31)</b></summary>
@@ -68,53 +42,11 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries, Returning Stars & Q-Watchlist (ESPN + Rosters)</b></summary>
-
-| Matchup | Sidelined / Returning | Questionable |
-| :--- | :--- | :--- |
-| **BOS @ UTA** | BOS: J. Tatum (-3.5), M. Robinson (-0.9) ; UTA: A. Bailey (-1.8), J. Hayes (-1.1) | — |
-| **ORL @ DET** | DET: J. Collins (-0.8) | — |
-| **LAC @ TOR** | LAC: D. Garland (-0.9) ; TOR: J. Poeltl (-1.3), S. Barnes (-1.1) | — |
-| **PHI @ MIL** | PHI: V. Edgecombe (-1.1), 🚀J. Embiid (+1.0), 🚀L. James (+1.0) | — |
-| **DAL @ HOU** | DAL: C. Flagg (-5.8), D. Gafford (-1.7), C. Martin (-1.1) | — |
-| **SAS @ WAS** | SAS: S. Castle (-2.9), J. Champagnie (-1.0) ; WAS: K. George (-0.8), 🚀A. Davis (+1.2) | — |
-
-</details>
-
-<details>
-<summary><b>🏦 Full Exchange Order Books (Kalshi & Polymarket)</b></summary>
-
-| Matchup | Kalshi SP | Kalshi TOT | Kalshi ML | Poly SP | Poly TOT | Poly ML |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BOS @ UTA** | BUY UTA +8.5 @ 48¢ (+10.6¢ • 2.0u) | Ask 51¢ (U224.5) | BOS 77¢ / UTA 24¢ | BUY UTA +8.5 @ 47¢ (+12.1¢ • 2.0u) | LIMIT U224.5 @ 49¢ (+3.9¢ • 1.1u) | BOS 77¢ / UTA 24¢ |
-| **ORL @ DET** | LIMIT ORL +6.5 @ 49¢ (+3.7¢ • 1.1u) | BUY O213.5 @ 48¢ (+9.3¢ • 2.0u) | ORL 30¢ / DET 71¢ | LIMIT ORL +6.5 @ 48¢ (+5.1¢ • 1.5u) | BUY O213.5 @ 48¢ (+9.8¢ • 2.0u) | ORL 31¢ / DET 70¢ |
-| **LAC @ TOR** | LIMIT LAC +9.5 @ 50¢ (+4.6¢ • 1.4u) | LIMIT O218.5 @ 51¢ (+3.5¢ • 1.1u) | LAC 24¢ / TOR 77¢ | LIMIT LAC +9.5 @ 51¢ (+4.1¢ • 1.2u) | LIMIT O218.5 @ 50¢ (+5.0¢ • 1.5u) | LAC 24¢ / TOR 77¢ |
-| **PHI @ MIL** | LIMIT MIL +11.5 @ 49¢ (+4.6¢ • 1.4u) | Ask 55¢ (U231.5) | PHI 83¢ / MIL 18¢ | LIMIT MIL +11.5 @ 49¢ (+5.0¢ • 1.5u) | O/U 229.5: 51¢/50¢ | PHI 83¢ / MIL 18¢ |
-| **DAL @ HOU** | LIMIT DAL +13.5 @ 49¢ (+3.8¢ • 1.1u) | Ask 51¢ (O219.5) | DAL 16¢ / HOU 86¢ | LIMIT DAL +13.5 @ 49¢ (+4.2¢ • 1.2u) | O/U 219.5: 51¢/50¢ | DAL 15¢ / HOU 86¢ |
-| **SAS @ WAS** | BUY WAS +11.5 @ 49¢ (+19.4¢ • 2.0u) | BUY O217.5 @ 48¢ (+7.4¢ • 2.0u) | SAS 83¢ / WAS 18¢ | BUY WAS +11.5 @ 49¢ (+19.9¢ • 2.0u) | BUY O216.5 @ 51¢ (+7.3¢ • 2.0u) | SAS 83¢ / WAS 18¢ |
-
-</details>
-
-<details>
-<summary><b>🔬 Full Math, Projections, Odds & Line Moves</b></summary>
-
-| Matchup | Proj Score | Model Tot | Book Tot | Tot Edge | Model SP | Book SP | Book ML | Home % |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BOS @ UTA** | 110.8 - 109.0 | 219.8 | 224.5 *(op 225.5)* | **U -4.7** | A +1.8 | BOS -8.5 | `BOS -336 / UTA +270` | 44.1% |
-| **ORL @ DET** | 109.1 - 110.7 | 219.8 | 213.5 *(op 210.5)* | **O +6.3** | H +1.6 | DET -6.5 | `ORL +212 / DET -259` | 55.3% |
-| **LAC @ TOR** | 109.7 - 111.3 | 221.0 | 218.5 *(op 217.5)* | **O +2.5** | H +1.6 | TOR -9.5 *(op TOR -8.5)* | `LAC +310 / TOR -392` | 55.3% |
-| **PHI @ MIL** | 115.2 - 110.0 | 225.2 | 230.5 *(op 226.5)* | **U -5.3** | A +5.2 | PHI -11.5 | `PHI -532 / MIL +402` | 33.4% |
-| **DAL @ HOU** | 105.1 - 113.6 | 218.7 | 219.5 *(op 220.5)* | **U -0.8** | H +8.5 | HOU -13.5 *(op HOU -14.5)* | `DAL +530 / HOU -750` | 75.5% |
-| **SAS @ WAS** | 111.5 - 111.0 | 222.5 | 216.5 *(op 217.5)* | **O +6.0** | A +0.5 | SAS -11.5 *(op SAS -12.5)* | `SAS -546 / WAS +411` | 48.3% |
-
-</details>
-
-<details>
 <summary><b>🧪 Alpha Lab Props, BUY vs LIMIT & Paper Scorecard</b></summary>
 
-**Updated:** 2027-01-01 • 8:30 PM CT | **Real-Money Props:** 2 | **Paper Watch:** 14
+**Updated:** 2027-01-01 • 8:35 PM CT | **Real-Money Props:** 0 | **Paper Watch:** 0
 
-*Diagnostics (27JAN01): Pre-games=1 | Profiles=219 | Kalshi (Props=1217, 1H/1Q Tot=51, Lad=313) | Poly Lad=326 | Learned w: global=0.47 (AST=0.55, FG3M=0.25, PRA=0.55, PTS=0.42, REB=0.47)*
+*Diagnostics: Off-day (0 games in todays_projections.csv).*
 
 ---
 
@@ -157,36 +89,6 @@
 
 ---
 
-### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)
-
-| Matchup | Prop | Act / Price | EV | Stake | Note |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **BOS @ UTA** | Paul George UNDER 5.5 REB | `BUY` 47¢ | `+5.8¢` | 0.45u | proj 4.9 (33m) • Bump:Tatum |
-| **BOS @ UTA** | Payton Pritchard UNDER 19.5 PTS | `BUY` 55¢ | `+5.2¢` | 0.48u | proj 15.6 (31m) • Bump:Tatum • opp +3% |
-
-### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
-
-*No liquid signals above threshold.*
-
-### 🏀 Full Props Paper Scan (Top 10)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **BOS @ UTA** | Paul George UNDER 19.5 PTS | `LIMIT` 36¢ | `+6.1¢` | proj 19.4 (33m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Derrick White OVER 14.5 PTS | `LIMIT` 63¢ | `+5.9¢` | proj 18.3 (32m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Paul George UNDER 5.5 REB | `BUY` 47¢ | `+5.8¢` | proj 4.9 (33m) • Bump:Tatum |
-| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 39¢ | `+5.7¢` | proj 2.3 (31m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Payton Pritchard UNDER 19.5 PTS | `BUY` 55¢ | `+5.2¢` | proj 15.6 (31m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 41¢ | `+5.0¢` | proj 28.5 (33m) • Bump:Tatum • opp +2% |
-| **BOS @ UTA** | Jaren Jackson Jr. UNDER 19.5 PRA | `LIMIT` 56¢ | `+4.9¢` | proj 17.2 (20m) • opp -3% |
-| **BOS @ UTA** | Payton Pritchard UNDER 5.5 AST | `LIMIT` 51¢ | `+4.4¢` | proj 5.2 (31m) • Bump:Tatum • opp +2% |
-| **BOS @ UTA** | Keyonte George OVER 7.5 AST | `LIMIT` 51¢ | `+4.4¢` | proj 8.8 (36m) • opp -3% |
-| **BOS @ UTA** | Svi Mykhailiuk UNDER 3.5 REB | `BUY` 68¢ | `+4.3¢` | proj 2.0 (24m) • opp -2% |
-
-### ⏱️ Period Totals Paper Watch (1H / 1Q)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **BOS @ UTA** | 1H UNDER 113.5 | `LIMIT` 43¢ | `+4.3¢` | proj 113.0 |
+> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.
 
 </details>

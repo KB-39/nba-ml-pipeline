@@ -1,8 +1,8 @@
 # 🧪 Phase 3 Alpha Lab & Real-Money Props (v6.0)
 
-**Updated:** 2027-01-01 • 8:30 PM CT | **Real-Money Props:** 2 | **Paper Watch:** 14
+**Updated:** 2027-01-01 • 8:35 PM CT | **Real-Money Props:** 0 | **Paper Watch:** 0
 
-*Diagnostics (27JAN01): Pre-games=1 | Profiles=219 | Kalshi (Props=1217, 1H/1Q Tot=51, Lad=313) | Poly Lad=326 | Learned w: global=0.47 (AST=0.55, FG3M=0.25, PRA=0.55, PTS=0.42, REB=0.47)*
+*Diagnostics: Off-day (0 games in todays_projections.csv).*
 
 ---
 
@@ -45,35 +45,4 @@
 
 ---
 
-### 🎯 Promoted Real-Money Props (0.25u–0.50u • Max 2/Game • 1/Player)
-
-| Matchup | Prop | Act / Price | EV | Stake | Note |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **BOS @ UTA** | Paul George UNDER 5.5 REB | `BUY` 47¢ | `+5.8¢` | 0.45u | proj 4.9 (33m) • Bump:Tatum |
-| **BOS @ UTA** | Payton Pritchard UNDER 19.5 PTS | `BUY` 55¢ | `+5.2¢` | 0.48u | proj 15.6 (31m) • Bump:Tatum • opp +3% |
-
-### 🔄 Cross-Venue Alt-Ladder (Arb / True +EV Middle / Lag)
-
-*No liquid signals above threshold.*
-
-### 🏀 Full Props Paper Scan (Top 10)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **BOS @ UTA** | Paul George UNDER 19.5 PTS | `LIMIT` 36¢ | `+6.1¢` | proj 19.4 (33m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Derrick White OVER 14.5 PTS | `LIMIT` 63¢ | `+5.9¢` | proj 18.3 (32m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Paul George UNDER 5.5 REB | `BUY` 47¢ | `+5.8¢` | proj 4.9 (33m) • Bump:Tatum |
-| **BOS @ UTA** | Payton Pritchard UNDER 2.5 FG3M | `LIMIT` 39¢ | `+5.7¢` | proj 2.3 (31m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Payton Pritchard UNDER 19.5 PTS | `BUY` 55¢ | `+5.2¢` | proj 15.6 (31m) • Bump:Tatum • opp +3% |
-| **BOS @ UTA** | Paul George UNDER 29.5 PRA | `BUY` 41¢ | `+5.0¢` | proj 28.5 (33m) • Bump:Tatum • opp +2% |
-| **BOS @ UTA** | Jaren Jackson Jr. UNDER 19.5 PRA | `LIMIT` 56¢ | `+4.9¢` | proj 17.2 (20m) • opp -3% |
-| **BOS @ UTA** | Payton Pritchard UNDER 5.5 AST | `LIMIT` 51¢ | `+4.4¢` | proj 5.2 (31m) • Bump:Tatum • opp +2% |
-| **BOS @ UTA** | Keyonte George OVER 7.5 AST | `LIMIT` 51¢ | `+4.4¢` | proj 8.8 (36m) • opp -3% |
-| **BOS @ UTA** | Svi Mykhailiuk UNDER 3.5 REB | `BUY` 68¢ | `+4.3¢` | proj 2.0 (24m) • opp -2% |
-
-### ⏱️ Period Totals Paper Watch (1H / 1Q)
-
-| Matchup | Play | Act / Price | EV | Note |
-| :--- | :--- | :---: | :---: | :--- |
-| **BOS @ UTA** | 1H UNDER 113.5 | `LIMIT` 43¢ | `+4.3¢` | proj 113.0 |
-
+> No liquid signals cleared tight spread + fee-adjusted EV thresholds yet.
