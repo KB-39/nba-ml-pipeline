@@ -3,6 +3,7 @@ import math
 import re
 import time
 import traceback
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -87,22 +88,47 @@ NAME_TO_ABB = {
     'jazz': 'UTA', 'utah': 'UTA', 'wizards': 'WAS', 'washington': 'WAS'
 }
 
+CANONICAL_NAME_ALIASES = {
+    'alexandre sarr': 'alex sarr',
+    'nicolas claxton': 'nic claxton',
+    'carlton carrington': 'bub carrington',
+    'herbert jones': 'herb jones',
+    'kenyon martin jr': 'kj martin',
+    'ronald holland ii': 'ron holland ii',
+}
+
+SUFFIX_STRIP_PATTERN = re.compile(r'\b(jr|sr|ii|iii|iv|v)$')
+
 SORTED_TEAM_PATTERNS = [
     (re.compile(r'\b' + re.escape(k) + r'\b'), v)
     for k, v in sorted(NAME_TO_ABB.items(), key=lambda kv: len(kv[0]), reverse=True)
 ]
 POLY_SUBMARKET_EXCLUDES = ('1h', 'half', 'quarter', '1q', '2q', '3q', '4q', 'team total')
 
-def load_empirical_tot_sd() -> float:
+
+def load_calibration_params() -> dict:
+    cal = {
+        'prod_total_sd': 16.22,
+        'w_sp': 0.40,
+        'w_sp_same_su': 0.45,
+        'w_sp_su_flip': 0.20,
+        'w_tot': 0.45,
+    }
     p = config.MODELS_DIR / "calibration_stats.json"
     if p.exists():
         try:
             with open(p, "r", encoding="utf-8") as f:
                 d = json.load(f)
-            return max(float(d.get("prod_total_sd", 16.22)), 12.0)
+            for k in list(cal.keys()):
+                if d.get(k) is not None:
+                    cal[k] = float(d[k])
         except Exception:
             pass
-    return 16.22
+    cal['prod_total_sd'] = max(cal['prod_total_sd'], 12.0)
+    for wk in ('w_sp', 'w_sp_same_su', 'w_sp_su_flip', 'w_tot'):
+        cal[wk] = float(np.clip(cal[wk], 0.05, 0.85))
+    return cal
+
 
 def normalize_team(abb: str) -> str:
     if not abb:
@@ -110,13 +136,19 @@ def normalize_team(abb: str) -> str:
     clean = str(abb).upper().strip()
     return TEAM_ABBR_MAP.get(clean, clean)
 
+
 def normalize_name(name: str) -> str:
-    import unicodedata
     if not name:
         return ''
     nfkd = unicodedata.normalize('NFKD', str(name))
     ascii_only = ''.join(ch for ch in nfkd if not unicodedata.combining(ch))
-    return ' '.join(re.sub(r'[^a-z0-9\s]', '', ascii_only.lower()).split())
+    normed = ' '.join(re.sub(r'[^a-z0-9\s]', '', ascii_only.lower()).split())
+    return CANONICAL_NAME_ALIASES.get(normed, normed)
+
+
+def strip_name_suffix(norm_name: str) -> str:
+    return SUFFIX_STRIP_PATTERN.sub('', norm_name).strip()
+
 
 def match_team_name(text: str) -> str:
     t = str(text).lower().strip()
@@ -124,6 +156,7 @@ def match_team_name(text: str) -> str:
         if pat.search(t):
             return abb
     return normalize_team(t) if len(t) <= 4 else ''
+
 
 def extract_teams_from_text(text: str) -> list[str]:
     t = str(text).lower().strip()
@@ -134,6 +167,7 @@ def extract_teams_from_text(text: str) -> list[str]:
     hits.sort(key=lambda x: x[0])
     return list(dict.fromkeys(abb for _, abb in hits))
 
+
 def safe_px(val) -> float:
     try:
         if val is None or val == '':
@@ -142,6 +176,7 @@ def safe_px(val) -> float:
         return f if 0.0 <= f <= 1.0 else np.nan
     except Exception:
         return np.nan
+
 
 def parse_json_list_field(val) -> list:
     if isinstance(val, list):
@@ -154,12 +189,14 @@ def parse_json_list_field(val) -> list:
             return []
     return []
 
+
 def create_session() -> requests.Session:
     s = requests.Session()
     adapter = requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=2)
     s.mount("https://", adapter)
     s.headers.update({'User-Agent': 'Mozilla/5.0'})
     return s
+
 
 def fit_bayes_weights(log_path) -> tuple[float, dict]:
     """Learns regularized Brier-optimal model-vs-market Bayes weight bounded cleanly to [0.25, 0.55]."""
@@ -202,6 +239,7 @@ def fit_bayes_weights(log_path) -> tuple[float, dict]:
     except Exception:
         return default_w, cat_weights
 
+
 def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, float]:
     try:
         r = session.get(f"{KALSHI_SERIES_API}/{series}", timeout=5)
@@ -217,6 +255,7 @@ def fetch_kalshi_fees(session: requests.Session, series: str) -> tuple[float, fl
     except Exception:
         pass
     return KALSHI_TAKER_BASE, KALSHI_MAKER_BASE
+
 
 def fetch_kalshi_markets(session: requests.Session, series: str, date_code: str, max_pages: int = 14) -> list:
     matched, cursor = [], None
@@ -243,6 +282,7 @@ def fetch_kalshi_markets(session: requests.Session, series: str, date_code: str,
             break
     return matched
 
+
 def get_bbo(m: dict) -> tuple[float, float, float, float]:
     yb, ya = safe_px(m.get('yes_bid_dollars')), safe_px(m.get('yes_ask_dollars'))
     nb, na = safe_px(m.get('no_bid_dollars')), safe_px(m.get('no_ask_dollars'))
@@ -256,12 +296,14 @@ def get_bbo(m: dict) -> tuple[float, float, float, float]:
         yb = round(1.0 - na, 4)
     return yb, ya, nb, na
 
+
 def calc_prop_kelly_u(p_post: float, all_in_cost: float) -> float:
     if all_in_cost <= 0.01 or all_in_cost >= 0.99 or p_post <= all_in_cost:
         return 0.0
     full_k = (p_post - all_in_cost) / (1.0 - all_in_cost)
     raw_u = PROP_KELLY_MULT * full_k * 100.0
     return round(min(MAX_PROP_UNIT, max(MIN_PROP_UNIT, raw_u)), 2)
+
 
 def eval_prop_side(
     p_model_yes: float, yb: float, ya: float, nb: float, na: float,
@@ -313,6 +355,7 @@ def eval_prop_side(
             }
     return best
 
+
 def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_games: int = 10) -> float:
     if mu <= 0.05:
         return 0.01
@@ -335,6 +378,7 @@ def discrete_prob_ge(stat_key: str, threshold: int, mu: float, emp_sd: float, n_
     floor_sd = math.sqrt(max(mu, 1.0) * (2.2 if stat_key == 'PTS' else 2.7))
     sd = max(0.65 * emp_sd + 0.35 * floor_sd, 2.5)
     return float(np.clip(norm.sf(threshold - 0.5, loc=mu, scale=sd), 0.01, 0.99))
+
 
 def build_opponent_stat_factors(t_26: pd.DataFrame) -> dict:
     if t_26.empty:
@@ -374,20 +418,45 @@ def build_opponent_stat_factors(t_26: pd.DataFrame) -> dict:
         factors[t_abb] = {'PTS': m_pts, 'REB': m_reb, 'AST': m_ast, 'FG3M': m_fg3m, 'PRA': m_pra}
     return factors
 
-def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, set, dict, dict]:
+
+def load_active_rosters() -> dict[str, set[str]]:
+    roster_path = config.PROCESSED_DATA_DIR / "active_rosters_2026.csv"
+    active_rosters = {}
+    if not roster_path.exists():
+        return active_rosters
+    try:
+        r_df = pd.read_csv(roster_path)
+        for _, rr in r_df.iterrows():
+            ta = normalize_team(rr.get('TEAM_ABBREVIATION', ''))
+            nn = normalize_name(rr.get('PLAYER_NAME', ''))
+            if ta and nn:
+                s = active_rosters.setdefault(ta, set())
+                s.add(nn)
+                sn = strip_name_suffix(nn)
+                if sn:
+                    s.add(sn)
+    except Exception:
+        pass
+    return active_rosters
+
+
+def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict, dict, set, dict, dict]:
     p_path = config.PROCESSED_DATA_DIR / "player_gamelogs_2026.csv"
     t_path = config.PROCESSED_DATA_DIR / "nba_base_gamelogs.csv"
     if not p_path.exists() or not t_path.exists():
-        return {}, set(), {}, {}
+        return {}, {}, set(), {}, {}
 
     p_df = pd.read_csv(p_path)
     t_df = pd.read_csv(t_path)
     if p_df.empty or t_df.empty:
-        return {}, set(), {}, {}
+        return {}, {}, set(), {}, {}
+
+    active_rosters = load_active_rosters()
 
     p_df['GAME_ID'] = p_df['GAME_ID'].astype(str)
     p_df['GAME_DATE_STR'] = pd.to_datetime(p_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
     p_df = p_df[p_df['GAME_DATE_STR'] < today_str].copy()
+    p_df['TEAM_ABBREVIATION'] = p_df['TEAM_ABBREVIATION'].map(normalize_team)
     p_df['PRA'] = p_df['PTS'] + p_df['REB'] + p_df['AST']
     if 'FG3M' not in p_df.columns:
         p_df['FG3M'] = 0.0
@@ -401,6 +470,7 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
 
     t_df['GAME_ID'] = t_df['GAME_ID'].astype(str)
     t_df['GAME_DATE_STR'] = pd.to_datetime(t_df['GAME_DATE']).dt.strftime('%Y-%m-%d')
+    t_df['TEAM_ABBREVIATION'] = t_df['TEAM_ABBREVIATION'].map(normalize_team)
     t_26 = t_df[(t_df['SEASON'] == '2026-27') & (t_df['GAME_DATE_STR'] < today_str)].copy()
 
     opp_factors = build_opponent_stat_factors(t_26)
@@ -420,8 +490,11 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
             t_abb = normalize_team(r.get('TEAM_ABBREVIATION', ''))
             p_raw = str(r.get('PLAYER_NAME', ''))
             n_name = normalize_name(p_raw)
+            n_strip = strip_name_suffix(n_name)
             if st in ['OUT', 'DOUBTFUL', 'QUESTIONABLE', 'BAKED IN']:
                 blocked_players.add((n_name, t_abb))
+                if n_strip:
+                    blocked_players.add((n_strip, t_abb))
             if st in ['OUT', 'DOUBTFUL'] and float(r.get('POINT_IMPACT', 0.0) or 0.0) >= 1.5:
                 out_stars_by_team.setdefault(t_abb, []).append(n_name)
             if st == 'RETURNING' and float(r.get('RETURN_BOOST', 0.0) or 0.0) >= 0.8:
@@ -431,10 +504,19 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
 
     player_gids_map = {}
     for (nn, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
-        player_gids_map[(nn, t_abb)] = set(grp['GAME_ID'].unique())
+        gids = set(grp['GAME_ID'].unique())
+        player_gids_map[(nn, t_abb)] = gids
+        sn = strip_name_suffix(nn)
+        if sn and (sn, t_abb) not in player_gids_map:
+            player_gids_map[(sn, t_abb)] = gids
 
     profiles = {}
+    profile_aliases = {}
     for (n_name, t_abb), grp in p_df.groupby(['NORM_NAME', 'TEAM_ABBREVIATION']):
+        if t_abb in active_rosters:
+            r_set = active_rosters[t_abb]
+            if (n_name not in r_set) and (strip_name_suffix(n_name) not in r_set):
+                continue
         if len(grp) < 5:
             continue
         grp = grp.sort_values('GAME_DATE_STR', ascending=False)
@@ -450,9 +532,9 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         ret_tags = []
 
         for mate in out_stars_by_team.get(t_abb, []):
-            if mate == n_name:
+            if mate == n_name or strip_name_suffix(mate) == strip_name_suffix(n_name):
                 continue
-            mate_gids = player_gids_map.get((mate, t_abb), set())
+            mate_gids = player_gids_map.get((mate, t_abb)) or player_gids_map.get((strip_name_suffix(mate), t_abb), set())
             wo = grp[~grp['GAME_ID'].isin(mate_gids)]
             wi = grp[grp['GAME_ID'].isin(mate_gids)]
             if len(wo) >= 2 and len(wi) >= 3:
@@ -465,9 +547,9 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
                     bump_tags.append(mate.split()[-1].title())
 
         for ret_star in ret_stars_by_team.get(t_abb, []):
-            if ret_star == n_name:
+            if ret_star == n_name or strip_name_suffix(ret_star) == strip_name_suffix(n_name):
                 continue
-            mate_gids = player_gids_map.get((ret_star, t_abb), set())
+            mate_gids = player_gids_map.get((ret_star, t_abb)) or player_gids_map.get((strip_name_suffix(ret_star), t_abb), set())
             wi = grp[grp['GAME_ID'].isin(mate_gids)]
             wo = grp[~grp['GAME_ID'].isin(mate_gids)]
             if len(wi) >= 3 and len(wo) >= 2:
@@ -514,16 +596,22 @@ def build_player_engine_data(today_str: str, inj_df: pd.DataFrame) -> tuple[dict
         raw_3m_sd = float(grp.head(15)['FG3M'].std(ddof=1)) if len(grp) >= 4 else math.sqrt(max(mu_3m, 0.2) * 1.32)
         stats['FG3M'] = (mu_3m, raw_3m_sd * min_scale, len(grp))
 
-        profiles[(n_name, t_abb)] = {
+        key = (n_name, t_abb)
+        profiles[key] = {
             'display_name': str(grp.iloc[0]['PLAYER_NAME']),
             'base_min': proj_min,
             'stats': stats,
             'bump_tags': list(dict.fromkeys(bump_tags)),
             'ret_tags': list(dict.fromkeys(ret_tags))
         }
-    return profiles, blocked_players, opp_factors, q_mates_by_team
+        s_name = strip_name_suffix(n_name)
+        if s_name and (s_name, t_abb) not in profile_aliases:
+            profile_aliases[(s_name, t_abb)] = key
 
-def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[str, str, str, int] | None:
+    return profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team
+
+
+def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict, profile_aliases: dict) -> tuple[str, str, str, int] | None:
     title = str(m.get('title', '') or m.get('yes_sub_title', '') or '')
     yes_sub = str(m.get('yes_sub_title', '') or '')
     player_raw = ''
@@ -534,12 +622,17 @@ def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[s
     if not player_raw:
         return None
     n_name = normalize_name(player_raw)
-    t_match = None
+    s_name = strip_name_suffix(n_name)
+
+    matched_key = None
     for t_cand in pair:
         if (n_name, t_cand) in profiles:
-            t_match = t_cand
+            matched_key = (n_name, t_cand)
             break
-    if t_match is None:
+        if (s_name, t_cand) in profile_aliases:
+            matched_key = profile_aliases[(s_name, t_cand)]
+            break
+    if matched_key is None:
         return None
 
     fs = m.get('floor_strike')
@@ -553,7 +646,8 @@ def extract_prop_meta(m: dict, pair: tuple[str, str], profiles: dict) -> tuple[s
         if not tm:
             return None
         thr = int(tm.group(1))
-    return n_name, t_match, profiles[(n_name, t_match)]['display_name'], thr
+    return matched_key[0], matched_key[1], profiles[matched_key]['display_name'], thr
+
 
 def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
     book = {'spread': {}, 'total': {}}
@@ -654,6 +748,7 @@ def fetch_polymarket_ladders(session: requests.Session, today_str: str) -> dict:
         print(f"Poly ladder notice: {e}")
     return book
 
+
 def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float, ua: float, o_fee: float, u_fee: float, tot_sd: float) -> tuple[float, float, float] | None:
     if oa < 0.15 or ua < 0.15 or oa > 0.85 or ua > 0.85:
         return None
@@ -665,6 +760,7 @@ def eval_total_middle(low_st: float, high_st: float, fair_tot: float, oa: float,
     if ev < 0.02:
         return None
     return cost, ev, p_mid
+
 
 def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, pre_games: dict, tot_sd: float) -> tuple[list[dict], int, int]:
     signals = []
@@ -758,6 +854,7 @@ def scan_alt_ladders(session: requests.Session, date_code: str, today_str: str, 
                             signals.append({'GAME_DATE': today_str, 'GAME_ID': g['GAME_ID'], 'MATCHUP': g['MATCHUP'], 'CATEGORY': 'ALT_ARB', 'PICK_KEY': f"SP_ARB_{ks['t0']}_{ks['h0']}", 'PICK_LABEL': f"K {ks['t0']} {ks['h0']:+.1f} + P {ps['t1']} {ps['h1']:+.1f}", 'VENUE': 'K+P', 'ACTION': 'ARB', 'PRICE_C': round(c1 * 100, 1), 'EV_C': round((1 - c1) * 100, 1), 'KELLY_U': 0.50, 'Q_MATE': 0, 'REAL_MONEY': 1, 'STAT_TYPE': 'ARB', 'THRESHOLD': ks['h0'], 'TEAM': ks['t0'], 'PLAYER': '', 'P_MODEL': 100.0, 'P_POST': 100.0, 'MARKET_MID': round(c1 * 100, 2), 'NOTES': f"Guaranteed +{(1-c1)*100:.1f}¢"})
     return signals, len(k_tots) + len(k_sps), sum(len(v) for v in pm['total'].values()) + sum(len(v) for v in pm['spread'].values())
 
+
 def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df: pd.DataFrame, diag: str):
     report_path = config.REPORTS_DIR / "alpha_scanner.md"
     md = [
@@ -795,15 +892,18 @@ def write_alpha_report(today_str: str, now_ct: str, new_df: pd.DataFrame, rm_df:
 
     report_path.write_text("".join(md), encoding="utf-8")
 
+
 def save_empty_todays_props(props_out_path):
     pd.DataFrame(columns=[
         'GAME_DATE', 'GAME_ID', 'MATCHUP', 'CATEGORY', 'PICK_LABEL',
         'VENUE', 'ACTION', 'PRICE_C', 'EV_C', 'KELLY_U', 'TEAM', 'PLAYER', 'NOTES'
     ]).to_csv(props_out_path, index=False)
 
+
 def run_alpha_scanner():
-    print("Starting v6.0 Props & Alpha Lab Scanner (Bounded Bayes [0.25-0.55] + Max 2/Game + Overdispersed NegBin)...")
-    tot_sd = load_empirical_tot_sd()
+    print("Starting v6.0 Props & Alpha Lab Scanner (Roster-Synced + Calibration-Weighted + Overdispersed NegBin)...")
+    cal = load_calibration_params()
+    tot_sd = cal['prod_total_sd']
     proj_path = config.PROCESSED_DATA_DIR / "todays_projections.csv"
     inj_path = config.PROCESSED_DATA_DIR / "todays_injuries.csv"
     log_path = config.PROCESSED_DATA_DIR / "alpha_paper_log.csv"
@@ -839,8 +939,10 @@ def run_alpha_scanner():
         b_tot = float(r['BOOK_TOTAL'])
         m_sp = float(r['PROJ_SPREAD'])
         m_tot = float(r['PROJ_TOTAL'])
-        fair_sp = b_sp + 0.50 * (m_sp - b_sp)
-        fair_tot = b_tot + 0.50 * (m_tot - b_tot)
+        is_su_flip = ((b_sp > 0 and m_sp < 0) or (b_sp < 0 and m_sp > 0))
+        w_sp_use = cal['w_sp_su_flip'] if is_su_flip else cal['w_sp_same_su']
+        fair_sp = b_sp + w_sp_use * (m_sp - b_sp)
+        fair_tot = b_tot + cal['w_tot'] * (m_tot - b_tot)
         pre_games[tuple(sorted([h_t, a_t]))] = {
             'GAME_ID': str(r['GAME_ID']), 'MATCHUP': str(r['MATCHUP']),
             'HOME': h_t, 'AWAY': a_t,
@@ -856,7 +958,7 @@ def run_alpha_scanner():
 
     global_w, cat_bayes_w = fit_bayes_weights(log_path)
     inj_df = pd.read_csv(inj_path) if inj_path.exists() else pd.DataFrame()
-    profiles, blocked_players, opp_factors, q_mates_by_team = build_player_engine_data(today_str, inj_df)
+    profiles, profile_aliases, blocked_players, opp_factors, q_mates_by_team = build_player_engine_data(today_str, inj_df)
     session = create_session()
     signals = []
     prop_mkts_seen = period_mkts_seen = 0
@@ -882,11 +984,11 @@ def run_alpha_scanner():
             g = pre_games.get(kp)
             if not g:
                 continue
-            meta = extract_prop_meta(m, (g['AWAY'], g['HOME']), profiles)
+            meta = extract_prop_meta(m, (g['AWAY'], g['HOME']), profiles, profile_aliases)
             if not meta:
                 continue
             n_name, t_abb, disp_name, thr = meta
-            if (n_name, t_abb) in blocked_players:
+            if (n_name, t_abb) in blocked_players or (strip_name_suffix(n_name), t_abb) in blocked_players:
                 continue
             prof = profiles[(n_name, t_abb)]
             mu_base, emp_sd, n_gms = prof['stats'][stat_key]
@@ -1025,6 +1127,7 @@ def run_alpha_scanner():
     )
     write_alpha_report(today_str, now_ct, new_df, rm_df, diag)
     print(f"v6.0 Props & Alpha Lab: {len(rm_df)} Real-Money Props | {len(new_df)} total signals. {diag}")
+
 
 if __name__ == "__main__":
     try:
