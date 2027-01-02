@@ -21,9 +21,9 @@
 - **1H Total (`2025-26`):** Naive `0.508*TOT` RMSE `None` -> Dedicated `1H_TOT` RMSE `None` (MAE: `None` | OOF SD: `11.666` | t df=`50.0`, scale=`11.482`)
 
 ### Learned 5-Fold CV Market-vs-Model Weights (Real Vegas Lines)
-- **Spread (`n=319`):** `w_sp = 0.215` *(MSE Book: `195.39` -> Blend: `194.52`)* | Diagnostic: Same-SU `0.495` vs SU-Flip `0.055`
-- **Totals (`n=211`, v2.5+):** `w_tot = 0.445` *(MSE Book: `273.8` -> Blend: `273.6`)*
-- **Moneyline (`n=182`):** `w_ml = 0.1` *(Log-Loss Book: `0.6068` -> Blend: `0.6125`)*
+- **Spread (`n=321`):** `w_sp = 0.19` *(MSE Book: `196.42` -> Blend: `196.15`)* | Diagnostic: Same-SU `0.45` vs SU-Flip `0.055`
+- **Totals (`n=213`, v2.5+):** `w_tot = 0.455` *(MSE Book: `271.86` -> Blend: `271.25`)*
+- **Moneyline (`n=184`):** `w_ml = 0.09` *(Log-Loss Book: `0.6037` -> Blend: `0.6087`)*
 
 ### Empirical Win Probability Calibration
 - **Out-of-Sample Brier Score:** 0.2284
