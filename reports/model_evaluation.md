@@ -12,8 +12,8 @@
 ### Winsorized Orthogonal Totals (Reg Student-t + OT Mixture)
 - **Naive Baseline:** 15.25 points
 - **Total Model:** 14.99 points (MAE: 12.07 | OOF SD: 16.11)
-- **OT Mixture (0 OT games):** `p_ot = 5.8%` | `ot_add = +22.0 pts` | `reg_df = 30.84` | `reg_scale = 15.578` | `ot_sd = 18.0`
-- **+15 pt Right-Tail Log-Loss:** Gaussian `0.4491` vs OT-Mixture `0.4525`
+- **OT Mixture (18 OT games):** `p_ot = 2.0%` | `ot_add = +18.2 pts` | `reg_df = 46.62` | `reg_scale = 15.648` | `ot_sd = 21.781`
+- **+15 pt Right-Tail Log-Loss:** Gaussian `0.4491` vs OT-Mixture `0.4494`
 
 ### Dedicated Period Totals (`1Q_TOT` & `1H_TOT` RidgeCV)
 - **Period Sample:** 490 real games
