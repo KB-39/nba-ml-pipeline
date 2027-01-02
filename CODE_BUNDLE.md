@@ -1,5 +1,5 @@
 # 📦 COMPLETE NBA ML PRODUCTION CODEBASE BUNDLE
-**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:37 PM CT
+**Repository:** `KB-39/nba-ml-pipeline` | **Auto-Generated:** 2027-01-01 08:41 PM CT
 
 This file bundles all active production code for line-by-line audits and chat migrations. Copy raw contents in 1 tap!
 
@@ -2356,6 +2356,12 @@ PRIOR_WEIGHT = 30.0
 PRIOR_EFF = 114.0
 PRIOR_PACE = 99.5
 
+PRIOR_Q1_PTS = 28.5
+PRIOR_H1_PTS = 56.5
+PRIOR_Q1_SHARE = 0.256
+PRIOR_H1_SHARE = 0.506
+PERIOD_SHRINK_K = 8.0
+
 TIMEZONE_ET = ZoneInfo("America/New_York")
 TIMEZONE_CT = ZoneInfo("America/Chicago")
 
@@ -3064,12 +3070,49 @@ def add_within_season_league_baselines(df: pd.DataFrame) -> pd.DataFrame:
     return pd.merge(df, daily[['SEASON', 'GAME_DATE', 'LEAGUE_EFF', 'LEAGUE_PACE']], on=['SEASON', 'GAME_DATE'], how='left')
 
 
+def shrunk_period_rec(sample: pd.DataFrame, last_10: pd.DataFrame, last_5: pd.DataFrame, col: str, prior: float) -> float:
+    valid = sample[col].dropna()
+    cnt = float(len(valid))
+    if cnt == 0:
+        return prior
+    s_m = float(valid.mean())
+    l10_v = last_10[col].dropna()
+    l5_v = last_5[col].dropna()
+    l10_m = float(l10_v.mean()) if len(l10_v) > 0 else s_m
+    l5_m = float(l5_v.mean()) if len(l5_v) > 0 else l10_m
+    raw_blend = 0.35 * s_m + 0.40 * l10_m + 0.25 * l5_m
+    return round((cnt * raw_blend + PERIOD_SHRINK_K * prior) / (cnt + PERIOD_SHRINK_K), 4)
+
+
 def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[dict, float, float]:
     today = pd.to_datetime(today_str)
     df = history_df.copy()
     df['GAME_ID'] = df['GAME_ID'].astype(str)
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df[df['GAME_DATE'] < today].sort_values(by=['SEASON', 'TEAM_ID', 'GAME_DATE', 'GAME_ID']).reset_index(drop=True)
+
+    # Merge multi-season period scores for live 1Q/1H team profiles
+    period_path = config.PROCESSED_DATA_DIR / "period_scores.csv"
+    if period_path.exists():
+        per_df = pd.read_csv(period_path)
+        per_df['GAME_ID'] = per_df['GAME_ID'].astype(str)
+        per_cols = ['GAME_ID', 'HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']
+        per_df = per_df[[c for c in per_cols if c in per_df.columns]].drop_duplicates(subset=['GAME_ID'])
+        df = pd.merge(df, per_df, on='GAME_ID', how='left')
+    else:
+        for c in ['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H']:
+            df[c] = np.nan
+
+    is_home = df['HOME_GAME'] == 1
+    df['TEAM_Q1'] = np.where(is_home, df['HOME_Q1'], df['AWAY_Q1'])
+    df['OPP_Q1'] = np.where(is_home, df['AWAY_Q1'], df['HOME_Q1'])
+    df['TEAM_1H'] = np.where(is_home, df['HOME_1H'], df['AWAY_1H'])
+    df['OPP_1H'] = np.where(is_home, df['AWAY_1H'], df['HOME_1H'])
+    df = df.drop(columns=['HOME_Q1', 'AWAY_Q1', 'HOME_1H', 'AWAY_1H'])
+
+    comb_pts = (df['PTS'] + df['OPP_PTS']).replace(0, np.nan)
+    df['Q1_SHARE_RAW'] = ((df['TEAM_Q1'] + df['OPP_Q1']) / comb_pts).clip(0.18, 0.34)
+    df['H1_SHARE_RAW'] = ((df['TEAM_1H'] + df['OPP_1H']) / comb_pts).clip(0.40, 0.62)
 
     curr_26 = df[df['SEASON'] == '2026-27']
     base_slice = curr_26 if not curr_26.empty else df
@@ -3129,7 +3172,13 @@ def prepare_sos_team_ratings(history_df: pd.DataFrame, today_str: str) -> tuple[
             'FG3A_RATE_REC': last_10['FG3A_RATE'].mean(),
             'FT_RATE_REC': last_10['FT_RATE'].mean(),
             'TOV_RATE_REC': last_10['TOV_RATE'].mean(),
-            'OREB_PCT_REC': last_10['OREB_PCT'].mean()
+            'OREB_PCT_REC': last_10['OREB_PCT'].mean(),
+            'Q1_FOR_REC': shrunk_period_rec(sample, last_10, last_5, 'TEAM_Q1', PRIOR_Q1_PTS),
+            'Q1_ALW_REC': shrunk_period_rec(sample, last_10, last_5, 'OPP_Q1', PRIOR_Q1_PTS),
+            'Q1_SHARE_REC': shrunk_period_rec(sample, last_10, last_5, 'Q1_SHARE_RAW', PRIOR_Q1_SHARE),
+            'H1_FOR_REC': shrunk_period_rec(sample, last_10, last_5, 'TEAM_1H', PRIOR_H1_PTS),
+            'H1_ALW_REC': shrunk_period_rec(sample, last_10, last_5, 'OPP_1H', PRIOR_H1_PTS),
+            'H1_SHARE_REC': shrunk_period_rec(sample, last_10, last_5, 'H1_SHARE_RAW', PRIOR_H1_SHARE),
         }
     return team_ratings, league_eff, league_pace
 
@@ -3188,7 +3237,7 @@ def calculate_returning_boost(team_abb: str, injuries_df: pd.DataFrame) -> tuple
 
 
 def generate_projections():
-    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dynamic Market Weights)...")
+    print("Starting v6.0 Projections Engine (Student-t + OT Mixture + Dedicated 1Q/1H + Dynamic Market Weights)...")
     cal = load_calibration_params()
     print(
         f"Loaded Calibration -> w_sp={cal['w_sp']:.2f} (SameSU={cal['w_sp_same_su']:.2f}/Flip={cal['w_sp_su_flip']:.2f}), "
@@ -3230,11 +3279,12 @@ def generate_projections():
     with open(config.MODELS_DIR / 'model_total.pkl', 'rb') as f:
         model_total = pickle.load(f)
     prob_path = config.MODELS_DIR / 'model_win_prob.pkl'
-    if prob_path.exists():
-        with open(prob_path, 'rb') as f:
-            prob_calibrator = pickle.load(f)
-    else:
-        prob_calibrator = None
+    prob_calibrator = pickle.load(open(prob_path, 'rb')) if prob_path.exists() else None
+
+    q1_path = config.MODELS_DIR / 'model_1q_total.pkl'
+    h1_path = config.MODELS_DIR / 'model_1h_total.pkl'
+    model_1q_tot = pickle.load(open(q1_path, 'rb')) if q1_path.exists() else None
+    model_1h_tot = pickle.load(open(h1_path, 'rb')) if h1_path.exists() else None
 
     spread_cols = [
         'HOME_ADJ_ORtg_REC', 'HOME_ADJ_DRtg_REC', 'HOME_eFG_pct_REC', 'HOME_PACE_REC',
@@ -3250,6 +3300,22 @@ def generate_projections():
         'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE', 'COMB_OREB_PCT',
         'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
         'COMB_GAMES_7D', 'PACE_MISMATCH', 'HOME_REST_ADV', 'AWAY_REST_ADV'
+    ]
+    q1_cols = [
+        'HOME_Q1_FOR_REC', 'HOME_Q1_ALW_REC', 'AWAY_Q1_FOR_REC', 'AWAY_Q1_ALW_REC',
+        'Q1_MATCHUP_PROJ', 'COMB_Q1_SHARE', 'TOT_Q1_PACE_IMPLIED',
+        'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE', 'COMB_OREB_PCT',
+        'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
+        'PACE_MISMATCH', 'HOME_REST_ADV', 'AWAY_REST_ADV'
+    ]
+    h1_cols = [
+        'HOME_H1_FOR_REC', 'HOME_H1_ALW_REC', 'AWAY_H1_FOR_REC', 'AWAY_H1_ALW_REC',
+        'H1_MATCHUP_PROJ', 'COMB_H1_SHARE', 'TOT_H1_PACE_IMPLIED',
+        'TOT_EFF_PACE_PROJ', 'EXP_PACE_TOT',
+        'COMB_FG3A_RATE', 'COMB_FT_RATE', 'COMB_TOV_RATE', 'COMB_OREB_PCT',
+        'HOME_IS_B2B', 'AWAY_IS_B2B', 'MIN_REST',
+        'PACE_MISMATCH', 'HOME_REST_ADV', 'AWAY_REST_ADV'
     ]
 
     k_ml_taker, k_ml_maker = kalshi_book['fees'].get('ml', (KALSHI_TAKER_BASE, KALSHI_MAKER_BASE))
@@ -3292,6 +3358,12 @@ def generate_projections():
         exp_pace_tot = (h['PACE_TOT'] * a['PACE_TOT']) / league_pace
         h_eff_tot = league_eff + (h['ADJ_ORtg_TOT'] - league_eff) + (a['ADJ_DRtg_TOT'] - league_eff)
         a_eff_tot = league_eff + (a['ADJ_ORtg_TOT'] - league_eff) + (h['ADJ_DRtg_TOT'] - league_eff)
+        tot_eff_pace_proj = round((exp_pace_tot / 100.0) * (h_eff_tot + a_eff_tot), 1)
+
+        q1_matchup_proj = 0.5 * (h['Q1_FOR_REC'] + a['Q1_ALW_REC']) + 0.5 * (a['Q1_FOR_REC'] + h['Q1_ALW_REC'])
+        h1_matchup_proj = 0.5 * (h['H1_FOR_REC'] + a['H1_ALW_REC']) + 0.5 * (a['H1_FOR_REC'] + h['H1_ALW_REC'])
+        comb_q1_share = 0.5 * (h['Q1_SHARE_REC'] + a['Q1_SHARE_REC'])
+        comb_h1_share = 0.5 * (h['H1_SHARE_REC'] + a['H1_SHARE_REC'])
 
         m = {
             'GAME_DATE': today_str, 'GAME_ID': game['GAME_ID'], 'MATCHUP': matchup_str,
@@ -3304,7 +3376,7 @@ def generate_projections():
             'EFG_DIFF': h['eFG_pct_REC'] - a['eFG_pct_REC'], 'REST_DIFF': h['DAYS_REST'] - a['DAYS_REST'],
             'B2B_DIFF': h['IS_B2B'] - a['IS_B2B'], 'FATIGUE_DIFF': h['GAMES_7D'] - a['GAMES_7D'],
             'SPREAD_INTERACTION_RAW': h_raw - a_raw, 'EXP_PACE_TOT': exp_pace_tot,
-            'TOT_EFF_PACE_PROJ': round((exp_pace_tot / 100.0) * (h_eff_tot + a_eff_tot), 1),
+            'TOT_EFF_PACE_PROJ': tot_eff_pace_proj,
             'COMB_FG3A_RATE': h['FG3A_RATE_REC'] + a['FG3A_RATE_REC'],
             'COMB_FT_RATE': h['FT_RATE_REC'] + a['FT_RATE_REC'],
             'COMB_TOV_RATE': h['TOV_RATE_REC'] + a['TOV_RATE_REC'],
@@ -3313,7 +3385,13 @@ def generate_projections():
             'COMB_GAMES_7D': h['GAMES_7D'] + a['GAMES_7D'],
             'PACE_MISMATCH': abs(h['PACE_TOT'] - a['PACE_TOT']),
             'HOME_REST_ADV': float(h['IS_B2B'] == 0 and a['IS_B2B'] == 1),
-            'AWAY_REST_ADV': float(h['IS_B2B'] == 1 and a['IS_B2B'] == 0)
+            'AWAY_REST_ADV': float(h['IS_B2B'] == 1 and a['IS_B2B'] == 0),
+            'Q1_MATCHUP_PROJ': q1_matchup_proj,
+            'H1_MATCHUP_PROJ': h1_matchup_proj,
+            'COMB_Q1_SHARE': comb_q1_share,
+            'COMB_H1_SHARE': comb_h1_share,
+            'TOT_Q1_PACE_IMPLIED': tot_eff_pace_proj * comb_q1_share,
+            'TOT_H1_PACE_IMPLIED': tot_eff_pace_proj * comb_h1_share,
         }
         for k, v in h.items():
             m[f"HOME_{k}"] = v
@@ -3325,6 +3403,8 @@ def generate_projections():
         pred_df = pd.DataFrame(pre_game_batch)
         raw_spreads = model_spread.predict(pred_df[spread_cols])
         raw_totals = model_total.predict(pred_df[total_cols])
+        raw_1q_tots = model_1q_tot.predict(pred_df[q1_cols]) if model_1q_tot is not None else (0.258 * raw_totals)
+        raw_1h_tots = model_1h_tot.predict(pred_df[h1_cols]) if model_1h_tot is not None else (0.508 * raw_totals)
 
         for i, row in pred_df.iterrows():
             home_abb, away_abb = row['HOME_TEAM'], row['AWAY_TEAM']
@@ -3344,9 +3424,12 @@ def generate_projections():
             else:
                 final_spread = adj_spread
 
-            proj_tot = raw_totals[i] - 0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
+            inj_tot_adj = -0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
+            proj_tot = raw_totals[i] + inj_tot_adj
             sym_home, sym_away = round((proj_tot + final_spread) / 2.0, 1), round((proj_tot - final_spread) / 2.0, 1)
             final_sp, final_tot = round(sym_home - sym_away, 1), round(sym_home + sym_away, 1)
+            final_1q_tot = round(float(raw_1q_tots[i]) + 0.258 * inj_tot_adj, 1)
+            final_1h_tot = round(float(raw_1h_tots[i]) + 0.508 * inj_tot_adj, 1)
 
             b_tot = row['BOOK_TOTAL']
             has_book_tot = pd.notna(b_tot)
@@ -3396,7 +3479,7 @@ def generate_projections():
                 else:
                     tot_sb_ev, tot_kelly_u = calc_sportsbook_ev_and_kelly(1.0 - p_over_bk, row['UNDER_ODDS'])
 
-            raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) - 0.55 * (home_ded + away_ded) + 0.55 * (home_ret + away_ret)
+            raw_tot_proj = float(row['TOT_EFF_PACE_PROJ']) + inj_tot_adj
             if has_book_tot and pd.notna(tot_edge):
                 raw_tot_e = raw_tot_proj - float(b_tot)
                 if (tot_edge >= MIN_TOTAL_EDGE and raw_tot_e >= 0.0) or (tot_edge <= -MIN_TOTAL_EDGE and raw_tot_e <= 0.0):
@@ -3598,7 +3681,8 @@ def generate_projections():
                 'HOME_TEAM': home_abb, 'AWAY_TEAM': away_abb,
                 'HOME_IS_B2B': int(row['HOME_IS_B2B']), 'AWAY_IS_B2B': int(row['AWAY_IS_B2B']),
                 'PROJ_AWAY_PTS': sym_away, 'PROJ_HOME_PTS': sym_home,
-                'PROJ_TOTAL': final_tot, 'TOT_EFF_PACE_PROJ': round(raw_tot_proj, 1), 'PACE_CONFIRM': pace_confirm,
+                'PROJ_TOTAL': final_tot, 'PROJ_1Q_TOT': final_1q_tot, 'PROJ_1H_TOT': final_1h_tot,
+                'TOT_EFF_PACE_PROJ': round(raw_tot_proj, 1), 'PACE_CONFIRM': pace_confirm,
                 'BOOK_TOTAL': b_tot, 'TOTAL_EDGE': tot_edge,
                 'PROJ_SPREAD': final_sp, 'BOOK_SPREAD_STR': row['BOOK_SPREAD_STR'], 'SPREAD_EDGE': sp_edge,
                 'BOOK_HOME_SPREAD': b_sp, 'AWAY_WIN_PROB': a_prob, 'HOME_WIN_PROB': h_prob,
@@ -6556,4 +6640,4 @@ if __name__ == "__main__":
 
 ---
 
-<!-- BUNDLE_HASH: 803bb634f5b0e782 -->
+<!-- BUNDLE_HASH: d27e6ad8dba31d49 -->
